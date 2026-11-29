@@ -224,7 +224,7 @@ input,select{font-family:inherit}
 .dex .c.got{border-color:#3a6b4a;background:#10241a}.dex .c.now{border:2px solid #ffd76a;box-shadow:0 0 14px rgba(255,215,106,.4)}.dex .c.next{border:2px dashed #7fd8ff}.dex .c.lock .i{filter:brightness(0) invert(.35)}
 @media (max-width:820px),(pointer:coarse) and (max-height:520px){.dex{grid-template-columns:repeat(3,1fr)}.dex .c .i{font-size:22px}.hud .hdex{display:none}.hud .hn{display:block!important;font-size:10.5px}}
 .olab.bossl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 10px;background:rgba(40,6,12,.85);border-color:#ff4a5e;color:#ffe0e4}.olab.bossl b{font-size:13px}.olab .hpb{width:120px;height:8px;border-radius:4px;background:#3a1218;overflow:hidden}.olab .hpb i{display:block;height:100%;background:linear-gradient(90deg,#ff2a4a,#ffb020);transition:width .2s}.olab .hpt{font-size:10.5px;color:#ffb4c0}
-.acct{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}.acct .ah{font-weight:800;margin-bottom:6px}.acct input{padding:9px;border-radius:8px;border:1px solid var(--line);background:#0a0f18;color:var(--ink);font-size:14px;width:100%;font-family:inherit}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.hcell{padding:12px 4px;border-radius:10px;border:1px solid var(--line);background:#141c2c;color:#fff;font-weight:800;font-size:12px;cursor:pointer}.hcell.on{border-color:#ffb020;background:#3a2a10}.hcode{font-size:34px;font-weight:900;letter-spacing:8px;text-align:center;margin:10px 0;color:#ffe14a}.hcodeIn{width:100%;padding:12px;font-size:22px;letter-spacing:4px;text-transform:uppercase;text-align:center;border-radius:10px;border:1px solid var(--line);background:#0a0f18;color:#fff;margin:8px 0}.mzBar{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0}.mzBar b{min-width:44px;text-align:center;color:#ffe14a}.mmZ{position:fixed;z-index:5;display:flex;gap:3px}.mmZ button{width:22px;height:22px;border-radius:6px;border:1px solid rgba(127,176,255,.5);background:rgba(10,16,30,.85);color:#fff;font-weight:900;font-size:13px;line-height:1;padding:0;cursor:pointer}.acct.acctHot{border:2px solid #ffb020;background:linear-gradient(180deg,rgba(255,176,32,.14),rgba(255,176,32,.03))}.acTip{font-size:12.5px;line-height:1.55;margin:2px 0 8px;color:#ffe9b8}.acTip b{color:#fff}.ahb{display:inline-block;background:#ff4d57;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;margin-left:6px;vertical-align:1px}#acctMsg{color:#bfe8c8}.acct{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}.acct .ah{font-weight:800;margin-bottom:6px}.acct input{padding:9px;border-radius:8px;border:1px solid var(--line);background:#0a0f18;color:var(--ink);font-size:14px;width:100%;font-family:inherit}
 .eqs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eqs.eq12{grid-template-columns:repeat(4,1fr);gap:6px}.eqs.eq12 .s{text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;padding:6px 7px;font-size:11.5px;min-height:52px}.eqs.eq12 .s.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.eqs.eq12 .s span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqs.eq12 .s .emp{color:#5b6a85}.eqs.eq12 .s small{color:#8592a8;font-size:10px}.bagset{margin:8px 0;padding:7px 10px;border-radius:10px;background:#1a1530;border:1px solid #3b2f6b;color:#d9c9ff;font-size:12.5px;font-weight:700}.bagbtns{display:flex;gap:6px}.spray{margin:8px 0;padding:8px 10px;border-radius:10px;background:#101a2a;border:1px solid var(--line)}.spray .sph{font-size:12px;font-weight:800;color:#ffd76a;margin-bottom:6px}.spw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}.spw button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;padding:0}.spw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}@media (max-width:520px){.spw{grid-template-columns:repeat(8,1fr)}}.bagbtns .gbtn{flex:1}@media (max-width:520px){.eqs.eq12{grid-template-columns:repeat(3,1fr)}}.eqs .s{border:1px solid var(--line);border-radius:12px;padding:8px;background:#121a2a;font-size:13px}.eqs .s b{display:block;font-size:11px;color:#8592a8;margin-bottom:2px}
 .inv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:46vh;overflow:auto;margin-bottom:8px}.inv button{text-align:left;border:1px solid var(--line);background:#121a2a;color:var(--ink);border-radius:10px;padding:7px;font-family:inherit;cursor:pointer;font-size:12px;line-height:1.3}.inv button.on{outline:2px solid #ffd76a}
 .inv button small{display:block;color:#8592a8;font-size:10.5px}
@@ -680,7 +680,7 @@ body .lvx-modal{z-index:100010}
   <div class="mkr"><button type="button" id="mkTap">탁!</button><button type="button" id="mkDrop">🎧 드랍<br>더 비트!</button></div>
   <div class="small" id="mkCnt">오늘 북 0번</div></div>
 <div class="modal" id="mRep"><div class="mbox rep"><div class="mh"><span>📈 개미시티 시장 리포트 센터</span><button data-close>닫기 ✕</button></div><div class="rtabs" id="repTabs"><button type="button" data-t="all">🌍 한눈에</button><button type="button" data-t="us">🇺🇸 미국 히트맵</button><button type="button" data-t="kr">🇰🇷 국장 히트맵</button><button type="button" data-t="sig">🚦 저점매수 신호</button><button type="button" data-t="news">📰 뉴스</button><button type="button" data-t="me">📌 내 종목·원복 계산</button></div><div id="repBody"></div><label class="small repoff"><input type="checkbox" id="repOff"> 입장할 때 리포트 자동으로 열지 않기</label></div></div>
-<div class="modal" id="mMap"><div class="mbox" style="width:min(780px,100%)"><h2>🗺 개미시티 지도 · 순간이동</h2><canvas id="bigMap" width="1400" height="846" style="width:100%;height:auto;border-radius:12px;display:block"></canvas><div class="small" style="margin:6px 0">🟡 화살표=나 · 🔴 점=다른 개미 · 🟣 점=몬스터 · 🟥 네모=보스 · 깜빡이는 원=재난 레이드</div><div class="tps" id="tpList"></div><button class="mbtn sec" data-close>닫기</button></div></div>
+<div class="modal" id="mMap"><div class="mbox" style="width:min(780px,100%)"><h2>🗺 개미시티 지도 · 순간이동</h2><canvas id="bigMap" width="1400" height="846" style="width:100%;height:auto;border-radius:12px;display:block"></canvas><div class="small" style="margin:6px 0">🖱 휠·＋－로 확대, 끌어서 이동 · 🟡 화살표=나 · 🔴 점=다른 개미 · 🟣 점=몬스터 · 🟥 네모=보스 · 깜빡이는 원=재난 레이드</div><div class="tps" id="tpList"></div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div id="zoneT"></div><div id="photoBar"><button type="button" id="phSave">💾 사진 저장</button><button type="button" id="phUi">👀 이름표 켜기/끄기</button><button type="button" id="phEnd">✕ 사진 모드 끝</button></div>
 <div class="modal" id="mCmd"><div class="mbox cmdbox"><input id="cmdQ" type="search" placeholder="🔎 무엇을 할까요? 예) 지도 · 낚시 · 찜질방 · 가방 · 시세나무" autocomplete="off" enterkeyhint="go"><div id="cmdList"></div><div class="small" style="margin-top:8px">Enter=첫 결과 · ↑↓ 선택 · Esc 닫기 · <b>Ctrl+K</b>로 언제든 열기</div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div class="modal" id="mWorld"><div class="mbox" style="width:min(560px,100%)"><h2>🌐 세계 관문</h2><div class="sub">어디로 갈까요? 광장 서쪽 → 파란 <b>빛의 길</b>을 따라 걸어도 돼요 (자동 안내도 있어요)</div><div id="wBody"></div><button class="mbtn sec" data-close>닫기</button></div></div>
@@ -695,7 +695,7 @@ body .lvx-modal{z-index:100010}
   <div class="enhBtns" style="margin-top:8px"><button type="button" class="gbtn hot" id="sigWeb" style="flex:1">🌐 신호 웹페이지 열기</button><button type="button" class="gbtn" id="sigLinks" style="flex:1">📣 오픈채팅·블로그</button></div>
   <div class="small" style="margin-top:6px">등급: S > A > B+ … · 점수 = 바닥 다지기 + 회사 체력 + 반등 신호 · 재미용 참고 정보이며 투자 조언이 아니에요</div><button class="mbtn sec" data-close>닫기</button></div></div><div id="kickOv"><b>👢 강퇴되었어요</b><span></span><small>시간이 지나면 자동으로 다시 들어올 수 있어요</small></div><div id="evoMini"></div><div class="modal" id="mEvo"><div class="mbox" style="width:min(460px,100%)"><h2 id="evoTitle">🎉 진화!</h2><div class="sub">새로 생긴 능력과 버프예요 — 계속 키우면 더 강해져요!</div><div id="evoBody"></div><button class="mbtn" data-close>좋아요! 💪</button></div></div><button type="button" id="pkBtn" class="pe">⚔<span>결투 공격</span></button><div id="duelBar"></div>
 <div id="popQ"></div><div class="modal" id="mMail"><div class="mbox" style="width:min(460px,100%)"><h2>✉️ 쪽지함</h2><div class="shopTabs" id="mlTabs"><button type="button" data-t="in">📥 받은 쪽지</button><button type="button" data-t="out">📤 보낸 쪽지</button><button type="button" data-t="w">✏️ 쓰기</button></div><div id="mlBody"></div><div class="small" style="margin:8px 0 2px;opacity:.75">🔐 쪽지는 서로 친구끼리 주고받아요</div><button class="mbtn sec" data-close>닫기</button></div></div><div class="modal" id="mReport"><div class="mbox" style="width:min(380px,100%)"><h2>🚨 신고하기</h2><div class="sub" id="rpWho"></div><div class="rpR" id="rpR"></div><textarea id="rpT" maxlength="200" rows="3" placeholder="자세한 내용 (선택, 200자)"></textarea><button class="mbtn" id="rpGo" style="margin-top:8px">신고 보내기</button><div class="small" style="margin-top:6px">방장에게만 전달돼요. 거짓 신고는 제재될 수 있어요.</div><button class="mbtn sec" data-close>취소</button></div></div><div class="modal" id="mUser"><div class="mbox" style="width:min(340px,100%)"><h2 id="uName"></h2><div class="sub" id="uSub"></div><div id="uBtns" style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px"></div><button class="mbtn sec" data-close>닫기</button></div></div><div class="modal" id="mDuel"><div class="mbox" style="width:min(480px,100%)"><h2>🤺 1:1 결투 신청</h2><div class="sub" id="duelInfo"></div><div id="duelList" style="display:flex;flex-direction:column;gap:7px;max-height:50vh;overflow:auto"></div><button class="mbtn sec" data-close>닫기</button></div></div><div id="noticeBar"><div class="nh"><b>📌 방장 공지</b><button type="button" id="noticeX">✕ 닫기</button></div><div id="noticeTx"></div><div class="nb"></div></div>
-<div class="modal" id="mHostEd"><div class="mbox" style="width:min(540px,100%)"><h2>👑 방장 관리</h2><div class="sub">방장 코드로 입장했을 때만 저장·적용돼요 · 모든 방 개미들에게 바로 반영</div>
+<div class="modal" id="mHostEd"><div class="mbox" style="width:min(540px,100%)"><h2>👑 방장 관리</h2><button type="button" class="gbtn" id="hoHome" style="margin:0 0 8px">🏠 개인 집 관리 (개설 내역 · 집 대화 보기)</button><div class="sub">방장 코드로 입장했을 때만 저장·적용돼요 · 모든 방 개미들에게 바로 반영</div>
   <div class="shopTabs" id="hoTabs"><button type="button" data-t="n" class="on">📌 공지·후원</button><button type="button" data-t="u">👥 접속자 관리</button><button type="button" data-t="c">🛠 방 설정</button><button type="button" data-t="m">✉️ 쪽지 관리</button><button type="button" data-t="r">🚨 신고함<i class="bdg" id="rpBdg"></i></button><button type="button" data-t="v">👣 방문기록</button></div>
   <div id="hoN"><div class="sect">📌 공지사항 (300자 · 비우면 공지 내리기)</div><textarea id="heNotice" maxlength="300" rows="4" placeholder="예) 오늘 밤 11시 30분 미장 개장 러시 레이드 같이 해요!"></textarea>
   <div class="sect">☕ 후원 안내 문구 (150자)</div><input id="heDonate" maxlength="150" placeholder="100원이라도 감사하게 받겠습니다 🙏">
@@ -1612,7 +1612,7 @@ const cam = { yaw: 0, pitch: .45, dist: (matchMedia('(pointer:coarse)').matches 
 
 function myData() {
   const p = REALM ? toP(ME.X - R_ORG.x + R_FRAME.x, ME.Z - R_ORG.z + R_FRAME.z) : toP(ME.X, ME.Z);
-  return { ...(REALM ? { rg: REALM.id } : {}), nick: PROF.nick, color: PROF.color, seat: ME.seat, koru: Number(PROF.koru) || 0, soxl: Number(PROF.soxl) || 0, x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100, dir: Math.sin(ME.ry) < 0 ? 'l' : 'r', mv: ME.moving, pose: ME.fly ? 'fly' : ME.glide ? 'glide' : ME.climb ? 'climb' : ME.fishing ? 'fish' : ME.swim ? 'swim' : ME.lie ? 'lie' : ME.seat >= 0 ? 'sit' : 'stand', h: Math.round((ME.Y || 0) * 10) / 10, hp: hpPct(), ...(() => { const S = PROF && PROF.stk && (PROF.stv | 0) !== 2 ? myStock() : null; if (!S) return {}; const o = { stk: S.k, stn: S.n.slice(0, 12) }; if ((PROF.stv | 0) === 1) o.stv = 1; else if (S.pct != null) o.stp = Math.round(S.pct * 10) / 10; return o; })(), pts: G.pts, hb: PROF.hb, title: G.title, host: HOST, wp: G.eq.w || '', ht: G.eq.h || '', gr: eqStr(G.eq).slice(0, 130), en: enhL(), cs: myCs(), lk: G.look >= 0 && G.look < Math.min(100, lvOf(G.pts)) ? G.look : -1, aw: awkActive(), cp: cpOf(lvOf(G.pts)), pet: PETS[G.pet] ? G.pet : '', car: riding() ? G.car : '' };
+  return { ...(REALM ? { rg: REALM.rg || REALM.id } : {}), nick: PROF.nick, color: PROF.color, seat: ME.seat, koru: Number(PROF.koru) || 0, soxl: Number(PROF.soxl) || 0, x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100, dir: Math.sin(ME.ry) < 0 ? 'l' : 'r', mv: ME.moving, pose: ME.fly ? 'fly' : ME.glide ? 'glide' : ME.climb ? 'climb' : ME.fishing ? 'fish' : ME.swim ? 'swim' : ME.lie ? 'lie' : ME.seat >= 0 ? 'sit' : 'stand', h: Math.round((ME.Y || 0) * 10) / 10, hp: hpPct(), ...(() => { const S = PROF && PROF.stk && (PROF.stv | 0) !== 2 ? myStock() : null; if (!S) return {}; const o = { stk: S.k, stn: S.n.slice(0, 12) }; if ((PROF.stv | 0) === 1) o.stv = 1; else if (S.pct != null) o.stp = Math.round(S.pct * 10) / 10; return o; })(), pts: G.pts, hb: PROF.hb, title: G.title, host: HOST, wp: G.eq.w || '', ht: G.eq.h || '', gr: eqStr(G.eq).slice(0, 130), en: enhL(), cs: myCs(), lk: G.look >= 0 && G.look < Math.min(100, lvOf(G.pts)) ? G.look : -1, aw: awkActive(), cp: cpOf(lvOf(G.pts)), pet: PETS[G.pet] ? G.pet : '', car: riding() ? G.car : '' };
 }
 let lastSync = 0, syncPending = false;
 function sync(force) { if (!room || !entered) return; const now = performance.now(); if (!force && now - lastSync < 300) { syncPending = true; return; } lastSync = now; syncPending = false; room.setMe(myData()); }
@@ -2094,7 +2094,7 @@ function onPeersCb(arr) {
   const seen = new Set();
   arr.forEach(d => {
     if (d.you || d.uid === live.uid) { if (myLabel) fillLabel(myLabel, myData(), true); return; }
-    { const mine = REALM ? REALM.id : '', open = r => !r || !!(LANDS && LANDS[r]); if ((d.rg || '') !== mine && !(open(d.rg) && open(mine))) return; } // 다른 차원 세계 개미만 안 보임 (옆 땅은 이어져 있어요)
+    { const mine = REALM ? (REALM.rg || REALM.id) : '', open = r => !r || !!(LANDS && LANDS[r]); if ((d.rg || '') !== mine && !(open(d.rg) && open(mine))) return; } // 다른 차원 세계 개미만 안 보임 (옆 땅은 이어져 있어요)
     seen.add(d.uid); let r = remotes.get(d.uid); const w = seatOrPos(d);
     if (!r) { r = { ant: null, L: null, cur: { x: w.x, z: w.z }, tgt: { x: w.x, z: w.z }, data: d, lastMv: 0, ry: Math.PI, sit: false, moving: false, rank: 999, col: new THREE.Color() }; remotes.set(d.uid, r); lodDirty = true; }
     r.data = d; r.tgt = w; r.sit = d.seat >= 0 && !d.mv; r.lie = d.pose === 'lie' && !d.mv; r.tgtY = Math.max(0, Math.min(30, Number(d.h) || 0)); r.swim = d.pose === 'swim'; if (r.ant) { r.ant.fly = d.pose === 'fly'; r.ant.glide = d.pose === 'glide'; r.ant.climb = d.pose === 'climb'; r.ant.swim = r.swim; r.ant.fishing = d.pose === 'fish'; } r.col.set(/^#[0-9a-fA-F]{6}$/.test(d.color || '') ? d.color : COLORS[0]);
@@ -2274,9 +2274,10 @@ function renderFr() { const L = $('frList'), H = $('frHd'); if (!L) return; cons
   frs.sort((a, b) => (isOnline(b) - isOnline(a)) || (((SEEN[b] || {}).off || 0) - ((SEEN[a] || {}).off || 0))).forEach(id => { const r = frRow(id), here = remotes.has(id), nm = frName(id);
     r.append(sbtn('✉️ 쪽지', () => openMail('w', { uid: id, n: nm })));
     if (here) { const rm = remotes.get(id), rg = rm && rm.data && rm.data.rg, zn = rm && !rg ? zoneAt(rm.cur.x, rm.cur.z) : null;
-      r.appendChild(el('span', 'fs', rg ? `📍 ${(RDEF[rg] || {}).n || '다른 세계'}에서 노는 중` : `📍 ${zn ? zn.n : '개미시티'}`));
+      r.appendChild(el('span', 'fs', rg ? `📍 ${(RDEF[rg] || {}).n || (/^h[a-z0-9]{6}$/.test(rg) ? '🏠 개인 집' : '다른 세계')}에서 노는 중` : `📍 ${zn ? zn.n : '개미시티'}`));
       r.append(sbtn('🔒 귓속말', () => whisperTo(nm)));
-      if (rg && RDEF[rg]) r.append(sbtn('🌀 같이 들어가기', () => { closeModals(); if (REALM && REALM.id === rg) { toast('이미 같은 세계에 있어요'); return; } const go = () => realmEnter(rg); if (REALM) realmLeave(go); else go(); }));
+      if (rg && /^h[a-z0-9]{6}$/.test(rg)) r.append(sbtn('🏠 놀러가기', () => { closeModals(); homeVisit(rg.slice(1)); }));
+      else if (rg && RDEF[rg]) r.append(sbtn('🌀 같이 들어가기', () => { closeModals(); if (REALM && REALM.id === rg) { toast('이미 같은 세계에 있어요'); return; } const go = () => realmEnter(rg); if (REALM) realmLeave(go); else go(); }));
       else r.append(sbtn('🏃 합류', () => { const rm2 = remotes.get(id); if (!rm2) return; const go = () => tpTo(rm2.cur.x + 1.6, rm2.cur.z + 1.6, nm + ' 옆'); if (REALM) realmLeave(go); else go(); })); }
     else if (isOnline(id) && SEEN[id] && SEEN[id].rm && SEEN[id].rm !== ROOM) r.append(sbtn('📡 그 채널로', () => { if (confirmTap('ch' + id)) location.href = location.pathname + '?room=' + encodeURIComponent(SEEN[id].rm); }));
     r.append(tap2(sbtn('💔'), '💔', () => frDel(id))); L.appendChild(r); });
@@ -2459,6 +2460,7 @@ $('chatForm').onsubmit = e => {
   if (linkBad(v)) { toast(LINK_MSG); return; }
   { const b = banOf(live.uid, PROF && PROF.nick); if (b && !HOST) { toast(`🔇 방장이 채팅을 막았어요 (${Math.ceil((b.u - Date.now()) / 60000)}분 남음)`); return; } }
   { const sl = HOST ? .5 : Math.max(.5, CFG2().slow | 0); if (performance.now() - lastChat < sl * 1000) { toast(`천천히 — ${sl}초에 한 번`); return; } }
+  if (HOME_CUR && REALM && REALM.id === 'home' && !/^\//.test(v)) { lastChat = performance.now(); homeSend(v); if (cd('pts-chat', 8000)) addPts(2); SND.send(); $('chatIn').value = ''; $('chatIn').blur(); return; }
   if (TBL_CUR && !/^\//.test(v)) { lastChat = performance.now(); tblSend(v); if (cd('pts-chat', 8000)) addPts(2); qProg('chat'); SND.send(); $('chatIn').value = ''; $('chatIn').blur(); return; }
   { const w = /^\/귓\s+(\S+)\s+([\s\S]+)$/.exec(v); if (w) { const tgt = peersData.find(d => d.nick === w[1] && d.uid !== live.uid); if (!tgt) { toast(`🔒 '${w[1]}'님이 지금 이 방에 없어요`); return; } lastChat = performance.now(); room.sendChat('🔒' + id8(tgt.uid) + '|' + w[2].slice(0, 100), {}); $('chatIn').value = `/귓 ${w[1]} `; return; } }
   if (HOST && /^\/레이드\s*$/.test(v.trim())) { room.sendFx('wb:go'); $('chatIn').value = ''; toast('🌋 방장 권한: 시장 재난 레이드 소환!'); return; }
@@ -3872,7 +3874,7 @@ $('bEco').onclick = () => { ECO = !ECO; LS.set('lv3d_eco', ECO); applyEco(); toa
 $('repTabs').onclick = e => { const b = e.target.closest('button'); if (b) { repTab = b.dataset.t; renderRep(); } };
 $('repOff').checked = !!LS.get('lv3d_repoff', false); $('repOff').onchange = () => LS.set('lv3d_repoff', $('repOff').checked);
 $('hStock').onclick = () => openRep('me');
-$('bMap').onclick = () => { renderTp(); openModal('mMap'); drawMap($('bigMap'), true); };
+$('bMap').onclick = () => { renderTp(); mapZoomUi(); openModal('mMap'); drawMap($('bigMap'), true); };
 $('miniMap').onclick = () => $('bMap').click(); $('gbGo').onclick = gbPost; $('gbIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gbPost(); } });
 $('bBag').onclick = () => { sprayDaily(); renderBag(); renderSpray(); openModal('mBag'); };
 $('bagEnh').onclick = () => { closeModals(); openEnh(); };
@@ -3983,12 +3985,12 @@ async function grantGive(uid, nick, o) { if (!HOST) return; const v = { pts: Mat
   try { await live.dSet('grants/' + uid, v); toast(`🛟 ${nick}님에게 복구 지급 보냄 (접속 중이면 바로 적용)`); return true; } catch (e) { toast('❌ 지급 실패: ' + ((e && e.code) || e)); return false; } }
 function grantAsk(uid, nick) { const p = prompt(`${nick}님 복구 지급\nXP(최소 보장값, 0=그대로)`, '0'); if (p == null) return; const en = prompt('무기 강화(최소 보장, 0~30)', '0'); if (en == null) return; const n = prompt('SSS 장비 지급 개수(0~12)', '0'); if (n == null) return; grantGive(uid, nick, { pts: Number(String(p).replace(/[^0-9]/g, '')), en: en | 0, n: n | 0, note: '기록 복구' }); }
 
-function acctUi() { $('acctMsg').textContent = ACCT ? `✅ ${ACCT.id} 로그인됨 — 기록이 자동 저장돼요` : '처음이면 새로 만들어지고, 있던 아이디면 기록을 불러옵니다.'; $('fLogout').style.display = ACCT ? '' : 'none'; if (ACCT) $('fId').value = ACCT.id; }
+function acctUi() { $('acctMsg').textContent = ACCT ? `✅ ${ACCT.id} 로그인됨 — 기록이 자동 저장돼요. 그냥 입장만 누르면 이어서 해요!` : ((G.pts || 0) > 0 ? `📱 지금은 이 기기에만 저장 중 (🧬 ${lvOf(G.pts || 0) + 1}단계) — 아이디·비번을 넣으면 다른 기기에서도 이어서 해요` : '처음이면 새 아이디가 만들어지고, 있던 아이디면 기록을 불러와요'); $('fLogout').style.display = ACCT ? '' : 'none'; if (ACCT) $('fId').value = ACCT.id; }
 async function acctLogin() {
-  const id = ($('fId').value || '').trim(), pw = $('fPw').value || ''; if (!id) return true; if (ACCT && ACCT.id === id && !pw) return true;
+  const pw = $('fPw').value || ''; let id = ($('fId').value || '').trim(); if (!id && pw) { id = ($('fNick').value || '').trim(); $('fId').value = id; } if (!id) return true; if (ACCT && ACCT.id === id && !pw) return true;
   if (pw.length < 4) { $('fErr').textContent = '비밀번호는 4자 이상으로 해 주세요 (기록 저장용).'; return false; }
   await initLive(); const key = await sha(id.toLowerCase() + '|' + pw + '|wonbok');
-  try { const d = await live.saveGet(key); const mine = G.ak === key || (ACCT && ACCT.key === key); if (d) { if (mine) { const before = G.pts || 0; acctMerge(d); G.ak = key; LS.set('lv3d_game', G); ACCT = { id, key }; await live.savePut(key, acctPack()).catch(() => {}); toast(`🔐 ${id} 이어하기! 이 기기 기록과 서버 기록 중 높은 쪽으로 합쳤어요 ${TIER_ICON[lvOf(G.pts)]}`); } else { acctUnpack(d); G.ak = key; LS.set('lv3d_game', G); toast(`🔐 ${id} 이어하기 성공! ${TIER_ICON[lvOf(G.pts)]} ${LV[lvOf(G.pts)][1]}`); } } else { ACCT = { id, key }; G.ak = key; LS.set('lv3d_game', G); await live.savePut(key, acctPack()); toast(`🔐 ${id} 새 기록 저장 시작!`); } }
+  try { const d = await live.saveGet(key); const mine = G.ak === key || (ACCT && ACCT.key === key); if (d) { if (mine) { const before = G.pts || 0; acctMerge(d); G.ak = key; LS.set('lv3d_game', G); ACCT = { id, key }; await live.savePut(key, acctPack()).catch(() => {}); toast(`🔐 ${id} 이어하기! 이 기기 기록과 서버 기록 중 높은 쪽으로 합쳤어요 ${TIER_ICON[lvOf(G.pts)]}`); } else { acctUnpack(d); if (d.nick) $('fNick').value = String(d.nick).slice(0, 12); G.ak = key; LS.set('lv3d_game', G); toast(`🔐 ${id} 이어하기 성공! ${TIER_ICON[lvOf(G.pts)]} ${LV[lvOf(G.pts)][1]}`); } } else { ACCT = { id, key }; G.ak = key; LS.set('lv3d_game', G); await live.savePut(key, acctPack()); toast(`🔐 ${id} 새 기록 저장 시작!`); } }
   catch (e) { $('fErr').textContent = '기록 서버에 연결하지 못했어요. 잠시 후 다시 해 주세요.'; return false; }
   ACCT = { id, key }; LS.set('lv3d_acct', ACCT); $('fPw').value = ''; acctUi(); updHud(); if (myAnt) { setGear(myAnt, G.eq); applyTier(myAnt, lvOf(myLookPts())); } return true;
 }
@@ -4922,6 +4924,7 @@ function cityCoin(base, why) { const d = kstDate(); let o = LS.get('lv3d_cc', nu
   const pay = Math.max(0, Math.min(Math.round(base), CC_DAY - o.n)); if (pay > 0) { o.n += pay; LS.set('lv3d_cc', o); addCoin(pay, why); toast(T(`🏙 도시 코인 +${pay} (오늘 ${o.n}/${CC_DAY})`, `🏙 City coins +${pay} (today ${o.n}/${CC_DAY})`)); }
   else toast(T(`🏙 오늘 도시 코인 한도(${CC_DAY})를 모두 받았어요`, `🏙 Daily city-coin cap (${CC_DAY}) reached`)); return pay; }
 window.__cityCoin = cityCoin; window.__t72s = { open: () => openShop('use'), buyN: (i, n) => buyN(i, n), idOf: nm => (SHOP.find(x => x.name === nm) || {}).id };
+  window.__t74 = { homeMy: () => homeMy(), visit: c => homeVisit(c), G: () => homeG(), cur: () => HOME_CUR && { code: HOME_CUR.code, mine: HOME_CUR.mine }, send: t => homeSend(t), use: id => furnUse(id), decor: () => homeDecor(), save: () => homeSaveAll(), pack: () => acctPack(), mz: () => ({ ...MZ, mmLv }), zoom: f => mapZoom(f) };
   window.__t72 = { lands: () => Object.keys(LANDI || {}), L: () => LANDI, R: () => REALM, lt: d => landTick(d, 0), pp: (x, z) => toP(x, z), rp: u => { const r = remotes.get(u); return r ? { x: r.cur.x, z: r.cur.z } : null; }, ent: () => [entered, RBUSY], landGo: i => landGo(i), put: (x, z) => { ME.X = x; ME.Z = z; }, me: () => ({ x: ME.X, z: ME.Z }), dbg: id => LANDI[id] && LANDI[id].inst && LANDI[id].inst.dbg, cur: () => REALM && REALM.id, land: () => !!(REALM && REALM.land), walk: (x, z) => walkable(x, z), org: () => ({ ...R_ORG }) };
   window.__t70 = { mktBuff, MKTB, GS };
   window.__t69 = { edge: () => EDGE_G.map(g => g.id), bound: () => BOUND.x0 };
@@ -5696,7 +5699,7 @@ function openRegular() { if (!entered || REALM) return;
   regRefresh(); openModal('mReg'); }
 G.reg = G.reg || {}; Object.keys(G.reg).forEach(id => { if (G.reg[id]) regBuild(id); });
 window.__reg = { buy: regBuy, own: () => G.reg, RC, open: openRegular };
-Object.assign(SKYSET, { mgb: [0xff8fd0, 0xffd1f0, 0xfff4fb, 0xffe3f5], abyss: [0x05030c, 0x1a0f2e, 0x3a1f4a, 0x120a20], vault: [0x0a0806, 0x2a2010, 0x5a4518, 0x1a140a] });
+Object.assign(SKYSET, { home: [0xffd9a8, 0xffe8c8, 0xfff6e6, 0xf0dcc0], mgb: [0xff8fd0, 0xffd1f0, 0xfff4fb, 0xffe3f5], abyss: [0x05030c, 0x1a0f2e, 0x3a1f4a, 0x120a20], vault: [0x0a0806, 0x2a2010, 0x5a4518, 0x1a140a] });
 
 /* ================= 🫧 v60 버블 왕국 — 비누방울 발판이 부풀다가 터져요 (16송이 · 최고 시간 기록) ================= */
 (window.WB_REALMS = window.WB_REALMS || {}).mgbubble = function (api) {
@@ -5984,6 +5987,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v74 · 11월 29일', ['🏠 개인 집 오픈! 가구·가전 16종을 사서 꾸미고 💌 코드·링크로 친구 초대 · 집 안 대화는 그 집 사람끼리만', '🔐 입장 화면 맨 위에 아이디·비번 — 1회용이 아니라 저장돼서 폰·노트북 어디서든 이어서 해요', '🗺 지도에 심연 대륙·난장판·남쪽 땅이 다 보여요 · 큰 지도 확대/축소/끌기 · 미니맵 ＋－ 4단계']],
   ['v73 · 11월 29일', ['🗺 ♨ 찜질방 · 🔭 별 관측소 · 🏰 던전이 세계 포털 남쪽 옆 땅이 됐어요! 걸어서 들어가요', '🎮 미니게임 거리 오픈: 📉 하락장 피하기 · 📈 상한가 점프 · ⚖ 원복 저울 · 🫧 버블 왕국도 걸어서 가요 (나오면 처음부터 다시)']],
   ['v72 · 11월 28일', ['🛍 상점 소모품: 가격 버튼을 꾹 누르면 점점 빠르게 연속 구매! ×10 · ×100 버튼도 생겼어요', '🗺 🌑 심연 대륙과 🤪 난장판 모드가 진짜 옆 땅이 됐어요! 레이드 광장 서쪽·화산 남쪽 길로 그냥 걸어 들어가요 (암전·순간이동 없음)']],
   ['v71 · 11월 28일', ['🤪 지하금고가 「난장판 모드」로 바뀌었어요! 들어가면 바로 시작 — 웨이브마다 더 많고 센 몹이 좀비처럼 몰려와요 (3웨이브 🗿 거인 · 5웨이브 👑 마진콜 군주)', '▶ 레버가치 유튜브 @lega_value 버튼이 생겼어요 (시장 리포트 옆) · 홍보 링크마다 유튜브·인스타가 맨 앞에']],
@@ -6052,11 +6056,12 @@ async function gbPost() {
   try { await room.gbAdd(PROF.nick, v); $('gbIn').value = ''; toast('📖 방명록에 남겼어요!'); if (LS.get('lv3d_gbday', '') !== kstDate()) { LS.set('lv3d_gbday', kstDate()); addPts(20); } } catch (e) { toast('방명록 저장 실패: 잠시 후 다시'); }
 }
 // ---- 🗺 미니맵 · 큰 지도 · 순간이동 ----
-const MAPB = { x0: -233, x1: 20, z0: -73, z1: 113 };
+const MAPB = { x0: -396, x1: 24, z0: -172, z1: 150 };
+const MZ = { k: 1, cx: (MAPB.x0 + MAPB.x1) / 2, cz: (MAPB.z0 + MAPB.z1) / 2 }, MMV = [70, 120, 210, 0]; let mmLv = 1;
 
 
 /* ================= 🌐 v37 세계 엔진: 허브 포털 · 입장/퇴장 · 세계 번호(rg) 동기화 ================= */
-const RDEF = { sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
+const RDEF = { home: { n: '🏠 개인 집' }, sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
 { const g = new THREE.Group(); g.position.set(HUBP.x, 0, HUBP.z); scene.add(g);
   g.add(mesh(GEO.cyl, FM(0x10303c, { roughness: .7 }), [12, .25, 12], [0, .12, 0]), mesh(GEO.cyl, FB(0x41c9ff), [12.4, .2, 12.4], [0, .06, 0]), mesh(GEO.cyl, FM(0x0b1d26, { roughness: .8 }), [10.2, .3, 10.2], [0, .13, 0]));
   const sg = signPlane('🌐 세계 포털 광장', 9, 1.5, '#d6f3ff', '#2da8e8'); sg.position.set(0, 8, -8.5); g.add(sg);
@@ -6079,10 +6084,129 @@ function playerFx39(dt) {
   if (!ME.fly && !ME.glide && ME.vy < -7 && hh > 2.5 && movePerk().fly === false && !LS.get('lv3d_gltip39', 0)) { LS.set('lv3d_gltip39', 1); toast('🍃 떨어질 때 점프를 꾹 누르면 둥실 글라이드!'); }
   if (ME.boostT > 0 && ME.moving && Math.random() < dt * 20) spawn(ME.X, (ME.Y || 0) + .3, ME.Z, 1, 0xffd24a, 1, 0, .5);
 }
+// ---- 🏠 개인 집 ----
+const FURN = [['sofa', '🛋 소파', 3000, '앉으면 체력 30% 회복'], ['bed', '🛏 침대', 8000, '누우면 체력 가득 (1분에 한 번)'], ['tv', '📺 TV', 12000, 'KORU·SOXL 시세 보기'], ['fridge', '🧊 냉장고', 6000, '간식 먹고 체력 15%'],
+  ['pc', '💻 PC', 15000, '시장 리포트 열기'], ['speaker', '🔊 스피커', 5000, '음악 한 곡 🎵'], ['piano', '🎹 피아노', 40000, '띵동~ 연주'], ['trophy', '🏆 트로피 장식장', 30000, '내 진화 단계 자랑'], ['arcade', '🕹 오락기', 25000, '한 판 하면 코인 조금 (5분에 한 번)'],
+  ['plant', '🪴 화분', 800, ''], ['lamp', '💡 스탠드', 1200, ''], ['rug', '🟥 레드카펫', 1500, ''], ['table', '🪑 테이블', 2000, ''], ['tank', '🐠 어항', 9000, ''], ['chart', '📈 대형 차트 액자', 20000, ''], ['bull', '🐂 황금 황소상', 100000, '']];
+const FURN_BY = Object.fromEntries(FURN.map(f => [f[0], f]));
+const HSLOT = []; [-6, -1.5, 3].forEach(z => [-7.5, -2.5, 2.5, 7.5].forEach(x => HSLOT.push([x, z])));
+let HOME_CUR = null, hcOff = null, hSel = -1;
+function homeG() { if (!G.home || typeof G.home !== 'object') G.home = {}; const h = G.home; if (typeof h.code !== 'string') h.code = ''; if (!Array.isArray(h.slots) || h.slots.length !== 12) h.slots = Array(12).fill(''); if (!h.own || typeof h.own !== 'object') h.own = {}; if (typeof h.nm !== 'string') h.nm = ''; return h; }
+const hRid = (n, A) => { const r = crypto.getRandomValues(new Uint32Array(n)); let s = ''; for (let i = 0; i < n; i++) s += A[r[i] % A.length]; return s; };
+function homePub() { const h = homeG(); return { o: live.uid, n: myNick(), nm: (h.nm || myNick() + '의 집').slice(0, 16), f: h.slots.join(',').slice(0, 300), c: h.c || Date.now(), ts: live.TS() }; }
+function homeSaveAll() { saveG(); const h = homeG(); if (!h.code || !live.dSet) return; live.dSet('homes/' + h.code, homePub()).catch(e => console.warn('home pub', e)); if (ACCT) live.savePut(ACCT.key, acctPack()).catch(() => {}); }
+function homeLoadFrom(d, merge) { if (!d || typeof d.hm !== 'string') return; let s = null; try { s = JSON.parse(d.hm); } catch (e) { return; } if (!s || !s.code) return; const h = homeG();
+  if (!h.code || h.code !== s.code || !merge) { G.home = s; homeG(); } else { for (const k in s.own || {}) h.own[k] = Math.max(h.own[k] | 0, s.own[k] | 0); if (!h.sec && s.sec) h.sec = s.sec; } }
+{ const p0 = acctPack, u0 = acctUnpack, m0 = acctMerge; acctPack = () => { const o = p0(); const h = G.home; if (h && h.code) o.hm = JSON.stringify({ code: h.code, sec: h.sec, c: h.c, nm: h.nm, slots: h.slots, own: h.own }).slice(0, 1500); return o; };
+  acctUnpack = d => { u0(d); homeLoadFrom(d, false); }; acctMerge = d => { m0(d); homeLoadFrom(d, true); }; }
+async function homeEnsure() { const h = homeG(); await initLive(); const A = 'abcdefghjkmnpqrstuvwxyz23456789';
+  if (!h.code) { for (let i = 0; i < 4 && !h.code; i++) { const code = hRid(6, A), sec = hRid(24, A); try { await live.dSet('hsec/' + code, sec); h.code = code; h.sec = sec; h.c = Date.now(); } catch (e) { console.warn('hsec', e); } } if (!h.code) throw new Error('집 주소를 만들지 못했어요'); saveG(); }
+  try { await live.dSet('htok/' + h.code + '/' + live.uid, h.sec); } catch (e) { console.warn('htok', e); }
+  await live.dSet('homes/' + h.code, homePub()); if (ACCT) live.savePut(ACCT.key, acctPack()).catch(() => {}); return h.code; }
+async function homeMy() { if (!entered) return; try { toast('🏠 내 집으로 가요…'); const code = await homeEnsure(); homeVisit(code, true); } catch (e) { toast('🏠 집을 열지 못했어요: ' + ((e && (e.code || e.message)) || e)); } }
+async function homeVisit(code, mine) { code = String(code || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6); if (code.length !== 6) { toast('🏠 집 코드는 6글자예요'); return; } if (!entered) return; await initLive();
+  let d = null; try { d = await live.dGet('homes/' + code); } catch (e) {} if (!d) { toast('🏠 그런 집을 찾지 못했어요 (코드를 확인해 주세요)'); return; }
+  if (REALM && !REALM.land) await new Promise(r => realmLeave(() => r()));
+  HOME_CUR = { code, d, mine: !!mine || homeG().code === code }; closeModals();
+  await realmEnter('home'); if (!(REALM && REALM.id === 'home')) { HOME_CUR = null; return; }
+  REALM.rg = 'h' + code; sync(true); try { if (peersData) onPeersCb(peersData); } catch (e) {} homeChatOn(code); $('chatIn').placeholder = '🏠 이 집에 있는 사람에게 한마디 (Enter)';
+  tapeNote(HOME_CUR.mine ? '🏠 내 집! 🛋 꾸미기로 가구를 놓고 💌 초대로 친구를 불러요' : `🏠 ${d.n}님 집에 놀러 왔어요 — 여기 대화는 이 집에 있는 개미끼리만 보여요`, { ms: 4200, cls: 'tip' }); }
+function homeChatOff() { if (hcOff) { try { hcOff(); } catch (e) {} hcOff = null; } }
+function homeChatOn(code) { homeChatOff(); if (!live.dOn) return; let first = true; const seen = new Set();
+  hcOff = live.dOn('hchat/' + code, v => { const arr = Object.entries(v || {}).map(([id, m]) => Object.assign({ id }, m)).filter(m => m && typeof m.text === 'string' && m.uid).sort((a, b) => a.id < b.id ? -1 : 1);
+    arr.forEach(m => { if (seen.has(m.id)) return; seen.add(m.id); homeArrive(m, first); }); first = false; }, 40); }
+function homeArrive(m, old) { if (tblHidden(m)) return; const mine = m.uid === live.uid, nk = mine ? '나' : m.nick; const d = el('div', 'm'); d.append(el('span', 'wtag', '🏠 집'), document.createTextNode(`${nk}: ${m.text}`)); logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; miniLog(`🏠 ${nk}: ${m.text}`, mine ? 'me' : '');
+  if (old) return; const L = mine ? myLabel : (remotes.get(m.uid) || {}).L; if (L) { L.say.textContent = '🏠 ' + m.text; L.say.style.display = ''; clearTimeout(L.sayT); L.sayT = setTimeout(() => { L.say.style.display = 'none'; }, 5000); } if (!mine && cd('recv', 600)) try { SND.recv(); } catch (e) {} }
+function homeSend(v) { if (!HOME_CUR) return; const row = { uid: live.uid, nick: myNick(), text: v.slice(0, 120), ts: live.TS() }; live.dSet('hchat/' + HOME_CUR.code + '/' + live.dKey('hchat/' + HOME_CUR.code), row).catch(e => toast('❌ 전송 실패: ' + ((e && e.code) || e))); }
+function homeModal(title) { let M = $('mHome'); if (!M) { M = el('div', 'modal'); M.id = 'mHome'; M.innerHTML = '<div class="mbox" style="width:min(620px,100%)"><h2 id="hmT"></h2><div id="hmB"></div><button class="mbtn sec" type="button" id="hmX">닫기</button></div>'; document.body.appendChild(M); $('hmX').onclick = () => M.classList.remove('on'); M.addEventListener('click', e => { if (e.target === M) M.classList.remove('on'); }); }
+  $('hmT').textContent = title; const B = $('hmB'); B.textContent = ''; openModal('mHome'); return B; }
+const hFree = id => { const h = homeG(); return (h.own[id] | 0) - h.slots.filter(s => s === id).length; };
+function homeDecor() { if (!HOME_CUR || !HOME_CUR.mine) { toast('🛋 꾸미기는 집 주인만 할 수 있어요'); return; } renderDecor(homeModal('🛋 내 집 꾸미기')); }
+function renderDecor(B) { const h = homeG(); B.textContent = '';
+  const nr = el('div', 'row'); const ni = el('input'); ni.maxLength = 16; ni.placeholder = myNick() + '의 집'; ni.value = h.nm || ''; ni.style.flex = '1'; const nb = el('button', 'gbtn', '✏ 집 이름'); nb.type = 'button'; nb.onclick = () => { h.nm = ni.value.trim().slice(0, 16); homeSaveAll(); toast('🏠 집 이름을 바꿨어요'); }; nr.append(ni, nb); B.appendChild(nr);
+  B.appendChild(el('div', 'small', '① 배치도에서 칸을 누르고 ② 가구를 사거나 「📍 놓기」를 누르면 그 자리에 놓여요. 산 가구는 계속 내 거예요 (아이디로 저장돼요).'));
+  B.appendChild(el('div', 'small', '⬆ 창문 쪽 벽'));
+  const grid = el('div', 'hgrid'); h.slots.forEach((s, i) => { const b = el('button', 'hcell' + (i === hSel ? ' on' : ''), FURN_BY[s] ? FURN_BY[s][1] : `${i + 1}`); b.type = 'button'; b.onclick = () => { hSel = i === hSel ? -1 : i; renderDecor(B); }; grid.appendChild(b); }); B.appendChild(grid);
+  B.appendChild(el('div', 'small', '⬇ 문 쪽'));
+  if (hSel >= 0 && h.slots[hSel]) { const rb = el('button', 'gbtn', `🧹 ${hSel + 1}번 칸 비우기`); rb.type = 'button'; rb.onclick = () => { h.slots[hSel] = ''; homeSaveAll(); renderDecor(B); }; B.appendChild(rb); }
+  B.appendChild(el('h4', null, `🛒 가구 · 가전 (🪙 ${fmt(G.coin || 0, 0)})` + (hSel >= 0 ? ` — ${hSel + 1}번 칸 고름` : ' — 칸을 먼저 고르면 바로 놓여요')));
+  FURN.forEach(([id, nm, p, ds]) => { const r = el('div', 'srow'), info = el('div', 'si'); info.append(el('b', null, nm), el('span', null, `${ds || '장식'} · 보유 ${h.own[id] | 0}개 (남은 ${hFree(id)})`)); const bt = el('div', 'sb2');
+    const buy = el('button', 'gbtn hot', `🪙 ${fmt(p, 0)}`); buy.type = 'button'; buy.onclick = () => { if (!spendCoin(p)) return; h.own[id] = (h.own[id] | 0) + 1; const put = hSel >= 0 && !h.slots[hSel]; if (put) h.slots[hSel] = id; homeSaveAll(); try { SND.buy(); } catch (e) {} toast(`🛍 ${nm} 구매!` + (put ? ` ${hSel + 1}번 칸에 놓았어요` : '')); renderDecor(B); }; bt.appendChild(buy);
+    if (hSel >= 0 && hFree(id) > 0 && h.slots[hSel] !== id) { const pl = el('button', 'gbtn', `📍 ${hSel + 1}번에 놓기`); pl.type = 'button'; pl.onclick = () => { h.slots[hSel] = id; homeSaveAll(); renderDecor(B); }; bt.appendChild(pl); }
+    r.append(info, bt); B.appendChild(r); }); }
+function homeInvite() { const code = HOME_CUR ? HOME_CUR.code : homeG().code; if (!code) return; const url = location.origin + location.pathname + '?home=' + code; const B = homeModal('💌 집 초대하기');
+  B.appendChild(el('div', 'small', '이 코드나 링크를 받은 사람만 놀러 올 수 있어요. 집 안 대화는 이 집에 있는 개미끼리만 보여요.'));
+  B.appendChild(el('div', 'hcode', code.toUpperCase()));
+  const cp = el('button', 'gbtn hot', '🔗 초대 링크 복사'); cp.type = 'button'; cp.onclick = () => { try { navigator.clipboard.writeText(url).then(() => toast('🔗 링크 복사! 카톡·DM에 붙여넣기'), () => prompt('링크를 복사하세요', url)); } catch (e) { prompt('링크를 복사하세요', url); } }; B.appendChild(cp);
+  const frs = Object.keys(MYFR || {}); B.appendChild(el('h4', null, `⭐ 친구에게 쪽지로 초대 (${frs.length})`));
+  if (!frs.length) B.appendChild(el('div', 'small', '아직 친구가 없어요 — 링크나 코드를 보내 주세요'));
+  frs.slice(0, 30).forEach(u => { const r = el('div', 'srow'); r.append(el('b', null, frName(u))); const b = el('button', 'gbtn', '💌 초대 쪽지'); b.type = 'button'; b.onclick = async () => { if (await mailSend(u, frName(u), `🏠 우리 집에 놀러 와! 메뉴 검색 → 「집」 → 🔑 코드로 놀러가기 → ${code.toUpperCase()}`)) { b.disabled = true; b.textContent = '✅ 보냄'; } }; r.appendChild(b); B.appendChild(r); }); }
+function homeCodeAsk() { const B = homeModal('🏠 친구 집 놀러가기'); B.appendChild(el('div', 'small', '친구에게 받은 6글자 집 코드를 넣어 주세요'));
+  const i = el('input'); i.maxLength = 6; i.placeholder = '예: AB12CD'; i.className = 'hcodeIn'; const b = el('button', 'mbtn', '🏠 놀러가기'); b.type = 'button'; b.onclick = () => homeVisit(i.value); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') homeVisit(i.value); }; B.append(i, b); setTimeout(() => i.focus(), 60); }
+async function homeAdmin() { if (!HOST) { toast('방장만 볼 수 있어요'); return; } const B = homeModal('🏠 개인 집 관리 (방장)'); B.appendChild(el('div', 'small', '불러오는 중…')); let all = null;
+  try { all = await live.dGet('homes'); } catch (e) { B.textContent = '❌ 불러오기 실패: ' + ((e && e.code) || e); return; }
+  B.textContent = ''; const arr = Object.entries(all || {}).map(([c, d]) => Object.assign({ c0: c }, d)).sort((a, b) => (b.c || 0) - (a.c || 0));
+  B.appendChild(el('div', 'small', `개설된 집 ${arr.length}곳 · 최근 개설순`));
+  arr.forEach(d => { const r = el('div', 'srow'), info = el('div', 'si'), nF = String(d.f || '').split(',').filter(Boolean).length; info.append(el('b', null, `${d.nm || d.n + '의 집'} · ${d.c0.toUpperCase()}`), el('span', null, `주인 ${d.n} · 개설 ${d.c ? new Date(d.c).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '?'} · 가구 ${nF}개`));
+    const bt = el('div', 'sb2'), cv = el('button', 'gbtn', '💬 대화'), go = el('button', 'gbtn', '🚪 들어가기'); cv.type = go.type = 'button'; cv.onclick = () => homeAdminChat(d); go.onclick = () => homeVisit(d.c0); bt.append(cv, go); r.append(info, bt); B.appendChild(r); }); }
+async function homeAdminChat(d) { const B = homeModal(`💬 ${d.nm || d.n + '의 집'} 대화`); let v = null; try { v = await live.dGet('hchat/' + d.c0); } catch (e) { B.textContent = '❌ ' + ((e && e.code) || e); return; }
+  const arr = Object.entries(v || {}).map(([id, m]) => Object.assign({ id }, m)).sort((a, b) => a.id < b.id ? -1 : 1); B.appendChild(el('div', 'small', `대화 ${arr.length}개`));
+  arr.forEach(m => { const r = el('div', 'm'); r.textContent = `[${m.ts ? new Date(m.ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : ''}] ${m.nick}: ${m.text}`; B.appendChild(r); });
+  const back = el('button', 'gbtn', '← 집 목록'), del = el('button', 'gbtn', '🗑 이 집 대화 모두 삭제'); back.type = del.type = 'button'; back.onclick = homeAdmin; del.onclick = () => { if (!confirm('이 집 대화를 모두 지울까요?')) return; live.dRemove('hchat/' + d.c0).then(() => { toast('🗑 삭제했어요'); homeAdmin(); }).catch(e => toast('❌ ' + ((e && e.code) || e))); }; B.append(back, del); }
+const heal0 = n => heal(n);
+function furnUse(id) { const hp = HPS; const heal = f => { heal0(Math.round(hp.max * f)); try { hpUi(); } catch (e) {} };
+  if (id === 'sofa') { if (!cd('hsofa', 20000)) { toast('🛋 조금 이따 다시 앉아요'); return; } heal(.3); toast('🛋 푹신~ 체력 30% 회복'); }
+  else if (id === 'bed') { if (!cd('hbed', 60000)) { toast('🛏 1분에 한 번 잘 수 있어요'); return; } heal(1); toast('🛏 꿀잠! 체력 가득'); }
+  else if (id === 'tv') { const f = k => { const q = prices && prices[k]; return q && q.p ? `${k} $${(+q.p).toFixed(2)}${q.pc ? ` (${((q.p / q.pc - 1) * 100).toFixed(1)}%)` : ''}` : `${k} -`; }; toast(`📺 ${f('KORU')} · ${f('SOXL')}`); }
+  else if (id === 'fridge') { if (!cd('hfr', 15000)) { toast('🧊 배불러요, 조금 이따!'); return; } heal(.15); toast(['🍗 치킨', '🍕 피자', '🥤 콜라', '🍙 삼각김밥', '🍦 아이스크림'][Math.random() * 5 | 0] + ' 냠냠! 체력 15%'); }
+  else if (id === 'pc') { closeModals(); try { openRep(); } catch (e) {} }
+  else if (id === 'speaker' || id === 'piano') { try { SND.level(); } catch (e) {} toast(id === 'piano' ? '🎹 띵동 띵동~ ♪' : '🔊 둠칫둠칫 🎵'); }
+  else if (id === 'trophy') { const lv = lvOf(G.pts || 0); toast(`🏆 ${TIER_ICON[lv]} ${LV[lv][1]} · ${lv + 1}단계 · 💥 전투력 ${fCP(cpOf(lv))}`); }
+  else if (id === 'arcade') { if (!cd('harc', 300000)) { toast('🕹 5분에 한 판!'); return; } const c = 20 + (Math.random() * 60 | 0); addCoin(c, '🕹 오락기'); } }
+function furnMesh(id) { const g = new THREE.Group(), B = (s, p, c, o) => { g.add(mesh(GEO.box, FM(c, o || { roughness: .7 }), s, p)); }, C = (s, p, c, o) => { g.add(mesh(GEO.cyl, FM(c, o || { roughness: .7 }), s, p)); }, S = (s, p, c, o) => { g.add(mesh(GEO.sph, FM(c, o || { roughness: .6 }), s, p)); }, GL = (s, p, c, op) => { g.add(mesh(GEO.box, FB(c, op), s, p)); };
+  if (id === 'sofa') { B([3, .6, 1.2], [0, .3, 0], 0x7a3a5a); B([3, 1, .3], [0, .9, -.45], 0x6a2a4a); B([.3, .9, 1.2], [-1.4, .55, 0], 0x6a2a4a); B([.3, .9, 1.2], [1.4, .55, 0], 0x6a2a4a); }
+  else if (id === 'bed') { B([2.4, .4, 3.2], [0, .2, 0], 0x8a5a2b); B([2.2, .3, 3], [0, .55, 0], 0xf4f4f4); B([1.6, .25, .6], [0, .8, -1.1], 0xffffff); B([2.25, .34, 1.8], [0, .6, .55], 0x3a7ad8); B([2.4, 1.2, .2], [0, .6, -1.6], 0x6a4020); }
+  else if (id === 'tv') { B([2.4, .6, .8], [0, .3, 0], 0x333333); B([2.7, 1.6, .12], [0, 1.45, 0], 0x111111); GL([2.4, 1.3, .02], [0, 1.45, .08], 0x2a6aff); GL([1.6, .1, .03], [0, 1.25, .1], 0xff4d57); }
+  else if (id === 'fridge') { B([1.2, 2.4, 1], [0, 1.2, 0], 0xdfe8f0, { roughness: .35 }); B([.06, .8, .1], [.4, 1.6, .52], 0x888888); B([.06, .5, .1], [.4, .6, .52], 0x888888); B([1.22, .04, 1.02], [0, 1.0, 0], 0xb8c4d0); }
+  else if (id === 'pc') { B([2, .1, 1], [0, .9, 0], 0x8a5a2b); [-.9, .9].forEach(x => B([.1, .9, .9], [x, .45, 0], 0x6a4020)); B([1.2, .8, .08], [0, 1.45, -.2], 0x222222); GL([1.08, .68, .02], [0, 1.45, -.15], 0x41f0ff); B([.9, .05, .3], [0, .97, .2], 0x333333); }
+  else if (id === 'speaker') { [-.6, .6].forEach(x => { B([.8, 1.6, .8], [x, .8, 0], 0x222222); C([.25, .05, .25], [x, 1.2, .41], 0x555555); C([.32, .05, .32], [x, .55, .41], 0x555555); }); g.children.forEach(m => { if (m.geometry === GEO.cyl) m.rotation.x = Math.PI / 2; }); }
+  else if (id === 'piano') { B([2.6, 1, 1.1], [0, .75, 0], 0x111111, { roughness: .25 }); B([2.4, .06, .35], [0, 1.28, .45], 0xffffff); for (let i = 0; i < 9; i++) B([.07, .07, .2], [-1 + i * .25, 1.32, .38], 0x000000); B([2.6, .9, .1], [0, 1.6, -.5], 0x111111, { roughness: .25 }); }
+  else if (id === 'trophy') { B([1.8, 2.2, .6], [0, 1.1, 0], 0x6a4020); [.6, 1.3, 1.9].forEach((y, i) => C([.16, .3, .16], [-.4 + i * .4, y, .1], 0xffc83a, { metalness: .8, roughness: .3 })); }
+  else if (id === 'arcade') { B([1.1, 2, 1], [0, 1, 0], 0x6a2aff); GL([.8, .6, .02], [0, 1.4, .51], 0x41f0ff); B([.9, .1, .4], [0, 1, .5], 0x222222); S([.08, .08, .08], [-.2, 1.08, .55], 0xff3344); }
+  else if (id === 'plant') { C([.4, .6, .4], [0, .3, 0], 0xa0522d); S([.7, .9, .7], [0, 1.1, 0], 0x2f9a4a); }
+  else if (id === 'lamp') { C([.06, 1.6, .06], [0, .8, 0], 0x333333); C([.3, .06, .3], [0, .03, 0], 0x333333); g.add(mesh(GEO.cone, FB(0xffe08a), [.5, .5, .5], [0, 1.7, 0])); }
+  else if (id === 'rug') { B([3.4, .04, 2.4], [0, .02, 0], 0xc0202a); B([3.0, .045, 2.0], [0, .022, 0], 0xd84a3a); }
+  else if (id === 'table') { B([2, .12, 1.2], [0, .8, 0], 0x9a6a3a); [[-.85, -.5], [.85, -.5], [-.85, .5], [.85, .5]].forEach(([x, z]) => B([.1, .8, .1], [x, .4, z], 0x6a4020)); C([.15, .2, .15], [.3, .96, 0], 0xffffff); }
+  else if (id === 'tank') { B([2.1, .6, 1], [0, .3, 0], 0x333333); GL([2, 1.2, .9], [0, 1.2, 0], 0x4ac8ff, .45); [[-.4, 1.2], [.3, 1.4], [.6, 1.0]].forEach(([x, y]) => S([.14, .09, .07], [x, y, 0], 0xff8a2a)); }
+  else if (id === 'chart') { B([2.8, 1.8, .12], [0, 1.6, 0], 0x2a2a2a); GL([2.5, 1.5, .02], [0, 1.6, .07], 0x0c1a2a); [[-1, 1.1, .5], [-.5, 1.4, .3], [0, 1.25, .45], [.5, 1.7, .6], [1, 2.05, .4]].forEach(([x, y, h]) => GL([.18, h, .03], [x, y, .09], 0xff4d57)); B([.2, 1, .2], [0, .5, 0], 0x2a2a2a); }
+  else if (id === 'bull') { const gold = { metalness: .85, roughness: .28 }; B([1.6, .4, 1], [0, .2, 0], 0x222222); S([.9, .55, .45], [0, 1.05, 0], 0xffc83a, gold); S([.32, .3, .3], [.85, 1.25, 0], 0xffc83a, gold); [-.15, .15].forEach(z => g.add(mesh(GEO.cone, FM(0xfff0c0, gold), [.08, .4, .08], [1, 1.6, z], [0, 0, -.6]))); [[-.5, -.2], [-.5, .2], [.5, -.2], [.5, .2]].forEach(([x, z]) => C([.1, .5, .1], [x, .6, z], 0xffc83a, gold)); }
+  return g; }
+(window.WB_REALMS = window.WB_REALMS || {}).home = function (api) {
+  const g = api.group, H = HOME_CUR || { code: '', d: { f: '', n: '?', nm: '' }, mine: false };
+  g.add(mesh(GEO.box, FM(0xc9a27a, { roughness: .9 }), [22, .3, 18], [0, -.15, 0])); const ln = FM(0xb08860, { roughness: .9 }); for (let x = -10; x <= 10; x += 2) g.add(mesh(GEO.box, ln, [.06, .02, 18], [x, .01, 0]));
+  const wm = FM(0xf3ead8, { roughness: .9 }); g.add(mesh(GEO.box, wm, [22.4, 3.4, .4], [0, 1.7, -9.2]), mesh(GEO.box, wm, [.4, 3.4, 18.4], [-11.2, 1.7, 0]), mesh(GEO.box, wm, [.4, 3.4, 18.4], [11.2, 1.7, 0]), mesh(GEO.box, wm, [9, 1.2, .3], [-6.5, .6, 9.2]), mesh(GEO.box, wm, [9, 1.2, .3], [6.5, .6, 9.2]));
+  [-6, 6].forEach(x => g.add(mesh(GEO.box, FB(0x9fd8ff, .8), [3.2, 1.6, .05], [x, 2, -8.98])));
+  const ns = signPlane(`🏠 ${(H.d.nm || (H.d.n + '의 집')).slice(0, 16)}`, 7, 1.1, '#fff3dc', '#8a5a2b'); ns.position.set(0, 3.1, -8.95); g.add(ns);
+  api.addInter('rz_out', { name: '🚪 나가기 (E)', X: 0, Z: 8.4, h: 2.6, btn: '🚪<br>나가기', fn: () => api.leave() });
+  const FG = new THREE.Group(); g.add(FG); let cur = null; const ids = Array(12).fill(''), made = new Set();
+  function draw(f) { f = String(f || ''); if (f === cur) return; cur = f; while (FG.children.length) FG.remove(FG.children[0]); const S0 = f.split(',');
+    for (let i = 0; i < 12; i++) { const id = FURN_BY[S0[i]] ? S0[i] : ''; ids[i] = id; const k = 'hf' + i;
+      if (id) { const m = furnMesh(id); m.position.set(HSLOT[i][0], 0, HSLOT[i][1]); FG.add(m); }
+      const F = FURN_BY[id], use = F && F[3];
+      if (use && !made.has(k)) { made.add(k); api.addInter(k, { name: F[1] + ' (E)', X: HSLOT[i][0], Z: HSLOT[i][1] + 1.2, h: 2, btn: F[1].split(' ')[0] + '<br>쓰기', fn: () => ids[i] && furnUse(ids[i]) }); }
+      else if (made.has(k)) { api.setInter(k, HSLOT[i][0], HSLOT[i][1] + 1.2, !use); if (use) { INTER[k].name = F[1] + ' (E)'; INTER[k].btn = F[1].split(' ')[0] + '<br>쓰기'; if (olabs[k]) olabs[k].textContent = INTER[k].name; } } } }
+  draw(H.d.f);
+  const off = live.dOn ? live.dOn('homes/' + H.code, v => { if (v) { H.d = v; draw(v.f); } }) : null;
+  if (H.mine) api.hudBtn('hdec', '🛋<br>꾸미기', () => homeDecor()); api.hudBtn('hinv', '💌<br>초대', () => homeInvite());
+  return { sky: 'home', camDist: () => (api.touch ? 22 : 18), bounds: { x0: -10.6, x1: 10.6, z0: -8.6, z1: 8.8 }, spawn: { x: 0, z: 6.5, ry: Math.PI }, walk: (x, z) => x > -10.6 && x < 10.6 && z > -8.6 && z < 8.8,
+    tick() {}, dbg: { ids: () => ids.slice(), code: () => H.code, mine: () => H.mine },
+    dispose() { try { off && off(); } catch (e) {} homeChatOff(); HOME_CUR = null; hSel = -1; try { $('chatIn').placeholder = '한마디 (Enter)'; } catch (e) {} } };
+};
 function renderWorlds() {
   const B = $('wBody'); B.textContent = '';
   const card = (ico, nm, ds, btns, lock) => { const c = el('div', 'wcard' + (lock ? ' lock' : '')), m = el('div', 'wm'), w = el('div', 'wb'); m.append(el('b', null, nm), el('small', null, ds)); (btns || []).forEach(([t, f]) => { const b = el('button', 'gbtn', t); b.type = 'button'; b.onclick = f; w.appendChild(b); }); c.append(el('i', null, ico), m, w); B.appendChild(c); };
   card('🌐', '세계 포털 광장', '모든 세계가 모이는 광장 · 걸어서 약 25초 (파란 빛의 길)', [['⚡ 바로 이동', () => tpTo(HUBP.x, HUBP.z + 5, '🌐 세계 포털 광장')], ['🚶 걸어서', () => walkToHub()]]);
+  card('🏠', '내 집 · 개인 공간', '가구·가전을 사서 꾸미고 💌 친구를 초대 · 집 안 대화는 그 집에 있는 사람끼리만', [['🏠 내 집 가기', () => { closeModals(); homeMy(); }], ['🔑 코드로 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 집 관리', () => homeAdmin()]] : []));
   card('♨', '찜질방', '땀 빼고 식혜 한 잔 · XP가 쌓여요 · 지금 오픈!', [['♨ 바로 입장', () => { closeModals(); realmEnter('sauna'); }]]);
   card('🔭', '별 관측소', '별똥별에 소원 빌고 별자리를 모아요 · 지금 오픈!', [['🔭 바로 입장', () => { closeModals(); realmEnter('star'); }]]);
   card('🏁', '각설탕 특급 · 원복 코스', '점프 미니게임 맵! 100→50→100 원복 코스 · 기록·고스트 · 배율 1~3배', [['🏁 바로 입장', () => { closeModals(); realmEnter('race'); }]]);
@@ -6110,6 +6234,7 @@ function cmdItems() {
   CMD_ACT.forEach(([id, ico, nm, kw]) => { const b = $(id); if (!b) return; L.push({ cat: '기능', ico, nm, kw, btns: [['열기', () => { closeModals(); setTimeout(() => b.click(), 60); }]] }); });
   L.push({ cat: '기능', ico: '📋', nm: '업데이트 이력', kw: '업데이트 패치 변경 새기능 이력 노트 뭐가 바뀌었', btns: [['열기', () => { closeModals(); setTimeout(openLog, 60); }]] });
   L.push({ cat: '장소', ico: '🤪', nm: '난장판 모드 (초고수)', kw: '난장판 지하금고 금고 초고수 던전 웨이브 좀비 마진콜 군주 보스 조각 교환', btns: [['🤪 입장', () => { closeModals(); setTimeout(() => realmEnter('vault'), 60); }], ['📍 관문으로', () => { closeModals(); setTimeout(() => tpTo(-200, -67, '🤪 난장판 입구'), 60); }]] });
+  L.push({ cat: '장소', ico: '🏠', nm: '내 집 (개인 공간 · 가구 꾸미기 · 초대)', kw: '집 개인 방 개인방 마이홈 홈 하우스 가구 가전 꾸미기 초대 놀러가기 코드 인테리어', btns: [['🏠 내 집', () => { closeModals(); homeMy(); }], ['🔑 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 관리', () => homeAdmin()]] : []) });
   L.push({ cat: '장소', ico: '🌑', nm: '심연 대륙 (고렙 사냥터)', kw: '심연 대륙 고렙 사냥 사냥터 몬스터 보스 레벨 필드', btns: [['🌑 입장', () => { closeModals(); setTimeout(() => realmEnter('abyss'), 60); }]] });
   L.push({ cat: '기능', ico: '▶', nm: '유튜브 레버가치 @lega_value', kw: '유튜브 youtube 영상 구독 레버가치 lega_value 홍보 쇼츠', btns: [['열기', () => { closeModals(); setTimeout(ytOpen, 60); }]] });
   L.push({ cat: '기능', ico: '📸', nm: '인스타그램 ' + IG.id, kw: '인스타 인스타그램 릴스 영상 팔로우 레버가치 lega_value 홍보', btns: [['열기', () => { closeModals(); setTimeout(igOpen, 60); }]] });
@@ -6311,15 +6436,21 @@ function landTick(dt, t) {
 }
 function tickRealm(dt, t) { try { landTick(dt, t); } catch (e) { console.warn('landTick', e); } const R = REALM; if (!R || RBUSY || R.land) return; try { R.inst.tick && R.inst.tick(dt, t, { x: ME.X - R_ORG.x, z: ME.Z - R_ORG.z, y: ME.Y || 0, ry: ME.ry }); } catch (e) { console.warn(e); } }
 
-const TPS = [['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
+const TPS = [['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
 function drawMap(cv, big) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
-  if (REALM) { c.clearRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? 'rgba(10,16,44,.9)' : REALM.id === 'dungeon' ? 'rgba(34,6,12,.92)' : 'rgba(40,20,8,.88)'; c.fillRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? '#cfe0ff' : REALM.id === 'dungeon' ? '#ffb4a0' : '#ffd9a0'; c.font = `bold ${Math.round(H / 7)}px sans-serif`; c.textAlign = 'center'; c.fillText(RDEF[REALM.id].n + ' 안', W / 2, H / 2); return; }
-  const cx0 = entered ? ME.X : cam.tx, cz0 = entered ? ME.Z : cam.tz, VW = 110, VH = VW * H / W, V = big ? MAPB : { x0: cx0 - VW / 2, x1: cx0 + VW / 2, z0: cz0 - VH / 2, z1: cz0 + VH / 2 };
+  if (REALM && !REALM.land) { c.clearRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? 'rgba(10,16,44,.9)' : REALM.id === 'dungeon' ? 'rgba(34,6,12,.92)' : 'rgba(40,20,8,.88)'; c.fillRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? '#cfe0ff' : REALM.id === 'dungeon' ? '#ffb4a0' : '#ffd9a0'; c.font = `bold ${Math.round(H / 7)}px sans-serif`; c.textAlign = 'center'; c.fillText(RDEF[REALM.id].n + ' 안', W / 2, H / 2); return; }
+  const cx0 = entered ? ME.X : cam.tx, cz0 = entered ? ME.Z : cam.tz, VW = MMV[mmLv] || 0, VH = VW * H / W;
+  let V; if (big) { const fw = (MAPB.x1 - MAPB.x0) / MZ.k, fh = (MAPB.z1 - MAPB.z0) / MZ.k; MZ.cx = Math.max(MAPB.x0 + fw / 2, Math.min(MAPB.x1 - fw / 2, MZ.cx)); MZ.cz = Math.max(MAPB.z0 + fh / 2, Math.min(MAPB.z1 - fh / 2, MZ.cz)); V = MZ.k <= 1 ? MAPB : { x0: MZ.cx - fw / 2, x1: MZ.cx + fw / 2, z0: MZ.cz - fh / 2, z1: MZ.cz + fh / 2 }; }
+  else V = VW ? { x0: cx0 - VW / 2, x1: cx0 + VW / 2, z0: cz0 - VH / 2, z1: cz0 + VH / 2 } : MAPB;
+  cv._v = V;
   const sx = W / (V.x1 - V.x0), sz = H / (V.z1 - V.z0), s = Math.min(sx, sz), ox = (W - (V.x1 - V.x0) * s) / 2, oz = (H - (V.z1 - V.z0) * s) / 2;
   const X = x => ox + (x - V.x0) * s, Z = z => oz + (z - V.z0) * s;
   c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(6,10,18,.82)'; c.fillRect(0, 0, W, H);
   const rect = (r, f) => { c.fillStyle = f; c.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * s, (r.z1 - r.z0) * s); };
+  for (let i = 3; i < WALK.length; i++) rect(WALK[i], '#8a6a3a');
+  for (const id in LANDS) { const L = LANDS[id], m = LANDMAP[id] || {}; c.fillStyle = m.c || 'rgba(120,120,160,.7)'; if (m.w) c.fillRect(X(L.ox - m.w / 2), Z(L.oz - m.h / 2), m.w * s, m.h * s); else { c.beginPath(); c.arc(X(L.ox), Z(L.oz), (m.r || L.r - 2) * s, 0, 7); c.fill(); }
+    if (!L.ok()) { c.fillStyle = 'rgba(0,0,0,.45)'; if (m.w) c.fillRect(X(L.ox - m.w / 2), Z(L.oz - m.h / 2), m.w * s, m.h * s); else { c.beginPath(); c.arc(X(L.ox), Z(L.oz), (m.r || L.r - 2) * s, 0, 7); c.fill(); } } }
   rect(WALK[2], '#183a22'); ZONESW.forEach(Z0 => { if (!Z0.col) return; c.fillStyle = Z0.col; if (Z0.r) { c.beginPath(); c.arc(X(Z0.cx), Z(Z0.cz), Z0.r * s, 0, 7); c.fill(); } else c.fillRect(X(Z0.x0), Z(Z0.z0), (Z0.x1 - Z0.x0) * s, (Z0.z1 - Z0.z0) * s); });
   c.fillStyle = '#5a4a32'; c.fillRect(X(-228), Z(26.2), 200 * s, Math.max(1.5, 3.6 * s)); rect(WALK[0], '#1a2540'); rect(WALK[1], '#2a3550');
   c.fillStyle = '#1f6fb0'; c.beginPath(); c.ellipse(X(LAKE.x), Z(LAKE.z), LAKE.rx * s, LAKE.rz * s, 0, 0, 7); c.fill();
@@ -6332,17 +6463,38 @@ function drawMap(cv, big) {
   c.fillStyle = '#c78bff'; c.fillRect(X(6.5), Z(-4.4), 4.8 * s, Math.max(2, 1 * s));
   c.fillStyle = '#ffd76a'; c.fillRect(X(-6), Z(-9), 12 * s, 1.2 * s); c.fillStyle = '#41f0ff'; c.fillRect(X(14.4), Z(-10.8), 3.4 * s, Math.max(2.5, 1.6 * s)); c.fillStyle = '#ffd76a'; c.fillRect(X(-19), Z(-15.6), 6 * s, Math.max(2.5, .8 * s));
   if (big) { c.font = `800 ${Math.max(11, W / 52)}px ${KF}`; c.textAlign = 'center'; c.fillStyle = '#fff'; [['광장', 0, 2], ['초보 사냥터', -52, 40], ['PK존', -46, 58], ['호수', LAKE.x, LAKE.z], ['카페', HEAVEN.x, HEAVEN.z], ['시세나무', 10.5, 50], ['포털', -8.5, 33], ['🌐 관문', GATE.x - 1, GATE.z + 4.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 9.5], ['방명록', 8.8, -1], ['중급 숲', -118, -26], ['화산지대', -192, -26], ['보스 투기장', ARENA.x, ARENA.z], ['레이드 광장', RAIDP.x, RAIDP.z], ['캠핑장', CAMP.x, CAMP.z], ['바람 들판', -150, 100]].forEach(([n, x, z]) => c.fillText(n, X(x), Z(z))); }
+  if (big || !VW || VW >= 200) { c.font = `800 ${big ? Math.max(11, W / 60) : 10}px ${KF}`; c.textAlign = 'center'; for (const id in LANDS) { const L = LANDS[id], m = LANDMAP[id] || {}; c.fillStyle = L.ok() ? '#fff' : '#aab'; c.fillText((L.ok() ? '' : '🔒') + (m.t || RDEF[id].n), X(L.ox), Z(L.oz + (m.ty || 0))); } }
   MOBS.forEach(m => { if (m.dead > 0) return; c.fillStyle = '#c45bd6'; c.beginPath(); c.arc(X(m.x), Z(m.z), big ? 3.5 : 2, 0, 7); c.fill(); });
   for (const k in BOSS) { const it = INTER[k]; c.fillStyle = '#ff3b4a'; c.fillRect(X(it.X) - 3, Z(it.Z) - 3, 6, 6); }
   if (WB && !WB.dead) { const p = (performance.now() / 200) % 2 < 1; c.fillStyle = p ? '#ff1a2a' : '#ffb020'; c.beginPath(); c.arc(X(WB_POS.x), Z(WB_POS.z), big ? 12 : 6, 0, 7); c.fill(); }
-  if (!big) { c.font = `800 11px ${KF}`; c.textAlign = 'left'; c.fillStyle = '#ffe14a'; const zn = entered ? zoneAt(ME.X, ME.Z) : null; c.fillText((zn ? zn.n : '') + '  (눌러서 큰 지도)', 6, 14); }
+  if (!big) { c.font = `800 11px ${KF}`; c.textAlign = 'left'; c.fillStyle = '#ffe14a'; const zn = entered ? zoneAt(ME.X, ME.Z) : null; c.fillText((REALM && REALM.land ? RDEF[REALM.id].n : zn ? zn.n : '') + '  (눌러서 큰 지도)', 6, 14); }
   remotes.forEach(r => { c.fillStyle = r.data && r.data.host ? '#ffd76a' : '#ff4d57'; c.beginPath(); c.arc(X(r.cur.x), Z(r.cur.z), big ? 4 : 2.6, 0, 7); c.fill(); });
   if (entered) { const x = X(ME.X), z = Z(ME.Z); c.save(); c.translate(x, z); c.rotate(-ME.ry + Math.PI); c.fillStyle = '#ffe14a'; c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -7); c.lineTo(5, 5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
   // 카메라 방향(보는 쪽)
   if (entered && !big) { c.strokeStyle = 'rgba(255,225,74,.5)'; c.beginPath(); c.moveTo(X(ME.X), Z(ME.Z)); c.lineTo(X(ME.X) - Math.sin(cam.yaw) * 16, Z(ME.Z) - Math.cos(cam.yaw) * 16); c.stroke(); }
 }
 let mapT = 0;
-function tickMap(dt) { mapT += dt; if (mapT < .2) return; mapT = 0; drawMap($('miniMap'), false); if ($('mMap').classList.contains('on')) drawMap($('bigMap'), true); }
+const LANDMAP = { abyss: { c: 'rgba(70,40,130,.85)', r: 72, t: '🌑 심연 대륙' }, vault: { c: 'rgba(150,20,60,.8)', r: 30, t: '🤪 난장판' },
+  sauna: { c: 'rgba(190,120,70,.85)', w: 28, h: 22, t: '♨ 찜질방' }, star: { c: 'rgba(40,60,140,.9)', r: 14.5, t: '🔭 관측소' }, dungeon: { c: 'rgba(90,80,100,.9)', r: 15.2, t: '🏰 던전' },
+  mgdodge: { c: 'rgba(60,24,80,.9)', w: 34, h: 34, t: '📉 하락장' }, mgtower: { c: 'rgba(20,80,60,.9)', w: 34, h: 34, t: '📈 상한가' }, mgscale: { c: 'rgba(110,90,30,.9)', w: 34, h: 34, t: '⚖ 저울' }, mgbubble: { c: 'rgba(170,80,150,.9)', w: 34, h: 34, t: '🫧 버블' } };
+// 큰 지도: 휠·＋－ 버튼으로 확대, 끌어서 이동 (1~4배)
+function mapZoom(f, px, pz) { const k0 = MZ.k; MZ.k = Math.max(1, Math.min(4, Math.round(MZ.k * f * 100) / 100)); if (px != null && MZ.k !== k0) { MZ.cx = px + (MZ.cx - px) * k0 / MZ.k; MZ.cz = pz + (MZ.cz - pz) * k0 / MZ.k; } try { drawMap($('bigMap'), true); } catch (e) {} const L = $('mzLv'); if (L) L.textContent = MZ.k <= 1 ? '전체' : '×' + MZ.k.toFixed(1); }
+function mapWorldAt(cv, ex, ey) { const r = cv.getBoundingClientRect(), V = cv._v || MAPB, W = cv.width, H = cv.height, s = Math.min(W / (V.x1 - V.x0), H / (V.z1 - V.z0)), ox = (W - (V.x1 - V.x0) * s) / 2, oz = (H - (V.z1 - V.z0) * s) / 2; const px = (ex - r.left) * W / r.width, py = (ey - r.top) * H / r.height; return { x: V.x0 + (px - ox) / s, z: V.z0 + (py - oz) / s }; }
+function mapZoomUi() { const cv = $('bigMap'); if (!cv || cv.dataset.z) return; cv.dataset.z = '1'; cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+  const bar = el('div', 'mzBar'); const mk = (t, f) => { const b = el('button', 'gbtn', t); b.type = 'button'; b.onclick = f; bar.appendChild(b); return b; };
+  mk('－', () => mapZoom(1 / 1.5)); const lv = el('b', null, '전체'); lv.id = 'mzLv'; bar.appendChild(lv); mk('＋', () => mapZoom(1.5)); mk('🗺 전체', () => { MZ.k = 1; mapZoom(1); }); mk('📍 내 위치', () => { MZ.cx = ME.X; MZ.cz = ME.Z; if (MZ.k < 2) MZ.k = 2.5; mapZoom(1); });
+  cv.after(bar);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const p = mapWorldAt(cv, e.clientX, e.clientY); mapZoom(e.deltaY < 0 ? 1.25 : 1 / 1.25, p.x, p.z); }, { passive: false });
+  let drag = null; const pts = new Map();
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, cx: MZ.cx, cz: MZ.cz, d: pts.size === 2 ? null : 0 }; if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.pd = Math.hypot(a.x - b.x, a.y - b.y); drag.k = MZ.k; } cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (!drag || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && drag.pd) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); MZ.k = Math.max(1, Math.min(4, drag.k * d / drag.pd)); mapZoom(1); return; }
+    const r = cv.getBoundingClientRect(), V = cv._v || MAPB, sc = (V.x1 - V.x0) / r.width; MZ.cx = drag.cx - (e.clientX - drag.x) * sc; MZ.cz = drag.cz - (e.clientY - drag.y) * sc; if (MZ.k > 1) mapZoom(1); });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; cv.style.cursor = 'grab'; } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
+// 미니맵: 4단계 (가까이 · 보통 · 넓게 · 전체)
+function miniZoomUi() { if ($('mmZ')) return; const W = el('div', 'mmZ pe'); W.id = 'mmZ'; const mk = (t, d) => { const b = el('button', null, t); b.type = 'button'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); mmLv = Math.max(0, Math.min(MMV.length - 1, mmLv + d)); try { LS.set('lv3d_mm', mmLv); } catch (e2) {} drawMap($('miniMap'), false); }); W.appendChild(b); }; mk('＋', -1); mk('－', 1); document.body.appendChild(W); try { const v = LS.get('lv3d_mm', 1); if (v >= 0 && v < MMV.length) mmLv = v; } catch (e) {} }
+function miniZoomPos() { const M = $('miniMap'), Z0 = $('mmZ'); if (!M || !Z0) return; const r = M.getBoundingClientRect(); Z0.style.display = r.width && getComputedStyle(M).display !== 'none' ? '' : 'none'; Z0.style.left = (r.left + 4) + 'px'; Z0.style.top = (r.bottom - 26) + 'px'; }
+function tickMap(dt) { if (!$('mmZ')) try { miniZoomUi(); } catch (e) {} if (mapT === 0) try { miniZoomPos(); } catch (e) {} mapT += dt; if (mapT < .2) return; mapT = 0; drawMap($('miniMap'), false); if ($('mMap').classList.contains('on')) drawMap($('bigMap'), true); }
 function tpTo(x, z, name) { if (!entered) return; if (REALM && REALM.land) landOff(); if (REALM) { realmLeave(() => tpTo(x, z, name)); return; } if (!cd('tp', movePerk().tpcd)) { toast(`순간이동은 ${movePerk().tpcd / 1000}초에 한 번!`); return; } endFish(); ME.fly = false; ME.climb = false; ME.Y = 0; ME.vy = 0; ME.seat = -1; ME.lie = false; ME.X = x; ME.Z = z; ME.target = null; { const yw = /투기장|레이드|들판/.test(name || '') ? Math.PI : 0; cam.yaw = yw; ME.ry = yw ? 0 : Math.PI; cam.tx = x; cam.tz = z; } sync(true); closeModals(); toast(`✨ ${name} (으)로 순간이동!`); spawn(x, 1, z, 50, 0x9ee8ff, 3, -2, 1); }
 { const VIEWS = [['기본', () => matchMedia('(pointer:coarse)').matches ? 26 : 18, .5], ['넓게', () => 40, .8], ['전체 보기', () => 62, 1.2], ['가까이', () => 11, .45]]; let vi = 0;
   $('qView').onclick = () => { vi = (vi + 1) % VIEWS.length; const V = VIEWS[vi]; cam.dist = V[1](); cam.pitch = V[2]; toast(`🔭 시야: ${V[0]} (두 손가락 / 휠로 자유 조절)`); };
@@ -6379,6 +6531,7 @@ const GUIDE = [
   ['🎮 조작법', () => `<ul><li>이동 <span class="kbd">WASD</span>·방향키 / 달리기는 오래 누르기 · 점프 <span class="kbd">Space</span></li><li>상호작용·공격 <span class="kbd">E</span> (폰·태블릿은 오른쪽 아래 큰 버튼) · 스킬 <span class="kbd">Q</span> <span class="kbd">R</span> <span class="kbd">F</span> <span class="kbd">G</span></li><li>채팅 <span class="kbd">Enter</span> · 카메라: 마우스 드래그(폰은 화면 드래그), 휠로 줌</li><li>앉기·눕기: 병뚜껑 의자·벤치·침대에서 상호작용 · 일어서기는 움직이면 OK</li><li>채팅 명령: <b>/차단 닉네임</b> · <b>/차단해제 닉네임</b></li></ul>`],
   ['⚔ 성장·전투', () => `<ul><li><b>XP</b> = 경험치. 인사·응원 북·사냥·낚시·방명록·출석·🌳 시세나무 등반으로 모아요 → 100단계까지 <b>진화</b> · 🎭 <b>진화 도감</b>에서 해금한 예전 모습으로 바꿀 수 있어요(능력치 그대로)</li><li>몬스터는 <b>서쪽(왼쪽)으로 갈수록 강해요</b>: 🌱 초보 사냥터 → 🌲 중급 숲 → 🌋 화산지대</li><li>⚔ <b>보스 투기장</b>(큰길에서 들판 쪽): 시장 세력 4대 보스, 채널 사람들과 체력 공유</li><li>🌋 <b>재난 레이드</b>: 8분마다 레이드 광장에 등장! 빨간 바의 <b>🚀 레이드 가기</b>로 바로 이동</li><li>🎒 <b>가방</b>: 장비 12칸 장착, 스프레이로 색 바꾸기</li><li>체력이 줄면 🏕 캠핑장 침대나 ☕ 카페 커피잔 근처에서 빨리 회복</li></ul>`],
   ['📈 주식 기능', () => `<ul><li>📈 <b>시장 리포트</b>: 공포·탐욕, VIX, 지수·금리·환율·원자재·비트코인, 옵션 벽, 국장/미장 히트맵, 뉴스</li><li>⭐ <b>내 대표 종목</b>: 입장할 때 국장·미장 아무 종목 + 평단 → 머리 위에 「현대차 -12% 물림」처럼 표시 (공개/종목만/비공개 선택)</li><li>🧮 <b>원복 계산기</b>: 원복까지 필요한 상승률, 물타기하면 평단이 얼마나 내려가는지</li><li>📢 <b>레버가치 신호</b>: 새 저점반전 신호가 뜨면 🔔 알림 + 텔레그램 바로가기</li><li>🧓 <b>레가 아저씨</b>(광장 왼쪽 앞)에게 말 걸면 오늘 시장 3줄 요약</li></ul><div class="small">⚠ 모든 숫자는 재미·참고용이며 투자 조언이 아니에요.</div>`],
+  ['🏠 집·계정', () => `<h4>🔐 아이디 · 비밀번호</h4><ul><li>입장 화면에 아이디·비번을 넣으면 레벨·장비·코인·🏠 집이 서버에 저장돼요</li><li>📱 폰 · 💻 노트북 어디서든 <b>같은 아이디·비번</b>이면 이어서 해요 · 한 번 넣은 기기는 다음부터 입장만 누르면 돼요</li></ul><h4>🏠 개인 집</h4><ul><li>🌐 세계 메뉴 또는 메뉴 검색 「집」 → 🏠 내 집</li><li>🛋 꾸미기: 배치도 칸을 고르고 가구·가전을 사서 놓아요 (소파·침대·TV·냉장고는 쓸 수도 있어요)</li><li>💌 초대: 6글자 코드나 링크를 받은 사람만 놀러 와요 · 집 안 대화는 그 집에 있는 사람끼리만 보여요</li><li>🛡 안전을 위해 운영자(방장)는 집 개설 내역과 집 안 대화를 확인할 수 있어요</li></ul>`],
   ['⚙ 편의 설정', () => '<div id="gSet"></div>']
 ];
 const PLACE_INFO = { '🏟 원형 토론장': '🐂 강세 vs 🐻 약세 · 앉은 쪽 태그 토론 · 주제는 방장이 정해요', '📊 종목 토론 테이블': 'SOXL·KORU·거시경제 대화방', '🏙 중앙 광장': '전광판 · 🥠 운세 자판기 · 🐷 저금통 · 🥁 응원 북 · 🙇 108 꾸벅', '📖 방명록': '한 줄 인사 남기기', '☕ 병뚜껑 카페': '소통 전용 · 조용한 곳 · 체력 회복', '🌳 시세나무': '가지 발판 점프 · 꼭대기 하루 보너스', '🌀 포털 광장': '어디든 순간이동', '🏢 원복 빌딩 계단': '옥상 정복!', '🌱 초보 사냥터': 'Lv1~12', '🎣 낚시터 부두': '수영·낚시', '🏕 존버 캠핑장': '침대에서 회복', '🌲 중급 숲': 'Lv12~24', '⚔ 보스 투기장': '4대 보스', '🌋 화산지대': 'Lv24~36', '🌋 레이드 광장': '8분마다 재난 보스' };
@@ -6826,7 +6979,7 @@ $('bFw').onclick = () => { if (!HOST || !room || !cd('fw', 4000)) return; room.s
 /* ================= 입장 ================= */
 let offerCount = 0, mokCount = 0;
 function enter() {
-  entered = true; wxNoteKey = null; setTimeout(() => { try { computeWeather(); } catch (e) {} }, 1200); setTimeout(() => { try { grantListen(); } catch (e) {} }, 2500);
+  entered = true; if (qs.get('home')) setTimeout(() => homeVisit(qs.get('home')), 2500); try { $('hoHome').onclick = () => homeAdmin(); } catch (e) {} wxNoteKey = null; setTimeout(() => { try { computeWeather(); } catch (e) {} }, 1200); setTimeout(() => { try { grantListen(); } catch (e) {} }, 2500);
   myAnt = makeAnt(PROF.color, PROF.hb, myLookPts(), HOST); setGear(myAnt, G.eq); HPS.max = maxHp(lvOf(G.pts)); HPS.hp = HPS.max; HPS.ko = 0; ME.Y = 0; ME.vy = 0; ME.climb = false; scene.add(myAnt.root); myLabel = makeLabel(true);
   const sp = { x: -12 + Math.random() * 24, z: 8 + Math.random() * 5 }; ME.X = sp.x; ME.Z = sp.z; ME.ry = Math.PI; if (CITY) { const sf = LS.get('lv3d_safe', null); if (sf && Date.now() - sf.t < 3 * 864e5 && Math.abs(sf.x) < 400 && Math.abs(sf.z) < 400 && walkable(sf.x, sf.z)) { ME.X = sf.x; ME.Z = sf.z; } } if (EN()) setTimeout(() => { try { trNode(document.body); } catch (e) {} }, 400); // 많은 인원이 한곳에 겹치지 않게 넓게 퍼뜨려 등장 ME.X = sp.x; ME.Z = sp.z; ME.ry = Math.PI; myAnt.root.rotation.y = Math.PI;
   cam.yaw = 0; cam.tx = ME.X; cam.tz = ME.Z;
@@ -6881,10 +7034,16 @@ function applyBrand() { document.title = T('개미시티 · ANT CITY — by 레�
 function cityEntryUi() { const M = $('mEnter'); if (!M || M.dataset.city) return; M.dataset.city = '1'; const box = M.querySelector('.mbox');
   const hero = el('div', 'enHero'); hero.innerHTML = `<div class="ehLogo">${logoSvg()}</div><div class="ehT"><b>${T('개미시티', 'Ant City')}</b><i>ANT CITY</i><span>${T('주식 개미들이 사는 3D 도시', 'Where the market moves the streets.')}</span></div><div class="ehBy">${T('제작 · 레버가치전문가', 'Made by Levergachi')}</div>`; box.prepend(hero);
   M.querySelector('h2').textContent = T('🐜 개미시티 입장', '🐜 Enter Ant City');
-  const sub = M.querySelector('.sub'); if (sub) sub.textContent = T('튜토리얼 없이 바로 도시로 들어가요. 종목·평단·계정은 «더보기»에서 고를 수 있어요.', 'In Korea, small investors are called “ants.” Welcome to their city.');
-  const adv = [$('fStk') && $('fStk').closest('.f'), $('fKoru') && $('fKoru').closest('.row'), $('fHost') && $('fHost').closest('.f'), $('fColor') && $('fColor').closest('.f'), $('fHb') && $('fHb').closest('.f'), $('acctBox'), $('fGo') && $('fGo').nextElementSibling].filter(Boolean);
+  const sub = M.querySelector('.sub'); if (sub) sub.textContent = T('닉네임만 넣고 바로 들어가도 돼요. 🔐 아이디·비번을 넣으면 기록이 저장돼서 다른 기기에서도 이어서 해요.', 'In Korea, small investors are called “ants.” Welcome to their city.');
+  const adv = [$('fStk') && $('fStk').closest('.f'), $('fKoru') && $('fKoru').closest('.row'), $('fHost') && $('fHost').closest('.f'), $('fColor') && $('fColor').closest('.f'), $('fHb') && $('fHb').closest('.f'), $('fGo') && $('fGo').nextElementSibling].filter(Boolean);
   adv.forEach(e => e.classList.add('adv'));
-  const more = () => T('⚙ 더보기 (종목·평단·계정·꾸미기)', '⚙ More options (stock, avg. price, account, style)');
+  { const AB = $('acctBox'), nf = $('fNick').closest('.f'); if (AB && nf) { nf.after(AB); AB.classList.add('acctHot');
+      try { nf.querySelector('label').textContent = T('닉네임 (머리 위에 뜨는 이름 · 12자)', 'Nickname (12 chars)'); } catch (e) {}
+      AB.querySelector('.ah').innerHTML = T('🔐 아이디 · 비밀번호 <span class="ahb">1회용 아니에요!</span>', '🔐 ID · Password <span class="ahb">Save your progress</span>');
+      const tip = el('div', 'acTip'); tip.innerHTML = T('💾 레벨·장비·코인·🏠 집이 <b>서버에 저장</b>돼요 → 📱 폰 · 💻 노트북 어디서든 <b>같은 아이디·비번</b>이면 이어서!<br>✅ 이 기기는 한 번만 넣으면 다음부터 <b>입장만 눌러도</b> 바로 이어져요', '💾 Level, gear, coins and your home are saved — continue on any device with the same ID & password.'); AB.querySelector('.ah').after(tip);
+      $('fId').placeholder = T('아이디 (닉네임 OK)', 'ID (your nickname is fine)'); $('fPw').placeholder = T('비밀번호 (4자 이상)', 'Password (4+ chars)');
+      const rs = $('fReset'); if (rs) rs.classList.add('adv'); try { acctUi(); } catch (e) {} } }
+  const more = () => T('⚙ 설정 더보기 (평단·대표 종목·넥타이·머리띠·방장 코드)', '⚙ More settings (avg. price, stock, style, host code)');
   const mb = el('button', 'mbtn sec', more()); mb.type = 'button'; mb.id = 'fMore'; mb.onclick = () => { const on = M.classList.toggle('showAdv'); mb.textContent = on ? T('▲ 간단히 보기', '▲ Fewer options') : more(); };
   if (adv[0]) adv[0].before(mb);
   $('fGo').textContent = T('🏙 도시로 들어가기', '🏙 Enter the city');
@@ -6995,7 +7154,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '73';
+const APP_V = '74';
 {
   let shown = false;
   const check = async () => {
