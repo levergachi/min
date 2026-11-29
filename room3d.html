@@ -4924,6 +4924,7 @@ function cityCoin(base, why) { const d = kstDate(); let o = LS.get('lv3d_cc', nu
   const pay = Math.max(0, Math.min(Math.round(base), CC_DAY - o.n)); if (pay > 0) { o.n += pay; LS.set('lv3d_cc', o); addCoin(pay, why); toast(T(`🏙 도시 코인 +${pay} (오늘 ${o.n}/${CC_DAY})`, `🏙 City coins +${pay} (today ${o.n}/${CC_DAY})`)); }
   else toast(T(`🏙 오늘 도시 코인 한도(${CC_DAY})를 모두 받았어요`, `🏙 Daily city-coin cap (${CC_DAY}) reached`)); return pay; }
 window.__cityCoin = cityCoin; window.__t72s = { open: () => openShop('use'), buyN: (i, n) => buyN(i, n), idOf: nm => (SHOP.find(x => x.name === nm) || {}).id };
+  window.__t75 = { probe: (x, z, hmin) => { const out = []; scene.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.isInstancedMesh) { const mm = new THREE.Matrix4(), bb = new THREE.Box3(); if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); bb.copy(o.geometry.boundingBox).applyMatrix4(mm).applyMatrix4(o.matrixWorld); if (x >= bb.min.x && x <= bb.max.x && z >= bb.min.z && z <= bb.max.z && bb.max.y - bb.min.y > (hmin || 6)) out.push(['INST', o.geometry.type, i, bb.min.toArray().map(Math.round), bb.max.toArray().map(Math.round), o.material && o.material.color && o.material.color.getHexString()]); } return; } const b = new THREE.Box3().setFromObject(o); if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z && b.max.y - b.min.y > (hmin || 6)) out.push([o.geometry.type, o.parent && o.parent.type, b.min.toArray().map(Math.round), b.max.toArray().map(Math.round)]); }); return out.slice(0, 12); } };
   window.__t74 = { homeMy: () => homeMy(), visit: c => homeVisit(c), G: () => homeG(), cur: () => HOME_CUR && { code: HOME_CUR.code, mine: HOME_CUR.mine }, send: t => homeSend(t), use: id => furnUse(id), decor: () => homeDecor(), save: () => homeSaveAll(), pack: () => acctPack(), mz: () => ({ ...MZ, mmLv }), zoom: f => mapZoom(f) };
   window.__t72 = { lands: () => Object.keys(LANDI || {}), L: () => LANDI, R: () => REALM, lt: d => landTick(d, 0), pp: (x, z) => toP(x, z), rp: u => { const r = remotes.get(u); return r ? { x: r.cur.x, z: r.cur.z } : null; }, ent: () => [entered, RBUSY], landGo: i => landGo(i), put: (x, z) => { ME.X = x; ME.Z = z; }, me: () => ({ x: ME.X, z: ME.Z }), dbg: id => LANDI[id] && LANDI[id].inst && LANDI[id].inst.dbg, cur: () => REALM && REALM.id, land: () => !!(REALM && REALM.land), walk: (x, z) => walkable(x, z), org: () => ({ ...R_ORG }) };
   window.__t70 = { mktBuff, MKTB, GS };
@@ -4978,7 +4979,12 @@ WALK.push({ x0: -249, x1: -229, z0: 64, z1: 80 }, { x0: -208, x1: -192, z0: -90,
 WALK.push({ x0: -51, x1: -45, z0: -77, z1: -69 }, { x0: -87, x1: -81, z0: -76, z1: -69 }, { x0: -127, x1: -121, z0: -76, z1: -69 },
   { x0: -31, x1: -26, z0: -131, z1: -69 }, { x0: -150, x1: 2, z0: -131, z1: -123 },
   { x0: -134, x1: -128, z0: -137, z1: -123 }, { x0: -96, x1: -90, z0: -137, z1: -123 }, { x0: -58, x1: -52, z0: -137, z1: -123 }, { x0: -20, x1: -14, z0: -137, z1: -123 });
-BOUND.z0 = -175;
+BOUND.z0 = -175; BOUND.z1 = 232;
+// v75 북쪽 길: 지옥 들판 → 🧚 판타지 월드
+WALK.push({ x0: -114, x1: -106, z0: 100, z1: 121 });
+{ const m = new THREE.Mesh(new THREE.BoxGeometry(8, .24, 21), new THREE.MeshStandardMaterial({ color: 0xf0c8e8, roughness: .85 })); m.position.set(-110, .1, 110.5); scene.add(m);
+  const s = signPlane('🧚 판타지 월드 ↑ (누구나 · 내 레벨에 맞춰요)', 9, 1.1, '#ffffff', '#c04ab0'); s.position.set(-110, 5.2, 104); s.rotation.y = Math.PI; scene.add(s);
+  [-1, 1].forEach(k => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 6, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xc04ab0, emissiveIntensity: .5 })); p.position.set(-110 + k * 4.6, 3, 113); scene.add(p); }); }
 { const road = (x0, x1, z0, z1, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .24, z1 - z0), new THREE.MeshStandardMaterial({ color: c, roughness: .85 })); m.position.set((x0 + x1) / 2, .1, (z0 + z1) / 2); scene.add(m); };
   road(-249, -229, 64, 80, 0x2a2048); road(-208, -192, -90, -69, 0x3a1424);
   road(-51, -45, -77, -69, 0x8a5a3a); road(-87, -81, -76, -69, 0x22305a); road(-127, -121, -76, -69, 0x3a3a46);
@@ -5272,18 +5278,21 @@ if (CITY) {
   }
 
   /* ---------- 11. 바깥 동네: 사람 물건으로 지은 개미 건물 (캔·건전지·연필·각설탕·병뚜껑·동전) ---------- */
+  // v75: 이어진 땅·길 자리에는 건물을 짓지 않아요
+  function landBan(x, z) { const C = [[-316, 72, 82], [-200, -114, 40], [-110, 172, 66]]; for (const [cx, cz, r] of C) if (Math.hypot(x - cx, z - cz) < r) return true;
+    if (x > -160 && x < 8 && z > -178 && z < -66) return true; if (x > -256 && x < -226 && z > 58 && z < 86) return true; if (x > -122 && x < -98 && z > 98 && z < 126) return true; return false; }
   {
     const N2 = new THREE.Group(); scene.add(N2); const spots = [];
     for (let i = 0; i < 16; i++) spots.push([-250 + i * 17 + R() * 6, -92 - R() * 18]); for (let i = 0; i < 16; i++) spots.push([-250 + i * 17 + R() * 6, 128 + R() * 18]); for (let i = 0; i < 10; i++) spots.push([-255 - R() * 15, -70 + i * 19]); const OUT = []; for (let x = 46; x <= 102; x += 16) for (let z = -72; z <= 122; z += 16) OUT.push([x, z, 'W']); for (let x = -18; x <= 36; x += 18) { for (let z = 92; z <= 108; z += 16) OUT.push([x, z, 'N']); for (let z = -76; z <= -44; z += 16) OUT.push([x, z, 'S']); }
     const BC = [0x4a5673, 0x5c6a86, 0x6b5f88, 0x7a6a58, 0x3e4b67, 0x8b6f5c, 0x56607c, 0x2f3b58];
-    OUT.forEach(([x0, z0, f]) => { const x = x0 + (R() - .5) * 3, z = z0 + (R() - .5) * 3; if (R() < .3) { spots.push([x, z]); return; }
+    OUT.forEach(([x0, z0, f]) => { const x = x0 + (R() - .5) * 3, z = z0 + (R() - .5) * 3; if (landBan(x, z)) return; if (R() < .3) { spots.push([x, z]); return; }
       const w = 9 + R() * 4, d = 9 + R() * 4, h = 12 + R() * 26 * (R() < .2 ? 1.7 : 1), c = BC[Math.floor(R() * BC.length)];
       N2.add(mesh(GEO.box, M(c, { roughness: .75 }), [w, h, d], [x, h / 2, z])); N2.add(mesh(GEO.box, M(new THREE.Color(c).multiplyScalar(.75).getHex()), [w + .3, .5, d + .3], [x, h + .25, z]));
       if (R() < .35) N2.add(mesh(GEO.cyl, M(0xb5653a, { roughness: .8 }), [1.2, 1.8, 1.2], [x + (R() - .5) * 3, h + 1.4, z + (R() - .5) * 3]));
       windows([x - w / 2, x + w / 2, z - d / 2, z + d / 2, h], f, 2.4, h - .6); });
     const canC = [0xd62828, 0x2a9d4a, 0x2f6fe0, 0xff8c1a, 0x8a3ad1], capC = [0xe8323c, 0x2f6fe0, 0x24a35a, 0xf2b320], silver = M(0xcfd6e0, { metalness: .7, roughness: .3 }), dark = M(0x23324e), lit = M(0xffe2a6, { emissive: 0x6a5020 });
     const HEX = new THREE.CylinderGeometry(1, 1, 1, 6), winsRing = (g, r, h0, h1) => { for (let y = h0; y < h1; y += 3) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.add(mesh(GEO.box, R() < .4 ? lit : dark, [.9, 1.3, .12], [Math.cos(a) * (r + .02), y, Math.sin(a) * (r + .02)], [0, -a + Math.PI / 2, 0])); } };
-    spots.forEach(([x, z], i) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = R() * 6; const k = R();
+    spots.forEach(([x, z], i) => { if (landBan(x, z)) return; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = R() * 6; const k = R();
       if (k < .2) { let y = 0; const n = 2 + Math.floor(R() * 3); for (let j = 0; j < n; j++) { const s = 6.5 - j * .6; g.add(mesh(GEO.box, M(0xfbf8f1, { roughness: .95 }), [s, s, s], [(R() - .5) * 1.2, y + s / 2, (R() - .5) * 1.2], [0, R() * .5, 0])); for (let w = 0; w < 4; w++) g.add(mesh(GEO.box, R() < .5 ? lit : dark, [1, 1.2, .1], [(w - 1.5) * 1.4, y + s * .55, s / 2 + .06])); y += s; } }
       else if (k < .4) { const r = 3.2, h = 13 + R() * 5; g.add(mesh(GEO.cyl, M(canC[i % 5], { roughness: .3, metalness: .5 }), [r, h, r], [0, h / 2, 0]), mesh(GEO.cyl, M(0xf4f4f4, { roughness: .4 }), [r + .03, 2.4, r + .03], [0, h * .55, 0]), mesh(GEO.cyl, silver, [r * .92, .5, r * .92], [0, h + .25, 0]), mesh(GEO2.tor, silver, [.7, .7, .7], [.9, h + .55, 0], [Math.PI / 2, 0, 0])); winsRing(g, r, 3, h * .5); }
       else if (k < .55) { const r = 2.5, h = 17 + R() * 4; g.add(mesh(GEO.cyl, M(0x1d1f24, { roughness: .4 }), [r, h * .66, r], [0, h * .33, 0]), mesh(GEO.cyl, M(0xc2763a, { roughness: .35, metalness: .5 }), [r, h * .34, r], [0, h * .83, 0]), mesh(GEO.cyl, silver, [.9, 1.2, .9], [0, h + .6, 0]), mesh(GEO.box, M(0xffffff), [1.6, .35, .1], [0, h * .62, r + .02]), mesh(GEO.box, M(0xffffff), [.35, 1.6, .1], [0, h * .62, r + .02])); }
@@ -5699,7 +5708,7 @@ function openRegular() { if (!entered || REALM) return;
   regRefresh(); openModal('mReg'); }
 G.reg = G.reg || {}; Object.keys(G.reg).forEach(id => { if (G.reg[id]) regBuild(id); });
 window.__reg = { buy: regBuy, own: () => G.reg, RC, open: openRegular };
-Object.assign(SKYSET, { home: [0xffd9a8, 0xffe8c8, 0xfff6e6, 0xf0dcc0], mgb: [0xff8fd0, 0xffd1f0, 0xfff4fb, 0xffe3f5], abyss: [0x05030c, 0x1a0f2e, 0x3a1f4a, 0x120a20], vault: [0x0a0806, 0x2a2010, 0x5a4518, 0x1a140a] });
+Object.assign(SKYSET, { fantasy: [0xffb0e8, 0xffd8f4, 0xfff0fb, 0xd8c0ff], home: [0xffd9a8, 0xffe8c8, 0xfff6e6, 0xf0dcc0], mgb: [0xff8fd0, 0xffd1f0, 0xfff4fb, 0xffe3f5], abyss: [0x05030c, 0x1a0f2e, 0x3a1f4a, 0x120a20], vault: [0x0a0806, 0x2a2010, 0x5a4518, 0x1a140a] });
 
 /* ================= 🫧 v60 버블 왕국 — 비누방울 발판이 부풀다가 터져요 (16송이 · 최고 시간 기록) ================= */
 (window.WB_REALMS = window.WB_REALMS || {}).mgbubble = function (api) {
@@ -5987,6 +5996,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v75 · 11월 29일', ['🧚 판타지 월드 오픈! 개미시티 북쪽(지옥 들판 위) 분홍 길로 걸어가요 — 몬스터가 내 레벨에 맞춰 세져서 누구나 사냥', '🦄 무지개 유니콘(장비 확정) · 🐉 5분마다 무지개 드래곤(확정 SS↑) · 💎 마력 수정 캐기 → 🧙 마법사 상점 물약·장비 상자 · 🔮 하루 한 번 운명의 수정구']],
   ['v74 · 11월 29일', ['🏠 개인 집 오픈! 가구·가전 16종을 사서 꾸미고 💌 코드·링크로 친구 초대 · 집 안 대화는 그 집 사람끼리만', '🔐 입장 화면 맨 위에 아이디·비번 — 1회용이 아니라 저장돼서 폰·노트북 어디서든 이어서 해요', '🗺 지도에 심연 대륙·난장판·남쪽 땅이 다 보여요 · 큰 지도 확대/축소/끌기 · 미니맵 ＋－ 4단계']],
   ['v73 · 11월 29일', ['🗺 ♨ 찜질방 · 🔭 별 관측소 · 🏰 던전이 세계 포털 남쪽 옆 땅이 됐어요! 걸어서 들어가요', '🎮 미니게임 거리 오픈: 📉 하락장 피하기 · 📈 상한가 점프 · ⚖ 원복 저울 · 🫧 버블 왕국도 걸어서 가요 (나오면 처음부터 다시)']],
   ['v72 · 11월 28일', ['🛍 상점 소모품: 가격 버튼을 꾹 누르면 점점 빠르게 연속 구매! ×10 · ×100 버튼도 생겼어요', '🗺 🌑 심연 대륙과 🤪 난장판 모드가 진짜 옆 땅이 됐어요! 레이드 광장 서쪽·화산 남쪽 길로 그냥 걸어 들어가요 (암전·순간이동 없음)']],
@@ -6056,12 +6066,12 @@ async function gbPost() {
   try { await room.gbAdd(PROF.nick, v); $('gbIn').value = ''; toast('📖 방명록에 남겼어요!'); if (LS.get('lv3d_gbday', '') !== kstDate()) { LS.set('lv3d_gbday', kstDate()); addPts(20); } } catch (e) { toast('방명록 저장 실패: 잠시 후 다시'); }
 }
 // ---- 🗺 미니맵 · 큰 지도 · 순간이동 ----
-const MAPB = { x0: -396, x1: 24, z0: -172, z1: 150 };
+const MAPB = { x0: -396, x1: 24, z0: -172, z1: 232 };
 const MZ = { k: 1, cx: (MAPB.x0 + MAPB.x1) / 2, cz: (MAPB.z0 + MAPB.z1) / 2 }, MMV = [70, 120, 210, 0]; let mmLv = 1;
 
 
 /* ================= 🌐 v37 세계 엔진: 허브 포털 · 입장/퇴장 · 세계 번호(rg) 동기화 ================= */
-const RDEF = { home: { n: '🏠 개인 집' }, sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
+const RDEF = { fantasy: { n: '🧚 판타지 월드' }, home: { n: '🏠 개인 집' }, sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
 { const g = new THREE.Group(); g.position.set(HUBP.x, 0, HUBP.z); scene.add(g);
   g.add(mesh(GEO.cyl, FM(0x10303c, { roughness: .7 }), [12, .25, 12], [0, .12, 0]), mesh(GEO.cyl, FB(0x41c9ff), [12.4, .2, 12.4], [0, .06, 0]), mesh(GEO.cyl, FM(0x0b1d26, { roughness: .8 }), [10.2, .3, 10.2], [0, .13, 0]));
   const sg = signPlane('🌐 세계 포털 광장', 9, 1.5, '#d6f3ff', '#2da8e8'); sg.position.set(0, 8, -8.5); g.add(sg);
@@ -6099,6 +6109,9 @@ function homeLoadFrom(d, merge) { if (!d || typeof d.hm !== 'string') return; le
   if (!h.code || h.code !== s.code || !merge) { G.home = s; homeG(); } else { for (const k in s.own || {}) h.own[k] = Math.max(h.own[k] | 0, s.own[k] | 0); if (!h.sec && s.sec) h.sec = s.sec; } }
 { const p0 = acctPack, u0 = acctUnpack, m0 = acctMerge; acctPack = () => { const o = p0(); const h = G.home; if (h && h.code) o.hm = JSON.stringify({ code: h.code, sec: h.sec, c: h.c, nm: h.nm, slots: h.slots, own: h.own }).slice(0, 1500); return o; };
   acctUnpack = d => { u0(d); homeLoadFrom(d, false); }; acctMerge = d => { m0(d); homeLoadFrom(d, true); }; }
+{ const p1 = acctPack, u1 = acctUnpack, m1 = acctMerge, fpk = () => { const f = G.fan; return f ? JSON.stringify({ mana: Math.max(0, Math.floor(f.mana || 0)), pot: { pow: f.pot && f.pot.pow | 0, spd: f.pot && f.pot.spd | 0, luck: f.pot && f.pot.luck | 0 }, orb: f.orb || '' }).slice(0, 300) : null; };
+  const fun = (d, merge) => { if (!d || typeof d.fn !== 'string') return; try { const s = JSON.parse(d.fn); if (!G.fan || !merge) G.fan = s; else { G.fan.mana = Math.max(G.fan.mana || 0, s.mana || 0); G.fan.pot = G.fan.pot || {}; for (const k in s.pot || {}) G.fan.pot[k] = Math.max(G.fan.pot[k] | 0, s.pot[k] | 0); } } catch (e) {} };
+  acctPack = () => { const o = p1(), s = fpk(); if (s) o.fn = s; return o; }; acctUnpack = d => { u1(d); fun(d, false); }; acctMerge = d => { m1(d); fun(d, true); }; }
 async function homeEnsure() { const h = homeG(); await initLive(); const A = 'abcdefghjkmnpqrstuvwxyz23456789';
   if (!h.code) { for (let i = 0; i < 4 && !h.code; i++) { const code = hRid(6, A), sec = hRid(24, A); try { await live.dSet('hsec/' + code, sec); h.code = code; h.sec = sec; h.c = Date.now(); } catch (e) { console.warn('hsec', e); } } if (!h.code) throw new Error('집 주소를 만들지 못했어요'); saveG(); }
   try { await live.dSet('htok/' + h.code + '/' + live.uid, h.sec); } catch (e) { console.warn('htok', e); }
@@ -6206,6 +6219,7 @@ function renderWorlds() {
   const B = $('wBody'); B.textContent = '';
   const card = (ico, nm, ds, btns, lock) => { const c = el('div', 'wcard' + (lock ? ' lock' : '')), m = el('div', 'wm'), w = el('div', 'wb'); m.append(el('b', null, nm), el('small', null, ds)); (btns || []).forEach(([t, f]) => { const b = el('button', 'gbtn', t); b.type = 'button'; b.onclick = f; w.appendChild(b); }); c.append(el('i', null, ico), m, w); B.appendChild(c); };
   card('🌐', '세계 포털 광장', '모든 세계가 모이는 광장 · 걸어서 약 25초 (파란 빛의 길)', [['⚡ 바로 이동', () => tpTo(HUBP.x, HUBP.z + 5, '🌐 세계 포털 광장')], ['🚶 걸어서', () => walkToHub()]]);
+  card('🧚', '판타지 월드 · 누구나', '개미시티 북쪽에 이어진 마법의 땅 · 몬스터가 내 레벨에 맞춰 세져요 · 🦄 유니콘 · 🐉 드래곤(5분마다) · 💎 마력석 → 🧙 물약·장비 상자 · 🔮 하루 한 번 수정구', [['🧚 바로 가기', () => { closeModals(); realmEnter('fantasy'); }]]);
   card('🏠', '내 집 · 개인 공간', '가구·가전을 사서 꾸미고 💌 친구를 초대 · 집 안 대화는 그 집에 있는 사람끼리만', [['🏠 내 집 가기', () => { closeModals(); homeMy(); }], ['🔑 코드로 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 집 관리', () => homeAdmin()]] : []));
   card('♨', '찜질방', '땀 빼고 식혜 한 잔 · XP가 쌓여요 · 지금 오픈!', [['♨ 바로 입장', () => { closeModals(); realmEnter('sauna'); }]]);
   card('🔭', '별 관측소', '별똥별에 소원 빌고 별자리를 모아요 · 지금 오픈!', [['🔭 바로 입장', () => { closeModals(); realmEnter('star'); }]]);
@@ -6234,6 +6248,7 @@ function cmdItems() {
   CMD_ACT.forEach(([id, ico, nm, kw]) => { const b = $(id); if (!b) return; L.push({ cat: '기능', ico, nm, kw, btns: [['열기', () => { closeModals(); setTimeout(() => b.click(), 60); }]] }); });
   L.push({ cat: '기능', ico: '📋', nm: '업데이트 이력', kw: '업데이트 패치 변경 새기능 이력 노트 뭐가 바뀌었', btns: [['열기', () => { closeModals(); setTimeout(openLog, 60); }]] });
   L.push({ cat: '장소', ico: '🤪', nm: '난장판 모드 (초고수)', kw: '난장판 지하금고 금고 초고수 던전 웨이브 좀비 마진콜 군주 보스 조각 교환', btns: [['🤪 입장', () => { closeModals(); setTimeout(() => realmEnter('vault'), 60); }], ['📍 관문으로', () => { closeModals(); setTimeout(() => tpTo(-200, -67, '🤪 난장판 입구'), 60); }]] });
+  L.push({ cat: '장소', ico: '🧚', nm: '판타지 월드 (누구나 · 레벨 맞춤 사냥)', kw: '판타지 월드 마법 요정 유니콘 드래곤 성 마법사 물약 마력석 수정 수정구 버섯 무지개', btns: [['🧚 가기', () => { closeModals(); realmEnter('fantasy'); }]] });
   L.push({ cat: '장소', ico: '🏠', nm: '내 집 (개인 공간 · 가구 꾸미기 · 초대)', kw: '집 개인 방 개인방 마이홈 홈 하우스 가구 가전 꾸미기 초대 놀러가기 코드 인테리어', btns: [['🏠 내 집', () => { closeModals(); homeMy(); }], ['🔑 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 관리', () => homeAdmin()]] : []) });
   L.push({ cat: '장소', ico: '🌑', nm: '심연 대륙 (고렙 사냥터)', kw: '심연 대륙 고렙 사냥 사냥터 몬스터 보스 레벨 필드', btns: [['🌑 입장', () => { closeModals(); setTimeout(() => realmEnter('abyss'), 60); }]] });
   L.push({ cat: '기능', ico: '▶', nm: '유튜브 레버가치 @lega_value', kw: '유튜브 youtube 영상 구독 레버가치 lega_value 홍보 쇼츠', btns: [['열기', () => { closeModals(); setTimeout(ytOpen, 60); }]] });
@@ -6352,7 +6367,7 @@ function mkApi(group, keys) {
     const sp = (n, c) => spawn(ME.X, 1.6, ME.Z, n, c, 2, 2, .8);
     const api = { THREE, group, GEO, mesh, M: (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c }, o || {})), sign: signPlane,
       addInter: (k, d) => { INTER[k] = Object.assign({ type: 'rz' }, d, { X: R_ORG.x + d.X, Z: R_ORG.z + d.Z }); const l = el('div', 'olab', d.name); labels.appendChild(l); olabs[k] = l; keys.push(k); },
-      toast, tapeNote, gauge: realmGauge, LS, kstDate, givePts, growCoin, addCoin, G, saveG, dropItem, addPts: n => addPts(n), stepGap: () => { const t = lvOf(G.pts); return Math.max(1, (LV[t + 1] ? LV[t + 1][0] : LV[t][0] * 1.05) - LV[t][0]); }, grantItem: (s, g) => { const T = ITAB[s]; if (!T) return null; const c = `${s}99-${Math.floor(Math.random() * T.length)}-${g}`; G.inv.push(c); saveG(); const i = itemInfo(c); toast(`🎁 ${i ? i.full : c} 획득!`); return i; }, floatMe: (t, c) => { try { floatAt(myAnt, t, c); } catch (e) {} }, hud: () => updHud(), leave: () => realmLeave(),
+      toast, tapeNote, gauge: realmGauge, LS, kstDate, givePts, growCoin, addCoin, G, saveG, dropItem, addPts: n => addPts(n), bake: g => bakeMerge(g, false, { rough: .7 }), lv: () => lvOf(G.pts), buff: s => { BUFF.until = Math.max(BUFF.until, Date.now() + s * 1000); try { hpUi(); } catch (e) {} }, speed: s => { ME.boostT = Math.max(ME.boostT || 0, s); }, modal: t => homeModal(t), el: (a, b, c) => el(a, b, c), closeModals: () => closeModals(), stepGap: () => { const t = lvOf(G.pts); return Math.max(1, (LV[t + 1] ? LV[t + 1][0] : LV[t][0] * 1.05) - LV[t][0]); }, grantItem: (s, g) => { const T = ITAB[s]; if (!T) return null; const c = `${s}99-${Math.floor(Math.random() * T.length)}-${g}`; G.inv.push(c); saveG(); const i = itemInfo(c); toast(`🎁 ${i ? i.full : c} 획득!`); return i; }, floatMe: (t, c) => { try { floatAt(myAnt, t, c); } catch (e) {} }, hud: () => updHud(), leave: () => realmLeave(),
       camera, touch: TOUCH, snd: (n, a) => { try { SND[n](a); } catch (e) {} }, cine: n => cine(n), fx: { sweat: () => sp(14, 0x9ee8ff), firework: () => { try { SND.firework(); } catch (e) {} spawn(ME.X, 3, ME.Z, 60, 0xffd76a, 6, 3, 1.5, 3); } },
       setInter: (k, x, z, off) => { const it = INTER[k]; if (it) { it.X = R_ORG.x + x; it.Z = R_ORG.z + z; it.off = !!off; } },
       unit: () => Math.round(atkOf(lvOf(G.pts)) * (BUFF.until > Date.now() ? 1.5 : 1)),
@@ -6409,12 +6424,13 @@ var LANDS = { abyss: { ox: -316, oz: 72, r: 74, near: 1, door: [-225, 72], ok: (
   mgdodge: { ox: -131, oz: -151, r: 24, reset: 1, door: [-131, -127], ok: () => true },
   mgtower: { ox: -93, oz: -151, r: 24, reset: 1, door: [-93, -127], ok: () => true },
   mgscale: { ox: -55, oz: -151, r: 24, reset: 1, door: [-55, -127], ok: () => true },
-  mgbubble: { ox: -17, oz: -151, r: 24, reset: 1, door: [-17, -127], ok: () => true } };
+  mgbubble: { ox: -17, oz: -151, r: 24, reset: 1, door: [-17, -127], ok: () => true },
+  fantasy: { ox: -110, oz: 172, r: 56, near: 1, ld: 40, fr: 110, door: [-110, 103], ok: () => true } };
 var LANDI = {}, landLockT = 0; // var: 시작할 때 walkable이 먼저 불려요
 function landWith(L, fn) { const sx = R_ORG.x, sz = R_ORG.z; R_ORG.x = L.ox; R_ORG.z = L.oz; try { return fn(); } finally { R_ORG.x = sx; R_ORG.z = sz; } }
 function landLoad(id) { if (LANDI[id]) return LANDI[id].p; const L = LANDS[id]; const o = LANDI[id] = { id };
   o.p = loadRealm(id).then(build => landWith(L, () => { const group = new THREE.Group(); group.position.set(L.ox, 0, L.oz); scene.add(group); const keys = []; const api = mkApi(group, keys);
-    const g0 = api.gauge, tn = api.tapeNote; api.gauge = (...a) => { if (REALM && REALM.id === id) g0(...a); }; api.tapeNote = (...a) => { if (REALM && REALM.id === id) tn(...a); }; api.leave = () => landExit(id); api.land = true; { const a0 = api.addInter, s0 = api.setInter; api.addInter = (k, d) => a0(id + ':' + k, d); api.setInter = (k, ...r) => s0(id + ':' + k, ...r); }
+    const g0 = api.gauge, tn = api.tapeNote; api.gauge = (...a) => { if (REALM && REALM.id === id) g0(...a); }; api.tapeNote = (...a) => { if (REALM && REALM.id === id) tn(...a); }; api.leave = () => landExit(id); api.land = true; api.active = () => !!(REALM && REALM.id === id); { const a0 = api.addInter, s0 = api.setInter; api.addInter = (k, d) => a0(id + ':' + k, d); api.setInter = (k, ...r) => s0(id + ':' + k, ...r); }
     o.inst = build(api); o.group = group; o.keys = keys; return o; })).catch(e => { console.warn('land', id, e); delete LANDI[id]; });
   return o.p; }
 function landFree(id) { const o = LANDI[id]; if (!o || !o.inst || (REALM && REALM.id === id)) return; o.keys.forEach(k => { delete INTER[k]; if (olabs[k]) { olabs[k].remove(); delete olabs[k]; } }); scene.remove(o.group); disposeGroup(o.group); try { o.inst.dispose && o.inst.dispose(); } catch (e) {} delete LANDI[id]; }
@@ -6426,7 +6442,7 @@ function landExit(id) { const L = LANDS[id]; landOff(); ME.X = L.door[0]; ME.Z =
 function landGo(id) { const L = LANDS[id]; if (!L.ok()) { toast(L.lock); return; } if (REALM && !REALM.land) { realmLeave(() => landGo(id)); return; } toast(`${RDEF[id].n}(으)로 가요…`); landLoad(id).then(() => { const o = LANDI[id]; if (!o || !o.inst) return; const sp = o.inst.spawn || { x: 0, z: 0 }; tpTo(L.ox + sp.x, L.oz + sp.z, RDEF[id].n); }); }
 function landTick(dt, t) {
   if (!entered || RBUSY || (REALM && !REALM.land)) return;
-  for (const id in LANDS) { const L = LANDS[id], d = Math.hypot(ME.X - L.ox, ME.Z - L.oz); if (d < L.r + (L.near ? 70 : 38)) landLoad(id); else if (d > L.r + (L.near ? 160 : 80)) landFree(id); }
+  for (const id in LANDS) { const L = LANDS[id], d = Math.hypot(ME.X - L.ox, ME.Z - L.oz); if (d < L.r + (L.ld || (L.near ? 70 : 38))) landLoad(id); else if (d > L.r + (L.fr || (L.near ? 160 : 80))) landFree(id); }
   // 지금 서 있는 땅 (개미시티 길 위면 개미시티)
   let cur = null; if (!inMainWalk(ME.X, ME.Z)) for (const id in LANDS) if (landIn(id, ME.X, ME.Z)) { cur = id; break; }
   if (cur && (!REALM || REALM.id !== cur)) landOn(cur); else if (!cur && REALM && REALM.land) landOff();
@@ -6436,7 +6452,7 @@ function landTick(dt, t) {
 }
 function tickRealm(dt, t) { try { landTick(dt, t); } catch (e) { console.warn('landTick', e); } const R = REALM; if (!R || RBUSY || R.land) return; try { R.inst.tick && R.inst.tick(dt, t, { x: ME.X - R_ORG.x, z: ME.Z - R_ORG.z, y: ME.Y || 0, ry: ME.ry }); } catch (e) { console.warn(e); } }
 
-const TPS = [['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
+const TPS = [['🧚 판타지 월드 입구 (북쪽)', -110, 103], ['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
 function drawMap(cv, big) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
   if (REALM && !REALM.land) { c.clearRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? 'rgba(10,16,44,.9)' : REALM.id === 'dungeon' ? 'rgba(34,6,12,.92)' : 'rgba(40,20,8,.88)'; c.fillRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? '#cfe0ff' : REALM.id === 'dungeon' ? '#ffb4a0' : '#ffd9a0'; c.font = `bold ${Math.round(H / 7)}px sans-serif`; c.textAlign = 'center'; c.fillText(RDEF[REALM.id].n + ' 안', W / 2, H / 2); return; }
@@ -6474,7 +6490,7 @@ function drawMap(cv, big) {
   if (entered && !big) { c.strokeStyle = 'rgba(255,225,74,.5)'; c.beginPath(); c.moveTo(X(ME.X), Z(ME.Z)); c.lineTo(X(ME.X) - Math.sin(cam.yaw) * 16, Z(ME.Z) - Math.cos(cam.yaw) * 16); c.stroke(); }
 }
 let mapT = 0;
-const LANDMAP = { abyss: { c: 'rgba(70,40,130,.85)', r: 72, t: '🌑 심연 대륙' }, vault: { c: 'rgba(150,20,60,.8)', r: 30, t: '🤪 난장판' },
+const LANDMAP = { fantasy: { c: 'rgba(110,200,140,.85)', r: 56, t: '🧚 판타지 월드' }, abyss: { c: 'rgba(70,40,130,.85)', r: 72, t: '🌑 심연 대륙' }, vault: { c: 'rgba(150,20,60,.8)', r: 30, t: '🤪 난장판' },
   sauna: { c: 'rgba(190,120,70,.85)', w: 28, h: 22, t: '♨ 찜질방' }, star: { c: 'rgba(40,60,140,.9)', r: 14.5, t: '🔭 관측소' }, dungeon: { c: 'rgba(90,80,100,.9)', r: 15.2, t: '🏰 던전' },
   mgdodge: { c: 'rgba(60,24,80,.9)', w: 34, h: 34, t: '📉 하락장' }, mgtower: { c: 'rgba(20,80,60,.9)', w: 34, h: 34, t: '📈 상한가' }, mgscale: { c: 'rgba(110,90,30,.9)', w: 34, h: 34, t: '⚖ 저울' }, mgbubble: { c: 'rgba(170,80,150,.9)', w: 34, h: 34, t: '🫧 버블' } };
 // 큰 지도: 휠·＋－ 버튼으로 확대, 끌어서 이동 (1~4배)
@@ -7154,7 +7170,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '74';
+const APP_V = '75';
 {
   let shown = false;
   const check = async () => {
@@ -7352,7 +7368,7 @@ function autoPick() { let P = document.getElementById('autoPick'); if (P) { P.re
   [['👊 기본 공격만', 0], ['✨ 스킬까지 (쿨 끝나면 Q·R·F·G)', 1], ['🌕 초사이언·원기옥까지 전부', 2]].forEach(([t, m]) => { const b = el('button', 'gbtn' + (autoM() === m ? ' hot' : ''), t); b.type = 'button'; b.onclick = () => { G.autoM = m; saveG(); P.remove(); autoToggle(true); }; P.appendChild(b); });
   const x = el('button', 'gbtn', '닫기'); x.type = 'button'; x.onclick = () => P.remove(); P.appendChild(x); document.body.appendChild(P); }
 function autoPower() { if (autoM() < 2) return; const now = Date.now(); try { if (awkLv() && !awkActive() && AW.cd - now <= 0) awkGo(); if (lvOf(G.pts) >= 99 && !GK && gkCd - now <= 0 && !inHall(ME.X, ME.Z)) gkGo(); } catch (e) {} }
-function autoToggle(force) { if (force !== true && !AUTO && entered && (!REALM || REALM.id === 'abyss')) { autoPick(); return; } if (REALM) { if (REALM.inst.onAuto) REALM.inst.onAuto(); else toast('🤖 이 세계에서는 자동사냥이 안 돼요'); return; } if (AUTO) { autoOff('직접 껐어요'); return; } if (!entered) return; if (inHall(ME.X, ME.Z) || inHeaven(ME.X, ME.Z)) { toast('🤖 자동사냥은 야외에서만 돼요 — ⚔ 야외 버튼으로 나가 보세요'); return; }
+function autoToggle(force) { if (force !== true && !AUTO && entered && (!REALM || REALM.id === 'abyss' || REALM.id === 'fantasy')) { autoPick(); return; } if (REALM) { if (REALM.inst.onAuto) REALM.inst.onAuto(); else toast('🤖 이 세계에서는 자동사냥이 안 돼요'); return; } if (AUTO) { autoOff('직접 껐어요'); return; } if (!entered) return; if (inHall(ME.X, ME.Z) || inHeaven(ME.X, ME.Z)) { toast('🤖 자동사냥은 야외에서만 돼요 — ⚔ 야외 버튼으로 나가 보세요'); return; }
   AUTO = true; $('aAuto').classList.add('on'); $('qAuto').classList.add('on'); toast('🤖 자동사냥 시작! 가까운 몬스터를 찾아 싸워요 (조이스틱을 움직이면 멈춰요)'); }
 $('aAuto').onclick = autoToggle; $('qAuto').onclick = autoToggle;
 function autoTick(dt) { if (!AUTO || !entered || REALM) return; autoT += dt; if (autoT < .25) return; autoT = 0;
