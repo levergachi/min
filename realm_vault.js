@@ -75,6 +75,7 @@
     onAuto() { const on = !api.auto(); api.setAuto(on); toast(on ? '🤖 자동사냥 시작!' : '🤖 자동사냥 멈춤'); },
     onKo() { end(); },
     onFx(k) { const id = +String(k).slice(3); const m = mobs.find(q => q.id === id && !q.dead); KILLED.add(id); if (m) kill(m, true); },
+    compHit(dmg, R, aoe) { if (!me) return null; const b = nearest(me.x, me.z, R); if (!b) return null; hitMob(b, dmg, false, false); if (aoe) mobs.forEach(m => { if (m !== b && !m.dead && hyp(m.x - b.x, m.z - b.z) < 5) hitMob(m, Math.round(dmg * .6), false, false); }); return { x: b.x, z: b.z }; },
     onSkill(s, dmg) { const RR = [6, 7, 10, 15][s] || 8, mul = [1.2, 2.2, 1.4, 2.6][s] || 1.5; for (const m of mobs) if (!m.dead && hyp(m.x - me.x, m.z - me.z) < RR + m.K.sc * .5) hitMob(m, Math.round(dmg * mul), false, true); spark(me.x, 1, me.z, 40 + RR * 4, [0xff7a1a, 0x41c9ff, 0x2fe07a, 0xffd76a][s], RR * .6, 2, .7, 1); },
     tick(dt, t, pm) {
       me = pm; { const w = Math.floor(Date.now() / WT); if (w !== wid) spawnWave(w); } const PE = [{ x: pm.x, z: pm.z, me: 1 }].concat(api.peers ? api.peers() : []); if (st !== 'run') PE.shift();

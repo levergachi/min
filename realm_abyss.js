@@ -130,6 +130,7 @@
     sky: 'abyss', camDist: () => (api.touch ? 32 : 26),
     bounds: { x0: -R + 1, x1: R - 1, z0: -R + 1, z1: R - 1 }, spawn: { x: 0, z: 3, ry: Math.PI },
     walk: (x, z) => { const r = hyp(x, z); if (r > R - 1) return false; for (let i = 0; i < DECO.length; i++) { const d = DECO[i]; if (Math.abs(d[0] - x) < d[2] && Math.abs(d[1] - z) < d[2] && hyp(d[0] - x, d[1] - z) < d[2]) return false; } return true; },
+    compHit(dmg, R, aoe) { if (!me) return null; const b = nearest(me.x, me.z, R); if (!b) return null; hitMob(b, dmg, false, false); if (aoe) mobs.forEach(m => { if (m !== b && !m.dead && hyp(m.x - b.x, m.z - b.z) < 5) hitMob(m, Math.round(dmg * .6), false, false); }); return { x: b.x, z: b.z }; },
     onSkill(s, dmg) { const RR = [6, 7, 11, 18][s] || 8, mul = [1.2, 2.2, 1.4, 2.6][s] || 1.5; let n = 0; mobs.forEach(m => { if (!m.dead && hyp(m.x - me.x, m.z - me.z) < RR + m.sc * .6) { n++; hitMob(m, Math.round(dmg * mul), false, true); } }); spark(me.x, 1, me.z, 40 + RR * 4, [0xff7a1a, 0x41c9ff, 0x2fe07a, 0xffd76a][s], RR * .6, 2, .7, 1); if (!n) toast('✨ 범위 안에 몬스터가 없어요'); },
     tick(dt, t, pm) {
       me = pm; const r = hyp(pm.x, pm.z), zi = zoneOf(r), safe = r < HUB;
