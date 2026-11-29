@@ -37,7 +37,7 @@
     if (t < lockUntil) { toast('🥵 잠깐 쉬어야 해요…'); return; } if (t - lastSq < 5000) { toast('⏳ 땀은 5초에 한 번만 짜져요'); return; }
     if (heat < 60) { toast('😌 아직 덜 달궈졌어요! 가마 안에서 조금 더 버텨요 (60% 이상)'); return; } if (heat >= 96) { toast('🚨 너무 뜨거워요! 지금 나가요!'); return; }
     lastSq = t; const sweet = heat >= 70 && heat <= 92, g = givePts(sweet ? 14 : 5, sweet ? .05 : .02); S.tot += sweet ? 5 : 2; save(); fx.sweat(); if (now0() - lastCine > 22000) { lastCine = now0(); api.cine && api.cine('sauna'); } floatMe(sweet ? `💦 황금 땀방울! +${g}` : `💧 +${g}`, sweet ? 'big' : 'txt'); if (sweet) tapeNote(`💦 황금 땀방울! XP +${g}`, { ms: 1800, cls: 'tip' }); } });
-  addInter('rz_sik', { name: '🥤 식혜 (코인 30)', X: -8, Z: 6.6, h: 1.8, btn: '🥤<br>식혜', fn: () => { if ((G.coin | 0) < 30) { toast('🪙 코인이 부족해요 (30코인)'); return; } G.coin -= 30; saveG(); try { api.hud(); } catch (e) {} sik = performance.now() + 5 * 60e3; toast('🥤 시원한 식혜! 5분간 열이 천천히 올라요'); fx.sweat(); api.cine && api.cine('sikhye'); } });
+  addInter('rz_sik', { name: '🥤 식혜 (코인 30)', X: -8, Z: 6.6, h: 1.8, btn: '🥤<br>식혜', fn: () => { if ((G.coin || 0) < 30) { toast('🪙 코인이 부족해요 (30코인)'); return; } G.coin -= 30; saveG(); try { api.hud(); } catch (e) {} sik = performance.now() + 5 * 60e3; toast('🥤 시원한 식혜! 5분간 열이 천천히 올라요'); fx.sweat(); api.cine && api.cine('sikhye'); } });
   addInter('rz_card', { name: '🎫 단골 카드 (한정 칭호)', X: 8, Z: 6.6, h: 1.8, btn: '🎫<br>카드', fn: () => { const T = [[100, '찜질방 단골', 120], [300, '맥반석 달인', 400], [1000, '불가마 전설', 1500]];
     const nx = T.find(x => S.tot >= x[0] && S.claim < x[0]);
     if (nx) { S.claim = nx[0]; save(); G.title = nx[1]; saveG(); addCoin(growCoin(nx[2]), '단골 카드'); dropItem(nx[0] >= 1000 ? 4 : 2); toast(`🎫 한정 칭호 「${nx[1]}」 획득!`); fx.firework(); return; }

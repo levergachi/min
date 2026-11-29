@@ -363,6 +363,7 @@ async function firebaseInit() {
   live.dUpdate = (p, v) => D.update(D.ref(db, PP(p)), v);
   live.dRemove = p => D.remove(D.ref(db, PP(p)));
   live.dOn = (p, f, last) => { const r = last ? D.query(D.ref(db, PP(p)), D.limitToLast(last)) : D.ref(db, PP(p)); return D.onValue(r, s => f(s.val()), e => { console.warn("dOn", p, e && e.code); f(null, e); }); };
+  live.onConn = f => D.onValue(D.ref(db, ".info/connected"), s => f(s.val() === true));
   live.presence = (p, onVal, offVal) => { const r = D.ref(db, PP(p)); return D.onValue(D.ref(db, ".info/connected"), s => { if (s.val() !== true) return; D.update(r, onVal()).then(() => D.onDisconnect(r).update(offVal())).catch(e => console.warn("presence", e && e.code)); }); };
   live.claimHost = async (code) => {
     try { await D.set(D.ref(db, "hosts/" + live.uid), { code: String(code || "").slice(0, 40) }); return true; }
@@ -507,6 +508,7 @@ if (!live.dGet) {
   live.dSet = async (p, v) => put(p, v, false);
   live.dUpdate = async (p, v) => put(p, v, true);
   live.dRemove = async p => put(p, null);
+  if (!live.onConn) live.onConn = f => { f(true); return () => {}; };
   live.dOn = (p, f, n) => { const s = { p, f, n, j: undefined }; subs.add(s); setTimeout(fire, 0); return () => subs.delete(s); };
   live.presence = (p, onVal, offVal) => { live.dUpdate(p, onVal()); addEventListener("pagehide", () => live.dUpdate(p, offVal())); };
 }
