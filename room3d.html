@@ -4712,6 +4712,7 @@ function makeMob(K) {
     case 'rat': P(GEO.sph, c, [.35, .3, .6], [0, .4, 0]); P(GEO.sph, c, [.22, .2, .32], [0, .45, .7]); [-1, 1].forEach(k => P(GEO.sph, FM(0xe8b4b4), [.12, .12, .05], [k * .15, .7, .55])); eyes(.55, .9, .1, .5); P(GEO.cyl, FM(0xe8b4b4), [.035, 1.1, .035], [0, .25, -.85], [1.4, 0, 0]); break;
     case 'frog': P(GEO.sph, c, [.5, .4, .5], [0, .45, 0]); [-1, 1].forEach(k => { P(GEO.sph, eyeW, [.14, .14, .14], [k * .25, .85, .3]); P(GEO.sph, eyeB, [.07, .07, .07], [k * .25, .88, .42]); P(GEO.sph, dk, [.18, .14, .3], [k * .45, .2, -.2]); }); P(GEO.box, FB(0x2a0a0a), [.5, .04, .02], [0, .45, .5]); break;
   }
+  if (parts.w) parts.w.forEach(w => w.traverse(o => { o.userData.noBake = 1; })); try { bakeMerge(b, false, { rough: .55 }); } catch (e) {}
   return { g, b, parts };
 }
 const mobLabs = {};
@@ -4758,7 +4759,7 @@ function tickMobs(dt, t) {
   const now = Date.now() / 1000;
   const ccx = entered ? ME.X : cam.tx, ccz = entered ? ME.Z : cam.tz;
   MOBS.forEach(m => {
-    if (Math.hypot(m.hx - ccx, m.hz - ccz) > 90) { if (!m.far) { m.far = 1; m.o.g.visible = false; } return; } if (m.far) { m.far = 0; m.o.g.visible = true; }
+    if (Math.hypot(m.hx - ccx, m.hz - ccz) > 72) { if (!m.far) { m.far = 1; m.o.g.visible = false; } return; } if (m.far) { m.far = 0; m.o.g.visible = true; }
     const fly = /^(bat|ghost|wyv|shark|wasp|bird)$/.test(m.K.id), sp = m.K.id === 'slime' ? .25 : .18;
     const nx = m.hx + Math.sin(now * sp + m.ph) * 3.2, nz = m.hz + Math.cos(now * sp * .8 + m.ph * 1.3) * 3.2, dx = nx - m.x, dz = nz - m.z; m.x = nx; m.z = nz;
     const G0 = m.o.g; G0.position.set(m.x, 0, m.z); if (Math.hypot(dx, dz) > 1e-4) G0.rotation.y = Math.atan2(dx, dz);
@@ -4924,6 +4925,7 @@ function cityCoin(base, why) { const d = kstDate(); let o = LS.get('lv3d_cc', nu
   const pay = Math.max(0, Math.min(Math.round(base), CC_DAY - o.n)); if (pay > 0) { o.n += pay; LS.set('lv3d_cc', o); addCoin(pay, why); toast(T(`🏙 도시 코인 +${pay} (오늘 ${o.n}/${CC_DAY})`, `🏙 City coins +${pay} (today ${o.n}/${CC_DAY})`)); }
   else toast(T(`🏙 오늘 도시 코인 한도(${CC_DAY})를 모두 받았어요`, `🏙 Daily city-coin cap (${CC_DAY}) reached`)); return pay; }
 window.__cityCoin = cityCoin; window.__t72s = { open: () => openShop('use'), buyN: (i, n) => buyN(i, n), idOf: nm => (SHOP.find(x => x.name === nm) || {}).id };
+  window.__t76 = { top: () => { const out = []; scene.children.forEach((c, i) => { let n = 0, v = 0; c.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) { n++; let p = o, vis = true; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (vis) v++; } }); if (v > 8) out.push([i, c.type, c.name || '', v, n, c.position.toArray().map(Math.round)]); }); return out.sort((a, b) => b[3] - a[3]).slice(0, 14); }, mobMeshes: () => { let n = 0; MOBS.forEach(m => m.o.g.traverse(o => { if (o.isMesh) n++; })); return [MOBS.length, n]; } };
   window.__t75 = { probe: (x, z, hmin) => { const out = []; scene.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.isInstancedMesh) { const mm = new THREE.Matrix4(), bb = new THREE.Box3(); if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); bb.copy(o.geometry.boundingBox).applyMatrix4(mm).applyMatrix4(o.matrixWorld); if (x >= bb.min.x && x <= bb.max.x && z >= bb.min.z && z <= bb.max.z && bb.max.y - bb.min.y > (hmin || 6)) out.push(['INST', o.geometry.type, i, bb.min.toArray().map(Math.round), bb.max.toArray().map(Math.round), o.material && o.material.color && o.material.color.getHexString()]); } return; } const b = new THREE.Box3().setFromObject(o); if (x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z && b.max.y - b.min.y > (hmin || 6)) out.push([o.geometry.type, o.parent && o.parent.type, b.min.toArray().map(Math.round), b.max.toArray().map(Math.round)]); }); return out.slice(0, 12); } };
   window.__t74 = { homeMy: () => homeMy(), visit: c => homeVisit(c), G: () => homeG(), cur: () => HOME_CUR && { code: HOME_CUR.code, mine: HOME_CUR.mine }, send: t => homeSend(t), use: id => furnUse(id), decor: () => homeDecor(), save: () => homeSaveAll(), pack: () => acctPack(), mz: () => ({ ...MZ, mmLv }), zoom: f => mapZoom(f) };
   window.__t72 = { lands: () => Object.keys(LANDI || {}), L: () => LANDI, R: () => REALM, lt: d => landTick(d, 0), pp: (x, z) => toP(x, z), rp: u => { const r = remotes.get(u); return r ? { x: r.cur.x, z: r.cur.z } : null; }, ent: () => [entered, RBUSY], landGo: i => landGo(i), put: (x, z) => { ME.X = x; ME.Z = z; }, me: () => ({ x: ME.X, z: ME.Z }), dbg: id => LANDI[id] && LANDI[id].inst && LANDI[id].inst.dbg, cur: () => REALM && REALM.id, land: () => !!(REALM && REALM.land), walk: (x, z) => walkable(x, z), org: () => ({ ...R_ORG }) };
@@ -4982,6 +4984,10 @@ WALK.push({ x0: -51, x1: -45, z0: -77, z1: -69 }, { x0: -87, x1: -81, z0: -76, z
 BOUND.z0 = -175; BOUND.z1 = 232;
 // v75 북쪽 길: 지옥 들판 → 🧚 판타지 월드
 WALK.push({ x0: -114, x1: -106, z0: 100, z1: 121 });
+// v76 동쪽 길: 중앙 광장 → 📸 사진관
+WALK.push({ x0: 16, x1: 26, z0: 39, z1: 43 });
+{ const m = new THREE.Mesh(new THREE.BoxGeometry(10, .22, 4), new THREE.MeshStandardMaterial({ color: 0xc0202a, roughness: .85 })); m.position.set(21, .1, 41); scene.add(m);
+  const s = signPlane('📸 개미 사진관 →', 6, 1, '#ffffff', '#3a2a20'); s.position.set(20, 4.2, 38.6); scene.add(s); }
 { const m = new THREE.Mesh(new THREE.BoxGeometry(8, .24, 21), new THREE.MeshStandardMaterial({ color: 0xf0c8e8, roughness: .85 })); m.position.set(-110, .1, 110.5); scene.add(m);
   const s = signPlane('🧚 판타지 월드 ↑ (누구나 · 내 레벨에 맞춰요)', 9, 1.1, '#ffffff', '#c04ab0'); s.position.set(-110, 5.2, 104); s.rotation.y = Math.PI; scene.add(s);
   [-1, 1].forEach(k => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 6, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xc04ab0, emissiveIntensity: .5 })); p.position.set(-110 + k * 4.6, 3, 113); scene.add(p); }); }
@@ -5080,7 +5086,7 @@ if (CITY) {
   // [x0,x1,z0,z1,h,색, 창문 면들]
   const B = {
     ex: [-14, 14, -34, -16, 27, 0x26324e], exL: [-24.3, -14, -27, -16, 11, 0x8b6f5c], exR: [14, 24.3, -27, -16, 9.5, 0x5f7c90],
-    mk: [24.3, 34, -16, 14, 18, 0x33465f], cafe: [24.3, 32, 14, 32, 11, 0xc08a5c], apt: [24.3, 33, 32, 50, 21, 0x6b5f88], bak: [24.3, 31, 50, 58, 8, 0xd99a6c], flw: [24.3, 31, 58, 67, 10, 0x7fae8c],
+    mk: [24.3, 34, -16, 14, 18, 0x33465f], cafe: [24.3, 32, 14, 32, 11, 0xc08a5c], bak: [24.3, 31, 50, 58, 8, 0xd99a6c], flw: [24.3, 31, 58, 67, 10, 0x7fae8c],
     w1: [-27.1, -24.3, -27, 0, 15, 0x3e4b67], w2: [-27.1, -24.3, 0, 14, 13, 0x56607c], w3: [-27.1, -24.3, 14, 24.4, 9, 0xcf7f55], w4: [-27.1, -24.3, 31.6, 44, 10, 0xe0b04e], w5: [-27.1, -24.3, 44, 56, 16, 0x4f6f8f], w6: [-27.1, -24.3, 56, 67, 11, 0x7a6a9a],
     s1: [-27.1, -8, 67, 81, 13, 0x5c6a86], s2: [-8, 8, 67, 81, 18, 0x2f3b58], s3: [8, 34, 67, 81, 12, 0xa0705a], ne: [24.3, 34, -27, -16, 14, 0x4a5a72], se: [31, 34, 50, 67, 13, 0x8a7a6a]
   };
@@ -5101,7 +5107,7 @@ if (CITY) {
   // 동쪽
   windows(B.mk, 'W', 14.6, 18, a => Math.abs(a + 1) < 7.2); sign(T('📊 시장자료실 · MARKET LAB', '📊 MARKET LAB'), 13, 1.6, [24.2, 16.2, -1], -Math.PI / 2, '#10233f', '#7fe9ff', .55);
   windows(B.cafe, 'W', 4.9, 11); shop(B.cafe, 'W', 15, 31, T('☕ 병뚜껑 카페', '☕ BOTTLE CAP CAFÉ'), '#5a3420', '#ffe9c8', 0xb5462e);
-  windows(B.apt, 'W', 4.9, 21); shop(B.apt, 'W', 33, 49, T('🏠 개미 아파트', '🏠 ANT APARTMENTS'), '#463a68', '#f2e9ff', 0x6a52b8);
+
   windows(B.bak, 'W', 4.9, 8); shop(B.bak, 'W', 50.4, 57.6, T('🥐 배당 빵집', '🥐 DIVIDEND BAKERY'), '#fff1dc', '#8a4b14', 0xe09040);
   windows(B.flw, 'W', 4.9, 10); shop(B.flw, 'W', 58.4, 66.6, T('💐 익절 꽃집', '💐 TAKE-PROFIT FLOWERS'), '#eaffef', '#1d7a44', 0xff7aa8);
   // 서쪽 (히트맵 화면 자리는 창문 없음 · 야외 쪽 면에도 창문)
@@ -5280,7 +5286,7 @@ if (CITY) {
   /* ---------- 11. 바깥 동네: 사람 물건으로 지은 개미 건물 (캔·건전지·연필·각설탕·병뚜껑·동전) ---------- */
   // v75: 이어진 땅·길 자리에는 건물을 짓지 않아요
   function landBan(x, z) { const C = [[-316, 72, 82], [-200, -114, 40], [-110, 172, 66]]; for (const [cx, cz, r] of C) if (Math.hypot(x - cx, z - cz) < r) return true;
-    if (x > -160 && x < 8 && z > -178 && z < -66) return true; if (x > -256 && x < -226 && z > 58 && z < 86) return true; if (x > -122 && x < -98 && z > 98 && z < 126) return true; return false; }
+    if (x > -160 && x < 8 && z > -178 && z < -66) return true; if (x > -256 && x < -226 && z > 58 && z < 86) return true; if (x > -122 && x < -98 && z > 98 && z < 126) return true; if (x > 22 && x < 60 && z > 28 && z < 54) return true; return false; }
   {
     const N2 = new THREE.Group(); scene.add(N2); const spots = [];
     for (let i = 0; i < 16; i++) spots.push([-250 + i * 17 + R() * 6, -92 - R() * 18]); for (let i = 0; i < 16; i++) spots.push([-250 + i * 17 + R() * 6, 128 + R() * 18]); for (let i = 0; i < 10; i++) spots.push([-255 - R() * 15, -70 + i * 19]); const OUT = []; for (let x = 46; x <= 102; x += 16) for (let z = -72; z <= 122; z += 16) OUT.push([x, z, 'W']); for (let x = -18; x <= 36; x += 18) { for (let z = 92; z <= 108; z += 16) OUT.push([x, z, 'N']); for (let z = -76; z <= -44; z += 16) OUT.push([x, z, 'S']); }
@@ -5996,6 +6002,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v76 · 11월 29일', ['📸 개미 사진관 오픈! 중앙 광장 동쪽 빨간 카펫 · 배경 5곳에서 📷 폴라로이드 · 🎞 인생네컷 · 친구와 단체 사진 · 📒 앨범 · 오늘 첫 사진 XP', '☠ 지옥 들판 등 몬스터가 많은 곳이 훨씬 가벼워졌어요 (몬스터 몸을 한 덩어리로 그려요)']],
   ['v75 · 11월 29일', ['🧚 판타지 월드 오픈! 개미시티 북쪽(지옥 들판 위) 분홍 길로 걸어가요 — 몬스터가 내 레벨에 맞춰 세져서 누구나 사냥', '🦄 무지개 유니콘(장비 확정) · 🐉 5분마다 무지개 드래곤(확정 SS↑) · 💎 마력 수정 캐기 → 🧙 마법사 상점 물약·장비 상자 · 🔮 하루 한 번 운명의 수정구']],
   ['v74 · 11월 29일', ['🏠 개인 집 오픈! 가구·가전 16종을 사서 꾸미고 💌 코드·링크로 친구 초대 · 집 안 대화는 그 집 사람끼리만', '🔐 입장 화면 맨 위에 아이디·비번 — 1회용이 아니라 저장돼서 폰·노트북 어디서든 이어서 해요', '🗺 지도에 심연 대륙·난장판·남쪽 땅이 다 보여요 · 큰 지도 확대/축소/끌기 · 미니맵 ＋－ 4단계']],
   ['v73 · 11월 29일', ['🗺 ♨ 찜질방 · 🔭 별 관측소 · 🏰 던전이 세계 포털 남쪽 옆 땅이 됐어요! 걸어서 들어가요', '🎮 미니게임 거리 오픈: 📉 하락장 피하기 · 📈 상한가 점프 · ⚖ 원복 저울 · 🫧 버블 왕국도 걸어서 가요 (나오면 처음부터 다시)']],
@@ -6071,7 +6078,7 @@ const MZ = { k: 1, cx: (MAPB.x0 + MAPB.x1) / 2, cz: (MAPB.z0 + MAPB.z1) / 2 }, M
 
 
 /* ================= 🌐 v37 세계 엔진: 허브 포털 · 입장/퇴장 · 세계 번호(rg) 동기화 ================= */
-const RDEF = { fantasy: { n: '🧚 판타지 월드' }, home: { n: '🏠 개인 집' }, sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
+const RDEF = { studio: { n: '📸 개미 사진관' }, fantasy: { n: '🧚 판타지 월드' }, home: { n: '🏠 개인 집' }, sauna: { n: '♨ 찜질방' }, star: { n: '🔭 별 관측소' }, dungeon: { n: '🏰 던전', min: 8 }, race: { n: '🏁 각설탕 특급' }, mgdodge: { n: '📉 하락장 피하기' }, mgtower: { n: '📈 상한가 점프' }, mgscale: { n: '⚖ 원복 저울' }, mgbubble: { n: '🫧 버블 왕국' }, abyss: { n: '🌑 심연 대륙', min: 59 }, vault: { n: '🤪 난장판 모드' } };
 { const g = new THREE.Group(); g.position.set(HUBP.x, 0, HUBP.z); scene.add(g);
   g.add(mesh(GEO.cyl, FM(0x10303c, { roughness: .7 }), [12, .25, 12], [0, .12, 0]), mesh(GEO.cyl, FB(0x41c9ff), [12.4, .2, 12.4], [0, .06, 0]), mesh(GEO.cyl, FM(0x0b1d26, { roughness: .8 }), [10.2, .3, 10.2], [0, .13, 0]));
   const sg = signPlane('🌐 세계 포털 광장', 9, 1.5, '#d6f3ff', '#2da8e8'); sg.position.set(0, 8, -8.5); g.add(sg);
@@ -6219,6 +6226,7 @@ function renderWorlds() {
   const B = $('wBody'); B.textContent = '';
   const card = (ico, nm, ds, btns, lock) => { const c = el('div', 'wcard' + (lock ? ' lock' : '')), m = el('div', 'wm'), w = el('div', 'wb'); m.append(el('b', null, nm), el('small', null, ds)); (btns || []).forEach(([t, f]) => { const b = el('button', 'gbtn', t); b.type = 'button'; b.onclick = f; w.appendChild(b); }); c.append(el('i', null, ico), m, w); B.appendChild(c); };
   card('🌐', '세계 포털 광장', '모든 세계가 모이는 광장 · 걸어서 약 25초 (파란 빛의 길)', [['⚡ 바로 이동', () => tpTo(HUBP.x, HUBP.z + 5, '🌐 세계 포털 광장')], ['🚶 걸어서', () => walkToHub()]]);
+  card('📸', '개미 사진관', '중앙 광장 동쪽 · 배경 5곳(해변·우주·불꽃놀이·황금 황소·벚꽃) · 📷 폴라로이드 · 🎞 인생네컷 · 친구와 단체 사진 · 📒 앨범', [['📸 바로 가기', () => { closeModals(); realmEnter('studio'); }]]);
   card('🧚', '판타지 월드 · 누구나', '개미시티 북쪽에 이어진 마법의 땅 · 몬스터가 내 레벨에 맞춰 세져요 · 🦄 유니콘 · 🐉 드래곤(5분마다) · 💎 마력석 → 🧙 물약·장비 상자 · 🔮 하루 한 번 수정구', [['🧚 바로 가기', () => { closeModals(); realmEnter('fantasy'); }]]);
   card('🏠', '내 집 · 개인 공간', '가구·가전을 사서 꾸미고 💌 친구를 초대 · 집 안 대화는 그 집에 있는 사람끼리만', [['🏠 내 집 가기', () => { closeModals(); homeMy(); }], ['🔑 코드로 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 집 관리', () => homeAdmin()]] : []));
   card('♨', '찜질방', '땀 빼고 식혜 한 잔 · XP가 쌓여요 · 지금 오픈!', [['♨ 바로 입장', () => { closeModals(); realmEnter('sauna'); }]]);
@@ -6248,6 +6256,7 @@ function cmdItems() {
   CMD_ACT.forEach(([id, ico, nm, kw]) => { const b = $(id); if (!b) return; L.push({ cat: '기능', ico, nm, kw, btns: [['열기', () => { closeModals(); setTimeout(() => b.click(), 60); }]] }); });
   L.push({ cat: '기능', ico: '📋', nm: '업데이트 이력', kw: '업데이트 패치 변경 새기능 이력 노트 뭐가 바뀌었', btns: [['열기', () => { closeModals(); setTimeout(openLog, 60); }]] });
   L.push({ cat: '장소', ico: '🤪', nm: '난장판 모드 (초고수)', kw: '난장판 지하금고 금고 초고수 던전 웨이브 좀비 마진콜 군주 보스 조각 교환', btns: [['🤪 입장', () => { closeModals(); setTimeout(() => realmEnter('vault'), 60); }], ['📍 관문으로', () => { closeModals(); setTimeout(() => tpTo(-200, -67, '🤪 난장판 입구'), 60); }]] });
+  L.push({ cat: '장소', ico: '📸', nm: '개미 사진관 (인생네컷 · 폴라로이드 · 단체 사진)', kw: '사진관 사진 촬영 인생네컷 네컷 폴라로이드 셀카 단체사진 앨범 포토 스튜디오 배경', btns: [['📸 가기', () => { closeModals(); realmEnter('studio'); }]] });
   L.push({ cat: '장소', ico: '🧚', nm: '판타지 월드 (누구나 · 레벨 맞춤 사냥)', kw: '판타지 월드 마법 요정 유니콘 드래곤 성 마법사 물약 마력석 수정 수정구 버섯 무지개', btns: [['🧚 가기', () => { closeModals(); realmEnter('fantasy'); }]] });
   L.push({ cat: '장소', ico: '🏠', nm: '내 집 (개인 공간 · 가구 꾸미기 · 초대)', kw: '집 개인 방 개인방 마이홈 홈 하우스 가구 가전 꾸미기 초대 놀러가기 코드 인테리어', btns: [['🏠 내 집', () => { closeModals(); homeMy(); }], ['🔑 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 관리', () => homeAdmin()]] : []) });
   L.push({ cat: '장소', ico: '🌑', nm: '심연 대륙 (고렙 사냥터)', kw: '심연 대륙 고렙 사냥 사냥터 몬스터 보스 레벨 필드', btns: [['🌑 입장', () => { closeModals(); setTimeout(() => realmEnter('abyss'), 60); }]] });
@@ -6367,7 +6376,9 @@ function mkApi(group, keys) {
     const sp = (n, c) => spawn(ME.X, 1.6, ME.Z, n, c, 2, 2, .8);
     const api = { THREE, group, GEO, mesh, M: (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c }, o || {})), sign: signPlane,
       addInter: (k, d) => { INTER[k] = Object.assign({ type: 'rz' }, d, { X: R_ORG.x + d.X, Z: R_ORG.z + d.Z }); const l = el('div', 'olab', d.name); labels.appendChild(l); olabs[k] = l; keys.push(k); },
-      toast, tapeNote, gauge: realmGauge, LS, kstDate, givePts, growCoin, addCoin, G, saveG, dropItem, addPts: n => addPts(n), bake: g => bakeMerge(g, false, { rough: .7 }), lv: () => lvOf(G.pts), buff: s => { BUFF.until = Math.max(BUFF.until, Date.now() + s * 1000); try { hpUi(); } catch (e) {} }, speed: s => { ME.boostT = Math.max(ME.boostT || 0, s); }, modal: t => homeModal(t), el: (a, b, c) => el(a, b, c), closeModals: () => closeModals(), stepGap: () => { const t = lvOf(G.pts); return Math.max(1, (LV[t + 1] ? LV[t + 1][0] : LV[t][0] * 1.05) - LV[t][0]); }, grantItem: (s, g) => { const T = ITAB[s]; if (!T) return null; const c = `${s}99-${Math.floor(Math.random() * T.length)}-${g}`; G.inv.push(c); saveG(); const i = itemInfo(c); toast(`🎁 ${i ? i.full : c} 획득!`); return i; }, floatMe: (t, c) => { try { floatAt(myAnt, t, c); } catch (e) {} }, hud: () => updHud(), leave: () => realmLeave(),
+      toast, tapeNote, gauge: realmGauge, LS, kstDate, givePts, growCoin, addCoin, G, saveG, dropItem, addPts: n => addPts(n), bake: g => bakeMerge(g, false, { rough: .7 }), pose: k => { try { doFx(k); } catch (e) {} }, me: () => { const t = lvOf(G.pts); return { nick: myNick(), tier: `${TIER_ICON[t]} ${t + 1}단계` }; },
+      snap: (cp, tp, w, h, fov) => { const pv = camera.position.clone(), pq = camera.quaternion.clone(), pf = camera.fov, au = []; try { [myAnt, ...[...remotes.values()].map(r => r.ant)].forEach(a => { if (a && a.aura && a.aura.g.visible) { a.aura.g.visible = false; au.push(a.aura.g); } }); camera.position.set(R_ORG.x + cp[0], cp[1], R_ORG.z + cp[2]); camera.lookAt(R_ORG.x + tp[0], tp[1], R_ORG.z + tp[2]); camera.fov = fov || 40; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); renderer.render(scene, camera);
+        const src = renderer.domElement, sw = src.width, sh = src.height, ar = w / h; let cw = sw, ch = sw / ar; if (ch > sh) { ch = sh; cw = sh * ar; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h); return c; } finally { au.forEach(g => { g.visible = true; }); camera.position.copy(pv); camera.quaternion.copy(pq); camera.fov = pf; camera.updateProjectionMatrix(); } }, lv: () => lvOf(G.pts), buff: s => { BUFF.until = Math.max(BUFF.until, Date.now() + s * 1000); try { hpUi(); } catch (e) {} }, speed: s => { ME.boostT = Math.max(ME.boostT || 0, s); }, modal: t => homeModal(t), el: (a, b, c) => el(a, b, c), closeModals: () => closeModals(), stepGap: () => { const t = lvOf(G.pts); return Math.max(1, (LV[t + 1] ? LV[t + 1][0] : LV[t][0] * 1.05) - LV[t][0]); }, grantItem: (s, g) => { const T = ITAB[s]; if (!T) return null; const c = `${s}99-${Math.floor(Math.random() * T.length)}-${g}`; G.inv.push(c); saveG(); const i = itemInfo(c); toast(`🎁 ${i ? i.full : c} 획득!`); return i; }, floatMe: (t, c) => { try { floatAt(myAnt, t, c); } catch (e) {} }, hud: () => updHud(), leave: () => realmLeave(),
       camera, touch: TOUCH, snd: (n, a) => { try { SND[n](a); } catch (e) {} }, cine: n => cine(n), fx: { sweat: () => sp(14, 0x9ee8ff), firework: () => { try { SND.firework(); } catch (e) {} spawn(ME.X, 3, ME.Z, 60, 0xffd76a, 6, 3, 1.5, 3); } },
       setInter: (k, x, z, off) => { const it = INTER[k]; if (it) { it.X = R_ORG.x + x; it.Z = R_ORG.z + z; it.off = !!off; } },
       unit: () => Math.round(atkOf(lvOf(G.pts)) * (BUFF.until > Date.now() ? 1.5 : 1)),
@@ -6425,7 +6436,8 @@ var LANDS = { abyss: { ox: -316, oz: 72, r: 74, near: 1, door: [-225, 72], ok: (
   mgtower: { ox: -93, oz: -151, r: 24, reset: 1, door: [-93, -127], ok: () => true },
   mgscale: { ox: -55, oz: -151, r: 24, reset: 1, door: [-55, -127], ok: () => true },
   mgbubble: { ox: -17, oz: -151, r: 24, reset: 1, door: [-17, -127], ok: () => true },
-  fantasy: { ox: -110, oz: 172, r: 56, near: 1, ld: 40, fr: 110, door: [-110, 103], ok: () => true } };
+  fantasy: { ox: -110, oz: 172, r: 56, near: 1, ld: 40, fr: 110, door: [-110, 103], ok: () => true },
+  studio: { ox: 38.8, oz: 41, r: 17, door: [15, 41], ok: () => true } };
 var LANDI = {}, landLockT = 0; // var: 시작할 때 walkable이 먼저 불려요
 function landWith(L, fn) { const sx = R_ORG.x, sz = R_ORG.z; R_ORG.x = L.ox; R_ORG.z = L.oz; try { return fn(); } finally { R_ORG.x = sx; R_ORG.z = sz; } }
 function landLoad(id) { if (LANDI[id]) return LANDI[id].p; const L = LANDS[id]; const o = LANDI[id] = { id };
@@ -6452,7 +6464,7 @@ function landTick(dt, t) {
 }
 function tickRealm(dt, t) { try { landTick(dt, t); } catch (e) { console.warn('landTick', e); } const R = REALM; if (!R || RBUSY || R.land) return; try { R.inst.tick && R.inst.tick(dt, t, { x: ME.X - R_ORG.x, z: ME.Z - R_ORG.z, y: ME.Y || 0, ry: ME.ry }); } catch (e) { console.warn(e); } }
 
-const TPS = [['🧚 판타지 월드 입구 (북쪽)', -110, 103], ['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
+const TPS = [['📸 개미 사진관 (광장 동쪽)', 16, 41], ['🧚 판타지 월드 입구 (북쪽)', -110, 103], ['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
 function drawMap(cv, big) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
   if (REALM && !REALM.land) { c.clearRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? 'rgba(10,16,44,.9)' : REALM.id === 'dungeon' ? 'rgba(34,6,12,.92)' : 'rgba(40,20,8,.88)'; c.fillRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? '#cfe0ff' : REALM.id === 'dungeon' ? '#ffb4a0' : '#ffd9a0'; c.font = `bold ${Math.round(H / 7)}px sans-serif`; c.textAlign = 'center'; c.fillText(RDEF[REALM.id].n + ' 안', W / 2, H / 2); return; }
@@ -6490,7 +6502,7 @@ function drawMap(cv, big) {
   if (entered && !big) { c.strokeStyle = 'rgba(255,225,74,.5)'; c.beginPath(); c.moveTo(X(ME.X), Z(ME.Z)); c.lineTo(X(ME.X) - Math.sin(cam.yaw) * 16, Z(ME.Z) - Math.cos(cam.yaw) * 16); c.stroke(); }
 }
 let mapT = 0;
-const LANDMAP = { fantasy: { c: 'rgba(110,200,140,.85)', r: 56, t: '🧚 판타지 월드' }, abyss: { c: 'rgba(70,40,130,.85)', r: 72, t: '🌑 심연 대륙' }, vault: { c: 'rgba(150,20,60,.8)', r: 30, t: '🤪 난장판' },
+const LANDMAP = { studio: { c: 'rgba(230,190,140,.9)', w: 28, h: 17.2, t: '📸 사진관' }, fantasy: { c: 'rgba(110,200,140,.85)', r: 56, t: '🧚 판타지 월드' }, abyss: { c: 'rgba(70,40,130,.85)', r: 72, t: '🌑 심연 대륙' }, vault: { c: 'rgba(150,20,60,.8)', r: 30, t: '🤪 난장판' },
   sauna: { c: 'rgba(190,120,70,.85)', w: 28, h: 22, t: '♨ 찜질방' }, star: { c: 'rgba(40,60,140,.9)', r: 14.5, t: '🔭 관측소' }, dungeon: { c: 'rgba(90,80,100,.9)', r: 15.2, t: '🏰 던전' },
   mgdodge: { c: 'rgba(60,24,80,.9)', w: 34, h: 34, t: '📉 하락장' }, mgtower: { c: 'rgba(20,80,60,.9)', w: 34, h: 34, t: '📈 상한가' }, mgscale: { c: 'rgba(110,90,30,.9)', w: 34, h: 34, t: '⚖ 저울' }, mgbubble: { c: 'rgba(170,80,150,.9)', w: 34, h: 34, t: '🫧 버블' } };
 // 큰 지도: 휠·＋－ 버튼으로 확대, 끌어서 이동 (1~4배)
@@ -7170,7 +7182,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '75';
+const APP_V = '76';
 {
   let shown = false;
   const check = async () => {
