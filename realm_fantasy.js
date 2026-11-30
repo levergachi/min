@@ -85,13 +85,13 @@
   function nameTex(txt, col) { const c = document.createElement('canvas'); c.width = 320; c.height = 56; const x = c.getContext('2d'); x.font = '800 28px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(txt, 160, 30); x.fillStyle = col; x.fillText(txt, 160, 30); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const sprite = (map, w, h, col) => { const s = new THREE.Sprite(new THREE.SpriteMaterial(Object.assign(map ? { map } : { color: col }, { fog: false, depthTest: false, transparent: true }))); s.scale.set(w, h, 1); s.renderOrder = 999; return s; };
 
-  const mobs = []; let kills = 0, xpRun = 0, manaRun = 0, dragonT = 20, dragon = null, unicornK = 0;
+  let me = { x: ENT.x, z: ENT.z }; const N = api.touch ? 80 : 110, N0 = 36; let ready = false, topT = 0; const RQ = []; const mobs = []; let kills = 0, xpRun = 0, manaRun = 0, dragonT = 20, dragon = null, unicornK = 0;
   const S0 = LS.get('lv3d_fantasy', null) || { k: 0, d: 0 };
   const unit = () => Math.max(1, api.unit());
   function pickSpot() { for (let tr = 0; tr < 30; tr++) { const a = rnd() * 6.283, r = MOAT + 3 + rnd() * (R - MOAT - 6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (hyp(x - ENT.x, z - ENT.z) < 10 || hyp(x - NEST.x, z - NEST.z) < 9) continue; return [x, z]; } return [30, 0]; }
   function spawnMob(opt) {
     opt = opt || {}; const boss = !!opt.boss, ti = boss ? 2 : rnd() < .1 ? 2 : rnd() < .3 ? 1 : 0, T = TIER[ti]; let si = Math.floor(rnd() * 9); if (!boss && rnd() < .06) si = 9;
-    const sp = boss ? ['🐉 무지개 드래곤', 'drake', 0x2a8a4a] : SP[si], [x, z] = opt.at || pickSpot(), sc = boss ? 3.4 : T.sc * (si === 9 ? 1.1 : 1);
+    const sp = boss ? ['🐉 무지개 드래곤', 'drake', 0x2a8a4a] : SP[si], [x, z] = opt.at || (ready && rnd() < .6 ? nearSpot() : pickSpot()), sc = boss ? 3.4 : T.sc * (si === 9 ? 1.1 : 1);
     const { g, anim } = body(sp[1], sp[2], boss); g.scale.setScalar(sc); g.position.set(x, 0, z); group.add(g);
     const L = lvI() + 1 + (boss ? 5 : ti * 2), nm = (boss ? '👑 ' : T.t) + sp[0], col = boss ? '#ffd23a' : si === 9 ? '#fff0a0' : ['#ffffff', '#9ae0ff', '#ff9ad8'][ti];
     const lab = sprite(nameTex(`Lv.${L} ${nm}`, col), 4.2, .74), bg = sprite(null, 2.4, .2, 0x200810), fg = sprite(null, 2.3, .14, boss ? 0xffd23a : 0xff4a7a); fg.center.set(0, .5); bg.renderOrder = 998; group.add(lab, bg, fg);
@@ -101,13 +101,12 @@
     mobs.push(m); return m;
   }
   function freeMob(m) { group.remove(m.g, m.lab, m.bg, m.fg); m.lab.material.map.dispose(); [m.lab, m.bg, m.fg].forEach(s => s.material.dispose()); }
-  for (let i = 0; i < 34; i++) spawnMob();
+  for (let i = 0; i < N0; i++) spawnMob(); ready = true;
   const alive = () => mobs.filter(m => !m.dead);
   const nearest = (x, z, maxD) => { let b = null, bd = maxD; mobs.forEach(m => { if (m.dead) return; const d = hyp(m.x - x, m.z - z) - m.sc * .9; if (d < bd) { bd = d; b = m; } }); return b; };
-  let me = { x: ENT.x, z: ENT.z };
   function hitMob(m, dmg, crit, big) { if (m.dead) return; m.hp -= dmg; m.aggro = 8; floatW(m.x + (rnd() - .5), m.h * .8, m.z, (big ? '💥 ' : crit ? '⚡ ' : '') + fmtN(dmg), big ? 'df' : crit ? 'dc' : 'dn'); spark(m.x, 1.3 * m.sc, m.z, crit || big ? 14 : 6, crit ? 0xffe04a : 0xffb3e8, 4, 5, .5, 1); api.snd('punch', !!crit); if (m.hp <= 0) killMob(m); }
   function killMob(m) {
-    m.dead = 1; m.resp = m.boss ? 1e9 : 4 + rnd() * 3; m.g.visible = m.lab.visible = m.bg.visible = m.fg.visible = false; kills++; S0.k++;
+    m.dead = 1; m.resp = m.boss ? 1e9 : .8 + rnd() * 1.4; m.g.visible = m.lab.visible = m.bg.visible = m.fg.visible = false; kills++; S0.k++;
     const gap = api.stepGap(), uni = m.si === 9, xp = Math.max(1, Math.round(gap * (m.boss ? .25 : uni ? .03 : m.T.xp))), cn = Math.round((30 + lvI() * 2) * (m.boss ? 20 : uni ? 4 : 1 + m.ti));
     api.addPts(xp); addCoin(cn, '판타지 사냥'); xpRun += xp;
     const mn = m.boss ? 30 : uni ? 5 : (rnd() < m.T.mana ? Math.max(1, Math.round(m.T.mana)) : 0); if (mn) { F.mana += mn; manaRun += mn; saveG(); }
@@ -118,17 +117,37 @@
     else if (rnd() < m.T.drop * luck) setTimeout(() => dropItem(bo, ming + (m.ti === 2 ? 1 : 0)), 600);
     if (kills % 25 === 0) toast(`🧚 판타지 월드 ${kills}마리! XP +${fmtN(xpRun)} · 💎 +${manaRun}`); LS.set('lv3d_fantasy', S0);
   }
-  function respawn(m) { const i = mobs.indexOf(m); freeMob(m); if (i >= 0) mobs.splice(i, 1); if (!m.boss) spawnMob(); }
+  function fullRespawn(m) { const i = mobs.indexOf(m); freeMob(m); if (i >= 0) mobs.splice(i, 1); if (!m.boss) spawnMob(); }
+  function respawn(m) { // 같은 몬스터를 그 자리에서 다시 써요 (가끔만 새로 만들어요 → 훨씬 빨라요)
+    if (m.boss || m.L !== lvI() + 1 + m.ti * 2 || rnd() < .25) { fullRespawn(m); return; }
+    const sp = ready && rnd() < .6 ? nearSpot() : pickSpot(); m.x = m.hx = m.wx = sp[0]; m.z = m.hz = m.wz = sp[1]; m.hp = m.max = Math.round(unit() * m.T.hits * (m.si === 9 ? 1.3 : 1) * (.9 + rnd() * .2)); m.aggro = 0; m.wind = 0; m.dead = 0; m.resp = 0; m.atkT = 1 + rnd(); m.g.scale.setScalar(m.sc); m.g.position.set(m.x, 0, m.z);
+  }
   addInter('rz_hit', { name: '⚔ 공격', X: 0, Z: -500, h: 2.2, btn: '⚔<br>공격', fn: () => { const tg = nearest(me.x, me.z, 4.4); if (!tg) { toast('⚔ 몬스터에게 가까이 가요!'); return; } api.face(tg.x, tg.z); const a = api.attack(); if (!a) return; hitMob(tg, a.dmg, a.crit); } });
-  let autoT = 0; const stuck = { x: null, z: null, n: 0 };
+  let autoT = 0, escT = 0; const stuck = { x: null, z: null, n: 0 }, BAN = new WeakMap();
   function tryAuto(dt) {
     if (!active() || !api.auto() || api.manual()) return; autoT -= dt; if (autoT > 0) return; autoT = .2;
-    let tg = nearest(me.x, me.z, 30); if (!tg) { let bd = 1e9; mobs.forEach(m => { if (m.dead || m.boss) return; const d = hyp(m.x - me.x, m.z - me.z); if (d < bd) { bd = d; tg = m; } }); } if (!tg) return;
+    if (escT > 0) { escT -= .2; return; }
+    if (hyp(me.x, me.z) < MOAT + 1.5) { const wp = (me.z > -1 && Math.abs(me.x) < 8.5) ? [me.x < 0 ? -9 : 9, -2] : (hyp(me.x, me.z) < ISL + .6 && Math.abs(me.x) > 1.2) ? [0, Math.min(me.z, -6)] : [0, -(MOAT + 3)]; api.walkTo(wp[0], wp[1]); return; } // 🏯 성 안에서 켜면 다리를 건너 들판으로
+    const nowT = performance.now(); let tg = null, bd = 30;
+    mobs.forEach(m => { if (m.dead || (BAN.get(m) || 0) > nowT) return; const d0 = hyp(m.x - me.x, m.z - me.z) - m.sc * .9; if (d0 < bd) { bd = d0; tg = m; } });
+    if (!tg) { bd = 1e9; mobs.forEach(m => { if (m.dead || m.boss || (BAN.get(m) || 0) > nowT) return; const d0 = hyp(m.x - me.x, m.z - me.z); if (d0 < bd) { bd = d0; tg = m; } }); } if (!tg) return;
     const d = hyp(tg.x - me.x, tg.z - me.z) - tg.sc * .9;
     if (stuck.x != null && hyp(me.x - stuck.x, me.z - stuck.z) < .3 && d > 3.2) stuck.n++; else stuck.n = 0; stuck.x = me.x; stuck.z = me.z;
-    if (stuck.n >= 6) { stuck.n = 0; const a = rnd() * 6.283; api.walkTo(me.x + Math.cos(a) * 4, me.z + Math.sin(a) * 4); return; }
+    if (stuck.n >= 5) { stuck.n = 0; BAN.set(tg, nowT + 6000); escT = .8; const a = rnd() * 6.283; api.walkTo(me.x + Math.cos(a) * 6, me.z + Math.sin(a) * 6); return; } // 끼이면 그 몹은 6초 건너뛰고 다른 몹으로
     if (d > 3.2) api.walkTo(tg.x - (tg.x - me.x) / (d + 1) * 2.4, tg.z - (tg.z - me.z) / (d + 1) * 2.4);
     else { api.face(tg.x, tg.z); const a = api.attack(); if (a) hitMob(tg, a.dmg, a.crit); if (api.autoM() >= 1) for (let s = 3; s >= 0; s--) if (api.skillReady(s)) { api.cast(s); break; } api.autoPower(); }
+  }
+
+  // 📍 내 주변 빈자리 (몬스터가 항상 가까이 많게)
+  function nearSpot(strict) { for (let tr = 0; tr < 24; tr++) { const a = rnd() * 6.283, dd = 11 + rnd() * 13, x = me.x + Math.cos(a) * dd, z = me.z + Math.sin(a) * dd, r = hyp(x, z); if (r < MOAT + 2 || r > R - 2 || hyp(x - ENT.x, z - ENT.z) < 10 || hyp(x - NEST.x, z - NEST.z) < 9) continue; return [x, z]; } return strict ? null : pickSpot(); }
+  function topUp(pm, dt) {
+    if (!active()) return; topT -= dt; if (topT > 0) return; topT = .4;
+    for (let i = 0; i < 8 && RQ.length; i++) { const m = RQ.pop(); if (mobs.includes(m)) fullRespawn(m); }
+    const nb = mobs.reduce((s, m) => s + (m.boss ? 0 : 1), 0); for (let i = 0, k = Math.min(3, N - nb); i < k; i++) spawnMob();
+    if (hyp(pm.x, pm.z) < MOAT + 1) return;
+    let nc = 0; const far = []; mobs.forEach(m => { if (m.dead || m.boss) return; const d = hyp(m.x - pm.x, m.z - pm.z); if (d < 24) nc++; else if (d > 38 && !(m.aggro > 0)) far.push([d, m]); });
+    if (nc >= 22 || !far.length) return; far.sort((a, b) => b[0] - a[0]);
+    for (let i = 0, k = Math.min(3, far.length, 22 - nc); i < k; i++) { const s = nearSpot(true); if (!s) break; const m = far[i][1]; m.x = m.hx = m.wx = s[0]; m.z = m.hz = m.wz = s[1]; m.hp = m.max; m.aggro = 0; }
   }
 
   // ── 🧙 마법사 상점 · 🧪 물약 · 🔮 수정구
@@ -153,7 +172,7 @@
     onAuto() { const on = !api.auto(); api.setAuto(on); toast(on ? '🤖 자동사냥 시작! 직접 움직이면 잠깐 멈춰요' : '🤖 자동사냥 멈춤'); },
     sky: 'fantasy', camDist: () => (api.touch ? 32 : 26),
     bounds: { x0: -R + 1, x1: R - 1, z0: -R + 1, z1: R - 1 }, spawn: { x: ENT.x, z: ENT.z + 2, ry: 0 },
-    walk: (x, z) => { const r = hyp(x, z); if (r > R - 1) return false; if (r > ISL && r < MOAT && !(Math.abs(x) < 2.1 && z < 0)) return false; if (x > -7 && x < 7 && z > .9 && z < 10) return false; for (let i = 0; i < DECO.length; i++) { const d = DECO[i]; if (Math.abs(d[0] - x) < d[2] && Math.abs(d[1] - z) < d[2] && hyp(d[0] - x, d[1] - z) < d[2]) return false; } return true; },
+    walk: (x, z) => { const r = hyp(x, z); if (r > R - 1) return false; if (r > ISL && r < MOAT && !(Math.abs(x) < 2.1 && z < 0)) return false; if (x > -7 && x < 7 && z > .9 && z < 10) return false; return true; },
     compHit(dmg, R, aoe) { if (!me) return null; const b = nearest(me.x, me.z, R); if (!b) return null; hitMob(b, dmg, false, false); if (aoe) mobs.forEach(m => { if (m !== b && !m.dead && hyp(m.x - b.x, m.z - b.z) < 5) hitMob(m, Math.round(dmg * .6), false, false); }); return { x: b.x, z: b.z }; },
     onSkill(s, dmg) { const RR = [6, 7, 11, 18][s] || 8, mul = [1.2, 2.2, 1.4, 2.6][s] || 1.5; let n = 0; mobs.forEach(m => { if (!m.dead && hyp(m.x - me.x, m.z - me.z) < RR + m.sc * .6) { n++; hitMob(m, Math.round(dmg * mul), false, true); } }); spark(me.x, 1, me.z, 40 + RR * 4, [0xff7a1a, 0x41c9ff, 0x2fe07a, 0xffd76a][s], RR * .6, 2, .7, 1); if (!n) toast('✨ 범위 안에 몬스터가 없어요'); },
     tick(dt, t, pm) {
@@ -164,11 +183,11 @@
       // 🐉 드래곤 (5분마다 둥지에)
       if (!dragon) { dragonT -= dt; if (dragonT <= 0) { dragon = spawnMob({ boss: true, at: [NEST.x, NEST.z] }); if (active()) tapeNote('🐉 무지개 드래곤이 북쪽 둥지에 나타났어요! (확정 SS↑ · 💎 +30)', { ms: 3600, cls: 'tip' }); } }
       near = active() ? nearest(pm.x, pm.z, 4.4) : null; if (near) { const dx = pm.x - near.x, dz = pm.z - near.z, L = hyp(dx, dz) || 1, k = Math.min(L, near.sc * .8) / L; setInter('rz_hit', near.x + dx * k, near.z + dz * k, false); } else setInter('rz_hit', 0, -500, true);
-      tryAuto(dt);
+      tryAuto(dt); topUp(pm, dt);
       cullT -= dt; const doCull = cullT <= 0; if (doCull) cullT = .25;
       mobs.forEach(m => {
         if (m.dead) { m.resp -= dt; if (m.resp <= 0) respawn(m); return; }
-        const dx = pm.x - m.x, dz = pm.z - m.z, d = hyp(dx, dz), vis = d < 30;
+        const dx = pm.x - m.x, dz = pm.z - m.z, d = hyp(dx, dz), vis = d < (api.touch ? 24 : 30);
         if (doCull) { m.g.visible = vis; m.lab.visible = m.bg.visible = m.fg.visible = vis && d < 18; }
         if (!vis && !m.aggro) return;
         const pr = !active() || hyp(pm.x, pm.z) < MOAT; if (!pr && d < (m.boss ? 16 : 10)) m.aggro = Math.max(m.aggro, 4);
@@ -187,7 +206,7 @@
       });
       if (active()) gauge(`🧚 판타지 월드 · ${safe ? '🏰 성 (안전·회복)' : r < R * .5 ? '🌸 꽃 들판' : pm.x < 0 ? '🍄 버섯 숲' : '💎 수정 들판'} · 💎 ${F.mana} · 처치 ${kills}${dragon ? ' · 🐉 드래곤 출현!' : ` · 🐉 ${Math.ceil(dragonT / 60)}분 뒤`}${(F.pot.luckU || 0) > Date.now() ? ' · 🍀' : ''}${api.auto() ? ' · 🤖' : ''}`, dragon ? Math.round(dragon.hp / dragon.max * 100) : 100, dragon ? '#ff5a2a' : '#ff8ad8');
     },
-    dbg: { st: () => ({ n: alive().length, kills, xpRun, manaRun, mana: F.mana, pot: { ...F.pot }, dragon: dragon ? [dragon.hp, dragon.max] : null, dragonT, me, uni: unicornK, cry: CRY.filter(c => c.t <= 0).length }),
+    dbg: { fill: n => { let c = 0; while (mobs.reduce((q, m) => q + (m.boss ? 0 : 1), 0) < n && c++ < 400) spawnMob(); return mobs.length; }, near: (r) => mobs.filter(m => !m.dead && hyp(m.x - me.x, m.z - me.z) < r).length, st: () => ({ n: alive().length, kills, xpRun, manaRun, mana: F.mana, pot: { ...F.pot }, dragon: dragon ? [dragon.hp, dragon.max] : null, dragonT, me, uni: unicornK, cry: CRY.filter(c => c.t <= 0).length }),
       nearest: () => { const m = nearest(me.x, me.z, 999); return m && { nm: m.nm, L: m.L, hp: m.hp, max: m.max, x: m.x, z: m.z }; }, kill: () => { const m = nearest(me.x, me.z, 999); if (m) hitMob(m, m.hp + 1, true); },
       dragonNow: () => { dragonT = 0; }, killDragon: () => { if (dragon) hitMob(dragon, dragon.hp + 1, true); }, mine: i => mine(CRY[i || 0]), orb: () => useOrb(), wiz: () => openWiz(), pots: () => openPots(), use: id => usePot(id), give: n => { F.mana += n; saveG(); } },
     dispose() { mobs.forEach(m => { try { freeMob(m); } catch (e) {} }); SPK.geometry.dispose(); SPK.material.dispose(); }
