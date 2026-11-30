@@ -5,7 +5,7 @@
   const { THREE, group, GEO, mesh, M, sign, addInter, setInter, toast, tapeNote, gauge, G, saveG, addCoin, floatW, spark, leave, dropItem } = api;
   const hyp = Math.hypot, rnd = Math.random, add = o => { group.add(o); return o; }, R = 30;
   const BASIC = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, fog: false }, o || {}));
-  const fmtN = n => n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
+  const fmtN = n => n >= 1e28 ? (window.__fCP ? window.__fCP(n) : n.toExponential(1)) : n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
   const V = G.vault || (G.vault = { sh: 0, best: 0, bk: 0 }); if (V.best == null) V.best = 0;
   add(mesh(GEO.cyl, M(0x1a1420, { roughness: .6, metalness: .4 }), [R + 2, .4, R + 2], [0, -.2, 0]));
   [[R - .3, 0xff2a6a], [R * .66, 0xffc94a], [R * .33, 0x41c9ff]].forEach(([r, c]) => { const l = new THREE.Mesh(new THREE.RingGeometry(r - .2, r + .2, 96), BASIC(c, { transparent: true, opacity: .6, side: THREE.DoubleSide })); l.rotation.x = -Math.PI / 2; l.position.y = .03; add(l); });

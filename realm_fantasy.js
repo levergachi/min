@@ -6,7 +6,7 @@
   const R = 56, ISL = 14, MOAT = 18.5, hyp = Math.hypot, rnd = Math.random, ENT = { x: 0, z: -49 }, NEST = { x: 0, z: 37 };
   const add = o => { group.add(o); return o; }; const DECO = [];
   const BASIC = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, fog: false }, o || {}));
-  const fmtN = n => n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
+  const fmtN = n => n >= 1e28 ? (window.__fCP ? window.__fCP(n) : n.toExponential(1)) : n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
   const active = () => !api.active || api.active();
   const F = (() => { const f = G.fan && typeof G.fan === 'object' ? G.fan : (G.fan = {}); if (!(f.mana >= 0)) f.mana = 0; if (!f.pot || typeof f.pot !== 'object') f.pot = {}; return f; })();
   const lvI = () => { const p = G.pts || 0; let i = 0; try { i = api.lv ? api.lv() : 0; } catch (e) {} return i; };

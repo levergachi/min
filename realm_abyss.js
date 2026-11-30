@@ -6,7 +6,7 @@
   const R = 72, HUB = 7.5, hyp = Math.hypot, rnd = Math.random;
   const add = o => { group.add(o); return o; }; const DECO = [];
   const BASIC = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c, fog: false }, o || {}));
-  const fmtN = n => n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
+  const fmtN = n => n >= 1e28 ? (window.__fCP ? window.__fCP(n) : n.toExponential(1)) : n >= 1e24 ? (n / 1e24).toFixed(1) + '자' : n >= 1e20 ? (n / 1e20).toFixed(1) + '해' : n >= 1e16 ? (n / 1e16).toFixed(1) + '경' : n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(1) + '만' : Math.round(n).toLocaleString();
   // ── 몬스터 수치 (야외 공식과 같은 곡선을 Lv3000까지 이어서)
   const HPF = L => Math.round(100 * Math.pow(100, 1.65) * Math.pow(L / 100, 1.05 + .45 * Math.log10(L / 100)) * 2);
   const EXPF = L => Math.round(7300 * Math.pow(L / 100, 2.6) * .5);
