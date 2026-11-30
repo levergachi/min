@@ -69,7 +69,7 @@ const PUSHER_FRESH_MS = 3 * 60 * 1000; // 송신기(야후·프리/애프터 포
 const wtOf = q => (q && (q.wt || q.ts)) || 0;
 const STALE_MS = 75 * 1000; // 이 시간 동안 신호가 없으면 나간 사람으로 보고 숨김(유령 방지)
 
-export const CLOUD_MAX = 1e16; // 규칙(database.rules.json)의 pts·p 상한과 같아야 함
+export const CLOUD_MAX = 1e28; // 규칙(database.rules.json)의 pts·p 상한과 같아야 함
 function rid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 function clampStr(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, "").slice(0, n); }
 
@@ -221,7 +221,7 @@ function localRoom(room) {
     boardVote(id) { const l = bdList(); const m = l.find(x => x.id === id); if (m && !m.mine) { m.mine = 1; m.v = (m.v || 0) + 1; try { localStorage.setItem('lv3d_board_local', JSON.stringify(l)); } catch (e) {} bdSubs.forEach(f => f(bdList())); } return Promise.resolve(); },
     boardDel(id) { const l = bdList().filter(x => x.id !== id); try { localStorage.setItem('lv3d_board_local', JSON.stringify(l)); } catch (e) {} bdSubs.forEach(f => f(bdList())); return Promise.resolve(); },
     onBoard(f) { bdSubs.add(f); f(bdList()); },
-    seasonSet(wk, nick, p, cp, lv) { const k = 'lv3d_season_' + wk; let m = {}; try { m = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) {} m[live.uid] = { nick: clampStr(nick, 12), p: Math.max(0, Math.floor(p) || 0), cp: Math.max(0, Math.floor(cp) || 0), lv: Math.max(0, Math.min(500, Math.floor(lv) || 0)) }; try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} (seaSubs[wk] || new Set()).forEach(f => f(seaList(wk))); return Promise.resolve(); },
+    seasonSet(wk, nick, p, cp, lv) { const k = 'lv3d_season_' + wk; let m = {}; try { m = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) {} m[live.uid] = { nick: clampStr(nick, 12), p: Math.max(0, Math.floor(p) || 0), cp: Math.max(0, Math.floor(cp) || 0), lv: Math.max(0, Math.min(1000, Math.floor(lv) || 0)) }; try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {} (seaSubs[wk] || new Set()).forEach(f => f(seaList(wk))); return Promise.resolve(); },
     onSeason(wk, f) { (seaSubs[wk] = seaSubs[wk] || new Set()).add(f); f(seaList(wk)); return () => seaSubs[wk].delete(f); },
     bumpMoktak() { moktak += 1; try { localStorage.setItem(mokKey, String(moktak)); } catch (e) {} ch.postMessage({ t: "mok", uid: live.uid, n: moktak }); subs.moktak.forEach(f => f(moktak)); },
     onMoktak(f) { subs.moktak.add(f); f(moktak); },
@@ -439,7 +439,7 @@ async function firebaseInit() {
       },
       // 📖 방명록 (채널과 상관없이 하나)
       gbAdd(nick, text) { return D.push(D.ref(db, 'guestbook'), { uid: live.uid, nick: clampStr(nick, 12), text: clampStr(text, 100), ts: D.serverTimestamp() }); },
-      seasonSet(wk, nick, p, cp, lv) { if (!/^(w[0-9]{6}|m[0-9]{6}|all|tw)$/.test(wk)) return Promise.resolve(); return D.set(D.ref(db, `season/${wk}/${live.uid}`), { nick: clampStr(nick, 12), p: Math.max(0, Math.min(CLOUD_MAX, Math.floor(p) || 0)), cp: Math.max(0, Math.min(1e18, Math.floor(cp) || 0)), lv: Math.max(0, Math.min(500, Math.floor(lv) || 0)), ts: D.serverTimestamp() }).catch(e => console.warn('season', e && e.code)); },
+      seasonSet(wk, nick, p, cp, lv) { if (!/^(w[0-9]{6}|m[0-9]{6}|all|tw)$/.test(wk)) return Promise.resolve(); return D.set(D.ref(db, `season/${wk}/${live.uid}`), { nick: clampStr(nick, 12), p: Math.max(0, Math.min(CLOUD_MAX, Math.floor(p) || 0)), cp: Math.max(0, Math.min(1e30, Math.floor(cp) || 0)), lv: Math.max(0, Math.min(1000, Math.floor(lv) || 0)), ts: D.serverTimestamp() }).catch(e => console.warn('season', e && e.code)); },
       onSeason(wk, f) { if (!/^(w[0-9]{6}|m[0-9]{6}|all|tw)$/.test(wk)) { f([]); return () => {}; } return D.onValue(D.query(D.ref(db, `season/${wk}`), D.orderByChild('p'), D.limitToLast(10)), s => { const arr = []; s.forEach(c => { arr.push(Object.assign({ uid: c.key }, c.val())); }); f(arr.sort((a, b) => b.p - a.p)); }, () => f([])); },
       boardAdd(nick, kind, text) { return D.push(D.ref(db, 'bugs'), { uid: live.uid, nick: clampStr(nick, 12), k: kind === 'b' ? 'b' : 'i', text: clampStr(text, 300), ts: D.serverTimestamp() }); },
       boardVote(id) { return D.set(D.ref(db, `bugsv/${String(id).replace(/[^A-Za-z0-9_-]/g, '')}/${live.uid}`), true); },
