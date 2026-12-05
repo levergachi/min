@@ -598,6 +598,70 @@ body .lvx-modal{z-index:100010}
 #mEnter h2{font-size:16px!important;color:#ffd2a8}
 #mEnter .enLbl{margin-top:12px;font-size:11.5px;color:#9aa6c0;text-align:center;font-weight:700}
 @media (max-width:420px){#mEnter .ehBy{display:none}#mEnter .ehT b{font-size:22px}}
+/* ===== v87 🍭 새 화면 (밝고 귀여운 톤) — body.nx 일 때만 ===== */
+body.nx{--nxInk:#2d2a4a;--nxMute:#8a86a8;--nxPink:#ff7aa2;--nxYel:#ffcc4d;--nxMint:#35d0ae;--nxSky:#64b5ff;--nxLil:#a98bff;--nxCard:rgba(255,255,255,.94);--nxSh:0 6px 18px rgba(90,60,150,.22);--nxFont:"Jua","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --panel:rgba(74,70,170,.9);--panel2:rgba(66,62,160,.94);--glass:rgba(88,82,190,.78);--glassHi:rgba(104,96,210,.86);--line:rgba(255,255,255,.22);--line2:rgba(255,255,255,.14);--lineHi:rgba(255,210,240,.6)}
+body.nx header,body.nx #qbar,body.nx #hud,body.nx .keys,body.nx #sheetBtn{display:none!important}
+body.nx.nxHud #hud{display:block!important;position:fixed!important;top:84px!important;left:8px!important;right:auto!important;z-index:30;max-width:min(330px,92vw)}
+body.nx #miniMap{top:82px!important;border-radius:18px!important;border:3px solid #fff!important;box-shadow:var(--nxSh)!important}
+body.nx .acts,body.nx #skBar,body.nx #awBar,body.nx #joy,body.nx #chatMini,body.nx #routeChip{transform:translateY(-66px)}
+body.nx .foot{display:none}
+body.nx .mbox{background:linear-gradient(165deg,#5a52d0 0%,#6b5be0 55%,#8a62e6 100%)!important;border:3px solid rgba(255,255,255,.85)!important;border-radius:26px!important;box-shadow:0 18px 50px rgba(60,30,120,.45)!important}
+body.nx .mbox h2{font-family:var(--nxFont);font-weight:400;letter-spacing:0}
+body.nx .gbtn,body.nx .hb,body.nx .mbtn{border-radius:16px!important}
+body.nx .modal{background:rgba(60,40,110,.35)!important;backdrop-filter:blur(3px)}
+body.nx .tape{background:linear-gradient(90deg,#ff9bbd,#ffc76b 50%,#7fd8c0)!important;color:#3a2350!important}
+body.nx .tape *{color:#3a2350!important}
+#nx{position:fixed;inset:0;pointer-events:none;z-index:20;font-family:var(--nxFont);color:var(--nxInk)}
+#nx .pe{pointer-events:auto}
+#nxTop{position:absolute;top:36px;left:8px;right:8px;display:flex;gap:6px;align-items:center}
+.nxChip{display:flex;align-items:center;gap:6px;background:var(--nxCard);border:2px solid #fff;border-radius:22px;box-shadow:var(--nxSh);padding:4px 10px 4px 4px;height:40px;cursor:pointer;color:var(--nxInk);font:inherit}
+.nxChip:active{transform:scale(.96)}
+.nxAv{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ffd76b,#ff8fb1);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.nxPro{min-width:0;max-width:44vw}.nxPro b{display:block;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.nxXp{height:6px;border-radius:4px;background:#ece6fb;margin-top:3px;overflow:hidden;width:100%}.nxXp i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb1,#ffcc4d);width:0;transition:width .4s}
+.nxCoin{padding:4px 12px;font-size:15px}
+.nxSp{flex:1}
+.nxIc{width:40px;height:40px;padding:0;justify-content:center;font-size:19px;position:relative}
+.nxBdg{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ff4f7e;color:#fff;font-size:11px;display:none;place-items:center;padding:0 4px;border:2px solid #fff;font-family:system-ui}
+.nxBdg.on{display:grid}
+#nxSide{position:absolute;right:8px;top:168px;display:flex;flex-direction:column;gap:7px}
+#nxSide button{width:46px;height:46px;border-radius:16px;border:2px solid #fff;background:var(--nxCard);box-shadow:var(--nxSh);font-size:20px;display:grid;place-items:center;position:relative;padding:0;cursor:pointer}
+#nxSide button small{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;font-family:var(--nxFont)}
+#nxTab{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 16px));height:58px;display:flex;background:var(--nxCard);border:2px solid #fff;border-radius:24px;box-shadow:0 8px 26px rgba(90,60,150,.3);padding:4px}
+#nxTab button{flex:1;border:0;background:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--nxMute);font:inherit;font-size:12px;cursor:pointer;position:relative}
+#nxTab button i{font-style:normal;font-size:22px;line-height:1;transition:transform .18s}
+#nxTab button.on{background:linear-gradient(135deg,#ffe3ee,#fff1cf);color:var(--nxInk)}
+#nxTab button.on i{transform:translateY(-2px) scale(1.12)}
+#nxSheet{position:absolute;left:50%;bottom:74px;transform:translate(-50%,24px);width:min(520px,calc(100vw - 16px));max-height:min(62vh,560px);overflow:auto;background:var(--nxCard);border:2px solid #fff;border-radius:26px;box-shadow:0 14px 40px rgba(90,60,150,.35);padding:14px 14px 16px;opacity:0;visibility:hidden;transition:transform .22s var(--ease,ease),opacity .18s,visibility .18s}
+#nxSheet.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#nxSheet h3{margin:0 0 10px;font-weight:400;font-size:19px;display:flex;align-items:center;gap:6px}
+#nxSheet h3 small{font-size:12px;color:var(--nxMute);margin-left:auto;font-family:system-ui}
+#nxSheet .sec{font-size:12px;color:var(--nxMute);margin:12px 2px 6px}
+.nxGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nxT{border:0;background:#fff;border-radius:18px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:var(--nxInk);cursor:pointer;box-shadow:0 2px 8px rgba(90,60,150,.12);position:relative;text-decoration:none;line-height:1.15;text-align:center}
+.nxT:active{transform:scale(.94)}
+.nxT i{font-style:normal;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:23px}
+.nxT.big{grid-column:span 2;flex-direction:row;justify-content:flex-start;padding:10px 12px;font-size:14px;text-align:left}
+.nxT.big i{flex:0 0 auto}
+.c1 i{background:#ffe1ec}.c2 i{background:#fff0c7}.c3 i{background:#d6f7ee}.c4 i{background:#dcecff}.c5 i{background:#ebe3ff}.c6 i{background:#ffe6d6}
+.nxT.hot{background:linear-gradient(135deg,#ff8fb1,#ffb86b);color:#fff}.nxT.hot i{background:rgba(255,255,255,.3)}
+.nxT.yt{background:linear-gradient(135deg,#ff4a5a,#ff2050);color:#fff}.nxT.ig{background:linear-gradient(135deg,#a257d6,#ff4f6f 60%,#ffb04a);color:#fff}.nxT.yt i,.nxT.ig i{background:rgba(255,255,255,.25)}
+.nxT .nxBdg{top:4px;right:10px}
+.nxList{display:flex;flex-direction:column;gap:6px}
+.nxList div{background:#fff;border-radius:14px;padding:8px 10px;font-size:13px;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;color:#3a3658;box-shadow:0 1px 4px rgba(90,60,150,.1)}
+.nxList div small{color:var(--nxMute);margin-right:6px}
+.nxEmpty{text-align:center;color:var(--nxMute);padding:20px 0;font-size:14px}
+#updNote{bottom:84px!important}
+@media (min-width:900px){#nxSide{right:auto;left:8px;top:86px;flex-direction:row}#nxSide button small{bottom:-15px}}
+@media (min-width:900px) and (max-height:760px){#nxSide{top:84px}}
+@media (min-width:900px){body.nx.nxHud #hud{top:140px!important}}
+body.nx #uiHide{display:none!important}
+body.nx #banners{top:150px!important;left:8px!important;right:66px!important}
+body.nx #nxSide{gap:20px}
+@media (min-width:900px){body.nx #banners{top:150px!important;right:330px!important}body.nx #nxSide{gap:8px}}
+body.nx:has(.modal.on) #nx{display:none}
+body.nx #panel{background:linear-gradient(165deg,rgba(90,82,208,.93),rgba(124,96,228,.93))!important;border:3px solid rgba(255,255,255,.8)!important;border-radius:24px!important;box-shadow:0 12px 34px rgba(60,30,120,.35)!important}
 </style>
 </head>
 <body>
@@ -2218,7 +2282,7 @@ function applyClear() { const c = clrOf(), hk = Object.keys(hidSet()).sort(), ck
   if (c && ck !== lastClrKey) { addLog('🗑 방장이 이 채널의 채팅 내역을 삭제했어요', true); toast('🗑 채팅 내역이 삭제됐어요'); } lastClrKey = ck; }
 var LOGDAY = '';
 function addLog(m, sys) {
-  if (sys || typeof m === 'string' || !m) return; // v85: 채팅창엔 진짜 채팅만 (시스템·강화·획득 문구는 안 보여요)
+  if (sys || typeof m === 'string' || !m) { if (typeof m === 'string') nxNote(m); return; } // v85: 채팅창엔 진짜 채팅만 (시스템·강화·획득 문구는 안 보여요)
   if (!sys && m && m.uid !== live.uid && typeof BLOCK !== 'undefined' && BLOCK.has(m.nick)) return;
   try { const KD = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date(t)); const dk = KD(m.ts || Date.now()); if (dk !== LOGDAY) { LOGDAY = dk; const td = KD(Date.now()), yd = KD(Date.now() - 864e5); logEl.appendChild(el('div', 'dayDiv', dk === td ? '오늘' : dk === yd ? '어제' : dk.replace(/^(\d{4})-?(\d{2})-?(\d{2})$/, (_, y, mo, da) => `${+mo}월 ${+da}일`))); } } catch (e) {}
   const d = el('div', 'm' + (sys ? ' sys' : ''));
@@ -6337,6 +6401,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v87 · 12월 6일', ['🍭 새 화면! 밝고 귀여운 디자인으로 전면 개편 — 위쪽은 내 개미·코인·🔔 알림, 아래쪽은 🏠마을·⚔사냥·🔨성장·📈주식·☰더보기 탭 5개', '🔔 알림함: 채팅창에서 뺀 시스템 소식은 여기 모여요', '📈 주식 탭: 시장 리포트·예측·히트맵·저점매수 신호·유튜브·인스타 한곳에', '🖥 예전 화면이 편하면 ☰더보기 → 「예전 화면으로」']],
   ['v86 · 12월 6일', ['💬 채팅 지난 대화를 이제 모두가 볼 수 있어요 (입장하면 최근 200개) · 오늘·어제·날짜 구분선', '🔮 오늘의 예측 자동 정산 고침']],
   ['v85 · 11월 30일', ['💬 채팅창엔 진짜 채팅만! 아이템 획득·강화·자동 성장 같은 시스템 문구는 이제 안 나와요', '🔨 자동 강화 끝없이! 내 장비 강화는 ♾ 끝까지(+1000)까지 멈춤 없이 돌고, 하락해도 안 멈춰요 (버튼 다시 누르면 멈춤) · 동료 장비 강화는 +100 제한을 없애고 끝없이', '⚡ 올인원 자동 성장에 🔨 내 장비 강화도 포함', '🗺 지도가 혼돈의 땅·판타지 월드·경주장·사진관까지 전부 보이게 넓어졌어요']],
   ['v84 · 11월 30일', ['🌋🧚 혼돈의 땅·판타지 월드 대청소! 걸리던 버섯·수정·오두막을 다 없앴어요 (이제 막힘 없이 달려요)', '👹 몬스터 대폭 확대: 34마리 → 110마리 (폰은 80) · 잡으면 1~2초 만에 다시 나오고, 내 주변에 항상 많이 모여 있어요', '🤖 자동사냥 개선: 끼이면 그 몬스터를 건너뛰고 다른 몹으로 · 성 안에서 켜도 알아서 다리를 건너 나가요']],
@@ -7568,7 +7633,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '86';
+const APP_V = '87';
 {
   let shown = false;
   const check = async () => {
@@ -7881,6 +7946,69 @@ if (EMBED) {
   try { parent.postMessage({ type: 'wb:ready', v: APP_V }, 'https://levergachi.github.io'); } catch (e) {}
 }
 window.__fCP = n => fCP(n);
+/* ===== v87 🍭 새 화면: 상단 칩 · 하단 탭 5개 · 시트 · 알림함 ===== */
+var NXN = [], NXU = 0; // 알림함 (채팅창에서 뺀 시스템 소식이 여기로)
+function nxNote(t) { try { if (!t) return; NXN.push([Date.now(), String(t)]); if (NXN.length > 80) NXN.shift(); NXU++; nxBadge(); if (NXTAB === 'bell') nxOpen('bell'); } catch (e) {} }
+function nxBadge() { const b = document.getElementById('nxBellB'); if (b) { b.textContent = NXU > 99 ? '99+' : NXU; b.classList.toggle('on', NXU > 0); } }
+var NXTAB = '';
+const nxOld = () => LS.get('lv3d_ui', '') === 'old';
+const nxCk = id => () => { const b = document.getElementById(id); if (b) b.click(); else toast('준비 중이에요'); };
+const nxPanel = tab => () => { const sb = document.getElementById('sheetBtn'); try { if (innerWidth < 900 && sb) sb.click(); } catch (e) {} const t = document.querySelector(`#panel .tabs [data-tab="${tab}"]`); if (t) t.click(); };
+function nxDo(f) { return () => { nxClose(); setTimeout(() => { try { f(); } catch (e) { toast('열 수 없어요'); } }, 60); }; }
+function nxLinks() { try { return LVX.linkList(); } catch (e) { return []; } }
+const NXT = {
+  town: ['🏠 마을', () => [
+    ['sec', '소통'],
+    ['💬', '채팅', nxPanel('tChat'), 'c4'], ['😀', '몸짓·이모티콘', nxPanel('tAct'), 'c2'], ['👥', '친구', nxPanel('tFr'), 'c3'], ['📖', '방명록', nxCk('bGb'), 'c5'],
+    ['sec', '매일'],
+    ['📅', '출석 체크', nxCk('bAtt'), 'c1'], ['🎉', '이벤트', nxCk('qEv'), 'c2'], ['📸', '사진 찍기', nxCk('bPhoto'), 'c6'], ['🔗', '방 링크', nxCk('bLink'), 'c4'],
+    ['🔀', '채널 바꾸기', nxCk('roomPill'), 'c5'], ['🎆', '축포', nxCk('bFw'), 'c1']]],
+  hunt: ['⚔ 사냥', () => [
+    ['🤖', '자동사냥 켜기·끄기', nxCk('qAuto'), 'hot big'],
+    ['🗺', '지도·순간이동', nxCk('bMap'), 'c4 big'],
+    ['🌐', '세계 관문', nxCk('bWorld'), 'c5'], ['⚔', '야외 사냥터', nxCk('qOut'), 'c1'], ['🗼', '무한의 탑', () => openEnh('tw'), 'c2'], ['🔭', '시야 바꾸기', nxCk('qView'), 'c3']]],
+  grow: ['🔨 성장', () => [
+    ['⚡', '올인원 자동 성장', () => autoAll(.5), 'hot big'], ['🏆', '최강 자동 편성', () => { bestParty(); saveG(); acctDirty(); toast('🏆 제일 센 동료로 편성했어요'); }, 'c2 big'],
+    ['sec', '내 개미'],
+    ['🔨', '장비 강화', () => openEnh('me'), 'c1'], ['🎒', '가방', nxCk('bBag'), 'c6'], ['🃏', '카드', nxCk('qCard'), 'c5'], ['🛍', '상점', nxCk('qShop'), 'c4'],
+    ['sec', '동료·연구'],
+    ['🤝', '동료', () => openEnh('cm'), 'c3'], ['🗡', '동료 장비', () => openEnh('cg'), 'c1'], ['🧪', '연구소', () => openEnh('lab'), 'c4'], ['⚗', '합성', () => openEnh('fus'), 'c5'], ['🐾', '펫', () => openEnh('pet'), 'c2']]],
+  stock: ['📈 주식', () => {
+    const L = nxLinks(), o = [['📈', '오늘의 시장 리포트', nxCk('bRep'), 'hot big'], ['🔮', '오늘의 예측', nxCk('bPred'), 'c5 big'], ['📊', '시장 히트맵', nxCk('bMkt'), 'c3'], ['✏', '시세 입력', nxCk('bPrice'), 'c4'], ['🧮', '원복 계산기', () => { location.href = 'index.html'; }, 'c2'], ['🚦', '저점매수 신호', () => window.open('https://levergachi.github.io/', '_blank'), 'c1']];
+    if (L.length) { o.push(['sec', '레버가치전문가']); L.forEach(l => o.push([l.icon, l.name, () => window.open(l.url, '_blank', 'noopener'), l.hot || 'c' + (1 + (o.length % 6))])); }
+    return o; }],
+  more: ['☰ 더보기', () => [
+    ['🔎', '전체 메뉴·검색', () => openHub(), 'hot big'], ['🏆', '랭킹', nxCk('bSea'), 'c2 big'],
+    ['👤', '내 정보', nxCk('bMe'), 'c4'], ['🧬', '진화 도감', () => { document.body.classList.toggle('nxHud'); }, 'c3'], ['📲', '앱으로 설치', nxCk('bApp'), 'c5'], ['🔋', '절전 모드', nxCk('bEco'), 'c6'],
+    ['🎵', '음악', nxCk('bBgm'), 'c1'], ['🔔', '소리', nxCk('bMute'), 'c2'], ['🖥', '예전 화면으로', () => { LS.set('lv3d_ui', 'old'); location.reload(); }, 'c4'], ...(HOST ? [['👑', '방장 관리', nxCk('bHostEd'), 'c2']] : [])]],
+  bell: ['🔔 알림', null] };
+function nxClose() { const S = document.getElementById('nxSheet'); if (S) S.classList.remove('on'); NXTAB = ''; document.querySelectorAll('#nxTab button').forEach(b => b.classList.remove('on')); }
+function nxOpen(k) { const S = document.getElementById('nxSheet'); if (!S) return; if (NXTAB === k && S.classList.contains('on') && k !== 'bell') { nxClose(); return; }
+  NXTAB = k; S.textContent = ''; document.querySelectorAll('#nxTab button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const D = NXT[k]; const h = el('h3', null, D[0]); const x = el('small', null, '닫기 ✕'); x.style.cursor = 'pointer'; x.onclick = nxClose; h.appendChild(x); S.appendChild(h);
+  if (k === 'bell') { NXU = 0; nxBadge(); const L = el('div', 'nxList'); NXN.slice().reverse().forEach(([t, s]) => { const d = el('div'); d.append(el('small', null, kstTime(t)), document.createTextNode(s)); L.appendChild(d); }); if (!NXN.length) L.appendChild(el('div', 'nxEmpty', '아직 새 소식이 없어요')); S.appendChild(L); S.classList.add('on'); return; }
+  let G0 = null; D[1]().forEach(t => { if (t[0] === 'sec') { S.appendChild(el('div', 'sec', t[1])); G0 = null; return; } if (!G0) { G0 = el('div', 'nxGrid'); S.appendChild(G0); }
+    const b = el('button', 'nxT ' + (t[3] || 'c1')); b.type = 'button'; b.append(el('i', null, t[0]), el('span', null, t[1])); b.onclick = nxDo(t[2]); G0.appendChild(b); });
+  S.classList.add('on'); }
+function nxBuild() {
+  if (nxOld() || document.getElementById('nx')) return; document.body.classList.add('nx');
+  try { if (!document.getElementById('nxFont')) { const l = document.createElement('link'); l.id = 'nxFont'; l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/@fontsource/jua@5/index.css'; document.head.appendChild(l); } } catch (e) {}
+  const R = el('div'); R.id = 'nx';
+  R.innerHTML = `<div id="nxTop"><button type="button" class="nxChip pe" id="nxPro"><span class="nxAv" id="nxAv">🐜</span><span class="nxPro"><b id="nxLv">아기개미</b><span class="nxXp"><i id="nxXpB"></i></span></span></button><span class="nxSp"></span><button type="button" class="nxChip nxCoin pe" id="nxCoin">🪙 0</button><button type="button" class="nxChip nxIc pe" id="nxBell">🔔<span class="nxBdg" id="nxBellB"></span></button></div>
+  <div id="nxSide"><button type="button" class="pe" id="nxSRep">📈<small>시장</small></button><button type="button" class="pe" id="nxSPred">🔮<small>예측</small></button><button type="button" class="pe" id="nxSAtt">📅<small>출석</small></button><button type="button" class="pe" id="nxSAuto">🤖<small>자동</small></button></div>
+  <div id="nxSheet" class="pe"></div>
+  <nav id="nxTab" class="pe"><button type="button" data-k="town"><i>🏠</i>마을</button><button type="button" data-k="hunt"><i>⚔</i>사냥</button><button type="button" data-k="grow"><i>🔨</i>성장</button><button type="button" data-k="stock"><i>📈</i>주식</button><button type="button" data-k="more"><i>☰</i>더보기</button></nav>`;
+  document.body.appendChild(R);
+  R.querySelectorAll('#nxTab button').forEach(b => b.onclick = () => nxOpen(b.dataset.k));
+  $('nxBell').onclick = () => nxOpen('bell'); $('nxPro').onclick = () => document.body.classList.toggle('nxHud');
+  $('nxCoin').onclick = nxCk('qShop'); $('nxSRep').onclick = nxCk('bRep'); $('nxSPred').onclick = nxCk('bPred'); $('nxSAtt').onclick = nxCk('bAtt'); $('nxSAuto').onclick = nxCk('qAuto');
+  document.addEventListener('pointerdown', e => { const S = $('nxSheet'); if (S && S.classList.contains('on') && !e.target.closest('#nxSheet,#nxTab,#nxBell')) nxClose(); }, true);
+  const tick = () => { try { $('nxLv').textContent = (($('hLv') || {}).textContent || '') + ' · ' + ((($('hStage') || {}).textContent || '').replace(/^🧬 진화 /, '').split(' · ')[0]); $('nxXpB').style.width = ($('hBar') || { style: {} }).style.width || '0%'; $('nxCoin').textContent = '🪙 ' + fmt(G.coin || 0, 0); const ic = (($('hLv') || {}).textContent || '🐜').trim().split(' ')[0]; if (ic && ic.length <= 4) $('nxAv').textContent = ic; } catch (e) {} };
+  tick(); setInterval(tick, 700); nxBadge(); }
+
+setInterval(() => { try { if (entered && !document.getElementById('nx')) nxBuild(); } catch (e) {} }, 800);
+
+window.__t87 = { nxOpen, nxClose, nxNote, NXN: () => NXN, nxBuild };
 window.__t85 = { enhL, enhAuto, setL: l => { G.enh = G.enh || { l: 0, f: 0 }; G.enh.l = l; saveG(); }, qEnhP, qInfo, qEnh, MAPB, ENHA: () => ENHA, addLog, drawMap, logN: () => logEl.children.length, miniN: () => $('cmLog').children.length };
 window.__t83 = { autoAll, bestParty, openHub, parOf, petCost, fCP, fKo, growCoin };
 window.__t82 = { qEnh, qEnhCost, twPush, twWeekReward, seaKey };
