@@ -12,8 +12,11 @@ HOL = {"2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "20
 
 def cfg():
     s = open(os.path.join(os.path.dirname(__file__), "..", "config.js"), encoding="utf-8").read()
-    k = re.search(r'apiKey:\s*"([^"]+)"', s).group(1); u = re.search(r'databaseURL:\s*"([^"]+)"', s).group(1)
-    return k, u.rstrip("/")
+    # config.js 위쪽에 예시 줄("AIza...", "xxx-default-rtdb")이 있어서 진짜 값만 골라요
+    ks = [k for k in re.findall(r'apiKey:\s*"([^"]+)"', s) if "..." not in k and len(k) > 30]
+    us = [u for u in re.findall(r'databaseURL:\s*"([^"]+)"', s) if "xxx" not in u]
+    if not ks or not us: print("config.js 에서 apiKey/databaseURL 을 못 찾았어요"); sys.exit(1)
+    return ks[-1], us[-1].rstrip("/")
 
 def trade_day(d): return d.weekday() < 5 and d.isoformat() not in HOL
 
@@ -22,6 +25,7 @@ def main():
     if not code: print("HOST_CODE Secret이 없어요 — 저장소 Settings > Secrets 에 추가해 주세요"); sys.exit(1)
     key, db = cfg()
     j = requests.post(f"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={key}", json={"returnSecureToken": True}, timeout=15).json()
+    if "idToken" not in j: print("로그인 실패:", str(j)[:300]); sys.exit(1)
     tok, uid = j["idToken"], j["localId"]; A = {"auth": tok}
     requests.put(f"{db}/hosts/{uid}.json", params=A, json={"code": code}, timeout=15).raise_for_status()
     try:
