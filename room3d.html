@@ -662,6 +662,19 @@ body.nx #nxSide{gap:20px}
 @media (min-width:900px){body.nx #banners{top:150px!important;right:330px!important}body.nx #nxSide{gap:8px}}
 body.nx:has(.modal.on) #nx{display:none}
 body.nx #panel{background:linear-gradient(165deg,rgba(90,82,208,.93),rgba(124,96,228,.93))!important;border:3px solid rgba(255,255,255,.8)!important;border-radius:24px!important;box-shadow:0 12px 34px rgba(60,30,120,.35)!important}
+#nxGoal{position:absolute;left:8px;top:84px;max-width:calc(100vw - 150px);display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#fff,#fff6e0);border:2px solid #ffd36b;border-radius:20px;padding:6px 8px 6px 10px;box-shadow:0 6px 18px rgba(255,170,60,.3);font:inherit;font-size:13.5px;color:var(--nxInk);cursor:pointer;animation:nxBob 2.4s ease-in-out infinite}
+#nxGoal i{font-style:normal;font-size:17px}#nxGoal span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nxGoal b{font-weight:400;font-size:11px;background:#ffe9b0;border-radius:10px;padding:2px 7px;color:#8a5a00;flex:0 0 auto}
+@keyframes nxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#nxSheet.on~#nxGoal{display:none}
+body.nx #banners{top:132px!important}
+@media (min-width:900px){#nxGoal{top:146px;max-width:420px}body.nx #banners{top:192px!important}}
+body.nx #chatMini{bottom:auto}
+#nxTut{position:fixed;inset:0;z-index:200;font-family:var(--nxFont,sans-serif)}
+#nxTut .hole{position:absolute;border-radius:22px;box-shadow:0 0 0 9999px rgba(40,20,80,.62);border:3px solid #ffd36b;transition:all .3s}
+#nxTut .tip{position:absolute;left:50%;transform:translateX(-50%);width:min(320px,88vw);background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px;color:#2d2a4a}
+#nxTut .tip b{font-weight:400;font-size:17px}#nxTut .tip span{font-size:13px;color:#6a6688;font-family:Pretendard,system-ui,sans-serif}
+#nxTut .tip button{align-self:flex-end;border:0;border-radius:14px;background:linear-gradient(135deg,#ff8fb1,#ffb86b);color:#fff;font:inherit;font-size:15px;padding:8px 16px;cursor:pointer}
+#nxTut .tip small{position:absolute;left:16px;bottom:16px;color:#aaa;font-size:11px}
 </style>
 </head>
 <body>
@@ -6401,6 +6414,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v88 · 12월 6일', ['🎯 다음 목표 카드: 지금 하면 좋은 일(출석·자동사냥·예측·자동 성장·다음 지역)을 알려 주고 누르면 바로 해요', '👋 처음 온 개미를 위한 4단계 화면 안내']],
   ['v87 · 12월 6일', ['🍭 새 화면! 밝고 귀여운 디자인으로 전면 개편 — 위쪽은 내 개미·코인·🔔 알림, 아래쪽은 🏠마을·⚔사냥·🔨성장·📈주식·☰더보기 탭 5개', '🔔 알림함: 채팅창에서 뺀 시스템 소식은 여기 모여요', '📈 주식 탭: 시장 리포트·예측·히트맵·저점매수 신호·유튜브·인스타 한곳에', '🖥 예전 화면이 편하면 ☰더보기 → 「예전 화면으로」']],
   ['v86 · 12월 6일', ['💬 채팅 지난 대화를 이제 모두가 볼 수 있어요 (입장하면 최근 200개) · 오늘·어제·날짜 구분선', '🔮 오늘의 예측 자동 정산 고침']],
   ['v85 · 11월 30일', ['💬 채팅창엔 진짜 채팅만! 아이템 획득·강화·자동 성장 같은 시스템 문구는 이제 안 나와요', '🔨 자동 강화 끝없이! 내 장비 강화는 ♾ 끝까지(+1000)까지 멈춤 없이 돌고, 하락해도 안 멈춰요 (버튼 다시 누르면 멈춤) · 동료 장비 강화는 +100 제한을 없애고 끝없이', '⚡ 올인원 자동 성장에 🔨 내 장비 강화도 포함', '🗺 지도가 혼돈의 땅·판타지 월드·경주장·사진관까지 전부 보이게 넓어졌어요']],
@@ -7633,7 +7647,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '87';
+const APP_V = '88';
 {
   let shown = false;
   const check = async () => {
@@ -8008,6 +8022,30 @@ function nxBuild() {
 
 setInterval(() => { try { if (entered && !document.getElementById('nx')) nxBuild(); } catch (e) {} }, 800);
 
+/* ===== v88 🎯 다음 목표 카드 · 👋 처음 안내 ===== */
+function nxGoals() { const i = lvOf(G.pts), o = [], today = (() => { try { return kstDate(); } catch (e) { return ''; } })();
+  try { if (!G.att || G.att.d !== today) o.push(['📅', '오늘 출석 보상 받기', nxCk('bAtt')]); } catch (e) {}
+  try { if (!AUTO) o.push(['🤖', '자동사냥 켜고 편하게 성장하기', nxCk('qAuto')]); } catch (e) {}
+  try { const T = predTarget(), P = (PRED[T.d] || {}).v || {}; if (T.open && !Object.values(P).some(x => x && x[live.uid])) o.push(['🔮', '오늘의 예측 투표하고 보상 받기', nxCk('bPred')]); } catch (e) {}
+  try { if ((G.coin || 0) >= 1000 && i >= 2) o.push(['⚡', '코인 모였어요! 올인원 자동 성장', () => autoAll(.5)]); } catch (e) {}
+  const LOCKS = [[59, '🌑 심연 대륙'], [299, '🌋 혼돈의 땅'], [999, '♾ 무한 레벨']];
+  for (const [t, n] of LOCKS) if (i < t) { o.push(['🎯', `${t + 1}단계 되면 ${n} 열림 (지금 ${i + 1}단계)`, nxCk('bMap')]); break; }
+  return o; }
+var NXG = 0;
+function nxGoal() { const B = document.getElementById('nxGoal'); if (!B) return; const g = nxGoals(); if (!g.length) { B.style.display = 'none'; return; }
+  const x = g[NXG % g.length]; B.style.display = ''; B.innerHTML = ''; B.append(el('i', null, x[0]), el('span', null, x[1]), el('b', null, g.length > 1 ? `${NXG % g.length + 1}/${g.length}` : '›'));
+  B.onclick = e => { if (e.target.tagName === 'B' && g.length > 1) { NXG++; nxGoal(); return; } try { x[2](); } catch (er) {} setTimeout(nxGoal, 1500); }; }
+function nxTut() { if (LS.get('lv3d_tut88', 0)) return; LS.set('lv3d_tut88', 1);
+  const S = [['#nxTab', '여기 아래 탭 5개에 모든 기능이 있어요 👇', '🏠 마을 · ⚔ 사냥 · 🔨 성장 · 📈 주식 · ☰ 더보기'], ['#nxGoal', '뭘 할지 모르겠으면 여기! 🎯', '지금 하면 좋은 일을 알려 줘요. 누르면 바로 해요'], ['#nxSide', '자주 쓰는 버튼 ⭐', '시장 리포트 · 오늘의 예측 · 출석 · 자동사냥'], ['#nxBell', '새 소식은 🔔 알림에', '채팅창엔 진짜 채팅만 보여요']];
+  let k = 0; const O = el('div'); O.id = 'nxTut'; document.body.appendChild(O);
+  const show = () => { const s = S[k]; const t = document.querySelector(s[0]); if (!t) { k++; if (k < S.length) return show(); O.remove(); return; } const r = t.getBoundingClientRect();
+    O.innerHTML = `<div class="hole" style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div><div class="tip" style="${r.top > innerHeight / 2 ? `bottom:${innerHeight - r.top + 16}px` : `top:${r.bottom + 16}px`}"><b>${s[1]}</b><span>${s[2]}</span><button type="button">${k < S.length - 1 ? '다음 ›' : '시작! 🐜'}</button><small>${k + 1}/${S.length}</small></div>`;
+    O.querySelector('button').onclick = () => { k++; if (k < S.length) show(); else O.remove(); }; };
+  show(); }
+setInterval(() => { try { if (document.getElementById('nx') && !document.getElementById('nxGoal')) { const B = el('button', 'pe'); B.type = 'button'; B.id = 'nxGoal'; document.getElementById('nx').appendChild(B); nxGoal(); const nxBusy = () => !!(document.querySelector('.modal.on') || jOpen || JQ.length || document.getElementById('langGate')); let calm = 0; const w = setInterval(() => { try { calm = nxBusy() ? 0 : calm + 1; if (calm >= 4) { clearInterval(w); nxTut(); } } catch (e) { clearInterval(w); } }, 1000); } } catch (e) {} }, 900);
+setInterval(() => { try { nxGoal(); } catch (e) {} }, 8000);
+
+window.__t88 = { nxGoals, nxGoal, nxTut, busy: () => ({ m: [...document.querySelectorAll('.modal.on')].map(x => x.id), jOpen, jq: JQ.length, lg: !!document.getElementById('langGate'), tut: LS.get('lv3d_tut88', 0) }) };
 window.__t87 = { nxOpen, nxClose, nxNote, NXN: () => NXN, nxBuild };
 window.__t85 = { enhL, enhAuto, setL: l => { G.enh = G.enh || { l: 0, f: 0 }; G.enh.l = l; saveG(); }, qEnhP, qInfo, qEnh, MAPB, ENHA: () => ENHA, addLog, drawMap, logN: () => logEl.children.length, miniN: () => $('cmLog').children.length };
 window.__t83 = { autoAll, bestParty, openHub, parOf, petCost, fCP, fKo, growCoin };
