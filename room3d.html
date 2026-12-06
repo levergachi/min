@@ -6435,6 +6435,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v91 · 12월 6일', ['🎨 그래픽 품질 3단계 (☰더보기): 🐢 낮음 · 🙂 보통 · ✨ 높음 — 느린 폰은 처음부터 가볍게 시작해요', '☀ 새 화면에서 도시가 조금 더 밝고 화사해졌어요']],
   ['v90 · 12월 6일', ['📊 오늘의 시장 카드 (📈주식 탭 맨 위): 공포·탐욕 지수 · 레버가치 저점매수 신호 · 거의 다 온 종목 · 많이 보는 종목', '🎁 하루 한 번 오늘의 시장 확인하면 코인·XP 보상']],
   ['v89 · 12월 6일', ['💤 방치 보상: 꺼 둔 동안(최대 12시간) 개미가 사냥한 XP·코인을 들어오면 받아요 · ▶ 레가 유튜브 보고 오면 2배', '📸 내 자랑 카드: 인스타 스토리 크기 이미지로 공유·저장 (☰더보기)', '🎁 인스타 팔로우·유튜브 구독하면 한 번 선물 (📈주식 탭)', '💌 친구 초대 링크: 초대로 온 친구는 🪙 3,000 환영 선물']],
   ['v88 · 12월 6일', ['🎯 다음 목표 카드: 지금 하면 좋은 일(출석·자동사냥·예측·자동 성장·다음 지역)을 알려 주고 누르면 바로 해요', '👋 처음 온 개미를 위한 4단계 화면 안내']],
@@ -7670,7 +7671,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '90';
+const APP_V = '91';
 {
   let shown = false;
   const check = async () => {
@@ -8134,6 +8135,19 @@ function nxMktCard(box) { box.className = 'nxMkt'; box.innerHTML = '<div class="
   }); }
 (() => { const S1 = NXT.stock[1]; NXT.stock[1] = () => [['card', nxMktCard], ...S1()]; })();
 
+/* ===== v91 🎨 그래픽 품질 3단계 · 밝은 톤 ===== */
+const NXQ = { low: '🐢 낮음 (가볍게·배터리 절약)', mid: '🙂 보통', high: '✨ 높음 (선명하게)' };
+function nxQAuto() { try { const weak = TOUCH && ((navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory != null && navigator.deviceMemory <= 2)); return weak ? 'low' : 'mid'; } catch (e) { return 'mid'; } }
+function nxQ() { return LS.get('lv3d_q', '') || (ECO ? 'low' : nxQAuto()); }
+function nxQApply(q, say) { q = NXQ[q] ? q : 'mid'; LS.set('lv3d_q', q); ECO = q === 'low'; LS.set('lv3d_eco', ECO); applyEco();
+  if (!ECO) { PR = Math.min(devicePixelRatio || 1, q === 'high' ? 2 : 1.5); renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight, false); }
+  if (say) toast('🎨 그래픽 품질: ' + NXQ[q]); }
+function nxBright() { try { if (!document.body.classList.contains('nx')) return; renderer.toneMappingExposure = 1.2; hemi.intensity = 1.6; } catch (e) {} }
+setTimeout(() => { try { if (!LS.get('lv3d_q', '') && !LS.get('lv3d_eco', false) && nxQAuto() === 'low') nxQApply('low'); else if (LS.get('lv3d_q', '')) nxQApply(LS.get('lv3d_q', '')); } catch (e) {} }, 50);
+setInterval(nxBright, 3000);
+(() => { const M1 = NXT.more[1]; NXT.more[1] = () => M1().filter(t => t[1] !== '절전 모드').concat([['🎨', '그래픽: ' + NXQ[nxQ()].split(' ')[1], () => { const o = ['low', 'mid', 'high'], q = o[(o.indexOf(nxQ()) + 1) % 3]; nxQApply(q, true); }, 'c5']]); })();
+
+window.__t91 = { nxQ, nxQApply, PR: () => PR, ECO: () => ECO, exp: () => renderer.toneMappingExposure };
 window.__t90 = { nxMkt, nxMktCard };
 window.__t89 = { nxOffline, nxBrag, nxFollow, nxInvite, nxPop, seen0: () => NX_SEEN0 };
 window.__t88 = { nxGoals, nxGoal, nxTut, busy: () => ({ m: [...document.querySelectorAll('.modal.on')].map(x => x.id), jOpen, jq: JQ.length, lg: !!document.getElementById('langGate'), tut: LS.get('lv3d_tut88', 0) }) };
