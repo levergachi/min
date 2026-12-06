@@ -696,6 +696,17 @@ body.nx #chatMini{bottom:auto}
 .nxMs p{margin:2px 0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxMs em{font-style:normal;font-size:11px;background:#e8fbf4;color:#139a78;border-radius:8px;padding:0 5px}.nxMs .mu{color:#a09cbc}
 .nxHot{margin-top:8px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.nxHot span{background:#fff1d6;border-radius:10px;padding:2px 8px}
 .nxMd{margin-top:6px;font-size:10.5px;color:#aaa6c4;text-align:right}
+#mEnter.nxEnter .mbox{background:linear-gradient(165deg,#5a52d0 0%,#6b5be0 55%,#8a62e6 100%)!important;border:3px solid rgba(255,255,255,.85)!important;border-radius:28px!important;box-shadow:0 18px 50px rgba(60,30,120,.45)!important}
+#mEnter.nxEnter{background:rgba(70,40,130,.35)!important}
+.nxGo{display:block;width:100%;margin:10px 0 4px;border:0;border-radius:20px;padding:17px 12px;font-family:"Jua","Pretendard Variable",Pretendard,sans-serif;font-size:22px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff8fb1,#ffb86b);box-shadow:0 10px 24px rgba(255,120,160,.45),inset 0 -3px 0 rgba(0,0,0,.08);animation:nxGoP 1.8s ease-in-out infinite}
+.nxGo:active{transform:scale(.97)}
+@keyframes nxGoP{0%,100%{box-shadow:0 10px 24px rgba(255,120,160,.45)}50%{box-shadow:0 12px 32px rgba(255,170,90,.7)}}
+.nxGoS{text-align:center;font-size:12px;color:#e9e3ff;margin-bottom:10px}
+.nxAcct{margin:4px 0 8px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.nxAcct summary{cursor:pointer;padding:10px 12px;font-size:13.5px;color:#fff;list-style:none}.nxAcct summary::-webkit-details-marker{display:none}
+.nxAcct summary:after{content:' ▾';opacity:.7}.nxAcct[open] summary:after{content:' ▴'}
+.nxAcct .acct{margin:0 8px 8px!important}
+#mEnter.nxEnter #fGo.nxGoOld{padding:10px;font-size:14px;opacity:.85}
 </style>
 </head>
 <body>
@@ -6435,6 +6446,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v92 · 12월 6일', ['▶ 원탭 입장: 첫 화면 맨 위 큰 버튼 하나로 바로 시작 (다시 온 사람은 「이어서 하기」)', '🔐 아이디·비밀번호 저장은 「기록 저장 · 다른 기기에서 이어하기」 안으로 접었어요 (기존 기록은 그대로 이어져요)']],
   ['v91 · 12월 6일', ['🎨 그래픽 품질 3단계 (☰더보기): 🐢 낮음 · 🙂 보통 · ✨ 높음 — 느린 폰은 처음부터 가볍게 시작해요', '☀ 새 화면에서 도시가 조금 더 밝고 화사해졌어요']],
   ['v90 · 12월 6일', ['📊 오늘의 시장 카드 (📈주식 탭 맨 위): 공포·탐욕 지수 · 레버가치 저점매수 신호 · 거의 다 온 종목 · 많이 보는 종목', '🎁 하루 한 번 오늘의 시장 확인하면 코인·XP 보상']],
   ['v89 · 12월 6일', ['💤 방치 보상: 꺼 둔 동안(최대 12시간) 개미가 사냥한 XP·코인을 들어오면 받아요 · ▶ 레가 유튜브 보고 오면 2배', '📸 내 자랑 카드: 인스타 스토리 크기 이미지로 공유·저장 (☰더보기)', '🎁 인스타 팔로우·유튜브 구독하면 한 번 선물 (📈주식 탭)', '💌 친구 초대 링크: 초대로 온 친구는 🪙 3,000 환영 선물']],
@@ -7671,7 +7683,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '91';
+const APP_V = '92';
 {
   let shown = false;
   const check = async () => {
@@ -8147,6 +8159,19 @@ setTimeout(() => { try { if (!LS.get('lv3d_q', '') && !LS.get('lv3d_eco', false)
 setInterval(nxBright, 3000);
 (() => { const M1 = NXT.more[1]; NXT.more[1] = () => M1().filter(t => t[1] !== '절전 모드').concat([['🎨', '그래픽: ' + NXQ[nxQ()].split(' ')[1], () => { const o = ['low', 'mid', 'high'], q = o[(o.indexOf(nxQ()) + 1) % 3]; nxQApply(q, true); }, 'c5']]); })();
 
+/* ===== v92 ▶ 원탭 입장 ===== */
+function nxEntry() { const M = $('mEnter'); if (!M || M.dataset.nx92 || nxOld()) return !!(M && M.dataset.nx92); const nf = $('fNick') && $('fNick').closest('.f'), AB = $('acctBox'), go = $('fGo'); if (!nf || !go || !$('fMore')) return false;
+  M.dataset.nx92 = 1; M.classList.add('nxEnter');
+  const back = !!(ACCT && ACCT.id) || !!LS.get('lv3d_prof', null) || (+LS.get('lv3d_seen', 0) > 0);
+  const B = el('button', 'nxGo', back ? '▶ 이어서 하기' : '▶ 바로 시작!'); B.type = 'button'; B.id = 'nxGo';
+  const sub = el('div', 'nxGoS', back ? (ACCT && ACCT.id ? `✅ ${ACCT.id} 기록으로 이어져요` : '이 기기 기록으로 이어져요') : '가입 없이 바로 놀 수 있어요 · 닉네임은 나중에도 바꿀 수 있어요');
+  B.onclick = () => go.click(); nf.after(B, sub);
+  if (AB) { const D = document.createElement('details'); D.className = 'nxAcct'; const S = document.createElement('summary'); S.textContent = ACCT && ACCT.id ? `🔐 내 기록 저장 · 다른 기기 (${ACCT.id})` : '🔐 기록 저장 · 다른 기기에서 이어하기 (선택)'; D.appendChild(S); AB.before(D); D.appendChild(AB);
+    try { const ah = AB.querySelector('.ah'); if (ah) ah.style.display = 'none'; } catch (e) {} }
+  go.classList.add('nxGoOld'); go.textContent = '🏙 입장'; return true; }
+{ let n = 0; const w = setInterval(() => { try { if (nxEntry() || ++n > 120 || entered) clearInterval(w); } catch (e) { clearInterval(w); } }, 250); }
+
+window.__t92 = { nxEntry };
 window.__t91 = { nxQ, nxQApply, PR: () => PR, ECO: () => ECO, exp: () => renderer.toneMappingExposure };
 window.__t90 = { nxMkt, nxMktCard };
 window.__t89 = { nxOffline, nxBrag, nxFollow, nxInvite, nxPop, seen0: () => NX_SEEN0 };
