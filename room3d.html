@@ -707,6 +707,12 @@ body.nx #chatMini{bottom:auto}
 .nxAcct summary:after{content:' ▾';opacity:.7}.nxAcct[open] summary:after{content:' ▴'}
 .nxAcct .acct{margin:0 8px 8px!important}
 #mEnter.nxEnter #fGo.nxGoOld{padding:10px;font-size:14px;opacity:.85}
+.rbL{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rbU{display:flex;align-items:center;gap:8px;background:#f6f2ff;border-radius:14px;padding:8px 10px;text-align:left}
+.rbU span{flex:1;font-size:14px}.rbU b{font-weight:400;color:#7a5cff}.rbU small{display:block;font-size:11.5px;color:#8a86a8;font-family:Pretendard,system-ui,sans-serif}
+.rbU button{border:0;border-radius:12px;padding:8px 12px;font:inherit;background:linear-gradient(135deg,#a98bff,#7a5cff);color:#fff;cursor:pointer}.rbU button:disabled{opacity:.35;cursor:default}
+.rbN{font-size:13px!important}
+.nxAv{position:relative}.nxAv[data-rb]:after{content:attr(data-rb);position:absolute;bottom:-6px;right:-10px;background:#7a5cff;color:#fff;font-size:9px;border-radius:8px;padding:1px 4px;border:1.5px solid #fff;font-family:system-ui}
 </style>
 </head>
 <body>
@@ -6446,6 +6452,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v93 · 12월 6일', ['🔄 환생! 1000단계(만렙)가 되면 레벨만 1단계로 돌아가고 장비·동료·코인은 그대로 · 환생할 때마다 XP ×1.5 · 코인 ×1.3 · 공격 ×1.2씩 영구 증가', '💠 환생 포인트 상점: ⚔ 공격 · ✨ XP · 🪙 코인 · 🚀 빠른 출발 (🔨성장 탭 → 🔄 환생)']],
   ['v92 · 12월 6일', ['▶ 원탭 입장: 첫 화면 맨 위 큰 버튼 하나로 바로 시작 (다시 온 사람은 「이어서 하기」)', '🔐 아이디·비밀번호 저장은 「기록 저장 · 다른 기기에서 이어하기」 안으로 접었어요 (기존 기록은 그대로 이어져요)']],
   ['v91 · 12월 6일', ['🎨 그래픽 품질 3단계 (☰더보기): 🐢 낮음 · 🙂 보통 · ✨ 높음 — 느린 폰은 처음부터 가볍게 시작해요', '☀ 새 화면에서 도시가 조금 더 밝고 화사해졌어요']],
   ['v90 · 12월 6일', ['📊 오늘의 시장 카드 (📈주식 탭 맨 위): 공포·탐욕 지수 · 레버가치 저점매수 신호 · 거의 다 온 종목 · 많이 보는 종목', '🎁 하루 한 번 오늘의 시장 확인하면 코인·XP 보상']],
@@ -7683,7 +7690,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '92';
+const APP_V = '93';
 {
   let shown = false;
   const check = async () => {
@@ -8171,6 +8178,42 @@ function nxEntry() { const M = $('mEnter'); if (!M || M.dataset.nx92 || nxOld())
   go.classList.add('nxGoOld'); go.textContent = '🏙 입장'; return true; }
 { let n = 0; const w = setInterval(() => { try { if (nxEntry() || ++n > 120 || entered) clearInterval(w); } catch (e) { clearInterval(w); } }, 250); }
 
+/* ===== v93 🔄 환생 ===== */
+function RB() { if (!G.rb || typeof G.rb !== 'object') G.rb = { n: 0, rp: 0, u: {} }; G.rb.u = G.rb.u || {}; return G.rb; }
+const RBU = { atk: ['⚔', '공격력', 10, '%'], xp: ['✨', 'XP 획득', 20, '%'], coin: ['🪙', '코인 획득', 20, '%'], st: ['🚀', '빠른 출발', 5, '단계'] };
+const rbLv = k => RB().u[k] | 0, rbCost = k => rbLv(k) + 1;
+function rbXp() { const R = RB(); return (1 + .5 * R.n) * (1 + rbLv('xp') * .2); }
+function rbCoin() { const R = RB(); return (1 + .3 * R.n) * (1 + rbLv('coin') * .2); }
+function rbAtk() { const R = RB(); return (1 + .2 * R.n) * (1 + rbLv('atk') * .1); }
+const rbOk = () => lvOf(G.pts) >= LV.length - 1;
+const rbGain = () => 3 + Math.floor(Math.sqrt(parOf()));
+{ const a0 = addPts, c0 = addCoin, k0 = atkOf;
+  addPts = n => a0(n > 0 ? Math.min(1e300, n * rbXp()) : n); addCoin = (n, why) => c0(n > 0 ? Math.min(1e300, n * rbCoin()) : n, why); atkOf = t => Math.min(1e300, k0(t) * rbAtk()); }
+function rbDo() { if (!rbOk()) { toast('🔄 1000단계(만렙)가 되면 환생할 수 있어요'); return; } const R = RB(), g = rbGain(); R.n++; R.rp += g; R.t = Date.now();
+  const st = Math.min(LV.length - 2, rbLv('st') * 5); G.pts = st > 0 ? LV[st][0] : 0; ACCT_RS = true; saveG(); acctDirty(); updHud();
+  try { if (myAnt) { applyTier(myAnt, lvOf(G.pts)); fillLabel(myLabel, myData(), true); sync(true); } } catch (e) {}
+  try { coinRain(14); const P0 = myAnt && myAnt.root.position; if (P0) { spawn(P0.x, 2, P0.z, 120, 0xffd76a, 9, 6, 1.6, 4); ringFx(P0.x, P0.z, 0xff8fb1, 8); } room.sendFx('rb:' + R.n); } catch (e) {}
+  nxPop(`<div class="nxPi">🔄✨</div><h3>${R.n}번째 환생!</h3><p>장비·동료·코인은 그대로, 더 강해져서 다시 시작해요</p><div class="nxRw"><span>💠 환생 포인트 <b>+${g}</b></span><span>✨ XP <b>×${rbXp().toFixed(1)}</b></span><span>⚔ 공격 <b>×${rbAtk().toFixed(2)}</b></span></div>`, [['좋아요!', 'hot', () => rbOpen()]]); }
+function rbOpen() { const R = RB(), ok = rbOk();
+  const rows = Object.entries(RBU).map(([k, u]) => `<div class="rbU"><span>${u[0]} ${u[1]} <b>Lv.${rbLv(k)}</b><small>${k === 'st' ? `환생 후 ${rbLv(k) * u[2]}단계에서 시작` : `+${rbLv(k) * u[2]}${u[3]}`}</small></span><button type="button" data-k="${k}" ${R.rp < rbCost(k) ? 'disabled' : ''}>💠${rbCost(k)}</button></div>`).join('');
+  const O = nxPop(`<div class="nxPi">🔄</div><h3>환생</h3><p>1000단계(만렙)가 되면 레벨만 1단계로 돌아가고<br>장비·동료·코인·연구는 그대로예요</p>
+    <div class="nxRw"><span>🔄 환생 <b>${R.n}</b>회</span><span>💠 포인트 <b>${R.rp}</b></span></div>
+    <div class="nxRw"><span>✨ XP ×${rbXp().toFixed(1)}</span><span>🪙 코인 ×${rbCoin().toFixed(1)}</span><span>⚔ 공격 ×${rbAtk().toFixed(2)}</span></div>
+    <div class="rbL">${rows}</div><p class="rbN">${ok ? `지금 환생하면 💠 <b>+${rbGain()}</b> (♾ 무한 레벨이 높을수록 더 많이)` : `지금 ${lvOf(G.pts) + 1}단계 · 1000단계가 되면 환생할 수 있어요`}</p>`,
+    [...(ok ? [['🔄 환생하기', 'hot', () => { if (!O.dataset.arm) { O.dataset.arm = 1; const b = O.querySelector('.nxPbtn button'); b.textContent = '⚠ 정말요? 한 번 더 누르면 환생'; return false; } rbDo(); }]] : []), ['닫기', 'sec', null]]);
+  O.querySelectorAll('.rbU button').forEach(b => b.onclick = () => { const k = b.dataset.k, c = rbCost(k); if (R.rp < c) return; R.rp -= c; R.u[k] = rbLv(k) + 1; saveG(); acctDirty(); O.remove(); rbOpen(); toast(`${RBU[k][0]} ${RBU[k][1]} Lv.${R.u[k]}`); }); }
+{ const p9 = acctPack, u9 = acctUnpack, m9 = acctMerge;
+  const rbOf = d => { try { const X = JSON.parse(d.cx || '{}'); return X && X.rb && typeof X.rb === 'object' ? X.rb : null; } catch (e) { return null; } };
+  acctPack = () => { const o = p9(); try { const X = JSON.parse(o.cx || '{}'); X.rb = RB(); o.cx = JSON.stringify(X); } catch (e) {} return o; };
+  acctUnpack = d => { u9(d); const r = rbOf(d); if (r) G.rb = { n: r.n | 0, rp: r.rp | 0, u: r.u || {}, t: r.t || 0 }; };
+  acctMerge = d => { const r = rbOf(d), ln = RB().n, sn = r ? r.n | 0 : 0;
+    if (sn < ln) { const d2 = Object.assign({}, d, { pts: 0 }); m9(d2); return; } // 내가 더 최근에 환생 → 서버의 예전 XP는 무시
+    if (sn > ln) { m9(d); G.pts = Math.max(0, Number(d.pts) || 0); G.rb = { n: sn, rp: r.rp | 0, u: r.u || {}, t: r.t || 0 }; return; } // 다른 기기에서 환생
+    m9(d); if (r) { const R = RB(); R.rp = Math.max(R.rp, r.rp | 0); for (const k in r.u || {}) R.u[k] = Math.max(R.u[k] | 0, r.u[k] | 0); } }; }
+(() => { const G1 = NXT.grow[1]; NXT.grow[1] = () => { const o = G1(); o.splice(2, 0, ['🔄', rbOk() ? '환생 가능! 🔥' : `환생 (${RB().n}회)`, rbOpen, rbOk() ? 'hot' : 'c5']); return o; }; })();
+setInterval(() => { try { const a = $('nxAv'); if (a && RB().n) { a.dataset.rb = '🔄' + RB().n; } } catch (e) {} }, 2000);
+
+window.__t93 = { RB, rbOk, rbDo, rbOpen, rbXp, rbAtk, rbCoin, rbGain, setPts: p => { G.pts = p; saveG(); updHud(); }, pack: () => acctPack(), merge: d => acctMerge(d), pts: () => G.pts, coin: () => G.coin, atk: () => atkOf(lvOf(G.pts)), lv: () => lvOf(G.pts), RS: () => ACCT_RS };
 window.__t92 = { nxEntry };
 window.__t91 = { nxQ, nxQApply, PR: () => PR, ECO: () => ECO, exp: () => renderer.toneMappingExposure };
 window.__t90 = { nxMkt, nxMktCard };
