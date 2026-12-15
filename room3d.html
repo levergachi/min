@@ -769,7 +769,8 @@ body.nx:has(.modal.on) #popQ,body.nx:has(.panel.open) #popQ{display:none!importa
   body.nx #updNote div{display:none}
 }
 body.nx #panel{background:linear-gradient(170deg,#1f2449,#272d5c)!important;border:3px solid #fff!important}
-body.nx:has(.panel.open) #updNote{display:none!important}
+/* 업데이트 안내는 창(모달·패널)이 열려 있는 동안 숨김 — 리포트·시장 창을 가리지 않게. 창을 닫으면 남은 시간만큼 다시 보임 */
+body:has(.modal.on) #updNote,body:has(.panel.open) #updNote{display:none!important}
 </style>
 </head>
 <body>
@@ -6509,6 +6510,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v97 · 12월 16일', ['📊 시장 리포트 지수 타일(S&P500·나스닥·다우·러셀·반도체·금리)이 전일 대비 등락률을 진짜 값으로 보여 줘요 (0.00%로 굳어 있던 문제)', '🔔 업데이트 안내가 리포트·시장 창을 가리지 않아요 (창을 닫으면 남은 시간만큼 다시 보여요)']],
   ['v96 · 12월 16일', ['🕳 「📣 레버가치」와 입장 화면에 물림 탈출 계산기를 넣었어요 (내 종목 몇 % 올라야 본전인지 3초)', '📌 내 종목 탭에서 「물림 탈출 계산기」를 누르면 내 손실률(-12% 같은 값)이 그대로 계산기에 입력돼요']],
   ['v95 · 12월 7일', ['📱 폰 화면 정리: 💬 채팅 미리보기가 다시 보여요 (조이스틱 위) · 채팅창을 열면 아래 탭에 안 가려져요', '🔘 오른쪽 아이콘과 스킬 버튼이 안 겹치게 · 조작 버튼은 점프·상호작용·자동 3개만 크게 (앉기·북·달리기는 🏠마을 탭)', '📖 창 글씨가 잘 보이게: 진한 남색 바탕 + 또렷한 흰 글씨']],
   ['v94 · 12월 6일', ['👑 무한 보스 러시 (⚔사냥 탭): 30초 동안 끝없이 나오는 보스를 연달아 잡아요 · 👆 보스를 톡톡 눌러 추가 공격 · 💥 필살기 · 10단계마다 수문장과 장비 상자', '🏆 내 최고 단계 기록 저장 · 하루 무료 3번']],
@@ -7270,7 +7272,7 @@ function gauge(cv, s, label) {
   c.textAlign = 'center'; c.fillStyle = fgCol(s); c.font = `900 ${R * .34}px ${MF}`; c.fillText(Math.round(s), cx, cy - R * .3); c.font = `800 ${R * .14}px ${KF}`; c.fillText(label || fgName(s), cx, cy - R * .08);
 }
 function spark(cv, arr, up) { const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); if (!arr || arr.length < 3) return; const v = arr.map(a => a[1]), lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1; c.strokeStyle = up ? '#ff6b74' : '#6fa3ff'; c.lineWidth = 2; c.beginPath(); v.forEach((y, i) => { const x = i / (v.length - 1) * W, yy = H - 2 - (y - lo) / sp * (H - 4); i ? c.lineTo(x, yy) : c.moveTo(x, yy); }); c.stroke(); }
-function chgSpan(q) { const ch = q && q.pc > 0 ? (q.p / q.pc - 1) * 100 : NaN; return el('span', isFinite(ch) ? (ch >= 0 ? 'up' : 'down') : 'flat', isFinite(ch) ? (ch >= 0 ? '▲' : '▼') + Math.abs(ch).toFixed(2) + '%' : '—'); }
+function chgSpan(q) { const p = q ? Number(q.p) : NaN, pc = q ? Number(q.pc) : NaN; if (!(p > 0) || !(pc > 0)) { const e = el('span', 'flat', '—'); e.title = '전일 종가를 아직 못 받았어요'; return e; } const ch = (p / pc - 1) * 100; if (Math.abs(ch) < 0.005) { const e = el('span', 'flat', '0.00%'); e.title = '전일 종가와 같아요 (보합)'; return e; } return el('span', ch > 0 ? 'up' : 'down', (ch > 0 ? '▲' : '▼') + Math.abs(ch).toFixed(2) + '%'); }
 function fmtV(k, p) { return k === 'TNX' ? (p > 20 ? p / 10 : p).toFixed(3) : p >= 1000 ? fmt(p, k === 'USDKRW' ? 1 : 2) : fmt(p, p < 10 ? 3 : 2); }
 async function loadBot(force) {
   if (!force && BOT && Date.now() - botT < 4 * 60000) return BOT;
@@ -7751,7 +7753,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '96';
+const APP_V = '97';
 {
   let shown = false;
   const check = async () => {

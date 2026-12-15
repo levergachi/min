@@ -68,13 +68,23 @@ def col(df, sym, field):
     except Exception:
         return None
 
-def prev_close(daily, sym):
+def prev_close(daily, sym, ref_ms=None):
+    """전일 종가 = '지금 보여 줄 시세(ref_ms)의 날짜'보다 앞선 마지막 일봉 종가.
+    - 장중(시세가 오늘 값)      → 어제 종가  → 오늘 등락률
+    - 장 시작 전(시세가 어제 종가) → 그 전날 종가 → 어제 등락률
+    예전에는 '오늘' 날짜만 봐서, 장 시작 전에는 시세와 같은 봉을 전일 종가로 써 버려
+    S&P500·나스닥·다우 등이 늘 0.00%로 굳었다."""
     s = col(daily, sym, "Close")
     if s is None or s.empty: return None
-    tz = tz_of(sym); today = dt.datetime.now(tz).date()
-    last = s.index[-1].date() if hasattr(s.index[-1], "date") else s.index[-1]
-    if last == today and len(s) > 1: return float(s.iloc[-2])
-    return float(s.iloc[-1])
+    s = s.dropna()
+    if s.empty: return None
+    tz = tz_of(sym)
+    ref = dt.datetime.fromtimestamp(ref_ms / 1000, tz).date() if ref_ms else dt.datetime.now(tz).date()
+    rows = [((i.date() if hasattr(i, "date") else i), float(v)) for i, v in s.items()]
+    prev = [v for d, v in rows if d < ref]
+    if prev: return prev[-1]
+    if len(rows) > 1: return rows[-2][1]   # 일봉이 아직 하루치뿐일 때
+    return None
 
 def r6(x): return float(f"{x:.6g}") if x < 1000 else round(x, 2)
 
@@ -95,7 +105,7 @@ def load_requests(fb):
             if sym: out[k] = sym
     return out
 
-def quotes(fb, pcs):
+def quotes(fb, daily):
     ses = session(); now_ms = int(time.time() * 1000)
     want = dict(PRICES); want.update({"x_" + k: v for k, v in XQ.items()}); want.update({"x_" + k: v for k, v in REQ.items()})
     syms = sorted(set(want.values()))
@@ -108,7 +118,7 @@ def quotes(fb, pcs):
         if s is None or s.empty: continue
         p = float(s.iloc[-1]); ts = int(s.index[-1].timestamp() * 1000)
         if not (p > 0) or math.isnan(p): continue
-        pc = pcs.get(sym)
+        pc = prev_close(daily, sym, ts)
         row = {"p": r6(p), "ts": ts, "src": "pusher", "wt": now_ms}
         if pc and pc > 0: row["pc"] = r6(pc)
         up[("mkt/q/" if is_x else "prices/") + k] = row
@@ -187,7 +197,7 @@ def news(fb):
 
 def main():
     global REQ
-    fb = FB(); t0 = time.time(); last_h = 0; last_daily = 0; pcs = {}; last_x = 0; last_req = 0
+    fb = FB(); t0 = time.time(); last_h = 0; last_daily = 0; daily = None; last_x = 0; last_req = 0
     while time.time() - t0 < RUN_SEC:
         try:
             if time.time() - last_req > 60:
@@ -195,9 +205,11 @@ def main():
                 if fresh: last_daily = 0; print("요청 종목", sorted(fresh)[:20])
             allsyms = sorted(set(list(PRICES.values()) + list(XQ.values()) + list(REQ.values())))
             if time.time() - last_daily > 30 * 60:
-                d = fetch_daily(allsyms); pcs = {s: prev_close(d, s) for s in allsyms}; last_daily = time.time()
-                print("전일종가", {k: v for k, v in list(pcs.items())[:6]})
-            quotes(fb, pcs)
+                try:
+                    daily = fetch_daily(allsyms); last_daily = time.time()
+                    print("전일종가 준비", len(allsyms), "종목")
+                except Exception as e: print("일봉 실패", repr(e)[:200])
+            quotes(fb, daily)
             if time.time() - last_h > HIST_EVERY: history(fb); last_h = time.time()
             if time.time() - last_x > 15 * 60:
                 last_x = time.time(); fear_greed(fb); news(fb); options(fb)
