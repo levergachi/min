@@ -7658,7 +7658,7 @@ function emMktRender() { const E = $('enMkt'); if (!E) return; const f = emFgVal
   if (I) I.innerHTML = emIdxTxt(); }
 function emShare(btn) { const u = 'https://levergachi.github.io/min/room3d.html'; const t = T('개미시티 · ANT CITY — 주식 개미들이 사는 3D 도시', 'Ant City — a 3D city where market moves the streets'); const x = T('시세 전광판 보고, 사냥하고, 슈퍼개미까지 진화하는 3D 도시 🐜 오늘 시장 날씨는?', 'Watch the market ticker, hunt, evolve into a super ant 🐜');
   const say = m => { try { if (btn) { const b0 = btn.dataset.t0 || btn.textContent; btn.dataset.t0 = b0; btn.textContent = m; clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = b0; }, 2000); } else toast(m); } catch (e) {} };
-  try { if (navigator.share) { navigator.share({ title: t, text: x, url: u }).then(() => say(T('✅ 공유 완료', '✅ Shared')), e => { if (!e || e.name !== 'AbortError') say(T('✅ 공유 완료', '✅ Shared')); }); return; } } catch (e) {}
+  try { if (TOUCH && navigator.share) { navigator.share({ title: t, text: x, url: u }).then(() => say(T('✅ 공유 완료', '✅ Shared')), e => { if (!e || e.name !== 'AbortError') say(T('✅ 공유 완료', '✅ Shared')); }); return; } } catch (e) {}
   try { navigator.clipboard.writeText(u).then(() => { say(T('✅ 링크 복사됨', '✅ Link copied')); toast(T('🔗 링크를 복사했어요 — 친구에게 붙여넣기!', '🔗 Link copied — paste it to a friend!')); }, () => say(T('❌ 복사 실패', '❌ Copy failed'))); } catch (e) { say(T('❌ 복사 실패', '❌ Copy failed')); } }
 function enMktStrip(M, box) { if ($('enMkt')) return;
   const d = el('div'); d.id = 'enMkt';
