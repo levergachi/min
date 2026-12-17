@@ -7656,14 +7656,15 @@ function emMktRender() { const E = $('enMkt'); if (!E) return; const f = emFgVal
   if (T1) T1.innerHTML = f ? T(`오늘 공포지수 <b>${Math.round(f.s * 10) / 10}</b> · ${f.label}`, `Fear &amp; Greed <b>${Math.round(f.s * 10) / 10}</b> · ${f.label}`) : T('오늘 시장 불러오는 중…', 'Loading today’s market…');
   if (S) { const n = BOT && BOT.signals ? BOT.signals.length : null; S.textContent = n == null ? T('🚦 신호 확인 중', '🚦 Checking signals') : n ? T(`🚦 오늘 신호 ${n}건`, `🚦 ${n} signals today`) : T('🚦 오늘은 신호 없음', '🚦 No signal today'); }
   if (I) I.innerHTML = emIdxTxt(); }
-function emShare() { const u = 'https://levergachi.github.io/min/room3d.html'; const t = T('개미시티 · ANT CITY — 주식 개미들이 사는 3D 도시', 'Ant City — a 3D city where market moves the streets'); const x = T('시세 전광판 보고, 사냥하고, 슈퍼개미까지 진화하는 3D 도시 🐜 오늘 시장 날씨는?', 'Watch the market ticker, hunt, evolve into a super ant 🐜');
-  try { if (navigator.share) { navigator.share({ title: t, text: x, url: u }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(u).then(() => toast(T('🔗 링크를 복사했어요 — 친구에게 붙여넣기!', '🔗 Link copied — paste it to a friend!')), () => {}); } catch (e) {} }
+function emShare(btn) { const u = 'https://levergachi.github.io/min/room3d.html'; const t = T('개미시티 · ANT CITY — 주식 개미들이 사는 3D 도시', 'Ant City — a 3D city where market moves the streets'); const x = T('시세 전광판 보고, 사냥하고, 슈퍼개미까지 진화하는 3D 도시 🐜 오늘 시장 날씨는?', 'Watch the market ticker, hunt, evolve into a super ant 🐜');
+  const say = m => { try { if (btn) { const b0 = btn.dataset.t0 || btn.textContent; btn.dataset.t0 = b0; btn.textContent = m; clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = b0; }, 2000); } else toast(m); } catch (e) {} };
+  try { if (navigator.share) { navigator.share({ title: t, text: x, url: u }).then(() => say(T('✅ 공유 완료', '✅ Shared')), e => { if (!e || e.name !== 'AbortError') say(T('✅ 공유 완료', '✅ Shared')); }); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(u).then(() => { say(T('✅ 링크 복사됨', '✅ Link copied')); toast(T('🔗 링크를 복사했어요 — 친구에게 붙여넣기!', '🔗 Link copied — paste it to a friend!')); }, () => say(T('❌ 복사 실패', '❌ Copy failed'))); } catch (e) { say(T('❌ 복사 실패', '❌ Copy failed')); } }
 function enMktStrip(M, box) { if ($('enMkt')) return;
   const d = el('div'); d.id = 'enMkt';
   d.innerHTML = `<div class="emTop"><span class="emFg" id="emFg">⏳</span><span class="emB" id="emB">${T('오늘 시장 불러오는 중…', 'Loading today’s market…')}</span><span class="emS" id="emS">${T('🚦 신호 확인 중', '🚦 Checking signals')}</span></div><div class="emIdx" id="emIdx">${T('시세 불러오는 중…', 'Loading quotes…')}</div><div class="emBtn"><a class="tg" href="https://t.me/lever_stock_bot" target="_blank" rel="noopener">${T('📲 신호 무료 받기', '📲 Free signals')}</a><button type="button" class="sh" id="emShare">${T('📤 친구에게 공유', '📤 Share')}</button></div>`;
   const sub = M.querySelector('.sub'); if (sub) sub.after(d); else box.prepend(d);
-  try { $('emShare').onclick = emShare; } catch (e) {}
+  try { $('emShare').onclick = () => emShare($('emShare')); } catch (e) {}
   emMktRender(); try { loadBot(); } catch (e) {}
   setInterval(() => { if ($('enMkt')) emMktRender(); }, 2500); }
 function cityEntryUi() { const M = $('mEnter'); if (!M || M.dataset.city) return; M.dataset.city = '1'; const box = M.querySelector('.mbox');
