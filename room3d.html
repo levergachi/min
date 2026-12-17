@@ -599,13 +599,13 @@ body .lvx-modal{z-index:100010}
 #mEnter .enLbl{margin-top:12px;font-size:11.5px;color:#9aa6c0;text-align:center;font-weight:700}
 @media (max-width:420px){#mEnter .ehBy{display:none}#mEnter .ehT b{font-size:22px}}
 /* v98 · 첫 화면 오늘의 시장(공포지수) + 채널·공유 */
-#enMkt{margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24)}
+#enMkt{margin:10px 0 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.24)}
 #enMkt .emTop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #enMkt .emFg{font-size:22px;line-height:1}
 #enMkt .emB{font-size:14px;font-weight:900;color:#fff;letter-spacing:-.02em}
 #enMkt .emB b{color:#ffe08a;font-size:16px}
 #enMkt .emS{margin-left:auto;font-size:11.5px;font-weight:800;color:#fff2d6;background:rgba(0,0,0,.28);border-radius:99px;padding:4px 9px;white-space:nowrap}
-#enMkt .emIdx{margin-top:6px;font-size:12px;font-weight:800;color:#e6ebf8;line-height:1.35}
+#enMkt .emIdx{margin-top:6px;font-size:11.5px;font-weight:800;color:#e6ebf8;line-height:1.35}
 #enMkt .emIdx .up{color:#ff8a95}#enMkt .emIdx .dn{color:#8fb8ff}
 #enMkt .emBtn{display:flex;gap:6px;margin-top:9px}
 #enMkt .emBtn a,#enMkt .emBtn button{flex:1 1 0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:rgba(0,0,0,.24);color:#fff;font:800 12.5px/1.15 inherit;font-family:inherit;text-decoration:none;cursor:pointer;padding:6px 8px;text-align:center}
@@ -7661,7 +7661,7 @@ function emShare() { const u = 'https://levergachi.github.io/min/room3d.html'; c
   try { navigator.clipboard.writeText(u).then(() => toast(T('🔗 링크를 복사했어요 — 친구에게 붙여넣기!', '🔗 Link copied — paste it to a friend!')), () => {}); } catch (e) {} }
 function enMktStrip(M, box) { if ($('enMkt')) return;
   const d = el('div'); d.id = 'enMkt';
-  d.innerHTML = `<div class="emTop"><span class="emFg" id="emFg">⏳</span><span class="emB" id="emB">${T('오늘 시장 불러오는 중…', 'Loading today’s market…')}</span><span class="emS" id="emS">${T('🚦 신호 확인 중', '🚦 Checking signals')}</span></div><div class="emIdx" id="emIdx">${T('시세 불러오는 중…', 'Loading quotes…')}</div><div class="emBtn"><a class="tg" href="https://t.me/lever_stock_bot" target="_blank" rel="noopener">${T('📲 텔레그램 신호 무료 받기', '📲 Free signals on Telegram')}</a><button type="button" class="sh" id="emShare">${T('📤 친구에게 공유', '📤 Share')}</button></div>`;
+  d.innerHTML = `<div class="emTop"><span class="emFg" id="emFg">⏳</span><span class="emB" id="emB">${T('오늘 시장 불러오는 중…', 'Loading today’s market…')}</span><span class="emS" id="emS">${T('🚦 신호 확인 중', '🚦 Checking signals')}</span></div><div class="emIdx" id="emIdx">${T('시세 불러오는 중…', 'Loading quotes…')}</div><div class="emBtn"><a class="tg" href="https://t.me/lever_stock_bot" target="_blank" rel="noopener">${T('📲 신호 무료 받기', '📲 Free signals')}</a><button type="button" class="sh" id="emShare">${T('📤 친구에게 공유', '📤 Share')}</button></div>`;
   const sub = M.querySelector('.sub'); if (sub) sub.after(d); else box.prepend(d);
   try { $('emShare').onclick = emShare; } catch (e) {}
   emMktRender(); try { loadBot(); } catch (e) {}
