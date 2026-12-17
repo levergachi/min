@@ -797,9 +797,26 @@ body:has(.modal.on) #updNote,body:has(.panel.open) #updNote{display:none!importa
 body:has(.modal.on) #noticeBar{display:none!important}
 /* 작은 화면(높이 700px 이하)에서는 첫 언어 선택 화면이 스크롤되게 */
 @media (max-height:700px){#langGate{overflow-y:auto;overflow-x:hidden;align-items:flex-start}#langGate .lgBox{margin:12px auto 16px}}
+/* ===== v98.6 입장 대기: 언어를 고른 직후 ~ 입장 창이 뜨기까지 ===== */
+#cityLoad{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 18px) 18px calc(var(--sab) + 18px);background:radial-gradient(ellipse at 50% 38%,#1b2450 0%,#0d1330 46%,#06091a 100%);color:#fff;text-align:center;transition:opacity .34s ease}
+#cityLoad.off{opacity:0;pointer-events:none}
+#cityLoad .clBox{width:min(340px,100%);display:flex;flex-direction:column;align-items:center}
+#cityLoad .clMark{position:relative;width:78px;height:78px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+#cityLoad .clMark::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,150,60,.35),transparent 70%);animation:clGlow 1.6s ease-in-out infinite alternate}
+#cityLoad .clAnt{position:relative;font-size:42px;line-height:1;animation:clMarch 1.15s ease-in-out infinite alternate;filter:drop-shadow(0 8px 18px rgba(255,140,60,.55))}
+#cityLoad .clT{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.35;text-shadow:0 3px 14px rgba(255,120,60,.35)}
+#cityLoad .clBar{width:min(220px,66vw);height:5px;margin:14px 0 12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+#cityLoad .clBar i{display:block;width:36%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a59,#ffb020);animation:clBar 1.15s ease-in-out infinite}
+#cityLoad .clS{font-size:12.5px;font-weight:700;color:#a9b6d4;line-height:1.5}
+@keyframes clMarch{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+@keyframes clGlow{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+@keyframes clBar{0%{transform:translateX(-105%)}100%{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){#cityLoad .clAnt,#cityLoad .clMark::before,#cityLoad .clBar i{animation:none}#cityLoad .clBar i{width:100%;opacity:.55}}
+@media (max-height:560px){#cityLoad .clMark{width:58px;height:58px;margin-bottom:8px}#cityLoad .clAnt{font-size:32px}#cityLoad .clT{font-size:15px}#cityLoad .clBar{margin:10px 0 8px}}
 </style>
 </head>
 <body>
+<div id="cityLoad" role="status" aria-live="polite"><div class="clBox"><div class="clMark"><span class="clAnt">🐜</span></div><div class="clT">🐜 개미시티 데이터 불러오는 중…</div><div class="clBar"><i></i></div><div class="clS">시장 데이터와 입장 정보를 준비하고 있어요</div></div></div>
 <canvas id="gl"></canvas>
 <div id="flash"></div><div id="cineT"></div><div id="cineB"></div><div id="cineV"></div><div id="cineSp"></div><div id="cineCap"></div><div id="embFocus">👆 화면을 눌러 조작을 시작하세요</div><div id="cineBan"></div><div id="rFade"></div><canvas id="miniMap" class="pe" width="420" height="256" title="눌러서 큰 지도 · 순간이동"></canvas><div id="wbBar"><div id="wbName"></div><button type="button" id="wbGo">🚀 레이드 가기</button><div class="wbhp"><i id="wbHp"></i></div><div id="wbTxt"></div><div id="wbTop"></div></div>
 <div id="labels"></div>
@@ -981,7 +998,7 @@ body:has(.modal.on) #noticeBar{display:none!important}
   <div class="pg" id="pg"><div class="small">종목</div><div class="small">현재가</div><div class="small">전일 종가(선택)</div></div>
   <button class="mbtn" id="pGo">적용</button><button class="mbtn sec" data-close>닫기</button></div></div>
 
-<script src="config.js?v=13" onerror="window.LEVER_CONFIG=window.LEVER_CONFIG||{}"></script>
+<script src="config.js?v=14" onerror="window.LEVER_CONFIG=window.LEVER_CONFIG||{}"></script>
 <script src="extras.js?v=14"></script>
 <script>/* 업데이트 직후 예전 파일이 섞여 멈추면 안내 */
 setTimeout(function(){ if (window.__room3d) return; var d=document.createElement("div"); d.style.cssText="position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99;background:#111a2b;color:#fff;border:2px solid #f5a524;border-radius:16px;padding:18px 20px;text-align:center;font:15px/1.5 sans-serif;max-width:90vw"; d.innerHTML="<b>🔄 사이트가 업데이트됐어요</b><br>예전 파일이 남아 있어 개미시티가 안 열렸어요.<br><button style=\"margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:#f5a524;font-weight:800;cursor:pointer\">새로고침해서 입장</button>"; d.querySelector("button").onclick=function(){ location.replace(location.pathname+"?room="+(new URLSearchParams(location.search).get("room")||"")+"&r="+Date.now()); }; document.body.appendChild(d); }, 9000);</script>
@@ -1000,7 +1017,7 @@ const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 /* v39: 신호사이트 임베드 모드 (?embed=1 또는 iframe 안) — 좁은 분할 화면에 맞춘 가벼운 UI */
 const EMBED = /[?&]embed=1/.test(location.search) || (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-if (EMBED) document.body.classList.add('embed');
+if (EMBED) { document.body.classList.add('embed'); try { const cl = document.getElementById('cityLoad'); if (cl) cl.remove(); } catch (e) {} }
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const qs = new URLSearchParams(location.search);
 /* ================= 🏙 v45 개미시티 미리보기 스위치 · 언어 엔진 =================
@@ -1266,7 +1283,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('no ctx');
-} catch (e) { $('nogl').style.display = 'flex'; $('ui').style.display = 'none'; throw e; }
+} catch (e) { $('nogl').style.display = 'flex'; $('ui').style.display = 'none'; try { cityLoadDone(); } catch (e2) {} throw e; }
 // 화질: 휴대폰도 선명하게(최대 2배). 프레임이 떨어지면 자동으로 한 단계씩 낮춤
 let PR = Math.min(devicePixelRatio || 1, TOUCH ? 2 : (EMBED ? 1.25 : 1.75)); renderer.setPixelRatio(PR);
 let prLowT = 0;
@@ -7645,10 +7662,13 @@ function skylineSvg() { let K = []; try { K = ant100(40); } catch (e) {} let lo 
     o += `<rect x="${x + 7}" y="${b1}" width="6" height="${300 - b1}" fill="#1d2550"/><rect x="${x + 9}" y="${Y(k.h)}" width="2" height="${b0 - Y(k.h)}" fill="#cfd6ea"/><rect x="${x}" y="${b0}" width="20" height="${b1 - b0}" rx="2" fill="${c}"/>`; });
   return `<svg class="lgCity" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${o}<rect x="0" y="292" width="1200" height="8" fill="#0d1230"/></svg>`; }
 function creditRow(cls) { const d = el('div', cls); try { LVX.linkList().forEach(l => { const a = el('a', 'lkp' + (l.hot ? ' ' + l.hot : '')); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('i', null, l.icon), el('span', null, trText(l.name))); d.appendChild(a); }); const b = LVX.donateBtn(); if (b) { b.classList.add('lkp', 'don'); b.id = ''; b.textContent = T('☕ 후원', '☕ Support'); d.appendChild(b); } } catch (e) {} return d; }
+/* v98.6 입장 대기 안내 — 언어를 고른 순간부터 입장 창이 뜰 때까지 3D 월드만 덩그러니 보이지 않게 */
+function cityLoadText() { const o = $('cityLoad'); if (!o) return; const t = o.querySelector('.clT'), s = o.querySelector('.clS'); if (t) t.textContent = T('🐜 개미시티 데이터 불러오는 중…', '🐜 Loading Ant City data…'); if (s) s.textContent = T('시장 데이터와 입장 정보를 준비하고 있어요', 'Getting market data and your room ready'); }
+function cityLoadDone() { const o = $('cityLoad'); if (!o || o.classList.contains('off')) return; o.classList.add('off'); setTimeout(() => { try { o.remove(); } catch (e) {} }, 380); }
 function langGate() { return new Promise(res => { const o = el('div'); o.id = 'langGate';
   o.innerHTML = `<div class="lgSky"></div>${skylineSvg()}<div class="lgAnts">🐜<i>🐜</i><b>🐜</b>🐜</div><div class="lgBox"><div class="lgLogo">${logoSvg()}</div><h1>개미시티<span>ANT CITY</span></h1><p class="lgTag">Where the market moves the streets.<b>주식 개미들이 사는 3D 도시</b></p><div class="lgBtns"><button type="button" data-l="ko">🇰🇷 한국어</button><button type="button" data-l="en">🌐 English</button></div><div class="lgBy">제작 · <b>레버가치전문가</b> · Made by Levergachi</div><div class="lgLk"></div><p class="lgNote">In Korea, small investors are called “ants.” Welcome to their city.<br>가상 시장 · 재미용 · 투자 조언 아님 · Fictional market · Not investment advice</p></div>`;
   o.querySelector('.lgLk').replaceWith(creditRow('lgLk'));
-  o.querySelectorAll('.lgBtns button').forEach(b => { if (b.dataset.l === LANG) b.classList.add('def'); b.onclick = () => { const l = b.dataset.l; LS.set('lv3d_lang', l); if (l !== LANG0) { location.replace(location.pathname + '?lang=' + l + (ROOM ? '&room=' + encodeURIComponent(ROOM) : '')); return; } LANG = l; o.classList.add('out'); setTimeout(() => o.remove(), 420); res(LANG); }; }); document.body.appendChild(o); }); }
+  o.querySelectorAll('.lgBtns button').forEach(b => { if (b.dataset.l === LANG) b.classList.add('def'); b.onclick = () => { const l = b.dataset.l; LS.set('lv3d_lang', l); if (l !== LANG0) { location.replace(location.pathname + '?lang=' + l + (ROOM ? '&room=' + encodeURIComponent(ROOM) : '')); return; } LANG = l; cityLoadText(); o.classList.add('out'); setTimeout(() => o.remove(), 420); res(LANG); }; }); document.body.appendChild(o); }); }
 const EN_N1 = ['Lucky', 'Brave', 'Calm', 'Swift', 'Tiny', 'Moon', 'Bold', 'Sunny', 'Happy', 'Steady'], EN_N2 = ['Ant', 'Holder', 'Bull', 'Saver', 'Runner'];
 const enName = () => (EN_N1[Math.floor(Math.random() * EN_N1.length)] + EN_N2[Math.floor(Math.random() * EN_N2.length)]).slice(0, 10) + String(Math.floor(Math.random() * 90) + 10);
 function applyBrand() { document.title = T('개미시티 · ANT CITY — by 레버가치전문가', 'Ant City — Where the market moves the streets · by Levergachi');
@@ -7700,7 +7720,9 @@ function cityEntryUi() { const M = $('mEnter'); if (!M || M.dataset.city) return
   const cr = creditRow('enLinks'); const lab = el('div', 'enLbl', T('📣 만든 사람 레버가치전문가의 채널 · 후원', '📣 Creator links · support')); box.append(lab, cr);
   const fe = $('fErr'); if (fe && EN()) new MutationObserver(() => { const t2 = trText(fe.textContent); if (t2 !== fe.textContent) fe.textContent = t2; }).observe(fe, { childList: true, characterData: true, subtree: true }); }
 async function autoRoom(l) { try { const C = LVX.CHANNELS || []; const ns = await Promise.all(C.map(c => Promise.resolve(LVX.countOnce(l, c)).catch(() => 0))); let best = null, bn = -1; C.forEach((c, i) => { const n = ns[i] | 0; if (n < CAP * .9 && n > bn) { bn = n; best = c; } }); return best; } catch (e) { return null; } }
+cityLoadText(); // 언어는 이미 정해졌으니 대기 배너 문구를 골라 둔다 (영어 기기는 영어로)
 const GATE_P = (!LS.get('lv3d_lang', '') && !EMBED) ? langGate() : Promise.resolve(LANG); // 첫 방문: 접속을 기다리지 않고 바로 첫 화면
+GATE_P.then(() => setTimeout(() => { try { cityLoadDone(); } catch (e) {} }, 20000)); // 연결이 아주 느릴 때 화면이 잠기지 않게 (언어를 고른 뒤부터 20초)
 async function cityBoot(l) { document.body.classList.add('city'); await GATE_P; await i18nLoad(); applyBrand(); trNode(document.body); cityEntryUi(); if (!ROOM) ROOM = await autoRoom(l); }
 setInterval(() => { try { if (CITY && entered && !REALM && !ME.fly && !ME.glide && !ME.swim && !HPS.ko && (ME.Y || 0) < .2 && walkable(ME.X, ME.Z)) LS.set('lv3d_safe', { x: Math.round(ME.X * 10) / 10, z: Math.round(ME.Z * 10) / 10, t: Date.now() }); } catch (e) {} }, 5000);
 async function chooseRoom(l) {
@@ -7738,8 +7760,9 @@ initLive().then(async l => {
   B.onclick = e => { if (e.target.classList.contains('ban')) e.target.remove(); };
   if (usSession().key === 'overnight') B.appendChild(el('div', 'ban blue', '미국 주간거래(데이마켓) 시간 — 데이마켓 시세는 무료 소스가 없어 직전 체결가를 표시합니다.'));
   setTimeout(() => B.querySelectorAll('.ban.blue').forEach(b => b.remove()), 12000);
+  cityLoadDone();
   if (qs.get('go') === '1' && PROF && PROF.nick) $('fGo').click(); else openModal('mEnter');
-}).catch(e => { console.error(e); toast('연결 실패 — 새로고침 해 주세요'); });
+}).catch(e => { console.error(e); cityLoadDone(); toast('연결 실패 — 새로고침 해 주세요'); });
 
 /* ================= 루프 ================= */
 const clock = new THREE.Clock();
