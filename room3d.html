@@ -7659,7 +7659,7 @@ function emMktRender() { const E = $('enMkt'); if (!E) return; const f = emFgVal
 function emShare() { const u = 'https://levergachi.github.io/min/room3d.html'; const t = T('개미시티 · ANT CITY — 주식 개미들이 사는 3D 도시', 'Ant City — a 3D city where market moves the streets'); const x = T('시세 전광판 보고, 사냥하고, 슈퍼개미까지 진화하는 3D 도시 🐜 오늘 시장 날씨는?', 'Watch the market ticker, hunt, evolve into a super ant 🐜');
   try { if (navigator.share) { navigator.share({ title: t, text: x, url: u }).catch(() => {}); return; } } catch (e) {}
   try { navigator.clipboard.writeText(u).then(() => toast(T('🔗 링크를 복사했어요 — 친구에게 붙여넣기!', '🔗 Link copied — paste it to a friend!')), () => {}); } catch (e) {} }
-function enMktStrip(M, box) { if ($('enMkt') || EMBED) return;
+function enMktStrip(M, box) { if ($('enMkt')) return;
   const d = el('div'); d.id = 'enMkt';
   d.innerHTML = `<div class="emTop"><span class="emFg" id="emFg">⏳</span><span class="emB" id="emB">${T('오늘 시장 불러오는 중…', 'Loading today’s market…')}</span><span class="emS" id="emS">${T('🚦 신호 확인 중', '🚦 Checking signals')}</span></div><div class="emIdx" id="emIdx">${T('시세 불러오는 중…', 'Loading quotes…')}</div><div class="emBtn"><a class="tg" href="https://t.me/lever_stock_bot" target="_blank" rel="noopener">${T('📲 텔레그램 신호 무료 받기', '📲 Free signals on Telegram')}</a><button type="button" class="sh" id="emShare">${T('📤 친구에게 공유', '📤 Share')}</button></div>`;
   const sub = M.querySelector('.sub'); if (sub) sub.after(d); else box.prepend(d);
