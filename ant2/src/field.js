@@ -109,7 +109,9 @@ export function createField(canvas, { onTap, reduced }) {
     for (let i = 0; i < (reduced ? 2 : crit ? 14 : 6); i++) { const a = Math.random() * TAU, r = 20 + Math.random() * 30; fx('star', x, y, .32 + Math.random() * .23, '', i % 2 ? '#fffdd1' : '#ffc332', Math.cos(a) * r, Math.sin(a) * r - 20); }
     impact = .14; if (crit && !reduced) shake = .11;
   }
-  function coin(g) { fx('coin', ME.x - 20, ME.y - 70, 1.1, '+' + g + ' G', '#ffe573'); }
+  let meNow = { ...ME };
+  function coin(g) { fx('coin', meNow.x - 20, meNow.y - 70, 1.1, '+' + g + ' G', '#ffe573'); }
+  function seedFx(label) { fx('coin', meNow.x + 26, meNow.y - 92, 1.6, label, '#7dffb0'); }
   function burst() { for (let i = 0; i < (reduced ? 10 : 55); i++) fx('star', 198, 215, 1 + Math.random() * .6, '', ['#ffcf33', '#ff6b7b', '#7fd7ff'][i % 3], Math.random() * 350 - 175, Math.random() * 220 - 130); }
   function drawFX(dt) {
     for (const f of pool) {
@@ -143,7 +145,7 @@ export function createField(canvas, { onTap, reduced }) {
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(n, release);
   canvas.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); apply(gesture(cam, fit, center(), p, p, 100, 100 * Math.exp(-e.deltaY * .001))); }, { passive: false });
   document.addEventListener('visibilitychange', () => { pts.clear(); g0 = tap = null; });
-  function recenter() { cam.x = ME.x; cam.y = ME.y - 32; cam.z = 1; }
+  function recenter() { cam.x = meNow.x; cam.y = meNow.y - 32; cam.z = 1; }
   function zoomBy(k) { cam.z = clamp(cam.z * k, ZOOM_MIN, ZOOM_MAX); }
   function pan(dx, dy) { cam.x += dx; cam.y += dy; limit(); }
   function resize() { W = canvas.clientWidth; H = canvas.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); fit = Math.max(.46, Math.min(W / 400, H / 352)); limit(); }
@@ -159,7 +161,7 @@ export function createField(canvas, { onTap, reduced }) {
     hpbar(FORT.x, FORT.y + 12, 76, v.baseHp / 100, v.baseHp > 50 ? '#3fd47a' : v.baseHp > 20 ? '#ffb340' : '#ff5a5a');
     txt('요새 ' + v.baseHp + '%', FORT.x, FORT.y + 28, 11, '#fff', '#3a2a1c', 3);
     const a = 117 + Math.sin(t * .95) * 9, b = 224 + Math.sin(t * 1.3) * 18;
-    ant(a, 199, .66, 1, Math.sin(t * 6) * 1.85); nameTag(a, 130, '꿀벌주주 · 봇');
+    if (v.bots) { ant(a, 199, .66, 1, Math.sin(t * 6) * 1.85); nameTag(a, 130, '꿀벌주주 · 봇'); }
     // 곰 무리: 판정은 정수 초, 위치는 표시용 보간
     const inGroup = v.phase === 'fight';
     const x0 = 330 - v.groupFrac * 120;
@@ -170,17 +172,19 @@ export function createField(canvas, { onTap, reduced }) {
       bear(x0, 258, v.boss ? 1.35 : 1.0, v.boss, flash);
       hpbar(x0, v.boss ? 170 : 200, v.boss ? 58 : 40, clamp(v.enemyHp / v.enemyMax, 0, 1), '#ff6e76');
     } else { txt(v.phase === 'repair' ? '요새 수리 중' : '다음 곰 무리 준비', 320, 210, 11, '#fff', INK); }
-    const bob = reduced ? 0 : Math.sin(t * 5) * 1.7;
-    oval(ME.x, ME.y, 25, 8, null, '#fff3a8', 3); ant(ME.x, ME.y, 1.02, 0, bob); nameTag(ME.x, ME.y + 7, '나 · 개미 대장', true);
-    poly([ME.x - 6, ME.y - 80 + bob, ME.x + 6, ME.y - 80 + bob, ME.x, ME.y - 73 + bob], '#ffd84a', INK, 1.6);
+    const bob = reduced ? 0 : Math.sin(t * 5) * 1.7, M = v.me || ME; meNow = M;
+    for (const p of v.peers || []) { ant(p.x, p.y, .74, p.k, Math.sin(t * 5 + p.x) * 1.4, p.dir === 'l' ? -1 : 1); nameTag(p.x, p.y + 6, p.nick, false); }
+    oval(M.x, M.y, 25, 8, null, '#fff3a8', 3); ant(M.x, M.y, 1.02, 0, v.moving ? Math.sin(t * 14) * 3 : bob, M.dir === 'l' ? -1 : 1); nameTag(M.x, M.y + 7, '나 · ' + (v.nick || '개미 대장'), true);
+    poly([M.x - 6, M.y - 80 + bob, M.x + 6, M.y - 80 + bob, M.x, M.y - 73 + bob], '#ffd84a', INK, 1.6);
+    if (v.target) oval(v.target.x, v.target.y, 10, 4, null, '#ffffffaa', 2);
     if (v.units.A) ant(208, 225, .54, 0, bob, 1, v.units.A.grade === 3 ? '#c18cff' : '#ffb000');
     if (v.units.B) ant(213, 268, .55, 2, -bob, 1, v.units.B.grade === 3 ? '#c18cff' : '#6ec3ff');
-    ant(b, 306, .68, 2, Math.sin(t * 5) * 1.6); nameTag(b, 308, '민트콩 · 봇');
+    if (v.bots) { ant(b, 306, .68, 2, Math.sin(t * 5) * 1.6); nameTag(b, 308, '민트콩 · 봇'); }
     drawFX(dt); c.restore(); impact -= dt; shake -= dt;
   }
 
   // 아바타(HUD·채팅)
   function avatar(k) { const a = document.createElement('canvas'); a.width = a.height = 84; c = a.getContext('2d'); c.lineCap = c.lineJoin = 'round'; oval(42, 42, 41, 41, ['#fff2be', '#ffe4eb', '#d4f5e6'][k]); ant(42, 80, 1.16, k, 0); c = ctx; return '<img alt="" width="36" height="36" src="' + a.toDataURL() + '">'; }
 
-  return { draw, strike, coin, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
+  return { draw, strike, coin, seed: seedFx, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
 }
