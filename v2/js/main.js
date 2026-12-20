@@ -188,7 +188,6 @@ const hud = new Hud(app, world, {
 rt.hud = hud;
 hud.setIntro({ hasSave: !!savedGame, mobile: isMobile });
 hud.hideLoading();
-try { hud.update(buildUi(0)); } catch (_) {}
 
 // resize
 function onResize() {
@@ -1259,6 +1258,7 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+if (!state.entered) { try { hud.update(buildUi(0)); } catch (_) {} }
 
 // debug hook for verification
 window.__ANT_CITY__ = {
