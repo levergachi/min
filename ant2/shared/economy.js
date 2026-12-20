@@ -1,6 +1,6 @@
 // 성장·골드 원장 규칙 (순수 함수, 계정 객체를 직접 갱신). 마스터 10·12·13절.
 // 골드(G)는 게임 지갑. 모의투자 달러 시드는 invest 지갑으로 완전히 분리(shared/invest.js).
-import { ABSORB_PTS, SPIN_COST, MODES } from './slot.js?v=p2-3';
+import { ABSORB_PTS, SPIN_COST, MODES } from './slot.js?v=p2-5';
 
 export const MAX_LEVEL = 50, DAILY_XP_CAP = 2400;
 export const DAILY_GOLD_BUDGET = 12000, LIFETIME_NET_CAP = 60000;

@@ -43,6 +43,15 @@ export function usSession(ms) {
   }
   return { open: false, state: 'CLOSED', reason: '장 마감' };
 }
+/** 직전에 끝난 미국 정규장의 마감 시각(epoch). 달력 밖이면 null */
+export function usLastClose(ms) {
+  for (let i = 0; i < 12; i++) {
+    const q = parts(ms - i * 86400000, 'America/New_York'), dd = nyDay(q.y, q.mo, q.d);
+    if (dd === undefined) return null;
+    if (dd && dd[1] <= ms) return dd[1];
+  }
+  return null;
+}
 /** 한국 정규장(09:00~15:30 KST, 평일). 휴장일은 시세 신선도로 걸러진다 */
 export function krSession(ms) {
   const p = parts(ms, 'Asia/Seoul'), m = p.h * 60 + p.mi;
