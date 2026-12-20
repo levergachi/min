@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>개미시티 2.0 · 0원역 막차 — STEP 1 야간 철도 모형 프로토타입</title>
-<meta name="description" content="개미시티 2.0 《0원역 막차》 첫 15분 디오라마 프로토타입 — Three.js 3D 소셜 RPG">
-<meta name="theme-color" content="#070d1a">
-<link rel="stylesheet" href="./css/style.css?v=8">
+<title>개미시티 2.0 · 자유 오픈월드 — 소통 · 사냥 · 주식</title>
+<meta name="description" content="개미시티 2.0 밝은 낮 자유 오픈월드 — 중앙 소셜 광장, 주식 거래소 & 레버 존, 자유 사냥터 & 보스 아레나, 레버가치 HQ 사옥">
+<meta name="theme-color" content="#63b8f2">
+<link rel="stylesheet" href="./css/style.css?v=9">
 </head>
 <body>
 <div id="stage">
@@ -26,7 +26,7 @@
             <div class="prow1">
               <span class="lv" id="lvText">Lv.1</span>
               <span class="evo" id="evoText">E1</span>
-              <span class="role" id="roleText">야간 정비사</span>
+              <span class="role" id="roleText">자유 개미</span>
             </div>
             <div class="hpbar"><i id="hpFill"></i><span id="hpText">640 / 640</span></div>
             <div class="xpbar"><i id="xpFill"></i></div>
@@ -38,16 +38,18 @@
         </div>
       </div>
 
-      <!-- top-center: objective / boss -->
+      <!-- top-center: zone indicator + live ticker / boss bar -->
       <div class="hud-tc">
-        <div id="objective" class="objective">
-          <i class="dia"></i>
-          <div class="obj-txt"><b id="objTitle">찜질방 매표소의 단추에게 말을 걸어요</b><span id="objSub">표 두 장 · 첫 점등</span></div>
+        <div id="zoneBar" class="zonebar">
+          <span class="zb-pin">📍</span>
+          <b id="zoneName">중앙 소셜 광장</b>
+          <span class="zb-sub" id="zoneSub">소통 · 분수 · 광장 개미들</span>
+          <span class="zb-tick" id="zoneTick">SOXL +1.2%</span>
         </div>
         <div id="bossBar" class="bossbar hidden">
           <div class="boss-head">
-            <span class="boss-tag">Lv.5 승급 시험</span>
-            <b id="bossName">멈춘 광차의 수호자</b>
+            <span class="boss-tag">보스 아레나</span>
+            <b id="bossName">경기순환 타이탄</b>
             <span id="bossTimer">00:00</span>
           </div>
           <div class="bosshp"><i id="bossHpGhost"></i><i id="bossHpFill"></i></div>
@@ -77,17 +79,21 @@
         <span><kbd>클릭</kbd> 이동</span>
         <span><kbd>Space</kbd> 회피</span>
         <span><kbd>E</kbd> 상호작용</span>
+        <span><kbd>Q</kbd> 강타</span>
         <span><kbd>B</kbd> 가방</span>
         <span><kbd>G</kbd> 회사</span>
         <span><kbd>C</kbd> 대화</span>
         <span><kbd>Tab</kbd> 전체</span>
       </div>
 
-      <!-- bottom-center: context action -->
+      <!-- quick chat / emoji reactions -->
+      <div id="quickChat" class="quickchat"></div>
+
+      <!-- bottom-right: context action + combat buttons -->
       <div class="hud-bc">
-        <button id="btnAction" class="actionbtn">
-          <span class="ico" id="actionIco">🎯</span>
-          <span class="lbl"><b id="actionLabel">목표로 가기</b><small id="actionSub">다음 목표로 이동해요</small></span>
+        <button id="btnAction" class="actionbtn hidden">
+          <span class="ico" id="actionIco">💬</span>
+          <span class="lbl"><b id="actionLabel">대화하기</b><small id="actionSub"></small></span>
         </button>
         <div id="combatCluster" class="combat hidden">
           <button id="btnSkill" class="cbtn skill"><span class="ci">🔨</span><span class="cl">놋쇠 강타</span><i class="cd" id="skillCd"></i></button>
@@ -95,9 +101,9 @@
           <button id="btnAttack" class="cbtn attack"><span class="ci">⚔️</span><span class="cl">공격 · 자동</span></button>
         </div>
       </div>
+      <button id="btnDodgeFloat" class="cbtn dodge floatdodge" title="회피"><span class="ci">💨</span><span class="cl">회피</span></button>
 
       <!-- bottom bar: 4 menus -->
-      <button id="btnDodgeFloat" class="cbtn dodge floatdodge" title="회피"><span class="ci">💨</span><span class="cl">회피</span></button>
       <div id="bottombar" class="bottombar">
         <button class="menubtn" data-menu="bag"><span class="mi">🎒</span><span>가방</span></button>
         <button class="menubtn" data-menu="company"><span class="mi">🏢</span><span>회사</span></button>
@@ -106,10 +112,10 @@
       </div>
     </div>
 
-    <!-- ═══ dialogue (screen bottom 25%) ═══ -->
+    <!-- ═══ dialogue (screen bottom) ═══ -->
     <div id="dialogue" class="dialogue hidden">
       <div class="dlg-card">
-        <div class="dlg-who"><b id="dlgWho">단추</b><span id="dlgRole">역무원</span></div>
+        <div class="dlg-who"><b id="dlgWho">단추</b><span id="dlgRole">광장 안내원</span></div>
         <p id="dlgText"></p>
         <div class="dlg-foot"><span id="dlgStep">1 / 3</span><button id="dlgNext">계속 <kbd>Enter</kbd></button></div>
       </div>
@@ -129,7 +135,7 @@
     <div id="gearModal" class="modal hidden">
       <div class="modal-card gear-card">
         <div class="gear-kicker">
-          <span class="kchip">던전 · 안전 우선</span>
+          <span class="kchip">사냥 · 안전 우선</span>
           <span class="ksub">추천 검증 장면 · Lv.10 · E10 · 내구도 목표 <b id="gmTarget">800</b></span>
         </div>
         <h2 id="gmTitle">이 조끼를 계속 입으세요</h2>
@@ -163,47 +169,40 @@
       </div>
     </div>
 
-    <!-- ═══ intro ticket ═══ -->
-    <div id="intro" class="overlay">
-      <div class="ticket">
-        <div class="tk-stub">
-          <span class="tk-no">RETURN TICKET · NO. 0001</span>
-          <span class="tk-line">제 0 호선 · 8분 순환 · 야간 운행</span>
-          <span class="tk-price">운임 <b>0</b> 골드 · 편도 1명</span>
+    <!-- ═══ stock / leverage trading modal ═══ -->
+    <div id="tradeModal" class="modal hidden">
+      <div class="modal-card trade-card">
+        <div class="tr-head">
+          <div class="tr-title"><span class="tr-kicker">레버 존 · 실시간 모의 주식</span><h2>주식 · 레버리지 트레이딩</h2></div>
+          <div class="tr-gold">🪙 <b id="trGold">148</b> G</div>
+          <button id="trClose" class="xbtn" title="닫기">✕</button>
         </div>
-        <div class="tk-main">
-          <span class="tk-kicker">ANT CITY 2.0 · STEP 1 디오라마 프로토타입</span>
-          <h1>0원역 막차</h1>
-          <p class="tk-tag">오늘 막차를 놓친 개미에게.<br>이 표를 쓰면 뒷면에 <b>선로를 고친 사람의 이름</b>이 찍힙니다.</p>
-          <ul class="tk-list">
-            <li><i></i>단추의 두 장의 표를 받고</li>
-            <li><i></i>끊어진 북문 선로에 발판을 놓고</li>
-            <li><i></i>멈춘 광차의 수호자를 깨우면 <b>0원역 막차</b>가 온다</li>
-          </ul>
-          <div class="tk-ctrl" id="introCtrl"></div>
-          <div class="tk-btns">
-            <button id="btnEnter" class="btn-primary big">표를 들고 입장하기</button>
-            <button id="btnContinue" class="btn-ghost hidden">이어서 하기</button>
+        <div class="tr-tickers" id="trTickers"></div>
+        <div class="tr-chartwrap">
+          <canvas id="trChart" width="560" height="150"></canvas>
+          <div class="tr-quote"><b id="trSym">SOXL</b><span id="trPrice">42.80</span><span id="trChg">+3.1%</span></div>
+        </div>
+        <div class="tr-grid">
+          <div class="tr-panel">
+            <h4>포지션 열기 <em id="trLevHint">2x · 변동 2배</em></h4>
+            <div class="tr-row" id="trLevRow">
+              <button class="tr-opt" data-lev="1">1x</button>
+              <button class="tr-opt on" data-lev="2">2x</button>
+              <button class="tr-opt" data-lev="3">3x</button>
+            </div>
+            <div class="tr-row" id="trSideRow">
+              <button class="tr-opt long on" data-side="long">📈 롱 (상승)</button>
+              <button class="tr-opt short" data-side="short">📉 숏 (하락)</button>
+            </div>
+            <div class="tr-row" id="trBetRow"></div>
+            <div class="tr-summary" id="trSummary"></div>
+            <button id="trOpen" class="btn-primary">포지션 열기</button>
           </div>
-          <span class="tk-foot">기획서 v1.0 수치 적용 · 첫 15분 · 세로 화면·가로 화면 모두 지원</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══ finale ═══ -->
-    <div id="finale" class="overlay hidden">
-      <div class="finale-card">
-        <span class="fin-kicker">FIRST 15 MINUTES · COMPLETE</span>
-        <h2>0원역 막차가 출발합니다</h2>
-        <p class="fin-sub">내가 고친 선로로 누군가 집에 돌아갑니다.</p>
-        <div class="fin-grid" id="finGrid"></div>
-        <div class="fin-next">
-          <b>다음 역 · STEP 2 예고</b>
-          <span>던전 첫 보스 「빈 호가」 · 광차 호위 · 임시 조합 수리 요청 · 사옥 1층 매표소 공사</span>
-        </div>
-        <div class="tk-btns">
-          <button id="finFree" class="btn-primary">자유롭게 둘러보기</button>
-          <button id="finReset" class="btn-ghost">처음부터 다시</button>
+          <div class="tr-panel">
+            <h4>내 포지션 <em id="trPosCount">0개</em></h4>
+            <div id="trPositions" class="tr-positions"></div>
+            <p class="tr-note">모의 투자 · 게임 골드로만 거래해요. 1x는 현물처럼, 2x·3x는 손익이 배수로 커져요. 증거금이 0이 되면 자동 청산돼요.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -219,9 +218,9 @@
     </div>
 
     <!-- loading -->
-    <div id="loading" class="loading"><div class="spinner"></div><span id="loadText">0원역 불을 켜는 중…</span></div>
+    <div id="loading" class="loading"><div class="spinner"></div><span id="loadText">개미시티로 입장 중…</span></div>
   </div>
 </div>
-<script type="module" src="./js/main.js?v=8"></script>
+<script type="module" src="./js/main.js?v=9"></script>
 </body>
 </html>

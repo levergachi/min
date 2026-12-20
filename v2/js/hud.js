@@ -1,50 +1,58 @@
 // =====================================================================
-// 개미시티 2.0 · 《0원역 막차》 — hud.js
-// HUD 업데이트 · 미니맵 · 스마트 장비 모달 · 4개 드로어(가방/회사/대화/전체) ·
-// 대화 자막 · 토스트/배너 · 데미지 숫자 · 이름표 · 인트로/피날레
+// 개미시티 2.0 · 자유 오픈월드 — hud.js
+// HUD 업데이트 · 존 표시 · 미니맵 · 스마트 장비 모달 ·
+// 4개 드로어(가방/회사/대화/전체) · 주식·레버리지 트레이딩 모달 ·
+// 대화 자막 · 토스트/배너 · 데미지 숫자 · 이름표
 // =====================================================================
-import { LAYOUT } from './world.js?v=8';
+import { LAYOUT } from './world.js?v=9';
 import {
-  SLOTS, SLOT_BY_ID, TIERS, tierBaseScore, pieceScore, enhanceCost, enhanceTotalCost,
-  activeBonuses, totalStats, combatRating, SCENARIO, COMPANY_CHAT, FOOTHOLD_NOTICE, FOOTHOLD_RECEIPT,
-  ROLE_INFO, ROLE_BY_ID, RANKS, COMPANY, hqStatus, STAT_KEYS, STAT_NAMES, round,
-} from './balance.js?v=8';
+  SLOTS, TIERS, tierBaseScore, pieceScore, enhanceCost, enhanceTotalCost,
+  activeBonuses, totalStats, combatRating, SCENARIO, COMPANY_CHAT,
+  ROLE_INFO, ROLE_BY_ID, RANKS, COMPANY, hqStatus, round,
+} from './balance.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 0) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (a, b) => Math.max(0, Math.min(100, (a / b) * 100));
+const roundRect = (ctx, x, y, w, h, r) => {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+};
 
 const FEATURES = [
-  { id: 'map',    icon: '🗺️', name: '지도',     desc: '미니맵 · 순간이동', status: 'avail' },
-  { id: 'field',  icon: '⚔️', name: '야외',     desc: '던전 첫 보스 후', lock: '던전 첫 보스 「빈 호가」 격파 후 열려요', goto: '북문 광산' },
-  { id: 'boss',   icon: '👹', name: '보스',     desc: 'Lv.5 승급 시험', dynamic: 'boss' },
-  { id: 'fishing', icon: '🎣', name: '낚시',    desc: '어비스 해금', lock: '어비스(Lv.30)에서 열려요', goto: '던전 다음 역' },
-  { id: 'drum',   icon: '🥁', name: '북',       desc: '찜질방 · 박자 시험', lock: '찜질방 복구 뒤 열려요', goto: '찜질방' },
-  { id: 'bow',    icon: '🙇', name: '108배',    desc: '별 해금', lock: '별(Lv.80)에서 열려요', goto: '0원역 → 별' },
-  { id: 'climb',  icon: '🧗', name: '등반',     desc: '관제탑 · 사옥', lock: '사옥 350 관제탑 완공 뒤 열려요', goto: '회사 → 사옥' },
-  { id: 'dex',    icon: '📚', name: '도감',     desc: '8개 역 · 동료', lock: '첫 엔딩 뒤 전체 공개', goto: '0원역' },
-  { id: 'attend', icon: '📅', name: '출석',     desc: '매일 1회', avail: true },
-  { id: 'auto',   icon: '🤖', name: '자동사냥', desc: 'Lv.10 해금', lock: 'Lv.10에서 열려요', goto: '던전' },
-  { id: 'market', icon: '🔮', name: '시장 예측', desc: '영점 계산기', lock: '계산기 연동은 STEP 3', goto: '계산기 →' },
-  { id: 'settings', icon: '⚙️', name: '설정',   desc: '접근성 · 소리', status: 'avail' },
+  { id: 'exchange', icon: '📈', name: '주식 거래소', desc: '실시간 시세 · 레버리지', status: 'avail' },
+  { id: 'field',    icon: '⚔️', name: '자유 사냥터', desc: '공매도 슬라임 · 변동성 봇', status: 'avail' },
+  { id: 'boss',     icon: '👹', name: '보스 아레나', desc: '경기순환 타이탄', dynamic: 'boss' },
+  { id: 'plaza',    icon: '⛲', name: '중앙 소셜 광장', desc: '분수 · 광장 개미들 · 수다', status: 'avail' },
+  { id: 'hq',       icon: '🏢', name: '레버가치 HQ', desc: '24인 사옥 · 회사', status: 'avail' },
+  { id: 'gear',     icon: '🦺', name: '스마트 장비', desc: '세트 보호 추천 · 강화', status: 'avail' },
+  { id: 'map',      icon: '🗺️', name: '지도', desc: '미니맵 · 구역 안내', status: 'avail' },
+  { id: 'attend',   icon: '📅', name: '출석', desc: '하루 1회 +30G', avail: true },
+  { id: 'settings', icon: '⚙️', name: '설정', desc: '접근성 · 소리', status: 'avail' },
 ];
 
 export class Hud {
   constructor(app, world, api) {
     this.app = app;
     this.world = world;
-    this.api = api; // handlers from main
+    this.api = api;
     this.el = {};
     const ids = [
       'hud', 'labels', 'fxLayer', 'lvBadge', 'lvText', 'evoText', 'roleText', 'hpFill', 'hpText', 'xpFill', 'goldText', 'setChip',
-      'objective', 'objTitle', 'objSub', 'bossBar', 'bossName', 'bossTimer', 'bossHpFill', 'bossHpGhost', 'bossSub', 'dangerPill',
-      'minimap', 'btnCam', 'camLabel', 'freeHint', 'joyZone', 'joyBase', 'joyKnob', 'keyHints',
+      'zoneBar', 'zoneName', 'zoneSub', 'zoneTick', 'bossBar', 'bossName', 'bossTimer', 'bossHpFill', 'bossHpGhost', 'bossSub', 'dangerPill',
+      'minimap', 'btnCam', 'camLabel', 'freeHint', 'joyZone', 'joyBase', 'joyKnob', 'keyHints', 'quickChat',
       'btnAction', 'actionIco', 'actionLabel', 'actionSub', 'combatCluster', 'btnAttack', 'btnSkill', 'btnDodge', 'skillCd', 'dodgeCd', 'btnDodgeFloat',
       'bottombar', 'dialogue', 'dlgWho', 'dlgRole', 'dlgText', 'dlgStep', 'dlgNext',
       'drawerBackdrop', 'drawer', 'drawerTitle', 'drawerSub', 'drawerBody', 'drawerClose',
       'gearModal', 'gmTarget', 'gmTitle', 'gmSub', 'gmTable', 'gmPreview', 'gmEnhTitle', 'gmCost', 'gmEhp', 'gmGold', 'gmKeep',
       'gmBarFill', 'gmMarkBefore', 'gmMarkAfter', 'gmNote', 'gmBtns', 'gmEnhance', 'gmCancel', 'gmSuccess', 'gmSucTitle', 'gmSucText', 'gmClose',
-      'intro', 'btnEnter', 'btnContinue', 'introCtrl', 'finale', 'finGrid', 'finFree', 'finReset',
+      'tradeModal', 'trClose', 'trGold', 'trTickers', 'trChart', 'trSym', 'trPrice', 'trChg', 'trLevHint', 'trLevRow', 'trSideRow', 'trBetRow',
+      'trSummary', 'trOpen', 'trPosCount', 'trPositions',
       'toasts', 'banner', 'bannerIco', 'bannerTitle', 'bannerSub', 'subtitleBar', 'photoBar', 'btnPhotoSave', 'btnPhotoExit', 'loading', 'loadText',
     ];
     for (const id of ids) this.el[id] = $(id);
@@ -55,15 +63,17 @@ export class Hud {
     this.drawerOpen = null;
     this._cache = {};
     this._mmTick = 0;
+    this._tradeDirty = '';
+    this._tradeChartT = 0;
     this._bannerTimer = 0; this._subTimer = 0;
     this._tagEls = {};
     this._toastN = 0;
     this._bind();
+    this._bindTrade();
   }
 
   _bind() {
     const a = this.api;
-    // menus
     this.el.bottombar.querySelectorAll('.menubtn').forEach(btn => {
       btn.addEventListener('click', () => this.toggleDrawer(btn.dataset.menu));
     });
@@ -81,40 +91,43 @@ export class Hud {
     this.el.drawerBody.addEventListener('input', (e) => {
       if (e.target && e.target.id === 'allSearch') { this.allQuery = e.target.value; this._renderFeatGrid(); }
     });
-    // dialogue
     this.el.dlgNext.addEventListener('click', () => this.nextDialogue());
     this.el.dialogue.addEventListener('click', (e) => { if (e.target === this.el.dialogue) this.nextDialogue(); });
-    // action & combat
     this.el.btnAction.addEventListener('click', () => a.onAction());
     this.el.btnAttack.addEventListener('click', () => a.onAttack());
     this.el.btnSkill.addEventListener('click', () => a.onSkill());
     this.el.btnDodge.addEventListener('click', () => a.onDodge());
     this.el.btnDodgeFloat.addEventListener('click', () => a.onDodge());
-    // camera & photo
     this.el.btnCam.addEventListener('click', () => a.onCamCycle());
     this.el.btnPhotoSave.addEventListener('click', () => a.onPhotoSave());
     this.el.btnPhotoExit.addEventListener('click', () => a.onPhotoExit());
-    // modal
     this.el.gmEnhance.addEventListener('click', () => a.onGearEnhance());
     this.el.gmCancel.addEventListener('click', () => a.onGearCancel());
     this.el.gmClose.addEventListener('click', () => a.onGearClose());
-    // intro / finale
-    this.el.btnEnter.addEventListener('click', () => a.onEnter(false));
-    this.el.btnContinue.addEventListener('click', () => a.onEnter(true));
-    this.el.finFree.addEventListener('click', () => a.onFinaleFree());
-    this.el.finReset.addEventListener('click', () => a.onFinaleReset());
   }
 
-  // ── one-time intro setup ──────────────────────────────────────────
-  setIntro({ hasSave, mobile }) {
-    this.el.introCtrl.innerHTML = mobile
-      ? '<span>🕹 <b>왼쪽 스틱</b> 이동</span><span>✋ <b>오른쪽 버튼</b> 행동·회피</span><span>👆 바닥 탭 이동</span>'
-      : '<span><kbd>WASD</kbd>/<kbd>방향키</kbd> 이동</span><span><kbd>클릭</kbd> 이동</span><span><kbd>Space</kbd> 회피</span><span><kbd>E</kbd> 상호작용</span><span><kbd>B</kbd> <kbd>G</kbd> <kbd>C</kbd> <kbd>Tab</kbd> 메뉴</span>';
-    this.el.btnContinue.classList.toggle('hidden', !hasSave);
-    this.el.btnEnter.textContent = hasSave ? '새로 시작하기' : '표를 들고 입장하기';
-    this.el.intro.classList.remove('hidden');
+  _bindTrade() {
+    const a = this.api, E = this.el;
+    E.trClose.addEventListener('click', () => a.onTradeModalClose());
+    E.tradeModal.addEventListener('click', (e) => { if (e.target === E.tradeModal) a.onTradeModalClose(); });
+    E.trTickers.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-sym]'); if (t) a.onTradeSelect(t.dataset.sym);
+    });
+    E.trLevRow.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-lev]'); if (t) a.onTradeLev(+t.dataset.lev);
+    });
+    E.trSideRow.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-side]'); if (t) a.onTradeSide(t.dataset.side);
+    });
+    E.trBetRow.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-bet]'); if (t) a.onTradeBet(+t.dataset.bet);
+    });
+    E.trOpen.addEventListener('click', () => a.onTradeOpen());
+    E.trPositions.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-closepos]'); if (t) a.onPositionClose(+t.dataset.closepos);
+    });
   }
-  hideIntro() { this.el.intro.classList.add('hidden'); }
+
   hideLoading() { this.el.loading.classList.add('hidden'); }
 
   // ── per-frame update ──────────────────────────────────────────────
@@ -137,12 +150,15 @@ export class Hud {
     if (c.gold !== ui.gold) { c.gold = ui.gold; E.goldText.textContent = `🪙 ${fmt(ui.gold)} G`; }
     if (c.set !== ui.setText) { c.set = ui.setText; E.setChip.textContent = ui.setText; E.setChip.classList.toggle('off', !ui.setOn); }
 
-    // objective / boss
-    if (c.obj !== ui.objTitle || c.objSub !== ui.objSub) {
-      c.obj = ui.objTitle; c.objSub = ui.objSub;
-      E.objTitle.textContent = ui.objTitle; E.objSub.textContent = ui.objSub;
-    }
-    if (c.objHidden !== ui.objHidden) { c.objHidden = ui.objHidden; E.objective.classList.toggle('hidden', ui.objHidden); }
+    // zone bar
+    const z = ui.zone;
+    if (c.zoneName !== z.name) { c.zoneName = z.name; E.zoneName.textContent = z.name; }
+    if (c.zoneSub !== z.sub) { c.zoneSub = z.sub; E.zoneSub.textContent = z.sub; }
+    if (c.zoneTick !== z.tick) { c.zoneTick = z.tick; E.zoneTick.textContent = z.tick; }
+    const zHidden = ui.zone.hidden;
+    if (c.zHidden !== zHidden) { c.zHidden = zHidden; E.zoneBar.classList.toggle('hidden', zHidden); }
+
+    // boss
     if (c.bossOn !== ui.boss.active) { c.bossOn = ui.boss.active; E.bossBar.classList.toggle('hidden', !ui.boss.active); }
     if (ui.boss.active) {
       const hpR = Math.max(0, Math.min(1, ui.boss.hpRatio));
@@ -161,20 +177,16 @@ export class Hud {
       }
     }
 
-    // action button
+    // context action (compact pill; hidden when none / in combat)
+    const actHidden = !!ui.action.hidden || ui.combat || ui.dialogueOpen;
     if (c.act !== ui.action.key) {
       c.act = ui.action.key;
       E.actionIco.textContent = ui.action.icon;
       E.actionLabel.textContent = ui.action.label;
-      E.actionSub.textContent = ui.action.sub;
-      E.btnAction.classList.toggle('pulse', !!ui.action.pulse && ui.action.mode === 'goal');
-      E.btnAction.classList.toggle('ready', ui.action.mode === 'context');
+      E.actionSub.textContent = ui.action.sub || '';
     }
-    const actHidden = !!ui.action.hidden || ui.combat || (ui.dialogueOpen === true);
     if (c.actHidden !== actHidden) { c.actHidden = actHidden; E.btnAction.classList.toggle('hidden', actHidden); }
-    // dialogue chrome
     if (c.dlgOpen !== !!ui.dialogueOpen) { c.dlgOpen = !!ui.dialogueOpen; this.app.classList.toggle('in-dialogue', !!ui.dialogueOpen); }
-    // combat
     if (c.combat !== ui.combat) {
       c.combat = ui.combat;
       this.app.classList.toggle('in-combat', ui.combat);
@@ -197,7 +209,7 @@ export class Hud {
       E.photoBar.classList.toggle('hidden', ui.cam.mode !== 'photo');
     }
 
-    // toast/banner timers
+    // timers
     if (this._bannerTimer > 0) {
       this._bannerTimer -= ui.dt;
       if (this._bannerTimer <= 0) { E.banner.classList.add('out'); setTimeout(() => { E.banner.classList.add('hidden'); E.banner.classList.remove('out'); }, 350); }
@@ -207,11 +219,12 @@ export class Hud {
       if (this._subTimer <= 0) E.subtitleBar.classList.add('hidden');
     }
 
-    // minimap (≈ 20fps)
     this._mmTick += ui.dt;
     if (this._mmTick > 0.05) { this._mmTick = 0; this.drawMinimap(ui.map); }
-    // labels
     this._updateLabels(ui.tags);
+
+    // trade modal
+    if (ui.trade) this.renderTrade(ui.trade, ui.dt);
   }
 
   // ── 3D name tags ─────────────────────────────────────────────────
@@ -249,80 +262,73 @@ export class Hud {
     const X = x => ox + (x - minX) * sc, Y = z => oz + (z - minZ) * sc;
     ctx.clearRect(0, 0, W, H);
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0b1830'); bg.addColorStop(1, '#070f1f');
+    bg.addColorStop(0, '#a8e0b4'); bg.addColorStop(1, '#8fd39a');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    // plinth
     const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
-    ctx.fillStyle = 'rgba(42,58,90,.62)'; rr(X(-17.5), Y(-31), 40 * sc, 40 * sc, 9); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,241,204,.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // plinth edge
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; rr(X(-17.5), Y(-31), 40 * sc, 40 * sc, 10); ctx.stroke();
     // paths
-    ctx.strokeStyle = 'rgba(130,150,196,.5)'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(250,240,214,.95)'; ctx.lineCap = 'round';
     const line = (x1, z1, x2, z2, w) => { ctx.lineWidth = w * sc; ctx.beginPath(); ctx.moveTo(X(x1), Y(z1)); ctx.lineTo(X(x2), Y(z2)); ctx.stroke(); };
-    line(0.3, 0.2, -4.4, 0.9, 2.6); line(0.3, 0.2, 8.2, -2.8, 2.6); line(8.2, -2.7, 19.4, -2.7, 2.2); line(2, -4.4, 2, -11.1, 2.6); line(2, -13.6, 2, -14.4, 2.6);
+    line(4.9, -1.0, 8.5, -3.9, 2.6); line(8.5, -3.9, 12.2, -5.4, 2.4); line(12.2, -5.4, 12.5, -7.8, 2.4);
+    line(0.9, -4.3, 1.6, -9.0, 2.6); line(1.6, -9.0, 2.0, -15.2, 2.4);
+    line(-3.4, -2.6, -6.2, -6.8, 2.4); line(-6.2, -6.8, -10.4, -10.2, 2.4); line(-10.4, -10.2, -10.6, -11.2, 2.2);
+    line(-3.9, 0.4, -7.4, -0.4, 2.2);
     // plaza
-    ctx.fillStyle = 'rgba(90,106,146,.6)'; ctx.beginPath(); ctx.arc(X(0.3), Y(0.2), LAYOUT.plaza.r * sc, 0, Math.PI * 2); ctx.fill();
-    // sauna + booth
-    ctx.fillStyle = '#6f5b45'; rr(X(-13.9), Y(-5.3), 8.4 * sc, 5.6 * sc, 3); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,209,139,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#c98a44'; ctx.fillRect(X(-6.5), Y(0.1), 1.6 * sc, 1.4 * sc);
-    // station building + platform + train
-    ctx.fillStyle = '#4c6088'; rr(X(7.8), Y(-12), 9.4 * sc, 3.6 * sc, 2); ctx.fill();
-    ctx.fillStyle = '#7da0d0'; ctx.fillRect(X(7.2), Y(-8.4), 10.6 * sc, 1.8 * sc);
-    ctx.fillStyle = '#8fd0ff';
-    LAYOUT.train.cars.forEach(cx => { rr(X(cx - 2.3), Y(LAYOUT.train.z - 1.05), 4.6 * sc, 2.1 * sc, 3); ctx.fill(); });
-    // tracks
-    ctx.strokeStyle = 'rgba(170,190,235,.7)'; ctx.lineWidth = Math.max(2, 0.35 * sc); ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(X(4.7), Y(-5.5)); ctx.lineTo(X(2), Y(-7.4)); ctx.lineTo(X(2), Y(-11.2)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(X(2), Y(-13.6)); ctx.lineTo(X(2), Y(-25.4)); ctx.stroke();
-    ctx.setLineDash([]);
-    // gap status
-    if (m.gapBroken) {
-      ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = Math.max(3, 0.5 * sc);
-      ctx.beginPath(); ctx.moveTo(X(1.2), Y(-12.4)); ctx.lineTo(X(2.8), Y(-12.4)); ctx.stroke();
-    } else {
-      ctx.strokeStyle = '#75ddba'; ctx.lineWidth = Math.max(3.5, 0.6 * sc);
-      ctx.beginPath(); ctx.moveTo(X(2), Y(-11.1)); ctx.lineTo(X(2), Y(-13.7)); ctx.stroke();
-    }
+    ctx.fillStyle = '#f3e6c4'; ctx.beginPath(); ctx.arc(X(LAYOUT.plaza.x), Y(LAYOUT.plaza.z), LAYOUT.plaza.r * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(180,160,120,.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // fountain
+    ctx.fillStyle = '#5fd0ea'; ctx.beginPath(); ctx.arc(X(LAYOUT.fountain.x), Y(LAYOUT.fountain.z), 1.4 * sc, 0, Math.PI * 2); ctx.fill();
+    // park
+    ctx.fillStyle = '#5fb85a'; ctx.beginPath(); ctx.arc(X(-10.4), Y(-1.8), 3.0 * sc, 0, Math.PI * 2); ctx.fill();
+    // exchange building
+    ctx.fillStyle = '#2fa7a0'; rr(X(7.8), Y(-12), 9.4 * sc, 3.6 * sc, 3); ctx.fill();
+    ctx.fillStyle = '#e8f6ff'; ctx.fillRect(X(9.4), Y(-10.8), 6.2 * sc, 0.9 * sc);
+    // HQ
+    ctx.fillStyle = '#4a6fc4'; rr(X(LAYOUT.hq.x - 3.5), Y(LAYOUT.hq.z - 2.7), 7.0 * sc, 5.4 * sc, 3); ctx.fill();
     // arena
     ctx.beginPath(); ctx.arc(X(LAYOUT.arena.x), Y(LAYOUT.arena.z), LAYOUT.arena.r * sc, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(70,82,112,.45)'; ctx.fill();
-    ctx.strokeStyle = m.bossActive ? '#ff5a3c' : 'rgba(255,209,139,.35)'; ctx.lineWidth = m.bossActive ? 3 : 1.5; ctx.stroke();
-    // mine arch
-    ctx.fillStyle = '#3b3145'; rr(X(-1.8), Y(-27.2), 7.6 * sc, 2.2 * sc, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(240,208,140,.9)'; ctx.fill();
+    ctx.strokeStyle = m.bossActive ? '#ff4433' : 'rgba(200,140,70,.9)'; ctx.lineWidth = m.bossActive ? 3 : 1.6; ctx.stroke();
     // tree
-    ctx.fillStyle = '#2f8a70'; ctx.beginPath(); ctx.arc(X(LAYOUT.tree.x), Y(LAYOUT.tree.z), 1.1 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff9ec0'; ctx.beginPath(); ctx.arc(X(LAYOUT.tree.x), Y(LAYOUT.tree.z), 1.1 * sc, 0, Math.PI * 2); ctx.fill();
+    // kiosks
+    if (m.kiosks) m.kiosks.forEach(k => { ctx.fillStyle = '#e0603f'; ctx.beginPath(); ctx.arc(X(k.x), Y(k.z), 2.6, 0, Math.PI * 2); ctx.fill(); });
     // labels
-    ctx.fillStyle = 'rgba(255,241,204,.72)'; ctx.font = `800 ${Math.round(11 * (W / 320) * 1.5)}px 'Malgun Gothic', sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText('찜질방', X(-9.7), Y(-5.8)); ctx.fillText('0원역', X(12.5), Y(-12.8)); ctx.fillText('광산', X(2), Y(-28.4)); ctx.fillText('북문', X(2), Y(-16.6));
+    ctx.fillStyle = 'rgba(50,40,20,.85)'; ctx.font = `800 ${Math.round(10 * (W / 320) * 1.5)}px 'Malgun Gothic', sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('증권거래소', X(12.5), Y(-12.9)); ctx.fillText('사냥터', X(2), Y(-10.4)); ctx.fillText('아레나', X(2), Y(-28.4)); ctx.fillText('소셜 광장', X(0.5), Y(6.0)); ctx.fillText('HQ', X(-10.6), Y(-17.9)); ctx.fillText('공원', X(-10.4), Y(-4.4));
+    // mobs
+    if (m.mobs) m.mobs.forEach(o => {
+      if (o.dead) return;
+      ctx.fillStyle = o.type === 'bear' ? '#8a5a32' : o.type === 'bot' ? '#4f7fe0' : '#3fa84a';
+      ctx.beginPath(); ctx.arc(X(o.x), Y(o.z), 2.6, 0, Math.PI * 2); ctx.fill();
+    });
     // npc & companion
-    if (m.npc) { ctx.fillStyle = '#ffd18b'; ctx.beginPath(); ctx.arc(X(m.npc.x), Y(m.npc.z), 3.6, 0, Math.PI * 2); ctx.fill(); }
-    if (m.solip && m.solip.show) { ctx.fillStyle = '#75ddba'; ctx.beginPath(); ctx.arc(X(m.solip.x), Y(m.solip.z), 3.4, 0, Math.PI * 2); ctx.fill(); }
-    if (m.companion) { ctx.fillStyle = 'rgba(117,221,186,.85)'; ctx.beginPath(); ctx.arc(X(m.companion.x), Y(m.companion.z), 2.6, 0, Math.PI * 2); ctx.fill(); }
-    if (m.crate && m.crate.show) { ctx.fillStyle = '#75ddba'; ctx.fillRect(X(m.crate.x) - 3, Y(m.crate.z) - 3, 6, 6); }
+    if (m.npc) { ctx.fillStyle = '#e0a020'; ctx.beginPath(); ctx.arc(X(m.npc.x), Y(m.npc.z), 3.4, 0, Math.PI * 2); ctx.fill(); }
+    if (m.companion) { ctx.fillStyle = 'rgba(43,181,160,.9)'; ctx.beginPath(); ctx.arc(X(m.companion.x), Y(m.companion.z), 2.6, 0, Math.PI * 2); ctx.fill(); }
     // boss
-    if (m.boss && m.boss.active) {
+    if (m.boss) {
       const pu = 0.5 + 0.5 * Math.sin(performance.now() / 160);
-      ctx.fillStyle = `rgba(255,90,60,${0.55 + pu * 0.45})`; ctx.beginPath(); ctx.arc(X(m.boss.x), Y(m.boss.z), 4.5 + pu * 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = m.boss.active ? `rgba(255,70,50,${0.6 + pu * 0.4})` : 'rgba(190,90,40,.85)';
+      ctx.beginPath(); ctx.arc(X(m.boss.x), Y(m.boss.z), m.boss.active ? 4.5 + pu * 2.5 : 4, 0, Math.PI * 2); ctx.fill();
     }
-    // objective marker (golden diamond, pulsing)
+    // waypoint marker
     if (m.objective) {
       const o = m.objective, t = performance.now() / 1000;
-      const s = (5.2 + 1.6 * Math.sin(t * 4.2)) * (W / 320) * 1.3;
+      const s = (4.6 + 1.4 * Math.sin(t * 4.2)) * (W / 320) * 1.25;
       const cx = X(o.x), cy = Y(o.z);
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = '#ffd18b'; ctx.shadowColor = '#ffd18b'; ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ffd166'; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10;
       ctx.fillRect(-s, -s, s * 2, s * 2); ctx.restore();
     }
     // player arrow
     if (m.player) {
       const p = m.player, px = X(p.x), py = Y(p.z), a = p.facing ?? 0;
-      const r = 7.5 * (W / 320) * 1.35;
+      const r = 7 * (W / 320) * 1.35;
       ctx.save(); ctx.translate(px, py); ctx.rotate(-a);
-      // facing angle: 0 → +z (down on map)
-      ctx.fillStyle = '#8ff6ff'; ctx.shadowColor = '#6ff2ff'; ctx.shadowBlur = 10;
-      ctx.beginPath(); ctx.moveTo(0, r); ctx.lineTo(r * 0.72, -r * 0.75); ctx.lineTo(0, -r * 0.3); ctx.lineTo(-r * 0.72, -r * 0.75); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f7fa8'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(0, r); ctx.lineTo(r * 0.72, -r * 0.75); ctx.lineTo(0, -r * 0.3); ctx.lineTo(-r * 0.72, -r * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
-      ctx.strokeStyle = 'rgba(143,246,255,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, r * 1.75, 0, Math.PI * 2); ctx.stroke();
     }
   }
 
@@ -439,22 +445,154 @@ export class Hud {
   hideGearModal() { this.el.gearModal.classList.add('hidden'); }
   isGearModalOpen() { return !this.el.gearModal.classList.contains('hidden'); }
 
-  // ── finale ──────────────────────────────────────────────────────
-  showFinale(items) {
-    this.el.finGrid.innerHTML = items.map(it => `<div><small>${it.label}</small><b>${it.value}</b></div>`).join('');
-    this.el.finale.classList.remove('hidden');
+  // ── trade modal (live stocks + leverage) ───────────────────────
+  isTradeOpen() { return !this.el.tradeModal.classList.contains('hidden'); }
+  hideTradeModal() { this.el.tradeModal.classList.add('hidden'); this._tradeDirty = ''; }
+
+  renderTrade(v, dt = 0.016) {
+    const E = this.el;
+    if (!this.isTradeOpen()) E.tradeModal.classList.remove('hidden');
+    if (this._trGold !== v.gold) { this._trGold = v.gold; E.trGold.textContent = fmt(v.gold); }
+    // tickers (node-stable: 가격 틱마다 버튼이 새로 그려지지 않게 텍스트만 갱신)
+    const tickSig = v.syms.map(s => s.sym).join(',');
+    if (this._trTickSig !== tickSig) {
+      this._trTickSig = tickSig;
+      E.trTickers.innerHTML = v.syms.map(s => `<button class="tr-tick" data-sym="${s.sym}"><b><i style="background:${s.color}"></i>${s.sym}</b><span class="tp"></span><span class="tc"></span></button>`).join('');
+      this._trTickEls = {};
+      E.trTickers.querySelectorAll('.tr-tick').forEach(el => { this._trTickEls[el.dataset.sym] = { el, tp: el.querySelector('.tp'), tc: el.querySelector('.tc') }; });
+    }
+    for (const s of v.syms) {
+      const t = this._trTickEls && this._trTickEls[s.sym]; if (!t) continue;
+      const up = s.chg >= 0;
+      t.el.classList.toggle('on', s.sym === v.sel);
+      const ptxt = s.price.toFixed(2), ctxt = `${up ? '▲' : '▼'} ${up ? '+' : ''}${(s.chg * 100).toFixed(1)}%`;
+      if (t.tp.textContent !== ptxt) t.tp.textContent = ptxt;
+      if (t.tc.textContent !== ctxt) { t.tc.textContent = ctxt; t.tc.className = 'tc ' + (up ? 'up' : 'down'); }
+    }
+    const sel = v.syms.find(s => s.sym === v.sel) || v.syms[0];
+    if (this._trQuoteKey !== `${sel.sym}${sel.price.toFixed(2)}${sel.chg.toFixed(4)}`) {
+      this._trQuoteKey = `${sel.sym}${sel.price.toFixed(2)}${sel.chg.toFixed(4)}`;
+      E.trSym.textContent = `${sel.sym} · ${sel.name}`;
+      E.trPrice.textContent = sel.price.toFixed(2);
+      const up = sel.chg >= 0;
+      E.trChg.textContent = `${up ? '▲' : '▼'} ${up ? '+' : ''}${(sel.chg * 100).toFixed(2)}%`;
+      E.trChg.className = up ? 'up' : 'down';
+    }
+    // options
+    E.trLevRow.querySelectorAll('[data-lev]').forEach(b => b.classList.toggle('on', +b.dataset.lev === v.lev));
+    E.trSideRow.querySelectorAll('[data-side]').forEach(b => b.classList.toggle('on', b.dataset.side === v.side));
+    E.trLevHint.textContent = v.lev === 1 ? '1x · 현물처럼' : `${v.lev}x · 변동 ${v.lev}배`;
+    if (this._trBetKey !== JSON.stringify(v.bets) + v.bet) {
+      this._trBetKey = JSON.stringify(v.bets) + v.bet;
+      E.trBetRow.innerHTML = v.bets.map(b => `<button class="tr-bet ${b === v.bet ? 'on' : ''}" data-bet="${b}" ${b > v.gold ? 'disabled' : ''}>${b}G</button>`).join('');
+    }
+    if (this._trSumKey !== `${v.bet}|${v.lev}|${v.side}|${sel.sym}|${sel.price.toFixed(2)}|${v.gold}`) {
+      this._trSumKey = `${v.bet}|${v.lev}|${v.side}|${sel.sym}|${sel.price.toFixed(2)}|${v.gold}`;
+      const notional = v.bet * v.lev;
+      const qty = notional / sel.price;
+      E.trSummary.innerHTML = `
+        <div><small>증거금 (내 골드)</small><b>${fmt(v.bet)} G</b></div>
+        <div><small>포지션 규모 (${v.lev}x ${v.side === 'long' ? '롱' : '숏'})</small><b>${fmt(notional)} G</b></div>
+        <div><small>체결가</small><b>${sel.price.toFixed(2)}</b></div>
+        <div><small>수량</small><b>${qty.toFixed(2)}주</b></div>`;
+      E.trOpen.disabled = !(v.canOpen);
+      E.trOpen.textContent = v.canOpen ? `${v.bet}G로 ${v.lev}x ${v.side === 'long' ? '롱' : '숏'} 열기` : (v.bet > v.gold ? '골드가 부족해요' : '포지션을 정하세요');
+    }
+    // positions (node-stable — 청산 버튼이 틱마다 교체되지 않도록 값만 갱신)
+    const posSig = v.positions.map(p => `${p.id}:${p.sym}:${p.side}:${p.lev}:${p.margin}:${p.entry}`).join('|');
+    if (this._trPosSig !== posSig) {
+      this._trPosSig = posSig;
+      E.trPosCount.textContent = `${v.positions.length}개`;
+      if (!v.positions.length) {
+        E.trPositions.innerHTML = `<div class="tr-empty">아직 연 포지션이 없어요.<br>종목 · 배율 · 롱/숏을 고르고 포지션을 열어 보세요.</div>`;
+      } else {
+        E.trPositions.innerHTML = v.positions.map(p => `<div class="tr-pos" data-pos="${p.id}">
+            <div class="tp-head">
+              <b>${p.sym}</b><span class="tp-tag ${p.side}">${p.side === 'long' ? '롱' : '숏'} ${p.lev}x</span>
+              <span class="tp-entry"><span class="tp-en">${p.entry.toFixed(2)}</span> → <span class="tp-pr"></span></span>
+            </div>
+            <div class="tp-body">
+              <div><small>증거금</small><b>${fmt(p.margin)} G</b></div>
+              <div><small>평가손익</small><b class="tp-pnl"></b></div>
+              <button class="sbtn" data-closepos="${p.id}">청산</button>
+            </div>
+          </div>`).join('');
+      }
+      this._trPosEls = {};
+      E.trPositions.querySelectorAll('.tr-pos').forEach(el => { this._trPosEls[+el.dataset.pos] = { el, pr: el.querySelector('.tp-pr'), pnl: el.querySelector('.tp-pnl'), btn: el.querySelector('[data-closepos]') }; });
+    }
+    for (const p of v.positions) {
+      const t = this._trPosEls && this._trPosEls[+p.id]; if (!t) continue;
+      const up = p.pnl >= 0;
+      t.el.className = 'tr-pos ' + (up ? 'up' : 'down');
+      const prt = p.price.toFixed(2);
+      if (t.pr.textContent !== prt) t.pr.textContent = prt;
+      const pnlt = `${up ? '+' : ''}${fmt(p.pnl, 1)} G (${p.pct >= 0 ? '+' : ''}${(p.pct * 100).toFixed(1)}%)`;
+      if (t.pnl.textContent !== pnlt) t.pnl.textContent = pnlt;
+      const bt = `청산 · ${fmt(Math.max(0, p.margin + p.pnl), 0)}G`;
+      if (t.btn.textContent !== bt) t.btn.textContent = bt;
+      const cls = 'sbtn ' + (up ? 'teal' : '');
+      if (t.btn.className !== cls) t.btn.className = cls;
+    }
+    // chart (~12fps)
+    this._tradeChartT += dt;
+    if (this._tradeChartT > 0.08 || this._trChartSym !== sel.sym) {
+      this._tradeChartT = 0; this._trChartSym = sel.sym;
+      this._drawTradeChart(sel, v);
+    }
   }
-  hideFinale() { this.el.finale.classList.add('hidden'); }
+  _drawTradeChart(sel, v) {
+    const cv = this.el.trChart, ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0f2236'); bg.addColorStop(1, '#0a1828');
+    ctx.fillStyle = bg; roundRect(ctx, 0, 0, W, H, 14); ctx.fill();
+    const hist = sel.hist || [];
+    if (hist.length < 2) return;
+    const mn = Math.min(...hist), mx = Math.max(...hist), rg = (mx - mn) || 1;
+    const pad = 16;
+    const X = i => pad + (i / (hist.length - 1)) * (W - pad * 2);
+    const Y = p => H - pad - ((p - mn) / rg) * (H - pad * 2);
+    const up = sel.chg >= 0, col = up ? '#3fe08a' : '#ff6666';
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke(); }
+    // area
+    const grad = ctx.createLinearGradient(0, pad, 0, H - pad);
+    grad.addColorStop(0, up ? 'rgba(63,224,138,0.35)' : 'rgba(255,102,102,0.35)'); grad.addColorStop(1, 'rgba(63,224,138,0)');
+    ctx.beginPath(); ctx.moveTo(X(0), Y(hist[0]));
+    hist.forEach((p, i) => ctx.lineTo(X(i), Y(p)));
+    ctx.lineTo(X(hist.length - 1), H - pad); ctx.lineTo(X(0), H - pad); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    // line
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+    hist.forEach((p, i) => { if (i === 0) ctx.moveTo(X(i), Y(p)); else ctx.lineTo(X(i), Y(p)); });
+    ctx.stroke();
+    // 현재가 점
+    const lx = X(hist.length - 1), ly = Y(hist[hist.length - 1]);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2); ctx.fill();
+    // 이 종목 포지션 진입가 점선
+    const pos = (v.positions || []).filter(p => p.sym === sel.sym);
+    pos.forEach(p => {
+      if (p.entry < mn - rg * 0.2 || p.entry > mx + rg * 0.2) return;
+      const yy = Y(p.entry);
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = p.side === 'long' ? '#8fe0ff' : '#ffb3a3'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = p.side === 'long' ? '#8fe0ff' : '#ffb3a3'; ctx.font = `800 18px 'Malgun Gothic', sans-serif`; ctx.textAlign = 'left';
+      ctx.fillText(`${p.side === 'long' ? '롱' : '숏'} ${p.lev}x 진입 ${p.entry.toFixed(2)}`, 12, yy - 8);
+    });
+  }
 
   // ── drawers ─────────────────────────────────────────────────────
   toggleDrawer(tab) { if (this.drawerOpen === tab) this.closeDrawer(); else this.openDrawer(tab); }
   openDrawer(tab) {
     this.drawerOpen = tab;
     const meta = {
-      bag: ['가방', '12부위 · 16등급 · 강화는 부위 귀속'],
+      bag: ['가방', '12부위 · 16등급 · 스마트 장비 추천'],
       company: ['회사', '24인 · 사옥 · 직무 · 발주처'],
-      talk: ['대화', '근처 · 파티 · 회사 · 방명록'],
-      all: ['전체', '모든 기능의 위치 · 설정'],
+      talk: ['대화', '근처 개미 · 광장 피드 · 귓속말 · 핀'],
+      all: ['전체', '구역 바로가기 · 설정'],
     }[tab];
     this.el.drawerTitle.textContent = meta[0];
     this.el.drawerSub.textContent = meta[1];
@@ -478,7 +616,6 @@ export class Hud {
     else if (this.drawerOpen === 'company') html = this._tplCompany(st);
     else if (this.drawerOpen === 'talk') html = this._tplTalk(st);
     else if (this.drawerOpen === 'all') html = this._tplAll(st);
-    // preserve scroll
     const sc = this.el.drawerBody.scrollTop;
     this.el.drawerBody.innerHTML = html;
     this.el.drawerBody.scrollTop = sc;
@@ -490,14 +627,9 @@ export class Hud {
   _featCards(st) {
     const q = (this.allQuery || '').trim().toLowerCase();
     return FEATURES.filter(f => !q || f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q) || f.id.includes(q)).map(f => {
-      let avail = f.status === 'avail' || f.avail;
-      let small = avail ? f.desc : '🔒 ' + f.desc;
-      if (f.id === 'boss') {
-        avail = st.step === 'boss';
-        small = st.flags.bossDefeated ? '격파 완료' : avail ? '도전 가능' : '🔒 Lv.5 승급 시험';
-      }
-      if (f.id === 'settings') { avail = true; small = f.desc; }
-      return `<button class="feat ${avail ? 'avail' : 'locked'}" data-act="feature" data-id="${f.id}"><span class="fi">${f.icon}</span>${f.name}<small>${small}</small></button>`;
+      let small = f.desc;
+      if (f.id === 'boss') small = (st.stats && st.stats.bossKills) ? `격파 ${st.stats.bossKills}회 · 다시 도전` : '경기순환 타이탄 · 언제든 도전';
+      return `<button class="feat avail" data-act="feature" data-id="${f.id}"><span class="fi">${f.icon}</span>${f.name}<small>${small}</small></button>`;
     }).join('');
   }
 
@@ -520,8 +652,9 @@ export class Hud {
       const cls = t.t === chest.tier ? 'cur' : (t.t === 2 ? 'next' : '');
       return `<div class="tierrow ${cls}"><b>T${t.t}</b><span class="ts">${fmt(tierBaseScore(t.t), 2)}</span><span class="tw">${t.where}</span></div>`;
     }).join('');
-    const hasT2Bag = st.bag.some(i => i.slot === 'chest' && i.tier === 2);
+    const bagItems = (st.bag || []).map((it, i) => `<div class="slot set"><span class="sico">🦺</span><div class="sinfo"><b>${it.name}</b><span>가방 보관 · T${it.tier} · ${it.set === 'attacker' ? '공격' : '기본'} 세트</span></div><span class="tier">T${it.tier}<small>+${it.h}</small></span></div>`).join('');
     const cost3 = enhanceTotalCost(chest.h, 3);
+    const posN = (st.positions || []).length;
     return `
       <div class="sec">
         <h4>전투 요약 <em>Lv.${st.level} · E${st.evo} 기준</em></h4>
@@ -539,7 +672,11 @@ export class Hud {
           <span class="sbadge ${b.s8 ? 'on' : ''}">8세트 · DPS +5%</span>
           <span class="sbadge ${b.s12 ? 'on' : ''}">12세트 · 안전판 이동</span>
         </div>
-        ${hasT2Bag ? `<div class="notif"><b>가방에 새 장비:</b> 스튜디오 공격 T2 조끼 — 지금 입으면 역무원 4세트가 풀려요.<div class="btnrow"><button class="sbtn teal" data-act="reopen-gear">스마트 추천 다시 보기</button></div></div>` : ''}
+        ${bagItems ? `<div class="notif"><b>가방에 새 장비:</b> 공격 T2 조각 — 지금 입으면 역무원 4세트가 풀려요. 스마트 추천으로 비교해 보세요.</div><div class="slotgrid" style="margin-bottom:6px">${bagItems}</div>` : ''}
+        <div class="btnrow">
+          <button class="sbtn teal" data-act="reopen-gear">🦺 스마트 장비 추천 보기</button>
+          <button class="sbtn gold" data-act="open-trade">📈 주식·레버리지 (포지션 ${posN})</button>
+        </div>
       </div>
       <div class="sec">
         <h4>장착 12부위 <em>강화는 부위에 귀속</em></h4>
@@ -547,19 +684,19 @@ export class Hud {
         <div class="formula">상의 +${chest.h} → +3 강화 비용 <b style="color:var(--honey)">${cost3}G</b> · 다음 강화 ${enhanceCost(chest.h)}G · 실패·파괴 없음 · ${chest.h >= 3 ? '4세트 유지 · 생존 기준 800 통과' : '강화하면 생존 기준(800)을 넘어요'}</div>
       </div>
       <div class="sec">
-        <h4>12부위 × 16등급 데이터 <em>+0 점수 · 첫 획득 경로</em></h4>
+        <h4>12부위 × 16등급 데이터 <em>+0 점수 · 획득 경로</em></h4>
         <div class="tiertable">${tierRows}</div>
         <div class="formula">한 부위 점수 q = 10 × (1 + 0.09d + 0.002d²) × H(h), d = T − 1<br>H(h) = 1 + 0.05√min(h, 1,000) + 0.25u/(u+1,000) · 주옵션 60% + 보조옵션 20% × 2</div>
       </div>`;
   }
 
   _tplCompany(st) {
-    const points = COMPANY.weeklyBuild + (st.flags.coopNotice ? 0 : 0);
+    const points = COMPANY.weeklyBuild;
     const hq = hqStatus(points);
     const floors = hq.stages.map(s => `
       <div class="hq-floor ${s.built ? 'built' : s.isNext ? 'next' : ''}">
         <span class="hf-ico">${s.icon}</span>
-        <div class="hf-t"><b>${s.name} ${s.built ? '· 완공' : s.isNext ? '· 다음 층' : '· 잠김'}</b><span>${s.scene} → ${s.unlock}</span></div>
+        <div class="hf-t"><b>${s.name} ${s.built ? '· 완공' : s.isNext ? '· 다음 층' : '· 예정'}</b><span>${s.scene} → ${s.unlock}</span></div>
         <span class="hf-at">${s.at}</span>
       </div>`).join('');
     const markers = COMPANY.hqStages.map(s => `<b class="${points >= s.at && s.at > 0 ? 'on' : ''}" style="left:${pct(s.at, 500)}%"></b>`).join('');
@@ -574,8 +711,8 @@ export class Hud {
     const rolesHtml = ROLE_INFO.map(r => `
       <div class="rolecard"><span class="ri">${r.icon}</span><div><b>${r.name}</b><span>혼자: <b>${r.solo}</b> · 4인 파티: <b>${r.party}</b> · 남길 수 있는 도움: <b>${r.help}</b></span></div></div>`).join('');
     const clientsHtml = COMPANY.clients.map(c => {
-      const on = c.id === 'orbit' && true;
-      const prog = c.id === 'orbit' ? `이번 주 선택 · ${st.flags.coopNotice ? 1 : 0}/${c.goal}${st.flags.coopNotice ? ' · 솔잎 ✓' : ''}` : '대기';
+      const on = c.id === 'orbit';
+      const prog = c.id === 'orbit' ? '이번 주 선택 · 진행 중' : '대기';
       return `<div class="clientcard ${on ? 'on' : ''}"><span class="ci2">${c.icon}</span><div class="cb"><b>${c.name}</b><span>${c.order} → ${c.exhibit} (${c.who})</span></div><span class="cst">${prog}</span></div>`;
     }).join('');
     return `
@@ -587,7 +724,7 @@ export class Hud {
         <h4>사옥 6단계 건설 <em>누적 공사치 ${points} / 500</em></h4>
         <div class="hqbar"><i style="width:${pct(points, 500)}%"></i>${markers}</div>
         <div class="hq-tower">${floors}</div>
-        <div class="formula">${COMPANY.weeklyBuildFormula}<br>${COMPANY.weeklyBuildCase}${st.flags.coopNotice ? '<br><b style="color:var(--teal)">+ 오늘 인계 1건: 솔잎 님이 발판 사용 ✓</b>' : ''}</div>
+        <div class="formula">${COMPANY.weeklyBuildFormula}<br>${COMPANY.weeklyBuildCase}</div>
       </div>
       <div class="sec">
         <h4>24인 조직 <em>대표 1 · 이사 2 · 팀장 4 · 사원 11 · 견습 6</em></h4>
@@ -611,41 +748,36 @@ export class Hud {
     const tab = this.talkTab;
     const p = st.player;
     const d = (x, z) => Math.hypot(p.x - x, p.z - z).toFixed(1) + 'm';
+    const feed = (this.api.getFeed ? this.api.getFeed() : []) || [];
     let body = '';
     if (tab === 'near') {
-      body = `
-        <div class="nearrow"><i class="nd gold"></i><div><b>단추</b> · 역무원 · 찜질방 매표소</div><span>${d(LAYOUT.npc.x, LAYOUT.npc.z)}</span></div>
-        ${st.flags.foothold ? `<div class="nearrow"><i class="nd"></i><div><b>솔잎</b> · 기록원 · 북문 선로 발판</div><span>${d(LAYOUT.solipEnd.x, LAYOUT.solipEnd.z)}</span></div>` : ''}
-        <div class="nearrow"><i class="nd"></i><div><b>보리</b> · 기록원 · 함께 걷는 중</div><span>동행</span></div>
-        <p class="subtle">“여기 위험”, “다 고쳤어요”, “한 번 더” 핀은 5초간 유지돼요.</p>
+      const ants = [
+        { id: '단추', role: '광장 안내원', x: LAYOUT.npc.x, z: LAYOUT.npc.z },
+        { id: '솔잎', role: '기록원 · 광장 친구', x: LAYOUT.solip.x, z: LAYOUT.solip.z },
+        { id: '보리', role: '기록원 · 함께 걷는 중', x: null, z: null },
+      ];
+      const rows = ants.map(a => `<div class="nearrow"><i class="nd gold"></i><div><b>${a.id}</b> · ${a.role}</div><span>${a.x != null ? d(a.x, a.z) : '동행'}</span>
+        <button class="sbtn whisperbtn" data-act="whisper" data-who="${a.id}">👋 귓속말</button></div>`).join('');
+      body = `${rows}
+        <p class="subtle">‘귓속말’을 누르면 그 개미에게 한마디를 건네고, 광장에 말풍선이 떠요. 👋❤️🔥 이모지 버튼으로 리액션도 보낼 수 있어요.</p>
         <div class="pinrow">
           <button data-act="pin" data-pin="here">📍 여기 위험</button>
           <button data-act="pin" data-pin="done">✅ 다 고쳤어요</button>
           <button data-act="pin" data-pin="again">🔁 한 번 더</button>
         </div>`;
-    } else if (tab === 'party') {
-      body = `
-        <div class="notif"><b>1 / 4 · 북문 발판 의뢰</b><br>0원역 북문 선로에 발판이 필요해요. 정비사 1명 · 남은 자리 3</div>
-        <div class="nearrow"><i class="nd gold"></i><div><b>나</b> · 정비사 · Lv.${st.level}</div><span>${st.flags.foothold ? '발판 완료' : '발판 담당'}</span></div>
-        <div class="nearrow"><i class="nd"></i><div><b>보리</b> · 기록원 · 등불 동료</div><span>함께 이동</span></div>
-        <div class="nearrow"><i class="nd"></i><div><b>솔잎</b> · 기록원 · 발판 사용 예약</div><span>${st.flags.coopNotice ? '건너감 ✓' : '대기'}</span></div>
-        <p class="subtle">파티 모집은 임무와 남은 자리만 표시하고, 전투에서 나가면 원래 위치로 돌려보내요.</p>`;
+    } else if (tab === 'plaza') {
+      const msgs = feed.slice(-24).map(m => `<div class="msg ${m.me ? 'me' : ''}"><b>${m.who}</b>${m.text}</div>`).join('');
+      body = `${msgs || '<p class="subtle">아직 광장 대화가 없어요. 아래 빠른 채팅이나 귓속말로 첫마디를 걸어 보세요.</p>'}
+        <div class="formula">광장 개미 8명이 돌아다니며 수다를 떱니다 · 빠른 채팅 버튼으로도 말을 걸 수 있어요.</div>`;
     } else if (tab === 'company') {
       const msgs = COMPANY_CHAT.map(m => `<div class="msg"><b>${m.who}</b>${m.text}</div>`).join('');
-      const mine = st.flags.foothold ? `<div class="msg me"><b>나</b>북문 선로에 발판 놓았어요! 누가 한번 써 보세요.</div>` : '<div class="msg me"><b>나</b>지금 북문 선로 보러 가요.</div>';
-      const sol = st.flags.coopNotice ? `<div class="msg"><b>솔잎</b>발판 썼어요! 덕분에 탔어요 😊</div>` : '';
-      body = msgs + mine + sol;
+      const mine = feed.filter(m => m.me).slice(-3).map(m => `<div class="msg me"><b>나</b>${m.text}</div>`).join('');
+      body = msgs + mine;
     } else {
-      if (st.flags.coopNotice) {
-        body = `
-          <div class="notif"><b>알림</b> · ${FOOTHOLD_NOTICE}</div>
-          <div class="ticket-receipt"><b>두 이름이 함께 찍힌 표</b><br>정비사 김민석 × 기록원 솔잎<br>0원역 북문 선로 · “덕분에 탔어요!”<br><span class="subtle">서로 다른 계정 한 명만 첫 사용자가 돼요 · 중복 클릭은 같은 영수증</span></div>
-          <div class="formula">발판은 설치 후 24시간 동안 유지돼요. 만료되면 단추가 회수하고 “단추가 회수함”으로 표시해요.</div>`;
-      } else {
-        body = `<p class="subtle">아직 남긴 발판이 없어요. 끊긴 선로에 발판을 놓으면, 다른 개미가 처음 쓸 때 이 방명록에 두 이름이 함께 찍혀요.</p>`;
-      }
+      const pins = (st.pins || []).slice(-8).reverse().map(pn => `<div class="msg"><b>📍 핀</b>${pn.text}<span class="subtle"> · ${pn.time}</span></div>`).join('');
+      body = `${pins || '<p class="subtle">아직 남긴 핀이 없어요. 근처 탭에서 📍 여기 위험 · ✅ 다 고쳤어요 · 🔁 한 번 더 핀을 남기면 광장에 표시돼요.</p>'}`;
     }
-    const tabs = [['near', '근처'], ['party', '파티'], ['company', '회사'], ['book', '방명록']]
+    const tabs = [['near', '근처'], ['plaza', '광장'], ['company', '회사'], ['pin', '핀']]
       .map(([id, name]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="talktab" data-tab="${id}">${name}</button>`).join('');
     return `<div class="tabs">${tabs}</div>${body}`;
   }
@@ -653,9 +785,9 @@ export class Hud {
   _tplAll(st) {
     const tg = (key, label) => `<div class="setrowline"><span>${label}</span><button class="tgl ${st.settings[key] ? 'on' : ''}" data-act="setting" data-key="${key}"><i></i></button></div>`;
     return `
-      <input id="allSearch" class="searchbox" type="text" placeholder="🔎 기능 찾기 — 지도, 보스, 낚시, 설정…" value="${(this.allQuery || '').replace(/"/g, '&quot;')}" autocomplete="off">
+      <input id="allSearch" class="searchbox" type="text" placeholder="🔎 구역·기능 찾기 — 거래소, 사냥터, 보스, 설정…" value="${(this.allQuery || '').replace(/"/g, '&quot;')}" autocomplete="off">
       <div class="sec">
-        <h4>모든 기능 <em>잠긴 기능은 해금 조건과 바로 갈 곳을 표시</em></h4>
+        <h4>자유 오픈월드 구역 <em>전부 처음부터 열려 있어요</em></h4>
         <div class="featgrid" id="featGrid">${this._featCards(st)}</div>
       </div>
       <div class="sec">
@@ -669,7 +801,8 @@ export class Hud {
       <div class="sec">
         <h4>여정</h4>
         <div class="btnrow">
-          ${st.flags.crateOpen ? '<button class="sbtn teal" data-act="reopen-gear">🦺 스마트 장비 추천 다시 보기</button>' : ''}
+          <button class="sbtn teal" data-act="reopen-gear">🦺 스마트 장비 추천 보기</button>
+          <button class="sbtn gold" data-act="open-trade">📈 주식·레버리지 열기</button>
           <button class="sbtn" data-act="reset">↺ 처음부터 다시 시작</button>
         </div>
       </div>`;

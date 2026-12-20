@@ -729,3 +729,241 @@ body.framed #app { position: relative; inset: auto; box-shadow: 0 30px 90px rgba
 #app.mobile .featgrid { grid-template-columns: repeat(3, 1fr); }
 #app.mobile .joylabel { display: none; }
 #app.mobile .photobar { bottom: 14px; }
+
+/* ═════════════════════════════════════════════════════════════════════
+   v9 · 밝은 낮 자유 오픈월드 — 존 바 · 빠른 채팅 · 주식/레버리지 모달 ·
+   모바일 HUD 레이아웃 개편 (조이스틱 하단 좌측 · 슬림 탭바 · 우측 컴팩트 액션)
+   ═════════════════════════════════════════════════════════════════════ */
+html, body { background: #7ec4f0; }
+body.framed { background: radial-gradient(circle at 50% 30%, #a8d8f8, #4f8fc8 75%); }
+#app { background: #8fd0f5; }
+#vignette { background: radial-gradient(ellipse at 50% 46%, transparent 68%, rgba(20, 50, 80, .20) 100%); }
+.loading { background: linear-gradient(180deg, #3d9be6, #a6dcff); color: #ffffff; }
+.loading .spinner { border-color: rgba(255, 255, 255, .35); border-top-color: #ffffff; }
+.nametag { background: rgba(12, 24, 42, .72); border-color: rgba(255, 255, 255, .22); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.nametag.kiosk { border-color: rgba(53, 198, 234, .72); color: #e6faff; }
+.nametag.kiosk .nt-sub { color: #8fe4ff; }
+.nametag.hq { border-color: rgba(255, 209, 102, .78); color: #fff4d0; }
+.nametag.hq .nt-sub { color: #ffd166; }
+
+/* ── zone indicator + live ticker (replaces objective) ── */
+.hud-tc { width: min(600px, 48vw); }
+.zonebar {
+  display: flex; align-items: center; gap: 8px; padding: 7px 16px 7px 13px; max-width: 100%;
+  border-radius: 999px; background: var(--panel); border: 1px solid rgba(255, 209, 139, .42);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .28);
+  transition: opacity .25s, transform .25s;
+}
+.zonebar.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.zonebar .zb-pin { font-size: 13px; flex: none; }
+.zonebar b { font-size: 14px; font-weight: 900; color: #fff6e0; white-space: nowrap; }
+.zonebar .zb-sub { font-size: 11px; font-weight: 700; color: var(--honey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.zonebar .zb-tick {
+  margin-left: auto; font-size: 10.5px; font-weight: 800; color: #c9ffd8; white-space: nowrap;
+  padding-left: 9px; border-left: 1px solid var(--line2); font-variant-numeric: tabular-nums;
+}
+
+/* ── quick chat / emoji reactions ── */
+.quickchat { position: absolute; left: 50%; bottom: 146px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 12; }
+.qcbtn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .26);
+  background: rgba(10, 18, 32, .74); color: #fff; font-size: 17px; line-height: 1; cursor: pointer;
+  display: grid; place-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28); transition: transform .1s, background .15s;
+}
+.qcbtn:hover { background: rgba(30, 46, 72, .9); }
+.qcbtn:active { transform: scale(.88); }
+#app.in-combat .quickchat, #app.in-dialogue .quickchat { opacity: 0; pointer-events: none; }
+
+/* ── compact context action pill (never full-width) ── */
+.hud-bc { bottom: 86px; }
+.actionbtn {
+  min-width: 0; width: auto; max-width: 340px; height: 54px; gap: 10px; padding: 0 20px 0 10px;
+}
+.actionbtn .ico { width: 36px; height: 36px; font-size: 18px; }
+.actionbtn .lbl b { font-size: 14px; }
+.actionbtn .lbl small { font-size: 10.5px; }
+
+/* ── social / whisper bits in drawers ── */
+.whisperbtn { margin-left: 6px; padding: 5px 9px; font-size: 11px; border-radius: 9px; flex: none; }
+.nearrow .sbtn { pointer-events: auto; }
+.msg .subtle { margin-left: 4px; }
+
+/* ── stock / leverage trading modal ── */
+.trade-card { width: min(740px, 100%); }
+.tr-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.tr-title { min-width: 0; }
+.tr-kicker { font-size: 10.5px; letter-spacing: .08em; color: var(--honey); font-weight: 900; }
+.tr-title h2 { font-size: 21px; margin: 2px 0 0; color: #ffe9c0; letter-spacing: -.01em; }
+.tr-gold {
+  margin-left: auto; font-size: 15px; font-weight: 900; color: var(--honey); padding: 6px 11px; border-radius: 12px;
+  border: 1px solid rgba(255, 209, 139, .45); background: rgba(255, 209, 139, .08); white-space: nowrap;
+}
+.tr-tickers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+.tr-tick {
+  display: flex; flex-direction: column; gap: 1px; padding: 6px 7px; border-radius: 11px; min-width: 0;
+  border: 1px solid var(--line); background: rgba(255, 241, 204, .05); color: var(--cream); cursor: pointer; text-align: left;
+}
+.tr-tick b { font-size: 11.5px; display: flex; align-items: center; gap: 4px; color: #fff6e0; }
+.tr-tick b i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.tr-tick .tp { font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tr-tick .tc { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.tr-tick .tc.up, .tr-quote .up { color: #3fe08a; }
+.tr-tick .tc.down, .tr-quote .down { color: #ff6a6a; }
+.tr-tick.on { border-color: var(--honey); background: rgba(255, 209, 139, .14); }
+.tr-chartwrap { position: relative; margin-bottom: 8px; }
+#trChart { display: block; width: 100%; height: 132px; border-radius: 14px; border: 1px solid var(--line); }
+.tr-quote { position: absolute; left: 12px; top: 8px; display: flex; align-items: baseline; gap: 8px; font-weight: 900; pointer-events: none; }
+.tr-quote b { font-size: 13px; color: #fff6e0; }
+.tr-quote span { font-size: 16px; font-variant-numeric: tabular-nums; }
+.tr-quote #trPrice { color: #ffffff; }
+.tr-quote #trChg { font-size: 11px; }
+.tr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tr-panel { border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px 10px; background: rgba(255, 241, 204, .035); min-width: 0; }
+.tr-panel h4 { margin: 0 0 7px; font-size: 12px; color: var(--honey); font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; }
+.tr-panel h4 em { font-style: normal; color: var(--mute); font-weight: 700; font-size: 10.5px; }
+.tr-row { display: flex; gap: 5px; margin-bottom: 6px; }
+.tr-opt {
+  flex: 1; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255, 241, 204, .05);
+  color: var(--cream); font-weight: 800; font-size: 12px; cursor: pointer;
+}
+.tr-opt.on { border-color: var(--honey); background: rgba(255, 209, 139, .2); color: #fff6e0; }
+.tr-opt.long.on { border-color: #3fe08a; background: rgba(63, 224, 138, .16); color: #c8ffe0; }
+.tr-opt.short.on { border-color: #ff6a6a; background: rgba(255, 106, 106, .16); color: #ffd0d0; }
+.tr-bet {
+  flex: 1; padding: 7px 2px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 241, 204, .04);
+  color: var(--cream); font-weight: 800; font-size: 11.5px; cursor: pointer;
+}
+.tr-bet.on { border-color: var(--honey); background: rgba(255, 209, 139, .18); }
+.tr-bet:disabled { opacity: .35; cursor: default; }
+.tr-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 4px 0 8px; }
+.tr-summary > div { background: rgba(8, 12, 24, .5); border: 1px solid var(--line); border-radius: 9px; padding: 5px 7px; min-width: 0; }
+.tr-summary small { display: block; font-size: 9.5px; color: var(--mute); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-summary b { font-size: 12px; color: #f6f1e2; font-variant-numeric: tabular-nums; }
+#trOpen { width: 100%; padding: 11px 10px; font-size: 13.5px; flex: none; }
+.tr-positions { display: flex; flex-direction: column; gap: 6px; max-height: 205px; overflow-y: auto; margin-bottom: 6px; }
+.tr-empty { font-size: 11.5px; color: var(--mute); text-align: center; padding: 20px 6px; line-height: 1.6; }
+.tr-pos { border: 1px solid var(--line); border-radius: 11px; padding: 7px 8px; background: rgba(8, 12, 24, .45); }
+.tr-pos.up { border-color: rgba(63, 224, 138, .5); }
+.tr-pos.down { border-color: rgba(255, 106, 106, .5); }
+.tr-pos.up .tp-pnl { color: #3fe08a; }
+.tr-pos.down .tp-pnl { color: #ff6a6a; }
+.tp-head { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 4px; }
+.tp-head b { color: #fff6e0; }
+.tp-tag { font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; }
+.tp-tag.long { background: rgba(63, 224, 138, .2); color: #a8ffd0; }
+.tp-tag.short { background: rgba(255, 106, 106, .2); color: #ffc0c0; }
+.tp-entry { margin-left: auto; font-size: 10px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tp-body { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 6px; align-items: end; }
+.tp-body small { display: block; font-size: 9px; color: var(--mute); font-weight: 700; }
+.tp-body b { font-size: 11.5px; font-variant-numeric: tabular-nums; color: #f2f6ff; }
+.tp-body .sbtn { padding: 6px 8px; font-size: 10.5px; border-radius: 9px; white-space: nowrap; }
+.tr-note { font-size: 10px; color: var(--mute); line-height: 1.5; margin: 4px 0 0; }
+
+/* ═════════════ MOBILE (390×844) — v9 레이아웃 ═════════════ */
+#app.mobile .hud-tl { left: 8px; top: 8px; }
+#app.mobile .player-card { padding: 6px 8px 6px 6px; gap: 7px; border-radius: 14px; max-width: 186px; }
+#app.mobile .avatar { width: 34px; height: 34px; border-radius: 10px; }
+#app.mobile .avatar .ant { font-size: 18px; }
+#app.mobile .lvbadge { min-width: 16px; height: 16px; font-size: 9px; border-width: 1px; right: -4px; bottom: -4px; }
+#app.mobile .pinfo { gap: 2px; min-width: 0; }
+#app.mobile .prow1 { gap: 5px; }
+#app.mobile .lv { font-size: 14px; }
+#app.mobile .role { display: none; }
+#app.mobile .evo { font-size: 9px; padding: 1px 6px; }
+#app.mobile .hpbar { width: 116px; height: 12px; }
+#app.mobile .hpbar > span { font-size: 8.5px; }
+#app.mobile .xpbar { width: 116px; height: 3px; }
+#app.mobile .prow2 { gap: 4px; margin-top: 0; min-width: 0; flex-wrap: nowrap; }
+#app.mobile .gold { font-size: 10.5px; white-space: nowrap; flex: none; }
+#app.mobile .setchip { font-size: 8px; padding: 1px 5px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#app.mobile .hud-tr { right: 8px; top: 8px; gap: 4px; }
+#app.mobile .mapwrap { padding: 4px; border-radius: 12px; }
+#app.mobile #minimap { width: 92px; height: 66px; border-radius: 8px; }
+#app.mobile .map-n { top: 5px; left: 7px; font-size: 7px; }
+#app.mobile .pillbtn { padding: 4px 8px; font-size: 10px; }
+#app.mobile .freehint { font-size: 9px; padding: 2px 7px; max-width: 140px; text-align: right; }
+
+#app.mobile .hud-tc { top: 112px; left: 8px; right: 8px; width: auto; transform: none; gap: 5px; }
+#app.mobile .zonebar { padding: 6px 11px 6px 9px; gap: 5px; border-radius: 14px; width: 100%; }
+#app.mobile .zonebar .zb-pin { font-size: 11px; }
+#app.mobile .zonebar b { font-size: 12px; }
+#app.mobile .zonebar .zb-sub { display: none; }
+#app.mobile .zonebar .zb-tick { font-size: 9px; padding-left: 6px; }
+#app.mobile .bossbar { padding: 6px 10px 7px; border-radius: 13px; }
+#app.mobile .boss-head b { font-size: 12.5px; }
+#app.mobile .boss-sub { font-size: 9.5px; }
+#app.mobile .dangerpill { font-size: 9px; padding: 1px 7px; }
+
+/* slim bottom 4-tab bar */
+#app.mobile .bottombar {
+  left: 8px; right: 8px; bottom: 6px; transform: none; gap: 4px; padding: 3px; border-radius: 14px;
+}
+#app.mobile .menubtn {
+  flex: 1; flex-direction: row; gap: 4px; height: 40px; padding: 0; justify-content: center;
+  font-size: 10.5px; border-radius: 10px; font-weight: 800;
+}
+#app.mobile .menubtn .mi { font-size: 15px; }
+
+/* joystick: bottom-left, directly above the tab bar */
+#app.mobile .joyzone { left: 0; bottom: 54px; width: 160px; height: 158px; }
+#app.mobile .joybase { left: 10px; bottom: 8px; width: 104px; height: 104px; }
+#app.mobile .joybase::before { inset: 14px; }
+#app.mobile .joyknob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+#app.mobile .joylabel { display: none; }
+
+/* bottom-right: dodge float (out of combat) */
+#app.mobile .floatdodge {
+  display: flex; right: 12px; bottom: 66px; width: 58px; height: 58px;
+  background: radial-gradient(circle at 35% 30%, #2c4a62, #132638 75%);
+  border-color: rgba(111, 242, 255, .7); box-shadow: 0 0 18px rgba(111, 242, 255, .28), 0 8px 22px rgba(0, 0, 0, .45);
+}
+#app.mobile .floatdodge .ci { font-size: 18px; }
+#app.mobile .floatdodge .cl { font-size: 9px; font-weight: 800; color: var(--cream); }
+
+/* context action: sleek pill centered in the gap between joystick and dodge */
+#app.mobile .hud-bc { left: calc(50% + 26px); right: auto; bottom: 72px; transform: translateX(-50%); width: auto; pointer-events: none; }
+#app.mobile .hud-bc > * { pointer-events: auto; }
+#app.mobile .actionbtn {
+  width: auto; min-width: 0; max-width: 168px; height: 46px; border-radius: 999px;
+  padding: 0 12px 0 6px; gap: 7px; justify-content: flex-start;
+}
+#app.mobile .actionbtn .ico { width: 32px; height: 32px; font-size: 15px; }
+#app.mobile .actionbtn .lbl b { font-size: 12px; }
+#app.mobile .actionbtn .lbl small { font-size: 9px; }
+
+/* combat: attack / skill / dodge cluster on the bottom-right above the tab bar */
+#app.mobile.in-combat .hud-bc { left: auto; right: 8px; bottom: 60px; width: auto; transform: none; }
+#app.mobile.in-combat .combat { gap: 6px; }
+#app.mobile.in-combat .cbtn.attack { width: 80px; height: 80px; }
+#app.mobile.in-combat .cbtn.dodge { width: 58px; height: 58px; }
+#app.mobile.in-combat .cbtn.skill { width: 54px; height: 54px; }
+#app.mobile.in-combat .cbtn .ci { font-size: 18px; }
+#app.mobile.in-combat .cbtn .cl { font-size: 9px; }
+
+/* quick chat row: right side above the dodge button */
+#app.mobile .quickchat { left: auto; right: 10px; bottom: 132px; transform: none; gap: 4px; }
+#app.mobile .qcbtn { width: 30px; height: 30px; font-size: 14px; }
+
+#app.mobile .toasts { top: 150px; }
+#app.mobile .subtitlebar { bottom: 196px; }
+#app.mobile .keyhints { display: none; }
+#app.mobile .dialogue { bottom: 10px; width: calc(100% - 16px); }
+
+/* mobile trade modal */
+#app.mobile .trade-card { padding: 14px 12px 12px; border-radius: 20px; }
+#app.mobile .tr-title h2 { font-size: 17px; }
+#app.mobile .tr-gold { font-size: 13px; padding: 5px 8px; }
+#app.mobile .tr-tickers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+#app.mobile .tr-tick { padding: 5px 4px; border-radius: 9px; }
+#app.mobile .tr-tick b { font-size: 9.5px; gap: 2px; }
+#app.mobile .tr-tick b i { width: 5px; height: 5px; }
+#app.mobile .tr-tick .tp { font-size: 10.5px; }
+#app.mobile .tr-tick .tc { font-size: 8.5px; }
+#app.mobile #trChart { height: 96px; }
+#app.mobile .tr-grid { grid-template-columns: 1fr; gap: 8px; }
+#app.mobile .tr-positions { max-height: 150px; }
+#app.mobile .tr-opt { padding: 8px 2px; font-size: 11.5px; }
+#app.mobile .tr-summary { grid-template-columns: 1fr 1fr; }
