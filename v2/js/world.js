@@ -1048,6 +1048,13 @@ export class World {
     const pA = new THREE.Vector3(-5.0, 4.2, 4.6), pB = new THREE.Vector3(5.8, 4.2, 4.1);
     this._cyl(g, 0.07, 0.1, 4.2, pA.x, 2.1, pA.z, postMat, { seg: 8 });
     this._cyl(g, 0.07, 0.1, 4.2, pB.x, 2.1, pB.z, postMat, { seg: 8 });
+    // pole cap lanterns
+    [[pA.x, pA.z], [pB.x, pB.z]].forEach(([px, pz]) => {
+      const capM = glowMat(0xffd18b, 2.2);
+      this._sphere(g, 0.16, px, 4.3, pz, capM, { cast: false });
+      this._halo(g, px, 4.3, pz, 2.2, 0xffd18b, 0.5);
+      this.flickers.push({ mat: capM, base: 2.2, amp: 0.1, speed: 3.3, phase: px });
+    });
     for (let i = 1; i < 20; i++) {
       const t = i / 20;
       const x = lerp(pA.x, pB.x, t), z = lerp(pA.z, pB.z, t);

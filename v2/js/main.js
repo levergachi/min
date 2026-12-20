@@ -2,9 +2,9 @@
 // 개미시티 2.0 · 《0원역 막차》 — main.js
 // 게임 루프 · 입력(PC/모바일) · 첫 15분 퀘스트 · 보스 전투 · 카메라/저장
 // =====================================================================
-import { World, LAYOUT, COLLIDERS } from './world.js?v=6';
-import { Hud } from './hud.js?v=6';
-import * as BAL from './balance.js?v=6';
+import { World, LAYOUT, COLLIDERS } from './world.js?v=7';
+import { Hud } from './hud.js?v=7';
+import * as BAL from './balance.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 // ── 오류 수집기 (검증용) ────────────────────────────────────────────
@@ -188,6 +188,7 @@ const hud = new Hud(app, world, {
 rt.hud = hud;
 hud.setIntro({ hasSave: !!savedGame, mobile: isMobile });
 hud.hideLoading();
+try { hud.update(buildUi(0)); } catch (_) {}
 
 // resize
 function onResize() {
