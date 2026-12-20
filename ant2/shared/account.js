@@ -1,5 +1,5 @@
 // 2D 계정 스키마 v1. 구 3D 세이브(lv_*, lv3d_*)는 읽지도 쓰지도 않는다.
-import { newInvestWallet, THEME_NONE } from './invest.js';
+import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js';
 
 export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 'p1-2026.12.21';
@@ -24,6 +24,8 @@ export function newAccount(uid) {
     stats: { rounds: 0, wins: 0, perfect: 0, spins: 0, jackpots: 0 },
     codex: {},                     // 도감: {itemKey: {first, count, theme}} — Phase 2에 티커 테마 이름 연결
     invest: newInvestWallet(),     // 모의투자 달러 시드 지갑(골드와 분리) — Phase 2
+    nick: '',                      // 광장 표시 이름(1~12자)
+    cloud: { code: '', rev: 0, at: 0 },   // 복구 코드·저장 순번
     theme: THEME_NONE,
   };
 }
@@ -33,9 +35,17 @@ function box() { return { free: [0, 0, 0, 0], locked: [0, 0, 0, 0] }; }
 export function getOrCreate(storage, key, uid) {
   const raw = storage.getItem(key);
   if (raw) {
-    try { const a = JSON.parse(raw); if (a && a.schema === SCHEMA_VERSION) return { acc: a, created: false }; } catch { /* 손상 → 새로 */ }
+    try { const a = JSON.parse(raw); if (a && a.schema === SCHEMA_VERSION) return { acc: upgrade(a), created: false }; } catch { /* 손상 → 새로 */ }
   }
   const acc = newAccount(uid);
   storage.setItem(key, JSON.stringify(acc));
   return { acc, created: true };
+}
+
+// Phase 1 → 2 필드 보강(값은 보존)
+export function upgrade(a) {
+  a.invest = migrateWallet(a.invest);
+  if (typeof a.nick !== 'string') a.nick = '';
+  if (!a.cloud) a.cloud = { code: '', rev: 0, at: 0 };
+  return a;
 }
