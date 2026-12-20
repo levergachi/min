@@ -51,3 +51,4 @@ nav{display:flex;background:#fff;box-shadow:0 1px 0 var(--line);padding:4px 7px;
 @media(max-height:520px){#app{grid-template-rows:42% 58%}.fieldfoot .ch,#wave{display:none}.fieldfoot{bottom:4px}.hud{top:3px}#ticker{display:none}#deck{grid-template-rows:46px 1fr}}
 main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}main.typing #ticker,main.typing .fieldfoot,main.typing .hud{display:none}main.typing #wave{top:6px}main.typing aside{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.ro{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:7;background:#2b2118f2;color:#ffe38a;border:1.5px solid #ffd84a;border-radius:14px;min-height:44px;padding:0 14px;font-size:12.5px;white-space:nowrap}
