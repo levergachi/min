@@ -3,12 +3,12 @@
 // HUD 업데이트 · 미니맵 · 스마트 장비 모달 · 4개 드로어(가방/회사/대화/전체) ·
 // 대화 자막 · 토스트/배너 · 데미지 숫자 · 이름표 · 인트로/피날레
 // =====================================================================
-import { LAYOUT } from './world.js?v=3';
+import { LAYOUT } from './world.js?v=4';
 import {
   SLOTS, SLOT_BY_ID, TIERS, tierBaseScore, pieceScore, enhanceCost, enhanceTotalCost,
   activeBonuses, totalStats, combatRating, SCENARIO, COMPANY_CHAT, FOOTHOLD_NOTICE, FOOTHOLD_RECEIPT,
   ROLE_INFO, ROLE_BY_ID, RANKS, COMPANY, hqStatus, STAT_KEYS, STAT_NAMES, round,
-} from './balance.js?v=3';
+} from './balance.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 0) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -395,7 +395,7 @@ export class Hud {
     E.gmSub.textContent = SCENARIO.sub;
     const row = (o, cls) => `
       <div class="grow ${cls}">
-        <div class="gn"><b>${o.label}</b><span>${o.tag} · 세트 ${o.setText}${o.s4 ? ' · HP +5%' : ''}</span></div>
+        <div class="gn"><b>${o.label}</b><span>${o.tag} · ${o.setText}${o.s4 ? ' · HP +5%' : ''}</span></div>
         <span class="gv">${fmt(o.dps, 2)}</span>
         <span class="gv">${fmt(o.ehp)}</span>
         <span class="gv">${fmt(o.sec, 2)}</span>
@@ -409,7 +409,7 @@ export class Hud {
     E.gmEhp.textContent = `${scn.ehpBefore} → ${scn.ehpAfter}`;
     E.gmGold.textContent = `${scn.goldBefore}G → ${scn.goldAfter}G`;
     E.gmKeep.textContent = scn.preview.breakText;
-    const scale = 860;
+    const scale = 900;
     E.gmBarFill.style.width = pct(scn.ehpAfter, scale) + '%';
     E.gmMarkBefore.style.left = pct(scn.ehpBefore, scale) + '%';
     E.gmMarkBefore.dataset.v = scn.ehpBefore;

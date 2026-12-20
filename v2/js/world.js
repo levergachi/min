@@ -152,7 +152,7 @@ export class World {
 
     // renderer
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
@@ -194,6 +194,14 @@ export class World {
     this._buildCharacters();
     this._buildParticles();
     this._buildMarkers();
+
+    // 그림자 부담 줄이기: 작은 소품은 그림자 캐스터에서 제외
+    this.root.traverse(o => {
+      if (o.isMesh && o.castShadow) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 0.85) o.castShadow = false;
+      }
+    });
 
     this._bindPointer();
     this.resize(container.clientWidth || 1280, container.clientHeight || 720);
@@ -333,7 +341,7 @@ export class World {
     moon.position.set(22, 36, 10);
     moon.target.position.set(2, 0, -9);
     moon.castShadow = true;
-    moon.shadow.mapSize.set(2048, 2048);
+    moon.shadow.mapSize.set(1024, 1024);
     moon.shadow.camera.left = -30; moon.shadow.camera.right = 30;
     moon.shadow.camera.top = 30; moon.shadow.camera.bottom = -30;
     moon.shadow.camera.near = 1; moon.shadow.camera.far = 90;
@@ -351,14 +359,11 @@ export class World {
     const pArena = new THREE.PointLight(0xff6a3a, 22, 22, 1.8);
     pArena.position.set(2, 3.0, -16.6);
     this.scene.add(pArena);
-    const pPlaza = new THREE.PointLight(0xffc57a, 12, 16, 1.8);
-    pPlaza.position.set(0.4, 4.0, 1.2);
-    this.scene.add(pPlaza);
+    const pPlaza = pArena; // 광장은 발광 오브제·풀 라이트로 처리(포인트 라이트 3개)
 
     this.lights = { pSauna, pStation, pArena, pPlaza };
     this.flickers.push({ light: pSauna, base: 26, amp: 0.12, speed: 5.2, phase: 0.3 });
     this.flickers.push({ light: pArena, base: 22, amp: 0.2, speed: 7.5, phase: 1.1 });
-    this.flickers.push({ light: pPlaza, base: 12, amp: 0.08, speed: 3.1, phase: 2.0 });
   }
 
   // ── PLINTH (디오라마 받침대) ─────────────────────────────────────────
@@ -888,8 +893,8 @@ export class World {
     });
     this._plane(g, A.r * 2 - 0.4, A.r * 2 - 0.4, A.x, 0.185, A.z, new THREE.MeshBasicMaterial({ map: topTex, transparent: true, depthWrite: false, toneMapped: false }), { rx: -Math.PI / 2 });
     // boundary ring (red, activated in fight)
-    const boundMat = glowMat(0xff5a3c, 0.35, { transparent: true, opacity: 0.55 });
-    const bound = new THREE.Mesh(new THREE.TorusGeometry(A.r - 0.12, 0.08, 8, 64), boundMat);
+    const boundMat = glowMat(0xff5a3c, 0.25, { transparent: true, opacity: 0.4 });
+    const bound = new THREE.Mesh(new THREE.TorusGeometry(A.r - 0.12, 0.055, 8, 64), boundMat);
     bound.rotation.x = Math.PI / 2; bound.position.set(A.x, 0.2, A.z); g.add(bound);
     this.arenaRingMat = boundMat;
     // braziers
@@ -1293,10 +1298,10 @@ export class World {
   _buildBoss() {
     const b = new THREE.Group(); b.position.set(LAYOUT.bossHome.x, 0.2, LAYOUT.bossHome.z);
     b.visible = false; this.root.add(b); this.bossGroup = b;
-    const iron = std(0x3d4860, { roughness: 0.55, metalness: 0.45 });
-    const ironD = std(0x27304a, { roughness: 0.6, metalness: 0.4 });
-    const ironL = std(0x566482, { roughness: 0.5, metalness: 0.45 });
-    const brass = std(PAL.brass, { metalness: 0.75, roughness: 0.32 });
+    const iron = std(0x4d5c7e, { roughness: 0.5, metalness: 0.45 });
+    const ironD = std(0x333f5e, { roughness: 0.55, metalness: 0.4 });
+    const ironL = std(0x6d7ea6, { roughness: 0.45, metalness: 0.45 });
+    const brass = std(0xd4a548, { metalness: 0.75, roughness: 0.3 });
     const flashMats = [iron, ironD, ironL, brass];
 
     // hover base wheels
@@ -1318,6 +1323,13 @@ export class World {
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), this.bossCoreMat); core.position.set(0, 1.95, 1.02); b.add(core);
     const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.08, 8, 24), ironD); coreRing.position.set(0, 1.95, 1.0); b.add(coreRing);
     this.bossCoreHalo = this._halo(b, 0, 1.95, 1.15, 3.2, 0xff5a3c, 0.55);
+    // glowing iron seams (so the boss reads against the dark arena)
+    const seamMat = glowMat(0xff6a3a, 1.3);
+    this._box(b, 2.3, 0.07, 0.06, 0, 2.25, 0.9, seamMat, { cast: false });
+    this._box(b, 0.07, 1.0, 0.06, -0.95, 1.95, 0.9, seamMat, { cast: false });
+    this._box(b, 0.07, 1.0, 0.06, 0.95, 1.95, 0.9, seamMat, { cast: false });
+    const rimGlow = this._halo(b, 0, 2.1, 0, 5.2, 0xff7040, 0.22);
+    this.bossRim = rimGlow;
     // rivets
     [[-0.7, 2.3], [0.7, 2.3], [-0.7, 1.6], [0.7, 1.6]].forEach(([x, y]) => {
       const r = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), brass); r.position.set(x, y, 0.99); b.add(r);
@@ -1509,7 +1521,7 @@ export class World {
   // ── telegraphs & FX ─────────────────────────────────────────────────
   spawnTelegraph(x, z, r, delay) {
     const group = new THREE.Group(); group.position.set(x, 0.21, z);
-    const hatchMat = new THREE.MeshBasicMaterial({ map: this.hatchTex, color: 0xff5a3c, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const hatchMat = new THREE.MeshBasicMaterial({ map: this.hatchTex, color: 0xff6a4a, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 48), hatchMat); disc.rotation.x = -Math.PI / 2; group.add(disc);
     const clockMat = new THREE.MeshBasicMaterial({ color: 0xd75038, transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
     const clock = new THREE.Mesh(new THREE.CircleGeometry(r * 0.92, 40), clockMat); clock.rotation.x = -Math.PI / 2; clock.position.y = 0.01; group.add(clock);
@@ -1559,7 +1571,7 @@ export class World {
   // ── update ──────────────────────────────────────────────────────────
   update(dt, t, snap) {
     this.time = t;
-    dt = Math.min(dt, 0.05);
+    dt = Math.min(dt, 0.08);
     // station lighting lerp
     this.stationLit += (this.stationLitTarget - this.stationLit) * Math.min(1, dt * 3.2);
     const lit = this.stationLit;
@@ -1704,8 +1716,8 @@ export class World {
         tg.remaining -= dt;
         const pr = clamp(tg.remaining / tg.delay, 0, 1);
         tg.clock.scale.setScalar(0.06 + pr * 0.94);
-        tg.hatchMat.opacity = 0.38 + 0.28 * Math.abs(Math.sin(t * 9));
-        tg.edgeMat.opacity = 0.7 + 0.3 * Math.sin(t * 14);
+        tg.hatchMat.opacity = 0.55 + 0.3 * Math.abs(Math.sin(t * 9));
+        tg.edgeMat.opacity = 0.75 + 0.25 * Math.sin(t * 14);
         if (tg.remaining <= 0) {
           tg.exploded = true; tg.group.visible = false;
           this.spawnRingBurst(tg.x, tg.z, tg.r * 1.15, 0xff6a4a, 0.45);
@@ -1898,8 +1910,8 @@ export class World {
     }
     // arena boundary ring
     const ring = this.arenaRingMat;
-    if (enrage) { ring.emissiveIntensity = 1.6 + 0.9 * Math.sin(t * 5); ring.opacity = 0.75; }
-    else { ring.emissiveIntensity = 0.3; ring.opacity = 0.35; }
+    if (enrage) { ring.emissiveIntensity = 0.95 + 0.5 * Math.sin(t * 5); ring.opacity = 0.55; }
+    else { ring.emissiveIntensity = 0.25; ring.opacity = 0.32; }
     if (cur === 'dead' && !info.deadFx && deadK > 0.05) {
       info.deadFx = true;
       this.spawnRingBurst(LAYOUT.bossHome.x, LAYOUT.bossHome.z, 5.4, 0xffc16a, 0.9);

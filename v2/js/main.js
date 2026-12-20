@@ -2,9 +2,9 @@
 // 개미시티 2.0 · 《0원역 막차》 — main.js
 // 게임 루프 · 입력(PC/모바일) · 첫 15분 퀘스트 · 보스 전투 · 카메라/저장
 // =====================================================================
-import { World, LAYOUT, COLLIDERS } from './world.js?v=3';
-import { Hud } from './hud.js?v=3';
-import * as BAL from './balance.js?v=3';
+import { World, LAYOUT, COLLIDERS } from './world.js?v=4';
+import { Hud } from './hud.js?v=4';
+import * as BAL from './balance.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,7 +26,7 @@ app.classList.toggle('mobile', isMobile);
 app.classList.toggle('desktop', !isMobile);
 
 const SAVE_KEY = 'antcity_v2_step1_v1';
-const BOSS_HP = 1440;
+const BOSS_HP = 1260;
 const TARGETS = {
   danchu: { map: [-4.0, 2.3], stand: [-3.0, 3.4], stopR: 2.5, marker: [-4.0, 3.05, 2.3] },
   gap: { map: [2, -12.4], stand: [2, -10.2], stopR: 2.9, marker: [2, 2.4, -12.4] },
@@ -262,7 +262,7 @@ function applyDev(dev) {
     rt.solip.visible = true; rt.solip.phase = 'idle'; rt.solip.x = LAYOUT.solipEnd.x; rt.solip.z = LAYOUT.solipEnd.z; rt.solip.facing = -0.3;
     world.setStationLit(2);
   };
-  if (dev === 'explore') { setL(2, 60); state.step = 'inspect'; placePlayer(-2.4, 3.9, -0.9); }
+  if (dev === 'explore') { setL(2, 60); state.xp = 40; state.step = 'inspect'; placePlayer(-2.4, 3.9, -0.9); }
   else if (dev === 'inspect') { setL(3, 200); state.step = 'foothold'; placePlayer(2, -10.0, Math.PI); }
   else if (dev === 'foothold') { setL(4, 340); state.step = 'foothold'; placePlayer(2, -10.0, Math.PI); }
   else if (dev === 'crate' || dev === 'gear' || dev === 'gearmodal') {
@@ -546,11 +546,11 @@ function spawnBossCast() {
   if (castIdx % 3 === 0) {
     // 광차 내려찍기: 보스 중심 큰 원 + 4방향 작은 원
     const delay = 1.9;
-    addTelegraph(bh.x, bh.z, 3.5, delay, 126, 'slam');
+    addTelegraph(bh.x, bh.z, 3.5, delay, 92, 'slam');
     for (let i = 0; i < 4; i++) {
       const a = i * TAU / 4 + 0.4;
       const x = bh.x + Math.cos(a) * 4.35, z = bh.z + Math.sin(a) * 4.35;
-      addTelegraph(x, z, 1.45, delay + 0.3, 86, 'adds');
+      addTelegraph(x, z, 1.45, delay + 0.3, 58, 'adds');
     }
     B.castT = delay + 0.5; B.castDur = delay;
     B.nextCast = delay + 2.5;
@@ -561,8 +561,8 @@ function spawnBossCast() {
     let vx = p.x - bh.x, vz = p.z - bh.z; const d = Math.hypot(vx, vz) || 1; vx /= d; vz /= d;
     let ox = px + vx * 2.6, oz = pz + vz * 2.6;
     const od = dist2d(ox, oz, A.x, A.z); if (od > A.r - 1.2) { const k = (A.r - 1.2) / od; ox = A.x + (ox - A.x) * k; oz = A.z + (oz - A.z) * k; }
-    addTelegraph(px, pz, 2.0, delay, 86, 'adds');
-    addTelegraph(ox, oz, 2.0, delay + 0.15, 86, 'adds');
+    addTelegraph(px, pz, 2.0, delay, 58, 'adds');
+    addTelegraph(ox, oz, 2.0, delay + 0.15, 58, 'adds');
     B.castT = delay + 0.3; B.castDur = delay;
     B.nextCast = delay + 2.1;
   }
@@ -632,7 +632,7 @@ function updateBoss(dt) {
     p.deadT -= dt;
     if (p.deadT <= 0) {
       placePlayer(2, -14.8, Math.PI);
-      state.hp = Math.round(rt.hpMax * 0.65);
+      state.hp = Math.round(rt.hpMax * 0.72);
       p.iframes = 1.2;
       world.spawnRingBurst(p.x, p.z, 2, 0x6ff2ff, 0.5);
     }
@@ -641,6 +641,9 @@ function updateBoss(dt) {
   // boss casts
   B.nextCast -= dt;
   if (B.nextCast <= 0 && B.castT <= 0) spawnBossCast();
+  // 회복 구간: 위험 장판이 없고 최근 피격이 없으면 초당 최대 HP의 4% 회복
+  const anyLive = B.telegraphs.some(tg => !tg.exploded);
+  if (!anyLive && p.hurtT <= 0 && p.deadT <= 0 && state.hp < rt.hpMax) state.hp = Math.min(rt.hpMax, state.hp + rt.hpMax * 0.04 * dt);
   // resolve telegraph detonations
   for (let i = B.telegraphs.length - 1; i >= 0; i--) {
     const tg = B.telegraphs[i];
@@ -1173,7 +1176,7 @@ function buildUi(dt) {
     _ui.action.icon = ctx.icon; _ui.action.label = ctx.label; _ui.action.sub = ctx.sub;
     _ui.action.mode = ctx.mode; _ui.action.pulse = !!ctx.pulse;
   } else {
-    _ui.action.key = 'none'; _ui.action.icon = '⚔️'; _ui.action.label = '전투 중'; _ui.action.sub = ''; _ui.action.mode = 'goal'; _ui.action.pulse = false;
+    _ui.action.key = 'none'; _ui.action.icon = '⏳'; _ui.action.label = '확인 중'; _ui.action.sub = ''; _ui.action.mode = 'goal'; _ui.action.pulse = false;
   }
   _ui.action.hidden = rt.dialogueOpen || rt.showFinale || !st.entered || fighting;
   _ui.combat = fighting && !rt.showFinale;
@@ -1209,7 +1212,7 @@ function buildUi(dt) {
 let _lastTs = 0, _saveT = 0;
 function frame(ts) {
   const now = ts / 1000;
-  let dt = _lastTs ? clamp(now - _lastTs, 0, 0.05) : 0.016;
+  let dt = _lastTs ? clamp(now - _lastTs, 0, 0.1) : 0.016;
   _lastTs = now;
   rt.t += dt;
 

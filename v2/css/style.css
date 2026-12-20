@@ -500,8 +500,9 @@ body.framed #app { position: relative; inset: auto; box-shadow: 0 30px 90px rgba
 .gp-mark.after { background: #b8ffe9; }
 .gp-mark.before::after { content: attr(data-v); position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 9.5px; color: #ffb3a3; font-weight: 900; white-space: nowrap; }
 .gp-mark.after::after { content: attr(data-v); position: absolute; top: 17px; left: 50%; transform: translateX(-50%); font-size: 9.5px; color: #b8ffe9; font-weight: 900; white-space: nowrap; }
-.gp-target { position: absolute; top: -15px; transform: translateX(-50%); font-size: 9.5px; font-weight: 900; color: #fff1cc; white-space: nowrap; }
-.gp-target::after { content: ''; position: absolute; left: 50%; top: 12px; width: 2px; height: 22px; background: #fff1cc; opacity: .8; border-radius: 1px; }
+.gp-mark.after::after { display: none; }
+.gp-target { position: absolute; top: 15px; transform: translateX(-50%); font-size: 9.5px; font-weight: 900; color: #fff1cc; white-space: nowrap; }
+.gp-target::after { content: ''; position: absolute; left: 50%; top: -22px; width: 2px; height: 30px; background: #fff1cc; opacity: .85; border-radius: 1px; transform: translateX(-50%); }
 .gp-note { font-size: 11.5px; color: var(--teal); font-weight: 900; }
 .gbtns { display: flex; gap: 10px; }
 .btn-primary {
