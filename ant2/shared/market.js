@@ -39,7 +39,7 @@ export function usSession(ms) {
   for (let i = 0; i < 12; i++) {
     const q = parts(ms + i * 86400000, 'America/New_York'), dd = nyDay(q.y, q.mo, q.d);
     if (dd === undefined) break;
-    if (dd && dd[0] > ms) return { open: false, state: 'CLOSED', reason: day === null ? '휴장일' : '장 마감', openAt: dd[0] };
+    if (dd && dd[0] > ms) return { open: false, state: 'CLOSED', reason: day === null ? (['Sat', 'Sun'].includes(p.wd) ? '주말' : '휴장일') : '장 마감', openAt: dd[0] };
   }
   return { open: false, state: 'CLOSED', reason: '장 마감' };
 }

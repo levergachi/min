@@ -1,5 +1,5 @@
 // 2D 계정 스키마 v1. 구 3D 세이브(lv_*, lv3d_*)는 읽지도 쓰지도 않는다.
-import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-2';
+import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-3';
 
 export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 'p1-2026.12.21';
