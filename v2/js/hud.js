@@ -3,12 +3,12 @@
 // HUD 업데이트 · 미니맵 · 스마트 장비 모달 · 4개 드로어(가방/회사/대화/전체) ·
 // 대화 자막 · 토스트/배너 · 데미지 숫자 · 이름표 · 인트로/피날레
 // =====================================================================
-import { LAYOUT } from './world.js?v=4';
+import { LAYOUT } from './world.js?v=5';
 import {
   SLOTS, SLOT_BY_ID, TIERS, tierBaseScore, pieceScore, enhanceCost, enhanceTotalCost,
   activeBonuses, totalStats, combatRating, SCENARIO, COMPANY_CHAT, FOOTHOLD_NOTICE, FOOTHOLD_RECEIPT,
   ROLE_INFO, ROLE_BY_ID, RANKS, COMPANY, hqStatus, STAT_KEYS, STAT_NAMES, round,
-} from './balance.js?v=4';
+} from './balance.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 0) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -39,7 +39,7 @@ export class Hud {
       'hud', 'labels', 'fxLayer', 'lvBadge', 'lvText', 'evoText', 'roleText', 'hpFill', 'hpText', 'xpFill', 'goldText', 'setChip',
       'objective', 'objTitle', 'objSub', 'bossBar', 'bossName', 'bossTimer', 'bossHpFill', 'bossHpGhost', 'bossSub', 'dangerPill',
       'minimap', 'btnCam', 'camLabel', 'freeHint', 'joyZone', 'joyBase', 'joyKnob', 'keyHints',
-      'btnAction', 'actionIco', 'actionLabel', 'actionSub', 'combatCluster', 'btnAttack', 'btnSkill', 'btnDodge', 'skillCd', 'dodgeCd',
+      'btnAction', 'actionIco', 'actionLabel', 'actionSub', 'combatCluster', 'btnAttack', 'btnSkill', 'btnDodge', 'skillCd', 'dodgeCd', 'btnDodgeFloat',
       'bottombar', 'dialogue', 'dlgWho', 'dlgRole', 'dlgText', 'dlgStep', 'dlgNext',
       'drawerBackdrop', 'drawer', 'drawerTitle', 'drawerSub', 'drawerBody', 'drawerClose',
       'gearModal', 'gmTarget', 'gmTitle', 'gmSub', 'gmTable', 'gmPreview', 'gmEnhTitle', 'gmCost', 'gmEhp', 'gmGold', 'gmKeep',
@@ -89,6 +89,7 @@ export class Hud {
     this.el.btnAttack.addEventListener('click', () => a.onAttack());
     this.el.btnSkill.addEventListener('click', () => a.onSkill());
     this.el.btnDodge.addEventListener('click', () => a.onDodge());
+    this.el.btnDodgeFloat.addEventListener('click', () => a.onDodge());
     // camera & photo
     this.el.btnCam.addEventListener('click', () => a.onCamCycle());
     this.el.btnPhotoSave.addEventListener('click', () => a.onPhotoSave());

@@ -289,6 +289,16 @@ body.framed #app { position: relative; inset: auto; box-shadow: 0 30px 90px rgba
 .menubtn.active { background: rgba(255, 209, 139, .16); border-color: rgba(255, 209, 139, .5); }
 .menubtn .bdg { font-size: 9px; background: var(--teal); color: #05221b; border-radius: 999px; padding: 1px 5px; font-weight: 900; }
 
+.floatdodge { display: none; position: absolute; z-index: 14; }
+#app.mobile .floatdodge {
+  display: flex; right: 16px; bottom: 176px; width: 64px; height: 64px;
+  background: radial-gradient(circle at 35% 30%, #2c4a62, #132638 75%);
+  border-color: rgba(111, 242, 255, .7); box-shadow: 0 0 18px rgba(111, 242, 255, .28), 0 8px 22px rgba(0, 0, 0, .45);
+}
+#app.mobile .floatdodge .ci { font-size: 20px; }
+#app.mobile .floatdodge .cl { font-size: 10px; font-weight: 800; color: var(--cream); }
+#app.mobile.in-combat .floatdodge, #app.mobile.in-dialogue .floatdodge { display: none; }
+
 /* in-combat HUD state */
 #app.in-combat .bottombar { display: none; }
 #app.in-combat .actionbtn { display: none; }
@@ -717,4 +727,5 @@ body.framed #app { position: relative; inset: auto; box-shadow: 0 30px 90px rgba
 #app.mobile .finale-card { padding: 18px 15px 16px; }
 #app.mobile .finale-card h2 { font-size: 22px; }
 #app.mobile .featgrid { grid-template-columns: repeat(3, 1fr); }
+#app.mobile .joylabel { display: none; }
 #app.mobile .photobar { bottom: 14px; }

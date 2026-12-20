@@ -2,9 +2,9 @@
 // 개미시티 2.0 · 《0원역 막차》 — main.js
 // 게임 루프 · 입력(PC/모바일) · 첫 15분 퀘스트 · 보스 전투 · 카메라/저장
 // =====================================================================
-import { World, LAYOUT, COLLIDERS } from './world.js?v=4';
-import { Hud } from './hud.js?v=4';
-import * as BAL from './balance.js?v=4';
+import { World, LAYOUT, COLLIDERS } from './world.js?v=5';
+import { Hud } from './hud.js?v=5';
+import * as BAL from './balance.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -759,6 +759,7 @@ function showFinaleNow() {
 function finaleFree() {
   hud.hideFinale();
   rt.showFinale = false;
+  rt.finaleT = -1;
   rt.player.hidden = false;
   placePlayer(13.6, -2.6, Math.PI);
   rt.trainReturn = 1;
@@ -830,7 +831,7 @@ function drawerAction(act, data) {
       return;
     }
     if (id === 'attend') { hud.toast('출석 완료 · 오늘의 불빛 1개를 켰어요 📅', 'gold'); return; }
-    if (id === 'settings') { hud.openDrawer('all'); return; }
+    if (id === 'settings') { hud.toast('⚙️ 설정은 ‘전체’ 아래 설정에서 바꿀 수 있어요'); return; }
     const f = id === 'field' ? '야외 사냥터: 던전 첫 보스 「빈 호가」 격파 후' :
       id === 'fishing' ? '낚시: 어비스(Lv.30)에서 열려요 — 다음 역' :
       id === 'drum' ? '북: 찜질방 복구 뒤 박자 시험' :

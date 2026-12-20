@@ -995,9 +995,9 @@ export class World {
     this.treeHalo = this._halo(g, T.x, 4.9, T.z, 8.5, 0xffc470, 0.28);
     // floating coin
     const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 20), std(PAL.brass, { metalness: 0.85, roughness: 0.25, emissive: 0x8a5a10, emissiveIntensity: 0.5 }));
-    coin.rotation.x = Math.PI / 2; coin.position.set(T.x + 2.6, 3.0, T.z + 1.6); g.add(coin);
-    this.coin = coin;
-    this._halo(g, T.x + 2.6, 3.0, T.z + 1.6, 1.6, 0xffd18b, 0.5);
+    coin.rotation.x = Math.PI / 2; coin.position.set(T.x + 1.5, 4.35, T.z + 1.25); g.add(coin);
+    this.coin = coin; this.coinBaseY = 4.35;
+    this._halo(g, T.x + 1.5, 4.35, T.z + 1.25, 1.6, 0xffd18b, 0.5);
     // tree warm pool
     this._pool(g, T.x, T.z, 9, 0xffc070, 0.2, 0.035);
     // 벤치 around plaza
@@ -1598,7 +1598,7 @@ export class World {
       f.mesh.scale.x = 0.9 + 0.15 * Math.sin(t * 7 + f.ph * 2);
     });
     // tree & coin
-    if (this.coin) { this.coin.rotation.z = t * 0.8; this.coin.position.y = 3.0 + Math.sin(t * 1.6) * 0.18; }
+    if (this.coin) { this.coin.rotation.z = t * 0.8; this.coin.position.y = (this.coinBaseY || 4.35) + Math.sin(t * 1.6) * 0.18; }
     this.treeHalo.material.opacity = 0.24 + 0.06 * Math.sin(t * 1.4);
 
     // ── player ──
