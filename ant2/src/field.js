@@ -1,5 +1,5 @@
 // 전장 렌더러(Canvas2D) + 카메라 입력. 게임 판정은 하지 않는다(표시·보간만).
-import { gesture, toWorld, clamp, ZOOM_MIN, ZOOM_MAX } from '../shared/camera.js?v=p2-3';
+import { gesture, toWorld, clamp, ZOOM_MIN, ZOOM_MAX } from '../shared/camera.js?v=p2-5';
 
 const TAU = Math.PI * 2, INK = '#3a2a1c';
 export const ME = { x: 168, y: 247 }, FORT = { x: 55, y: 263 };

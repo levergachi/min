@@ -1,16 +1,16 @@
 // 개미시티 2D — Phase 2. 판정은 shared/의 순수 함수만 사용한다.
-import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-3';
-import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-3';
-import * as E from '../shared/economy.js?v=p2-3';
-import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-3';
-import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-3';
-import { newWeather, weatherTick, weatherRound, usSession, WEATHER } from '../shared/market.js?v=p2-3';
-import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-3';
-import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-3';
-import { createField, ME, FORT } from './field.js?v=p2-3';
-import { createNet, newCode, ROOM } from './net.js?v=p2-3';
-import { createQuotes } from './quotes.js?v=p2-3';
-import { createStock } from './stock.js?v=p2-3';
+import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-5';
+import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-5';
+import * as E from '../shared/economy.js?v=p2-5';
+import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-5';
+import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-5';
+import { newWeather, weatherTick, weatherRound, usSession, usLastClose, WEATHER } from '../shared/market.js?v=p2-5';
+import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-5';
+import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-5';
+import { createField, ME, FORT } from './field.js?v=p2-5';
+import { createNet, newCode, ROOM } from './net.js?v=p2-5';
+import { createQuotes } from './quotes.js?v=p2-5';
+import { createStock } from './stock.js?v=p2-5';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings';     // 구 3D 키(lv_*, lv3d_*)와 겹치지 않는 2D 전용 키
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -18,6 +18,8 @@ const fmt = (v, n = 0) => Number(v).toLocaleString('ko-KR', { maximumFractionDig
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
 const params = new URLSearchParams(location.search), OFFLINE = params.has('offline') || params.has('fixture');
+// 테스트 전용 시뮬레이션(오프라인일 때만): 가상 시계로 장외→개장 흐름을 실전 시드 지갑에서 재현. 실제 서버·시세와 섞이지 않음
+const SIM = OFFLINE && params.has('sim') ? (() => { let t0 = Date.now(), b0 = performance.now(); return { ext: {}, price: {}, now: () => t0 + (performance.now() - b0), set(ms) { t0 = ms; b0 = performance.now(); }, session: ms => usSession(ms), lastClose: ms => usLastClose(ms) }; })() : null;
 const store = (() => { try { localStorage.setItem('ac2:v1:probe', '1'); localStorage.removeItem('ac2:v1:probe'); return localStorage; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; } })();
 
 // ── 탭 잠금(설계서 26절: 같은 계정의 다른 탭은 보기 전용). 계정 로드 전에 판정해 두 탭이 서로 덮어쓰지 않게 한다
@@ -439,7 +441,7 @@ for (const ev of ['resize', 'scroll']) window.visualViewport?.addEventListener(e
 addEventListener('resize', vsched); ['focusin', 'focusout'].forEach(e => document.addEventListener(e, vsched)); vview();
 
 // ── 주식 탭
-stock = createStock({ readonly: () => readonly, $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, onTrade: () => { renderBuffs(); publishRank(); } });
+stock = createStock({ sim: SIM, readonly: () => readonly, $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, onTrade: () => { renderBuffs(); publishRank(); } });
 stock.bind();
 
 // ── HUD 갱신
@@ -472,7 +474,7 @@ function refresh() {
   }
   whoLine(); tape(); stock.render();
 })();
-window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)) };
+window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)), sim: SIM, processOrders: () => stock.processReserves(), book: () => JSON.parse(JSON.stringify(acc.invest.book)) };
 selectTab(['stock', 'chat'].includes(settings.tab) ? settings.tab : 'slot');
 if (readonly) $('#ro').hidden = false;
 $('#ro').onclick = () => { try { sessionStorage.setItem('ac2:takeover', '1'); } catch {} location.reload(); };
