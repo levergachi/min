@@ -1,7 +1,7 @@
 // 주식 탭: 달러 시드 모의투자 (실전 시드 = 실제 시세 / 연습 = 예시 시세, 원장 분리)
-import * as PF from '../shared/portfolio.js';
-import { judgeFill, usSession, ORDER_TTL } from '../shared/market.js';
-import { WATCH } from '../shared/themes.js';
+import * as PF from '../shared/portfolio.js?v=p2-2';
+import { judgeFill, usSession, ORDER_TTL } from '../shared/market.js?v=p2-2';
+import { WATCH } from '../shared/themes.js?v=p2-2';
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const sgn = v => (v > 0 ? '+' : '') + v.toFixed(2);

@@ -1,16 +1,16 @@
 // 개미시티 2D — Phase 2. 판정은 shared/의 순수 함수만 사용한다.
-import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js';
-import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js';
-import * as E from '../shared/economy.js';
-import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js';
-import { investBuff, seedDropForWave } from '../shared/invest.js';
-import { newWeather, weatherTick, weatherRound, usSession, WEATHER } from '../shared/market.js';
-import { fmtMu, mark, USD_F } from '../shared/portfolio.js';
-import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js';
-import { createField, ME, FORT } from './field.js';
-import { createNet, newCode, ROOM } from './net.js';
-import { createQuotes } from './quotes.js';
-import { createStock } from './stock.js';
+import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-2';
+import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-2';
+import * as E from '../shared/economy.js?v=p2-2';
+import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-2';
+import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-2';
+import { newWeather, weatherTick, weatherRound, usSession, WEATHER } from '../shared/market.js?v=p2-2';
+import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-2';
+import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-2';
+import { createField, ME, FORT } from './field.js?v=p2-2';
+import { createNet, newCode, ROOM } from './net.js?v=p2-2';
+import { createQuotes } from './quotes.js?v=p2-2';
+import { createStock } from './stock.js?v=p2-2';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings';     // 구 3D 키(lv_*, lv3d_*)와 겹치지 않는 2D 전용 키
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
