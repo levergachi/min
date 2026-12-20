@@ -3,12 +3,12 @@
 // HUD 업데이트 · 미니맵 · 스마트 장비 모달 · 4개 드로어(가방/회사/대화/전체) ·
 // 대화 자막 · 토스트/배너 · 데미지 숫자 · 이름표 · 인트로/피날레
 // =====================================================================
-import { LAYOUT } from './world.js?v=7';
+import { LAYOUT } from './world.js?v=8';
 import {
   SLOTS, SLOT_BY_ID, TIERS, tierBaseScore, pieceScore, enhanceCost, enhanceTotalCost,
   activeBonuses, totalStats, combatRating, SCENARIO, COMPANY_CHAT, FOOTHOLD_NOTICE, FOOTHOLD_RECEIPT,
   ROLE_INFO, ROLE_BY_ID, RANKS, COMPANY, hqStatus, STAT_KEYS, STAT_NAMES, round,
-} from './balance.js?v=7';
+} from './balance.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 0) => Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
