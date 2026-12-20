@@ -34,7 +34,7 @@ export const COLLIDERS = [
   { type: 'rect', x: 13.6, z: -5.5, hw: 7.4, hd: 1.35, tag: 'train' },
   { type: 'rect', x: 2, z: -27.6, hw: 8.2, hd: 2.4, tag: 'rock' },
   { type: 'circle', x: LAYOUT.tree.x, z: LAYOUT.tree.z, r: 0.85, tag: 'tree' },
-  { type: 'circle', x: -3.8, z: 3.7, r: 1.0, tag: 'stall' },
+  { type: 'circle', x: 6.4, z: 1.8, r: 1.0, tag: 'stall' },
   { type: 'circle', x: 4.5, z: 3.3, r: 1.0, tag: 'stall' },
   { type: 'circle', x: LAYOUT.bossHome.x, z: LAYOUT.bossHome.z, r: 1.55, tag: 'boss' },
   { type: 'circle', x: LAYOUT.npc.x, z: LAYOUT.npc.z, r: 0.5, tag: 'npc' },
@@ -155,7 +155,7 @@ export class World {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.24;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer = renderer;
@@ -283,7 +283,7 @@ export class World {
     const moon = new THREE.Mesh(new THREE.SphereGeometry(5.5, 24, 18), basic(0xfff0cc));
     moon.position.set(-48, 46, -95);
     this.scene.add(moon);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xbfd4ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xbfd4ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     halo.scale.set(46, 46, 1); halo.position.copy(moon.position); this.scene.add(halo);
     // stars
     const starGeo = new THREE.BufferGeometry();
@@ -324,8 +324,11 @@ export class World {
 
   // ── LIGHTS ──────────────────────────────────────────────────────────
   _buildLights() {
-    const hemi = new THREE.HemisphereLight(0x4a6bb0, 0x0d1424, 0.85);
+    const hemi = new THREE.HemisphereLight(0x5677b8, 0x101829, 1.0);
     this.scene.add(hemi);
+    const fill = new THREE.DirectionalLight(0x6b84c4, 0.55);
+    fill.position.set(14, 16, 24);
+    this.scene.add(fill);
     const moon = new THREE.DirectionalLight(0x9db8ff, 1.35);
     moon.position.set(22, 36, 10);
     moon.target.position.set(2, 0, -9);
@@ -394,7 +397,7 @@ export class World {
   _buildGround() {
     const g = this.root;
     // top surface
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(39.4, 39.4), std(PAL.ground, { roughness: 0.95, metalness: 0 }));
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(39.4, 39.4), std(0x243450, { roughness: 0.95, metalness: 0 }));
     top.rotation.x = -Math.PI / 2; top.position.set(2.5, 0.005, -11); top.receiveShadow = true;
     g.add(top);
     const flat = (color, x, z, w, d, rot = 0, y = 0.012) => {
@@ -1018,7 +1021,7 @@ export class World {
       this._halo(s, 0, 1.1, 0.2, 2.4, 0xffb760, 0.4);
       this._box(s, 0.22, 0.32, 0.22, -0.75, 1.6, 0.45, glowMat(0xff9a4a, 1.6), { cast: false });
     };
-    stallAt(-3.8, 3.7, 0.25, 0xd75038, 0xfff1cc);
+    stallAt(6.4, 1.8, -0.2, 0xd75038, 0xfff1cc);
     stallAt(4.5, 3.3, -0.3, 0x2a8f8a, 0xffd18b);
 
     // lamp posts
@@ -1194,8 +1197,8 @@ export class World {
       const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 10), std(PAL.brass, { metalness: 0.8, roughness: 0.25 })); badge.rotation.x = Math.PI / 2; badge.position.set(0, 0.44, 0.4); head.add(badge);
     }
     if (opts.hat === 'hardhat') {
-      const hh = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 10, 0, TAU, 0, Math.PI / 2), std(0xffd166, { roughness: 0.5 })); hh.position.y = 0.1; hh.scale.y = 0.75; head.add(hh);
-      const hbrim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.6, 0.06, 20), std(0xf2b93d, { roughness: 0.5 })); hbrim.position.y = 0.12; head.add(hbrim);
+      const hh = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 10, 0, TAU, 0, Math.PI / 2), std(0xffd166, { roughness: 0.5 })); hh.position.y = 0.18; hh.scale.y = 0.72; head.add(hh);
+      const hbrim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.05, 20), std(0xf2b93d, { roughness: 0.5 })); hbrim.position.y = 0.19; head.add(hbrim);
     }
     if (opts.goggles) {
       [-1, 1].forEach(sx => {
@@ -1908,10 +1911,10 @@ export class World {
   _updateCamera(dt, snap) {
     const mobile = this.mobile;
     const shots = {
-      explore: { phi: 45, theta: 38, H: mobile ? 16 : 13, anchorY: 0.56, mode: 'player' },
-      boss:    { phi: 45, theta: 49, H: mobile ? 21 : 17, anchorY: 0.59, mode: 'boss' },
-      talk:    { phi: 30, theta: 26, H: mobile ? 9 : 8, anchorY: 0.46, mode: 'npc' },
-      ride:    { phi: 45, theta: 34, H: mobile ? 14 : 11, anchorY: 0.58, mode: 'ride' },
+      explore: { phi: 45, theta: 38, H: mobile ? 19 : 16, anchorY: 0.56, mode: 'player' },
+      boss:    { phi: 45, theta: 49, H: mobile ? 22 : 19, anchorY: 0.59, mode: 'boss' },
+      talk:    { phi: 30, theta: 26, H: mobile ? 10 : 9, anchorY: 0.46, mode: 'npc' },
+      ride:    { phi: 45, theta: 34, H: mobile ? 15 : 13, anchorY: 0.58, mode: 'ride' },
     };
     let goal;
     if (this.mode === 'free' || this.mode === 'photo') {

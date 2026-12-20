@@ -301,11 +301,74 @@ function goalCtx(targetKey) {
 function startAutoWalk(targetKey) {
   const T = TARGETS[targetKey];
   if (!T) return;
-  rt.moveTarget = null;
-  rt.autoWalk = { x: T.stand[0], z: T.stand[1], targetKey, stopR: T.stopR };
-  // if already in range, run immediately
-  if (checkCtxFor(targetKey)) { rt.autoWalk = null; const c = currentContext(); if (c && c.mode === 'context') { /* leave for user */ } }
+  const path = findPath(rt.player.x, rt.player.z, T.stand[0], T.stand[1]);
+  rt.autoWalk = { path: path.length ? path : [{ x: T.stand[0], z: T.stand[1] }], idx: 0, targetKey };
+  rt.moveTarget = { x: T.stand[0], z: T.stand[1] };
   Sfx.click();
+}
+
+// ── grid BFS 길찾기 (0.5m 격자 + 라인 오브 사이트 스무딩) ─────────────
+function lineClear(x1, z1, x2, z2) {
+  const d = Math.hypot(x2 - x1, z2 - z1);
+  const n = Math.max(1, Math.ceil(d / 0.22));
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    if (collides(lerp(x1, x2, t), lerp(z1, z2, t))) return false;
+  }
+  return true;
+}
+function findPath(sx, sz, tx, tz) {
+  if (lineClear(sx, sz, tx, tz)) return [{ x: tx, z: tz }];
+  const cell = 0.5, minX = LAYOUT.bounds.minX, minZ = LAYOUT.bounds.minZ;
+  const W = Math.floor((LAYOUT.bounds.maxX - minX) / cell) + 1;
+  const H = Math.floor((LAYOUT.bounds.maxZ - minZ) / cell) + 1;
+  const gi = x => clamp(Math.round((x - minX) / cell), 0, W - 1);
+  const gj = z => clamp(Math.round((z - minZ) / cell), 0, H - 1);
+  const wx = i => minX + i * cell, wz = j => minZ + j * cell;
+  const blocked = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) blocked[j * W + i] = collides(wx(i), wz(j)) ? 1 : 0;
+  const nearestFree = (i0, j0) => {
+    for (let r = 0; r <= 6; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const i = i0 + di, j = j0 + dj;
+      if (i >= 0 && i < W && j >= 0 && j < H && !blocked[j * W + i]) return [i, j];
+    }
+    return null;
+  };
+  const s = nearestFree(gi(sx), gj(sz));
+  const e = nearestFree(gi(tx), gj(tz));
+  if (!s || !e) return [{ x: tx, z: tz }];
+  const prev = new Int32Array(W * H).fill(-1);
+  const q = new Int32Array(W * H);
+  let qh = 0, qt = 0;
+  const si = s[1] * W + s[0], ei = e[1] * W + e[0];
+  q[qt++] = si; prev[si] = si;
+  while (qh < qt) {
+    const cur = q[qh++];
+    if (cur === ei) break;
+    const ci = cur % W, cj = (cur - ci) / W;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = ci + di, nj = cj + dj;
+      if (ni < 0 || ni >= W || nj < 0 || nj >= H) continue;
+      const idx = nj * W + ni;
+      if (blocked[idx] || prev[idx] !== -1) continue;
+      prev[idx] = cur; q[qt++] = idx;
+    }
+  }
+  if (prev[ei] === -1) return [{ x: tx, z: tz }];
+  const pts = [];
+  let cur = ei;
+  while (cur !== si) { const ci = cur % W, cj = (cur - ci) / W; pts.push({ x: wx(ci), z: wz(cj) }); cur = prev[cur]; }
+  pts.reverse();
+  pts.push({ x: tx, z: tz });
+  const out = [];
+  let ax = sx, az = sz, i = 0;
+  while (i < pts.length) {
+    let j = pts.length - 1;
+    for (; j > i; j--) { if (lineClear(ax, az, pts[j].x, pts[j].z)) break; }
+    out.push(pts[j]); ax = pts[j].x; az = pts[j].z; i = j + 1;
+  }
+  return out;
 }
 function checkCtxFor(key) {
   const p = rt.player;
@@ -367,6 +430,7 @@ function startDialogue(key) {
   rt.autoWalk = null; rt.moveTarget = null;
   rt.dialogueOpen = true;
   rt.dialogueKey = key;
+  rt.player.facing = Math.atan2(LAYOUT.npc.x - rt.player.x, LAYOUT.npc.z - rt.player.z);
   Sfx.click();
   hud.showDialogue(lines, () => onDialogueDone(key));
 }
@@ -859,8 +923,12 @@ window.addEventListener('blur', () => { rt.keys = {}; });
 world.onGroundClick = (x, z) => {
   if (!state.entered || isBlockedByOverlay()) return;
   if (rt.camMode !== 'quarter') return;
-  rt.autoWalk = null;
-  rt.moveTarget = { x: clamp(x, LAYOUT.bounds.minX, LAYOUT.bounds.maxX), z: clamp(z, LAYOUT.bounds.minZ, LAYOUT.bounds.maxZ) };
+  const tx = clamp(x, LAYOUT.bounds.minX + 0.4, LAYOUT.bounds.maxX - 0.4);
+  const tz = clamp(z, LAYOUT.bounds.minZ + 0.4, LAYOUT.bounds.maxZ - 0.4);
+  const fighting = rt.boss.state === 'fight';
+  const path = fighting ? [{ x: tx, z: tz }] : findPath(rt.player.x, rt.player.z, tx, tz);
+  rt.autoWalk = { path: path.length ? path : [{ x: tx, z: tz }], idx: 0, targetKey: null };
+  rt.moveTarget = { x: tx, z: tz };
 };
 
 function isBlockedByOverlay() {
@@ -930,11 +998,12 @@ function updatePlayer(dt) {
       vx = inp.x; vz = inp.z; rt.autoWalk = null; rt.moveTarget = null;
     } else if (rt.autoWalk) {
       const w = rt.autoWalk;
-      if (checkCtxFor(w.targetKey)) { rt.autoWalk = null; }
+      if (w.targetKey && checkCtxFor(w.targetKey)) { rt.autoWalk = null; rt.moveTarget = null; }
       else {
-        const dx = w.x - p.x, dz = w.z - p.z, d = Math.hypot(dx, dz);
-        if (d < 0.25) rt.autoWalk = null;
-        else { vx = dx / d; vz = dz / d; }
+        let wp = w.path[w.idx];
+        while (wp && Math.hypot(wp.x - p.x, wp.z - p.z) < 0.26) { w.idx++; wp = w.path[w.idx]; }
+        if (!wp) { rt.autoWalk = null; rt.moveTarget = null; }
+        else { const dx = wp.x - p.x, dz = wp.z - p.z, d = Math.hypot(dx, dz) || 1; vx = dx / d; vz = dz / d; }
       }
     } else if (rt.moveTarget) {
       const dx = rt.moveTarget.x - p.x, dz = rt.moveTarget.z - p.z, d = Math.hypot(dx, dz);
