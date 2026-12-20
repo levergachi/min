@@ -3,7 +3,7 @@
 //  1) 게임 골드(G)와 모의투자 시드(µ$)는 지갑·원장·상한이 완전히 분리된다. 서로 환전하지 않는다.
 //  2) 시드는 웨이브 승리 이벤트로만 발급한다(서버 원장 도입 전까지는 이 기기·계정 저장의 연습 원장).
 //  3) 버프는 수익률·순위 '구간'으로만 결정하고, 특정 종목 매수 버튼과 연결하지 않는다. 손실 구간 벌칙 없음.
-import { newBook, MU } from './portfolio.js';
+import { newBook, MU } from './portfolio.js?v=p2-2';
 
 export const INVEST_HOOK_VERSION = 1;
 export const INVEST_ENABLED = true;
