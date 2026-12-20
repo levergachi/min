@@ -109,7 +109,9 @@ export class Hud {
   _bindTrade() {
     const a = this.api, E = this.el;
     E.trClose.addEventListener('click', () => a.onTradeModalClose());
-    E.tradeModal.addEventListener('click', (e) => { if (e.target === E.tradeModal) a.onTradeModalClose(); });
+    // 배경 클릭 닫기: 누르기와 떼기가 모두 배경 위일 때만 (리렌더 중 실수로 닫히지 않게)
+    E.tradeModal.addEventListener('pointerdown', (e) => { E.tradeModal._downOnSelf = e.target === E.tradeModal; });
+    E.tradeModal.addEventListener('click', (e) => { if (e.target === E.tradeModal && E.tradeModal._downOnSelf) a.onTradeModalClose(); });
     E.trTickers.addEventListener('click', (e) => {
       const t = e.target.closest('[data-sym]'); if (t) a.onTradeSelect(t.dataset.sym);
     });
