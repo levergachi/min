@@ -92,9 +92,9 @@ test('다음 웨이브: 승리 +1, 첫 패배 유지, 두 번째 −2, 하한 1'
 });
 
 // ── 경제
-test('새 계정: Lv.1 · XP 0 · 0G · 무료 1회 · 투자 지갑 분리(0센트, 비활성)', () => {
+test('새 계정: Lv.1 · XP 0 · 0G · 무료 1회 · 투자 지갑 분리($0)', () => {
   const a = newAccount('u'); assert.equal(a.level, 1); assert.equal(a.xp, 0); assert.equal(a.gold, 0); assert.equal(a.freeSpin, true);
-  assert.equal(a.invest.seedCents, '0'); assert.equal(a.invest.enabled, false);
+  assert.equal(a.invest.book.cashMu, '0'); assert.equal(a.invest.issuedMu, '0');
 });
 test('레벨 누적 XP 표: Lv5 220, Lv10 720, Lv50 13,720', () => {
   assert.equal(E.xpTotalAt(5), 220); assert.equal(E.xpTotalAt(10), 720); assert.equal(E.xpTotalAt(50), 13720);
@@ -139,7 +139,7 @@ test('핀치 기준점: anchor (260,220) → 새 카메라 (240,200), 재투영 
 });
 
 // ── Phase 2 훅은 비활성
-test('투자 훅: 시드 드롭 0, 버프 중립', () => {
-  assert.equal(seedDropForWave({ wave: 9, result: 'win', power: 1, dropBp: 10000 }).cents, 0);
-  assert.deepEqual(investBuff(null), { atkBp: 10000, goldBp: 10000, dropBp: 10000, source: 'none' });
+test('투자 버프: 기록 없으면 중립', () => {
+  const b = investBuff(null); assert.equal(b.atkBp, 10000); assert.equal(b.dropBp, 10000); assert.equal(b.source, 'none');
+  assert.equal(seedDropForWave({ result: 'lose', level: 1 }).mu, 0n);
 });

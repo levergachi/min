@@ -9,7 +9,7 @@ H = functools.partial(Quiet, directory=ROOT)
 class Q(socketserver.TCPServer): allow_reuse_address = True
 srv = Q(('127.0.0.1', 0), H); PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{PORT}/ant2/'
+URL = f'http://127.0.0.1:{PORT}/ant2/?offline=1'
 ok = fail = 0
 def check(name, cond, info=''):
     global ok, fail
@@ -29,14 +29,14 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(900)
         s = pg.evaluate('__ac2.snapshot()')['acc']
         tag = f'{w}x{h}'
-        check(f'{tag} 첫 상태 Lv1·XP0·0G·무료1회(구 세이브 무시)', s['level']==1 and s['xp']==0 and s['gold']==0 and s['freeSpin'] and s['invest']['seedCents']=='0', s)
+        check(f'{tag} 첫 상태 Lv1·XP0·0G·무료1회(구 세이브 무시)', s['level']==1 and s['xp']==0 and s['gold']==0 and s['freeSpin'] and s['invest']['book']['cashMu']=='0' and s['gold']==0, s)
         for tab in ['slot','chat','stock']:
             pg.click(f'nav button[aria-controls={tab}]'); pg.wait_for_timeout(250)
             m = pg.evaluate("""(tab)=>{const sw=document.documentElement.scrollWidth-innerWidth;const bad=[];const app=document.querySelector('#app').getBoundingClientRect();
-              const sel=['nav button','#me','#gold','#audio','#center'].concat(tab==='slot'?['#spin','#build','#odds']:tab==='chat'?['#send','#chatin','#target']:[]);
+              const sel=['nav button','#me','#gold','#audio','#center'].concat(tab==='slot'?['#spin','#build','#odds']:tab==='chat'?['#send','#chatin']:['#seg button','#book','#buffs','#search','.filters button','.trade']);
               for(const q of sel)for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.height<43.5||r.width<43.5))bad.push(q+':'+Math.round(r.width)+'x'+Math.round(r.height))}
               const deck=document.querySelector('#'+tab).getBoundingClientRect();
-              for(const q of ['#send','#chatin','#spin','#odds','nav button'])for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.right>app.right+1||r.left<app.left-1))bad.push(q+':clip')}
+              for(const q of ['#send','#chatin','#spin','#odds','nav button','.trade','#buffs','#seg button'])for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.right>app.right+1||r.left<app.left-1))bad.push(q+':clip')}
               return {sw,bad,inside:deck.bottom<=app.bottom+1&&deck.top>=app.top-1,world:document.querySelector('#world').getBoundingClientRect().height/app.height}}""", tab)
             check(f'{tag} {tab}: 가로 스크롤 0·조작 44px·패널 안쪽', m['sw']<=0 and not m['bad'] and m['inside'], m)
             pg.screenshot(path=f'{OUT}/{tag}_{tab}.png')
@@ -61,6 +61,39 @@ with sync_playwright() as p:
               fire('pointerup',2,b.width*.7,b.height*.5);fire('pointermove',1,b.width*.2,b.height*.5);fire('pointerup',1,b.width*.2,b.height*.5);
               const cam1=__ac2.cam();return {z0:cam0.z,z1:cam1.z,cam1}}""")
             check(f'{tag} 핀치 확대 후 2→1→0 정리', res['z1']>res['z0'] and res['z1']<=2.3, res)
+
+            # ── Phase 2: 시드 드롭(골드와 분리) · 연습 모의투자 · 테마 · 버프/순위/도감
+            g0 = pg.evaluate('__ac2.snapshot()')['acc']
+            pg.evaluate('__ac2.forceRoundEnd()'); g1 = pg.evaluate('__ac2.snapshot()')['acc']
+            gained = int(g1['invest']['book']['cashMu']) - int(g0['invest']['book']['cashMu'])
+            exp = 1000000 * min(20000, 10000 + 200 * (g1['level'] - 1)) // 10000 // 10000 * 10000
+            check(f'{tag} 웨이브 승리 → 시드 $1×전투력 보정(골드 +20G와 별도 지갑)', gained == exp and g1['gold'] - g0['gold'] >= 20 and int(g1['invest']['issuedMu']) >= 2000000, (gained, exp, g0['gold'], g1['gold']))
+            pg.click('nav button[aria-controls=stock]'); pg.wait_for_timeout(500)
+            seg = pg.inner_text('#seg'); sess = pg.inner_text('#session')
+            check(f'{tag} 주식 탭: 실전/연습 지갑 표시·오프라인은 연습 안내', '실전 시드' in seg and '연습' in seg and '예시 시세' in sess, (seg, sess))
+            check(f'{tag} 종목 12개·티커 표기', pg.locator('.quote').count() == 12 and 'NVDA' in pg.inner_text('#quotes'))
+            pg.locator('[data-b]').first.click(); pg.wait_for_timeout(250)
+            pg.fill('#qty', '0.001'); pg.wait_for_timeout(100); bad1 = pg.is_disabled('#confirm')
+            pg.fill('#qty', '1e2'); pg.wait_for_timeout(100); bad2 = pg.is_disabled('#confirm')
+            pg.fill('#qty', '0.20'); pg.wait_for_timeout(100); ok1 = not pg.is_disabled('#confirm')
+            check(f'{tag} 수량 검사: 0.001주·지수표기 거절, 0.20주 허용', bad1 and bad2 and ok1, (bad1, bad2, ok1))
+            pr0 = pg.evaluate('__ac2.practice()'); pg.click('#confirm'); pend = pg.evaluate('__ac2.stockPending()')
+            pg.wait_for_timeout(4200); pr1 = pg.evaluate('__ac2.practice()')
+            pos = pr1['pos'].get('NVDA'); sm = pg.evaluate("()=>document.querySelector('#book').innerText")
+            check(f'{tag} 연습 매수: 접수 → 다음 예시 시세에 체결, 수수료 0.15%, 실전 시드 불변', pend and pend['side']=='BUY' and pos and pos['q']=='20' and int(pr1['feesMu'])>0 and pg.evaluate('__ac2.snapshot()')['acc']['invest']['book']['trades']==0, (pend, pos))
+            pg.locator('[data-s]').first.click(); pg.wait_for_timeout(250); pg.fill('#qty','0.20'); pg.click('#confirm'); pg.wait_for_timeout(4200)
+            pr2 = pg.evaluate('__ac2.practice()')
+            check(f'{tag} 연습 전량 매도: 포지션 0·실현손익 기록', 'NVDA' not in pr2['pos'] and pr2['trades']==2, pr2)
+            pg.click('#buffs'); pg.wait_for_timeout(200); bs = pg.inner_text('#sheet'); pg.click('#close')
+            pg.click('#rankbtn'); pg.wait_for_timeout(200); rs = pg.inner_text('#sheet'); opt = pg.is_disabled('#optin'); pg.click('#close')
+            check(f'{tag} 버프·시장 날씨 시트, 오프라인 순위 참가 잠금', '반도체 충전' in bs and '우산 대형' in bs and '베타' in rs and opt, (bs[:60], opt))
+            pg.click('nav button[aria-controls=slot]'); pg.click('#build'); pg.wait_for_timeout(200); bt = pg.inner_text('#sheet')
+            themed = any(x in bt for x in ['QQQ','SOXL','TSLA','NVDA','SPY','KO','JNJ','BRK','AAPL','MSFT','AMD'])
+            pg.click('#cdx'); pg.wait_for_timeout(200); cx = pg.locator('.codex div').count(); pg.click('#close')
+            check(f'{tag} 티커 테마 이름(동료·강화) · 도감 12칸', themed and cx == 12, (bt[:80], cx))
+            check(f'{tag} HUD 레벨 칭호', pg.inner_text('#ltitle') in ('동전주 개미','ETF 개미','성장주 개미'))
+            pg.screenshot(path=f'{OUT}/{tag}_p2.png')
+            pg.click('nav button[aria-controls=stock]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/{tag}_stock.png')
             # 한글 조합 중 Enter 무시, 완성 후 1회 전송
             pg.click('nav button[aria-controls=chat]'); n0 = pg.locator('.msg.mine').count()
             pg.fill('#chatin','같이 막아요')
@@ -76,6 +109,24 @@ with sync_playwright() as p:
         check(f'{tag} 구 3D 저장 불변·2D 키만 추가', keys.get('lv_save_u1')=='{"pts":999}' and keys.get('lv3d_col')=='keep' and all(k.startswith('ac2:v1:') or k in ('lv_save_u1','lv3d_col') for k in keys), list(keys))
         check(f'{tag} 외부 요청 0·콘솔 오류 0', not ext and not errs, (ext[:3], errs[:3]))
         ctx.close()
+    ctx = b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.abort())
+    pg = ctx.new_page(); perr = []; pg.on('pageerror', lambda e: perr.append(str(e)))
+    pg.goto(f'http://127.0.0.1:{PORT}/ant2/'); pg.wait_for_timeout(2500)
+    st = pg.evaluate('__ac2.snapshot()')['net']; who = pg.inner_text('#who')
+    check('서버 연결 실패 시 연습판으로 전환(예외 0)', st in ('error','off') and '연습판' in who and not perr, (st, who, perr[:2]))
+    ctx.close()
+    # 같은 계정 두 탭: 나중 탭은 보기 전용(판 진행·저장 없음), '이 탭에서 계속하기'로 넘겨받기
+    ctx = b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.abort())
+    p1 = ctx.new_page(); p1.goto(URL); p1.wait_for_timeout(1500)
+    p2 = ctx.new_page(); p2.goto(URL); p2.wait_for_timeout(1500)
+    ro = p2.is_visible('#ro'); w0 = p2.evaluate('__ac2.snapshot()')['round']['t']; p2.wait_for_timeout(3100); w1 = p2.evaluate('__ac2.snapshot()')['round']['t']
+    same = p1.evaluate('__ac2.snapshot()')['acc']['uid'] == p2.evaluate('__ac2.snapshot()')['acc']['uid']
+    check('두 번째 탭 보기 전용 · 판 진행 멈춤 · 같은 계정', ro and w0 == w1 and same and not p1.is_visible('#ro'), (ro, w0, w1, same))
+    p2.bring_to_front(); p2.evaluate("document.querySelector('#ro').click()"); p2.wait_for_timeout(2000); p1.wait_for_timeout(2500)
+    check('넘겨받기: 새 탭 플레이·기존 탭 보기 전용', not p2.is_visible('#ro') and p1.is_visible('#ro'), (p2.is_visible('#ro'), p1.is_visible('#ro')))
+    ctx.close()
     b.close()
 r = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'verify_legacy.mjs')], capture_output=True, text=True)
 check('기존 파일 해시 불변', r.returncode == 0, r.stdout[-200:])
