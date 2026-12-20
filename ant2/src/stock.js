@@ -1,7 +1,7 @@
 // 주식 탭: 달러 시드 모의투자 (실전 시드 = 실제 시세 / 연습 = 예시 시세, 원장 분리)
-import * as PF from '../shared/portfolio.js?v=p2-2';
-import { judgeFill, usSession, ORDER_TTL } from '../shared/market.js?v=p2-2';
-import { WATCH } from '../shared/themes.js?v=p2-2';
+import * as PF from '../shared/portfolio.js?v=p2-3';
+import { judgeFill, usSession, ORDER_TTL } from '../shared/market.js?v=p2-3';
+import { WATCH } from '../shared/themes.js?v=p2-3';
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const sgn = v => (v > 0 ? '+' : '') + v.toFixed(2);
@@ -71,6 +71,7 @@ export function createStock(ctx) {
   }
 
   function order(w, buy) {
+    if (ctx.readonly?.()) { say('다른 탭에서 플레이 중이에요 · 이 탭은 보기 전용'); return; }
     if (pending) { say('대기 중인 주문이 있어요 · ' + pending.sym); return; }
     const live = isLive();
     modal(w.sym + ' · 모의 ' + (buy ? '매수' : '매도'), '<p>' + (live ? '실전 시드 · 접수 뒤 첫 유효 시세(30초 이내 거래)에 전량 체결, 45초 안에 없으면 취소' : '연습 지갑 · 예시 시세로 바로 체결') + '</p>' + position(w)

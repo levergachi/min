@@ -1,16 +1,16 @@
 // 개미시티 2D — Phase 2. 판정은 shared/의 순수 함수만 사용한다.
-import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-2';
-import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-2';
-import * as E from '../shared/economy.js?v=p2-2';
-import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-2';
-import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-2';
-import { newWeather, weatherTick, weatherRound, usSession, WEATHER } from '../shared/market.js?v=p2-2';
-import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-2';
-import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-2';
-import { createField, ME, FORT } from './field.js?v=p2-2';
-import { createNet, newCode, ROOM } from './net.js?v=p2-2';
-import { createQuotes } from './quotes.js?v=p2-2';
-import { createStock } from './stock.js?v=p2-2';
+import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-3';
+import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-3';
+import * as E from '../shared/economy.js?v=p2-3';
+import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-3';
+import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-3';
+import { newWeather, weatherTick, weatherRound, usSession, WEATHER } from '../shared/market.js?v=p2-3';
+import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-3';
+import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-3';
+import { createField, ME, FORT } from './field.js?v=p2-3';
+import { createNet, newCode, ROOM } from './net.js?v=p2-3';
+import { createQuotes } from './quotes.js?v=p2-3';
+import { createStock } from './stock.js?v=p2-3';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings';     // 구 3D 키(lv_*, lv3d_*)와 겹치지 않는 2D 전용 키
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -20,12 +20,23 @@ const dayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }
 const params = new URLSearchParams(location.search), OFFLINE = params.has('offline') || params.has('fixture');
 const store = (() => { try { localStorage.setItem('ac2:v1:probe', '1'); localStorage.removeItem('ac2:v1:probe'); return localStorage; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; } })();
 
+// ── 탭 잠금(설계서 26절: 같은 계정의 다른 탭은 보기 전용). 계정 로드 전에 판정해 두 탭이 서로 덮어쓰지 않게 한다
+const TAB = Math.random().toString(36).slice(2), LOCK = 'ac2:v1:lock';
+const lockInfo = () => { try { return JSON.parse(store.getItem(LOCK) || 'null'); } catch { return null; } };
+const takeover = (() => { try { const v = sessionStorage.getItem('ac2:takeover'); sessionStorage.removeItem('ac2:takeover'); return !!v; } catch { return false; } })();
+let readonly = !takeover && (() => { const l = lockInfo(); return !!(l && l.id !== TAB && Date.now() - l.ts < 6000); })();
+const holdLock = () => store.setItem(LOCK, JSON.stringify({ id: TAB, ts: Date.now() }));
+if (!readonly) holdLock();
+setInterval(() => { if (readonly) return; const l = lockInfo(); if (l && l.id !== TAB && Date.now() - l.ts < 6000) { goReadonly(); return; } holdLock(); }, 2000);
+addEventListener('pagehide', () => { if (!readonly && lockInfo()?.id === TAB) store.removeItem(LOCK); });
+function goReadonly() { readonly = true; const b = document.querySelector('#ro'); if (b) b.hidden = false; whoLine?.(); }
+
 // ── 계정·설정
-let { acc } = getOrCreate(store, KEY, 'local-' + Math.random().toString(36).slice(2, 10));
+let { acc } = readonly && store.getItem(KEY) ? { acc: upgrade(JSON.parse(store.getItem(KEY))) } : getOrCreate(store, KEY, 'local-' + Math.random().toString(36).slice(2, 10));
 if (!acc.nick) acc.nick = '개미' + String(Math.floor(1000 + Math.random() * 9000));
 let settings = (() => { try { return { muted: true, tab: 'slot', blocked: [], ...JSON.parse(store.getItem(SKEY) || '{}') }; } catch { return { muted: true, tab: 'slot', blocked: [] }; } })();
-const saveSettings = () => store.setItem(SKEY, JSON.stringify({ muted: settings.muted, tab: settings.tab, blocked: settings.blocked.slice(-200) }));
-let dirty = false; const save = () => { store.setItem(KEY, JSON.stringify(acc)); dirty = false; };
+const saveSettings = () => !readonly && store.setItem(SKEY, JSON.stringify({ muted: settings.muted, tab: settings.tab, blocked: settings.blocked.slice(-200) }));
+let dirty = false; const save = () => { if (readonly) return; store.setItem(KEY, JSON.stringify(acc)); dirty = false; };
 setInterval(() => dirty && save(), 2000); addEventListener('pagehide', () => { save(); cloudSave(true); }); document.addEventListener('visibilitychange', () => document.hidden && save());
 
 // ── 아이콘·이름
@@ -75,7 +86,7 @@ setInterval(() => quotes.fixtureTick(), 3000);
 const LIVE_SYMS = [...new Set(WATCH.map(w => w.sym).concat(['SOX', 'KS000660', 'KS005930']))];
 
 // ── 전장
-const me = { x: ME.x, y: ME.y, dir: 'r', target: null };
+const me = { x: 120 + Math.random() * 130, y: 228 + Math.random() * 60, dir: 'r', target: null };   // 광장에서 겹치지 않게 흩어 서기
 const toPct = w => ({ x: Math.max(0, Math.min(100, (w.x - 60) / 2.8)), y: Math.max(0, Math.min(100, w.y - 205)) });
 const fromPct = p => ({ x: 60 + p.x * 2.8, y: 205 + p.y });
 const field = createField($('#game'), { reduced, onTap: w => {
@@ -96,6 +107,7 @@ const peerHue = uid => [...uid].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
 function peerList() { return [...net.st.peers.values()].filter(p => !settings.blocked.includes(p.uid) && Date.now() - p.ts < 120000).slice(0, 12).map(p => ({ ...fromPct(p), nick: p.nick, k: peerHue(p.uid), dir: p.dir, uid: p.uid, title: p.title })); }
 function whoLine() {
   const on = net.st.status === 'online', n = on ? peerList().length : 0;
+  if (readonly) { $('#who').textContent = '보기 전용 · 다른 탭에서 플레이 중'; return; }
   $('#who').textContent = on ? '실시간 광장 · 나 + 이웃 ' + n + '명' : net.st.status === 'connecting' ? '광장 연결 중…' : '연습판 · 나 1명 + 봇 2';
 }
 
@@ -130,6 +142,7 @@ function startRound() {
 }
 startRound();
 function onSecond() {
+  if (readonly) return;                                   // 보기 전용 탭은 판을 진행하지 않음(저장 충돌 방지)
   const evs = stepSecond(round, parts, () => Math.random() < .10, round.leakExtra);
   for (const e of evs) {
     if (e.type === 'hit') { const h = e.hits[0]; field.strike(view.enemyX ?? 320, 232, e.dealt, h.crit, e.skill); if (h.crit) play('crit'); else if (e.skill) play('bolt'); }
@@ -252,7 +265,7 @@ function codex() {
 // ── 클라우드 저장 (saves/<hash(코드)>)
 let lastCloud = 0, cloudBusy = false;
 async function cloudSave(force = false) {
-  if (net.st.status !== 'online' || cloudBusy || (!force && Date.now() - lastCloud < 60000)) return;
+  if (readonly || net.st.status !== 'online' || cloudBusy || (!force && Date.now() - lastCloud < 60000)) return;
   if (!acc.cloud.code) acc.cloud.code = newCode();
   const body = JSON.stringify({ ...acc, cloud: { code: '', rev: acc.cloud.rev + 1, at: Date.now() } });
   if (body.length > 6000) return;
@@ -303,6 +316,7 @@ const tiles = Array.from('ABCBCACAB', k => { const el = document.createElement('
 let busy = false, mode = 'base';
 function spin(demo = false) {
   if (busy) return;
+  if (readonly && !demo) { say('다른 탭에서 플레이 중이에요 · 이 탭은 보기 전용'); return; }
   const price = E.spinPrice(acc, mode);
   if (!demo && !E.canSpend(acc, price)) { say('소환까지 ' + fmt(price - acc.gold) + ' G 더 필요해요'); return; }
   let res;
@@ -419,7 +433,7 @@ for (const ev of ['resize', 'scroll']) window.visualViewport?.addEventListener(e
 addEventListener('resize', vsched); ['focusin', 'focusout'].forEach(e => document.addEventListener(e, vsched)); vview();
 
 // ── 주식 탭
-stock = createStock({ $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, onTrade: () => { renderBuffs(); publishRank(); } });
+stock = createStock({ readonly: () => readonly, $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, onTrade: () => { renderBuffs(); publishRank(); } });
 stock.bind();
 
 // ── HUD 갱신
@@ -454,4 +468,6 @@ function refresh() {
 })();
 window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)) };
 selectTab(['stock', 'chat'].includes(settings.tab) ? settings.tab : 'slot');
+if (readonly) $('#ro').hidden = false;
+$('#ro').onclick = () => { try { sessionStorage.setItem('ac2:takeover', '1'); } catch {} location.reload(); };
 refresh(); requestAnimationFrame(loop);
