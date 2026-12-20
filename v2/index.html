@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>개미시티 2.0 · 0원역 막차 — STEP 1 야간 철도 모형 프로토타입</title>
+<meta name="description" content="개미시티 2.0 《0원역 막차》 첫 15분 디오라마 프로토타입 — Three.js 3D 소셜 RPG">
+<meta name="theme-color" content="#070d1a">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="app" class="desktop">
+    <canvas id="gl"></canvas>
+    <div id="vignette"></div>
+    <div id="labels"></div>
+    <div id="fxLayer"></div>
+
+    <!-- ═══ HUD ═══ -->
+    <div id="hud">
+      <!-- top-left: Lv · E · HP · Gold -->
+      <div class="hud-tl">
+        <div class="player-card">
+          <div class="avatar"><span class="ant">🐜</span><i class="lvbadge" id="lvBadge">1</i></div>
+          <div class="pinfo">
+            <div class="prow1">
+              <span class="lv" id="lvText">Lv.1</span>
+              <span class="evo" id="evoText">E1</span>
+              <span class="role" id="roleText">야간 정비사</span>
+            </div>
+            <div class="hpbar"><i id="hpFill"></i><span id="hpText">640 / 640</span></div>
+            <div class="xpbar"><i id="xpFill"></i></div>
+            <div class="prow2">
+              <span class="gold" id="goldText">🪙 148 G</span>
+              <span class="setchip" id="setChip">역무원 4세트 · HP +5%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- top-center: objective / boss -->
+      <div class="hud-tc">
+        <div id="objective" class="objective">
+          <i class="dia"></i>
+          <div class="obj-txt"><b id="objTitle">찜질방 매표소의 단추에게 말을 걸어요</b><span id="objSub">표 두 장 · 첫 점등</span></div>
+        </div>
+        <div id="bossBar" class="bossbar hidden">
+          <div class="boss-head">
+            <span class="boss-tag">Lv.5 승급 시험</span>
+            <b id="bossName">멈춘 광차의 수호자</b>
+            <span id="bossTimer">00:00</span>
+          </div>
+          <div class="bosshp"><i id="bossHpGhost"></i><i id="bossHpFill"></i></div>
+          <div class="boss-sub">
+            <span id="bossSub">붉은 빗금이 생기면 회피!</span>
+            <span id="dangerPill" class="dangerpill hidden">위험 · 1.6초 · 안전한 곳으로!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- top-right: minimap + camera -->
+      <div class="hud-tr">
+        <div class="mapwrap"><canvas id="minimap" width="320" height="232"></canvas><span class="map-n">N</span></div>
+        <div class="tr-btns">
+          <button id="btnCam" class="pillbtn" title="시점 전환 (V)">📷 <span id="camLabel">쿼터뷰</span></button>
+        </div>
+        <div id="freeHint" class="freehint hidden">드래그로 회전 · 휠/핀치로 확대 · <b>Esc</b> 복귀</div>
+      </div>
+
+      <!-- bottom-left: joystick (mobile) / key hints (desktop) -->
+      <div id="joyZone" class="joyzone hidden">
+        <div id="joyBase" class="joybase"><div id="joyKnob" class="joyknob"></div></div>
+        <span class="joylabel">이동</span>
+      </div>
+      <div id="keyHints" class="keyhints">
+        <span><kbd>WASD</kbd> 이동</span>
+        <span><kbd>클릭</kbd> 이동</span>
+        <span><kbd>Space</kbd> 회피</span>
+        <span><kbd>E</kbd> 상호작용</span>
+        <span><kbd>B</kbd> 가방</span>
+        <span><kbd>G</kbd> 회사</span>
+        <span><kbd>C</kbd> 대화</span>
+        <span><kbd>Tab</kbd> 전체</span>
+      </div>
+
+      <!-- bottom-center: context action -->
+      <div class="hud-bc">
+        <button id="btnAction" class="actionbtn">
+          <span class="ico" id="actionIco">🎯</span>
+          <span class="lbl"><b id="actionLabel">목표로 가기</b><small id="actionSub">다음 목표로 이동해요</small></span>
+        </button>
+        <div id="combatCluster" class="combat hidden">
+          <button id="btnSkill" class="cbtn skill"><span class="ci">🔨</span><span class="cl">놋쇠 강타</span><i class="cd" id="skillCd"></i></button>
+          <button id="btnDodge" class="cbtn dodge"><span class="ci">💨</span><span class="cl">회피</span><i class="cd" id="dodgeCd"></i></button>
+          <button id="btnAttack" class="cbtn attack"><span class="ci">⚔️</span><span class="cl">공격 · 자동</span></button>
+        </div>
+      </div>
+
+      <!-- bottom bar: 4 menus -->
+      <div id="bottombar" class="bottombar">
+        <button class="menubtn" data-menu="bag"><span class="mi">🎒</span><span>가방</span></button>
+        <button class="menubtn" data-menu="company"><span class="mi">🏢</span><span>회사</span></button>
+        <button class="menubtn" data-menu="talk"><span class="mi">💬</span><span>대화</span></button>
+        <button class="menubtn" data-menu="all"><span class="mi">☰</span><span>전체</span></button>
+      </div>
+    </div>
+
+    <!-- ═══ dialogue (screen bottom 25%) ═══ -->
+    <div id="dialogue" class="dialogue hidden">
+      <div class="dlg-card">
+        <div class="dlg-who"><b id="dlgWho">단추</b><span id="dlgRole">역무원</span></div>
+        <p id="dlgText"></p>
+        <div class="dlg-foot"><span id="dlgStep">1 / 3</span><button id="dlgNext">계속 <kbd>Enter</kbd></button></div>
+      </div>
+    </div>
+
+    <!-- ═══ drawer (가방 / 회사 / 대화 / 전체) ═══ -->
+    <div id="drawerBackdrop" class="backdrop hidden"></div>
+    <aside id="drawer" class="drawer hidden">
+      <header class="drawer-head">
+        <div class="dh-title"><b id="drawerTitle">가방</b><span id="drawerSub"></span></div>
+        <button id="drawerClose" class="xbtn" title="닫기 (Esc)">✕</button>
+      </header>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+
+    <!-- ═══ smart gear recommendation modal ═══ -->
+    <div id="gearModal" class="modal hidden">
+      <div class="modal-card gear-card">
+        <div class="gear-kicker">
+          <span class="kchip">던전 · 안전 우선</span>
+          <span class="ksub">추천 검증 장면 · Lv.10 · E10 · 내구도 목표 <b id="gmTarget">800</b></span>
+        </div>
+        <h2 id="gmTitle">이 조끼를 계속 입으세요</h2>
+        <p class="gm-sub" id="gmSub">새 조끼를 입으면 공격이 빨라지지만 역무원 4세트가 풀려요. 지금 조끼의 체력을 더 올릴 수 있어요.</p>
+        <div class="gtable" id="gmTable"></div>
+        <div class="gpreview" id="gmPreview">
+          <div class="gp-head"><b id="gmEnhTitle">+3 강화 미리보기</b><span class="gp-cost" id="gmCost">· 32G</span></div>
+          <div class="gp-grid">
+            <div><small>예상 내구도</small><b id="gmEhp">797 → 803</b></div>
+            <div><small>보유 골드</small><b id="gmGold">148G → 116G</b></div>
+            <div class="wide"><small>효과 비교 · 장비 잠금 유지</small><b id="gmKeep">분해할 물건 없음 · 4세트 유지</b></div>
+          </div>
+          <div class="gp-bar">
+            <i class="gp-fill" id="gmBarFill"></i>
+            <i class="gp-mark before" id="gmMarkBefore"></i>
+            <i class="gp-mark after" id="gmMarkAfter"></i>
+            <span class="gp-target">기준 800</span>
+          </div>
+          <div class="gp-note" id="gmNote">강화하면 생존 기준을 넘어요</div>
+        </div>
+        <div class="gbtns" id="gmBtns">
+          <button id="gmEnhance" class="btn-primary">32골드로 강화하기</button>
+          <button id="gmCancel" class="btn-ghost">취소</button>
+        </div>
+        <div class="gm-success hidden" id="gmSuccess">
+          <div class="suc-ico">✅</div>
+          <b id="gmSucTitle">역무원 조끼 +3 강화 완료</b>
+          <span id="gmSucText">예상 내구도 803 · 생존 기준 800 통과 · 4세트 유지 · 보유 116G</span>
+          <button id="gmClose" class="btn-primary">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ intro ticket ═══ -->
+    <div id="intro" class="overlay">
+      <div class="ticket">
+        <div class="tk-stub">
+          <span class="tk-no">RETURN TICKET · NO. 0001</span>
+          <span class="tk-line">제 0 호선 · 8분 순환 · 야간 운행</span>
+          <span class="tk-price">운임 <b>0</b> 골드 · 편도 1명</span>
+        </div>
+        <div class="tk-main">
+          <span class="tk-kicker">ANT CITY 2.0 · STEP 1 디오라마 프로토타입</span>
+          <h1>0원역 막차</h1>
+          <p class="tk-tag">오늘 막차를 놓친 개미에게.<br>이 표를 쓰면 뒷면에 <b>선로를 고친 사람의 이름</b>이 찍힙니다.</p>
+          <ul class="tk-list">
+            <li><i></i>단추의 두 장의 표를 받고</li>
+            <li><i></i>끊어진 북문 선로에 발판을 놓고</li>
+            <li><i></i>멈춘 광차의 수호자를 깨우면 <b>0원역 막차</b>가 온다</li>
+          </ul>
+          <div class="tk-ctrl" id="introCtrl"></div>
+          <div class="tk-btns">
+            <button id="btnEnter" class="btn-primary big">표를 들고 입장하기</button>
+            <button id="btnContinue" class="btn-ghost hidden">이어서 하기</button>
+          </div>
+          <span class="tk-foot">기획서 v1.0 수치 적용 · 첫 15분 · 세로 화면·가로 화면 모두 지원</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ finale ═══ -->
+    <div id="finale" class="overlay hidden">
+      <div class="finale-card">
+        <span class="fin-kicker">FIRST 15 MINUTES · COMPLETE</span>
+        <h2>0원역 막차가 출발합니다</h2>
+        <p class="fin-sub">내가 고친 선로로 누군가 집에 돌아갑니다.</p>
+        <div class="fin-grid" id="finGrid"></div>
+        <div class="fin-next">
+          <b>다음 역 · STEP 2 예고</b>
+          <span>던전 첫 보스 「빈 호가」 · 광차 호위 · 임시 조합 수리 요청 · 사옥 1층 매표소 공사</span>
+        </div>
+        <div class="tk-btns">
+          <button id="finFree" class="btn-primary">자유롭게 둘러보기</button>
+          <button id="finReset" class="btn-ghost">처음부터 다시</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ overlays / toasts / banner ═══ -->
+    <div id="toasts" class="toasts"></div>
+    <div id="banner" class="banner hidden"><div class="bn-ico" id="bannerIco">🚉</div><div class="bn-txt"><b id="bannerTitle"></b><span id="bannerSub"></span></div></div>
+    <div id="subtitleBar" class="subtitlebar hidden"></div>
+    <div id="photoBar" class="photobar hidden">
+      <button id="btnPhotoSave" class="btn-primary">📸 사진 저장</button>
+      <button id="btnPhotoExit" class="btn-ghost">포토 모드 종료</button>
+      <span class="ph-tip">드래그 회전 · 휠 확대</span>
+    </div>
+
+    <!-- loading -->
+    <div id="loading" class="loading"><div class="spinner"></div><span id="loadText">0원역 불을 켜는 중…</span></div>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
