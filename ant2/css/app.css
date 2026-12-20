@@ -52,3 +52,7 @@ nav{display:flex;background:#fff;box-shadow:0 1px 0 var(--line);padding:4px 7px;
 main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}main.typing #ticker,main.typing .fieldfoot,main.typing .hud{display:none}main.typing #wave{top:6px}main.typing aside{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .ro{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:7;background:#2b2118f2;color:#ffe38a;border:1.5px solid #ffd84a;border-radius:14px;min-height:44px;padding:0 14px;font-size:12.5px;white-space:nowrap}
+.warning.aftermk{color:#9a5a00}.histbtn{color:#b35c00}.pend.res{color:#7a3fc0!important}
+.seg.how{margin:2px 0 6px}.box.guide .pair{min-height:24px}.box.guide .pair span{font-size:12px}.box.guide .pair b{font-size:12.5px;font-weight:750}
+.ord{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}.ord>div{flex:1;min-width:0;display:grid;line-height:1.4}.ord b{font-size:13px}.ord small{font-size:11.5px}.ord.pending b{color:#7a3fc0}.ord.cancelled,.ord.rejected{opacity:.6}.ord .cx{flex:none;min-width:56px}
+.box.guide .pair span{white-space:nowrap;flex:none;margin-right:10px}.box.guide .pair b{text-align:right}
