@@ -2,22 +2,22 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#2b2118"><meta name="referrer" content="strict-origin-when-cross-origin">
-<title>개미시티 2D · 곰 막기 연습판 | 레버가치</title>
-<link rel="stylesheet" href="css/app.css?v=p1-1">
+<title>개미시티 2D · 곰 막기 | 레버가치</title>
+<link rel="stylesheet" href="css/app.css?v=p2-1">
 </head><body><main>
 <aside><label>LEVERGACHI / ANT CITY 2D</label><h1>개미<span>시티</span></h1><p>하락장에서 올라온 곰 군단을<br>개미굴 요새에서 막아 내세요.</p>
 <div class="guide"><i data-ico="move"></i>드래그로 이동 · 휠/두 손가락 확대</div>
 <div class="guide"><i data-ico="lever"></i>레버를 당겨 개미 동료 소환</div>
 <div class="guide"><i data-ico="fort"></i>요새를 눌러 동료 강화</div>
-<footer>Phase 1 연습판 · 이 기기에만 저장됩니다.<br>다른 캐릭터는 연습 봇이며 시장 연동은 다음 단계에서 열립니다.</footer></aside>
+<footer>웨이브를 막으면 달러 시드가 쌓여요. 실제 미국 주식 시세로 모의투자하고<br>수익률에 따라 사냥 버프가 붙어요. 게임 모의투자 · 투자 권유 아님.</footer></aside>
 <section id="app" aria-label="개미시티 2D 연습판">
  <section id="world">
-  <div id="ticker"><label>오늘의 시장</label><div id="tape">시장 연동 준비 중 · 오늘 버프 없음</div></div>
+  <div id="ticker"><label>오늘의 시장</label><div id="tape" aria-live="off">시세 연결 중…</div></div>
   <div id="scene"><canvas id="game" tabindex="0" aria-label="개미굴 요새 전장. 드래그로 이동, 두 손가락 또는 휠로 확대, 방향키와 더하기 빼기, Home 키로 내 위치"></canvas>
-   <div class="hud"><button id="me" class="player cloud" aria-label="내 정보와 설정"><span id="face"></span><div><b id="level">Lv. 1</b><em>개미 대장</em></div></button>
+   <div class="hud"><button id="me" class="player cloud" aria-label="내 정보와 설정"><span id="face"></span><div><b id="level">Lv. 1</b><em id="ltitle">동전주 개미</em></div></button>
     <button id="gold" class="cloud gold" aria-label="골드 내역"></button><button id="audio" class="cloud circle" aria-label="소리 켜기"></button></div>
    <div id="wave"><span id="stage">WAVE 01</span><span id="time">30초</span></div>
-   <div class="fieldfoot"><div class="ch">CH.1 동전 골목<small>연습판 · 나 1명 + 봇 2</small></div><button class="central cloud circle" id="center" data-ico="aim" aria-label="내 위치로 돌아가기"></button></div>
+   <div class="fieldfoot"><div class="ch">CH.1 동전 골목<small id="who">연결 중…</small></div><button class="central cloud circle" id="center" data-ico="aim" aria-label="내 위치로 돌아가기"></button></div>
    <div id="toast" role="status" hidden></div>
   </div>
  </section>
@@ -27,7 +27,7 @@
    <button role="tab" aria-controls="slot" aria-selected="true"><span data-ico="slot"></span>슬롯·강화</button>
    <button role="tab" aria-controls="stock" aria-selected="false"><span data-ico="chart"></span>주식</button>
   </nav>
-  <section id="chat" class="panel" role="tabpanel" hidden><div id="feed" role="log" aria-live="polite"></div>
+  <section id="chat" class="panel" role="tabpanel" hidden><div id="feed" role="log" aria-live="polite"></div><button id="newmsg" class="newmsg" hidden>새 글</button>
    <form id="compose"><button type="button" id="target">전체 ▾</button><input id="chatin" placeholder="광장에 한마디" autocomplete="off" maxlength="120" enterkeyhint="send" aria-label="채팅 입력"><button id="send" aria-label="보내기" data-ico="send"></button></form></section>
   <section id="slot" class="panel" role="tabpanel"><div class="machine">
    <div class="plate"><div id="board" aria-label="운명의 호가창 3×3 슬롯, 가로줄만 판정"></div><div id="result" aria-live="polite">가로 3줄 완성 시 잭팟!</div></div>
@@ -35,12 +35,17 @@
     <button id="spin"><span data-ico="lever"></span><span>레버 당기기<small id="price">첫 소환 무료</small></span></button>
     <button id="build">내 동료 · 강화</button><button id="odds">확률표 · 코어 ›</button></div></div></section>
   <section id="stock" class="panel" role="tabpanel" hidden>
-   <div class="soon"><b>모의투자는 다음 단계(Phase 2)에서 열려요</b>
-    <div class="seed"><small>모의투자 시드 지갑</small><b id="seed">$0.00</b><small>골드와 분리된 별도 지갑 · 아직 적립 전</small></div>
-    <ul><li>곰 웨이브를 막으면 달러 시드가 쌓일 예정이에요.</li><li>실제 미국 주식 시세로 모의 매매하고 수익률 순위를 겨뤄요.</li><li>수익률·순위 구간에 따라 사냥 버프가 붙어요.</li></ul>
-    <p class="warning">게임 모의투자 · 실제 주문·환전·결제 없음 · 투자 권유 아님</p></div></section>
+   <div id="seg" class="seg" role="group" aria-label="지갑 선택"></div>
+   <button id="book" class="sum" aria-label="내 모의 자산"></button>
+   <button id="buffs" class="buffs" aria-label="내 버프"></button>
+   <div id="session" class="warning"></div>
+   <div class="filters"><input id="search" aria-label="종목 검색" placeholder="티커·이름 검색"><button class="on">전체</button><button>보유</button><button id="rankbtn" class="rankbtn">순위</button></div>
+   <div id="quotes"></div>
+   <p class="warning">게임 모의투자 · 실제 주문·환전·결제 없음 · 투자 권유 아님</p>
+  </section>
  </section>
  <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </section></main>
-<script type="module" src="src/app.js?v=p1-1"></script>
+<script src="../config.js"></script>
+<script type="module" src="src/app.js?v=p2-1"></script>
 </body></html>
