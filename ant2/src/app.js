@@ -178,8 +178,6 @@ let prev = performance.now(), presAt = 0, tapeAt = 0, stockAt = 0;
 function loop(now) {
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   if (!document.hidden) {
-    clock += dt;
-    while (clock >= 1) { clock -= 1; onSecond(); }
     if (me.target) {
       const dx = me.target.x - me.x, dy = me.target.y - me.y, d = Math.hypot(dx, dy), step = 90 * dt;
       if (d <= step) { me.x = me.target.x; me.y = me.target.y; me.target = null; } else { me.x += dx / d * step; me.y += dy / d * step; }
@@ -193,7 +191,15 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange', () => { prev = performance.now(); });
+// 판정 시계: 화면 갱신(rAF)과 분리. 실제 경과 시간으로 0.2초마다 진행(한 번에 최대 2초), 숨기면 멈춤(따라잡기 없음)
+let logicAt = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(2, (now - logicAt) / 1000); logicAt = now;
+  if (document.hidden) return;
+  clock += dt;
+  while (clock >= 1) { clock -= 1; onSecond(); }
+}, 200);
+document.addEventListener('visibilitychange', () => { prev = performance.now(); logicAt = performance.now(); });
 
 // ── 오늘의 시장 바
 let tapeI = 0;
