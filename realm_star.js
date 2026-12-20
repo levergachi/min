@@ -1,7 +1,7 @@
 /* 🔭 별 관측소 (개미시티 세계 #2) — 힐링 + 수집형 · M 크기
    build(api) → { bounds, walk(x,z), spawn, tick(dt,t,me), sky, dbg, dispose }  좌표는 세계 안 로컬(원형 반경 14.5) */
 (window.WB_REALMS = window.WB_REALMS || {}).star = function (api) {
-  const { THREE, group, GEO, mesh, M, sign, addInter, toast, tapeNote, gauge, LS, kstDate, givePts, growCoin, addCoin, G, floatMe, fx, leave, dropItem, saveG, camera } = api;
+  const { THREE, group, GEO, mesh, M, sign, addInter, toast, tapeNote, gauge, LS, kstDate, givePts, growCoin, addCoin, G, floatMe, fx, leave, dropItem, saveG } = api;
   const add = o => { group.add(o); return o; };
   const R = 14.5;
   const STONE = M(0x2b3563, { roughness: .8, emissive: 0x0a0f26 }), STONE2 = M(0x3a4680, { roughness: .7, emissive: 0x101a3e }), GLOW = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, fog: false });
@@ -109,7 +109,7 @@
     bounds: { x0: -R + .7, x1: R - .7, z0: -R + .7, z1: R - .7 }, spawn: { x: 0, z: 9, ry: Math.PI },
     walk: (x, z) => { if (hyp(x, z) > R - .7) return false; if (hyp(x - SC.x, z - SC.z) < 1.2) return false; if (hyp(x - WS.x, z - WS.z) < 1.1) return false; if (x > BK.x - .9 && x < BK.x + .9 && z > BK.z - .4 && z < BK.z + .4) return false; return true; },
     tick(dt, t, me) {
-      const cam = camera.position; sky.position.set(cam.x - group.position.x, cam.y - group.position.y, cam.z - group.position.z);
+      const cam = api.camera.position; sky.position.set(cam.x - group.position.x, cam.y - group.position.y, cam.z - group.position.z);
       stars.material.opacity = .78 + Math.sin(t * 1.7) * .17; dust.material.opacity = .55 + Math.sin(t * 2.3) * .3; dust.rotation.y += dt * .02;
       lanterns.forEach((l, i) => { const s = .26 + Math.sin(t * 2 + i) * .03; l.scale.set(s, s, s); });
       crystal.rotation.y += dt * .6; crystal2.rotation.y -= dt * .6; const on = wishNow(); crystalM.emissiveIntensity = on ? 2.2 + Math.sin(t * 12) * .8 : .7 + Math.sin(t * 2) * .15; crystal.position.y = 1.5 + Math.sin(t * 1.5) * .12;
