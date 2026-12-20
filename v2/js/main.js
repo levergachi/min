@@ -2,11 +2,16 @@
 // 개미시티 2.0 · 《0원역 막차》 — main.js
 // 게임 루프 · 입력(PC/모바일) · 첫 15분 퀘스트 · 보스 전투 · 카메라/저장
 // =====================================================================
-import { World, LAYOUT, COLLIDERS } from './world.js?v=5';
-import { Hud } from './hud.js?v=5';
-import * as BAL from './balance.js?v=5';
+import { World, LAYOUT, COLLIDERS } from './world.js?v=6';
+import { Hud } from './hud.js?v=6';
+import * as BAL from './balance.js?v=6';
 
 const $ = (id) => document.getElementById(id);
+// ── 오류 수집기 (검증용) ────────────────────────────────────────────
+window.__ANT_ERRORS__ = [];
+window.addEventListener('error', (e) => window.__ANT_ERRORS__.push(String(e.message || (e.error && e.error.message) || e.error)));
+window.addEventListener('unhandledrejection', (e) => window.__ANT_ERRORS__.push('rejection: ' + String(e.reason)));
+{ const _ce = console.error.bind(console); console.error = (...a) => { try { window.__ANT_ERRORS__.push(a.map(x => (x && x.stack) || String(x)).join(' ')); } catch (_) {} _ce(...a); }; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const dist2d = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
@@ -1259,5 +1264,5 @@ window.__ANT_CITY__ = {
   get state() { return state; },
   get rt() { return rt; },
   world, hud,
-  openCrate, placeFoothold, startBossIntro, boardTrain,
+  openCrate, placeFoothold, startBossIntro, boardTrain, findPath,
 };
