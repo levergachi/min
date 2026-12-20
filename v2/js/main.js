@@ -2,9 +2,9 @@
 // 개미시티 2.0 · 《0원역 막차》 — main.js
 // 게임 루프 · 입력(PC/모바일) · 첫 15분 퀘스트 · 보스 전투 · 카메라/저장
 // =====================================================================
-import { World, LAYOUT, COLLIDERS } from './world.js?v=2';
-import { Hud } from './hud.js?v=2';
-import * as BAL from './balance.js?v=2';
+import { World, LAYOUT, COLLIDERS } from './world.js?v=3';
+import { Hud } from './hud.js?v=3';
+import * as BAL from './balance.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -262,7 +262,7 @@ function applyDev(dev) {
     rt.solip.visible = true; rt.solip.phase = 'idle'; rt.solip.x = LAYOUT.solipEnd.x; rt.solip.z = LAYOUT.solipEnd.z; rt.solip.facing = -0.3;
     world.setStationLit(2);
   };
-  if (dev === 'explore') { setL(2, 60); state.step = 'inspect'; placePlayer(-4.4, 2.8, -0.9); }
+  if (dev === 'explore') { setL(2, 60); state.step = 'inspect'; placePlayer(-2.4, 3.9, -0.9); }
   else if (dev === 'inspect') { setL(3, 200); state.step = 'foothold'; placePlayer(2, -10.0, Math.PI); }
   else if (dev === 'foothold') { setL(4, 340); state.step = 'foothold'; placePlayer(2, -10.0, Math.PI); }
   else if (dev === 'crate' || dev === 'gear' || dev === 'gearmodal') {
@@ -1019,8 +1019,9 @@ function updatePlayer(dt) {
     p.facing = Math.atan2(p.dirX, p.dirZ);
     const nx = p.x + vx * speed * dt, nz = p.z + vz * speed * dt;
     let tx = p.x, tz = p.z;
-    if (!collides(nx, p.z)) tx = nx;
-    if (!collides(tx, nz)) tz = nz;
+    const stuck = collides(p.x, p.z);
+    if (stuck || !collides(nx, p.z)) tx = nx;
+    if (stuck || !collides(tx, nz)) tz = nz;
     if (fighting) {
       const A = LAYOUT.arena, d = Math.hypot(tx - A.x, tz - A.z);
       if (d > A.r - 0.45) { const k = (A.r - 0.45) / d; tx = A.x + (tx - A.x) * k; tz = A.z + (tz - A.z) * k; }

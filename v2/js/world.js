@@ -37,7 +37,7 @@ export const COLLIDERS = [
   { type: 'circle', x: 6.4, z: 1.8, r: 1.0, tag: 'stall' },
   { type: 'circle', x: 4.5, z: 3.3, r: 1.0, tag: 'stall' },
   { type: 'circle', x: LAYOUT.bossHome.x, z: LAYOUT.bossHome.z, r: 1.55, tag: 'boss' },
-  { type: 'circle', x: LAYOUT.npc.x, z: LAYOUT.npc.z, r: 0.5, tag: 'npc' },
+  { type: 'circle', x: LAYOUT.npc.x, z: LAYOUT.npc.z, r: 0.42, tag: 'npc' },
 ];
 
 // ── 공용 팔레트 ───────────────────────────────────────────────────────
