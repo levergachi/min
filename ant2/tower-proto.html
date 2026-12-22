@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#8fd0ff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="개미탑 시범판 — 밝은 들판에서 개미들이 서로 밟고 올라가 탑을 쌓고, 나뭇가지(지지선) 한 번으로 붕괴를 막는 자동 군집 시뮬레이션. 무너진 층은 다진 흙이 되어 다음 탑의 바닥을 높여요. 모의 시범판 · 투자 권유 아님.">
+<title>🥈 개미탑 · 시범판 | 레버가치</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#2b2118;--cream:#fff6e5;--dim:#6e5a46;--up:#e5384b;--dn:#2f6fe8;--gold:#ffc83d;--green:#1f8a5b;--safe:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#142318;color:var(--ink);font:14px/1.42 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:-.3px;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;font-weight:800;touch-action:manipulation}
+b,strong{font-weight:900}
+small{font-weight:700}
+#app{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(100vw,480px);height:100dvh;overflow:hidden;background:#a8d8ff;isolation:isolate}
+@media(min-width:560px) and (min-height:680px){
+  body{background:radial-gradient(circle at 50% 30%,#2c4a33,#12201a 70%)}
+  #app{left:50%;top:50%;transform:translate(-50%,-50%);width:404px;height:min(92dvh,840px);border-radius:30px;box-shadow:0 30px 70px #00000080,0 0 0 6px #fff8e8,0 0 0 8px #d9c39e}
+}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+
+/* ── 상단 HUD ── */
+.hud{position:absolute;left:9px;right:9px;top:calc(7px + var(--safet));display:flex;flex-direction:column;gap:6px;z-index:3;pointer-events:none}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.brand{display:flex;align-items:center;gap:5px;background:#fffdf7e6;border:1.5px solid #fff;box-shadow:0 2px 0 #6b4a2a33;border-radius:14px;padding:3px 9px 3px 7px;min-height:32px;color:var(--ink)}
+.brand .ico{font-size:15px;line-height:1}
+.brand b{font-weight:900;font-size:15px;letter-spacing:-.5px}
+.brand .tag{font-size:9px;font-weight:850;color:#fff;background:#2b2118;border-radius:7px;padding:1.5px 5px;letter-spacing:0}
+.wind{display:flex;align-items:center;gap:4px;background:#fffdf7e6;border:1.5px solid #fff;box-shadow:0 2px 0 #6b4a2a33;border-radius:14px;padding:3px 9px;min-height:32px;font-size:10.5px;font-weight:750;color:#5b4632;pointer-events:auto;white-space:nowrap}
+.wind:active{transform:translateY(1px) scale(.985)}
+.wind b{font-size:11.5px;font-weight:850}
+.wind b.up{color:var(--up)}
+.wind b.dn{color:var(--dn)}
+.hrow.mid{justify-content:center;gap:7px}
+#heightPill{display:flex;align-items:baseline;gap:3px;background:#2b2118ee;color:#fff;border-radius:16px;padding:4px 11px 5px;min-width:100px;justify-content:center;box-shadow:0 2px 0 #00000022}
+#heightPill small{font-size:9px;color:#ffe08a;font-weight:750;align-self:center;margin-right:2px;white-space:nowrap}
+#floorNum{font-size:27px;font-weight:900;line-height:1.04;letter-spacing:-1px;display:inline-block;min-width:30px;text-align:right}
+#heightPill .unit{font-size:12px;font-weight:850;color:#ffe08a}
+#heightPill.bump #floorNum{animation:bump .28s ease-out}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.17)}100%{transform:scale(1)}}
+.dirtcard{background:#fffdf7e6;border:1.5px solid #fff;box-shadow:0 2px 0 #6b4a2a33;border-radius:14px;padding:4px 9px 4px;min-width:132px;line-height:1.15}
+.dtop{display:flex;align-items:baseline;gap:4px}
+.dtop small{font-size:9px;font-weight:750;color:#6e5a46}
+.dtop b{font-size:13px;font-weight:900;color:#8a5a2e;margin-left:auto}
+.dirtcard .meter{height:5px;border-radius:5px;background:#eadfcd;margin:3px 0 2px;overflow:hidden}
+.dirtcard .meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c98b4b,#8a5a2e);border-radius:5px;transition:width .35s ease-out}
+#dirtNext{font-size:8.5px;font-weight:750;color:#6e5a46;display:block;white-space:nowrap}
+
+#toast{position:absolute;left:50%;top:calc(101px + var(--safet));transform:translate(-50%,-6px);max-width:calc(100% - 22px);width:max-content;background:#2b2118f4;color:#fff;border-radius:14px;padding:7px 13px 8px;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;box-shadow:0 4px 14px #00000030}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast b{display:block;font-size:12.5px;font-weight:850;line-height:1.35;letter-spacing:-.35px}
+#toast small{display:block;font-size:10.5px;font-weight:650;color:#ffe08a;margin-top:2px}
+#toast small:empty{display:none}
+
+#hint{position:absolute;left:8px;right:8px;bottom:calc(58px + var(--safe));text-align:center;font-size:10px;font-weight:750;color:#fff;text-shadow:0 1px 2px #1d3a14cc,0 0 6px #1d3a1499;z-index:4;pointer-events:none;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controls{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--safe));display:flex;gap:6px;z-index:6}
+#controls button{flex:1 1 0;min-height:44px;border-radius:14px;background:#fffdf7f5;border:1.5px solid #fff;box-shadow:0 3px 0 #3c2a1833;color:var(--ink);font-size:12.5px;font-weight:850;letter-spacing:-.35px;white-space:nowrap;padding:0 4px}
+#controls button:active{transform:translateY(1px) scale(.985)}
+#controls #nextBtn{background:#ffe27a;border-color:#fff3c2}
+#controls #soundBtn{flex:0 0 44px;font-size:16px}
+#controls button:focus-visible,.wind:focus-visible{outline:3px solid #2f6fe8;outline-offset:2px}
+@media (max-width:340px){#hint{font-size:9px}.wind{font-size:9.5px;padding:3px 7px}.dirtcard{min-width:118px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" tabindex="0" aria-label="개미탑 놀이 화면. 탑의 층을 탭해 나뭇가지 지지선을 꽂고, 깃발 개미를 탭하면 종목이 보여요."></canvas>
+
+  <header class="hud" aria-label="개미탑 정보">
+    <div class="hrow">
+      <div class="brand"><span class="ico" aria-hidden="true">🐜</span><b>개미탑</b><span class="tag">시범판</span></div>
+      <button id="windBadge" class="wind" type="button" title="오늘의 바람이란?"><span aria-hidden="true">🌬</span><span>오늘의 바람</span><b id="windVal" class="up">+1.5% (예시)</b></button>
+    </div>
+    <div class="hrow mid">
+      <div id="heightPill" aria-live="off"><small>탑 높이</small><b id="floorNum">0</b><span class="unit">층</span></div>
+      <div class="dirtcard">
+        <div class="dtop"><small>다진 흙</small><b id="dirtNum">0</b></div>
+        <div class="meter"><i id="dirtFill"></i></div>
+        <small id="dirtNext">첫 바닥까지 20</small>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"><b id="toastMain"></b><small id="toastSub"></small></div>
+  <div id="hint">탑의 층을 콕! 나뭇가지(지지선) 꽂기 · 안 눌러도 알아서 쌓여요</div>
+  <footer id="controls">
+    <button id="speedBtn" type="button" aria-label="속도 바꾸기">⏩ 속도 1x</button>
+    <button id="nextBtn" type="button" aria-label="다음 판 바로 보기">다음 판 ▶</button>
+    <button id="resetBtn" type="button" aria-label="처음부터 초기화">초기화</button>
+    <button id="soundBtn" type="button" aria-label="소리 켜기·끄기">🔊</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════
+   🥈 개미탑 · 독립 시범판 (tower-proto.html)
+   - 개미 한 마리 단위 독립 판정(버틸까/뛸까)만 두고, 판 전체의 결과는 미리 뽑지 않는다.
+   - 붕괴는 개미별 판정의 연쇄로 창발한다. 유일한 개입은 판당 1탭(나뭇가지 지지선).
+   - 떨어진 층수만큼 다진 흙이 쌓여 시작 바닥이 영구히 올라간다(localStorage).
+   - 판에 무언가를 거는 일 없이, 화면에는 층수만 조용히 표시.
+   ══════════════════════════════════════════════════════════════ */
+
+// ───────────── 작은 도구들
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const lerp = (a,b,t) => a+(b-a)*t;
+const easeOutCubic = t => 1-Math.pow(1-t,3);
+const easeOutBack = t => { const c1=1.70158, c3=c1+1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
+function hash(n){ const s = Math.sin(n*127.1+311.7)*43758.5453123; return s - Math.floor(s); }
+function rnd(a,b){ return a + Math.random()*(b-a); }
+const FONT = 'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
+
+function rr(g,x,y,w,h,r){
+  r = Math.max(0, Math.min(r, w/2, h/2));
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+
+// ───────────── 상수
+const W = 360;                 // 가상 가로 폭(모든 그리기 좌표의 단위)
+const FLOOR_H = 18;            // 한 층 높이(px)
+const CX = 180;                // 탑 중심 x
+const TOP_SAFE = 162;          // 탑 꼭대기가 화면 위쪽에서 이 아래로는 내려오지 않게 카메라가 따라감
+
+// 붕괴 확률(출발값 — 개미별 독립 판정에만 쓰임)
+const P0_FEAR = 0.0065;        // 높이 기준 공포 확률(검사 1회당) — 높이는 다진 흙 위에 쌓은 개미 층수
+const H0_FEAR = 19;
+const FEAR_TICK = 0.45;        // 공포 검사 간격(초, 1x)
+const WAVE_BASE = 0.62;        // 붕괴 파동이 층에 닿았을 때 개미 1마리가 뛸 확률의 기준
+const WAVE_HK = 0.25;          // 높을수록 더 겁먹는 정도
+const T_DECAY = 0.87;          // 파동이 아래로 갈수록 약해지는 정도
+const T_BOOST = 0.12;          // 그 층에서 많이 뛰면 파동이 좀 더 세짐
+const BRAV = 0.45;             // 개미마다 다른 용기(버티는 힘)
+const HEIGHT_CAP = 30;         // 다진 흙 위 개미 층수가 이 높이에 닿으면 꼭대기 개미가 겁을 먹고 뛰어내림
+
+const FLAG_FLOORS = [2, 6];    // 깃발 개미가 서는 층(바닥 다진 흙 위 개미-층 번호)
+const LS_KEY = 'antTowerProto:v1';
+
+// 다진 흙: n층 바닥이 되려면 필요한 누적 흙 (첫 층 20, 층당 +5)
+function needFor(n){ return 20*n + 5*n*(n-1)/2; }
+function startFloorFor(dirt){ let n=0; while(needFor(n+1) <= dirt && n < 60) n++; return n; }
+
+// ───────────── 상태
+const S = {
+  time: 0, speed: 1, mode: 'build',      // 'build' | 'collapse' | 'settle'
+  events: [],
+  dirt: 0, startFloor: 0,
+  pedPX: 0, pedLayerDone: 0,             // 시작 바닥(다진 흙) 높이 px (애니메이션)
+  floors: [], pending: null, climbers: [], fallers: [], ready: [], runners: [],
+  branch: null, collapse: null, round: { peak: 0 },
+  calmT: 1.2, fearTimer: FEAR_TICK, buildGap: 0,
+  cameraY: 0, shake: 0, bubbleTimer: 0.8, branchTipShown: false,
+  parts: [], texts: [], bubbles: [],
+  windMag: 0.8, windSign: 1, windChg: 1.5, windExample: true, windDate: '',
+  flags: [
+    { ticker:'NVDA', chg: 3.4, date:'', up:true,  example:true, phrase:'나 오늘도 오른다!' },
+    { ticker:'SOXL', chg:19.3, date:'', up:true,  example:true, phrase:'반도체 3배! 출발~' }
+  ],
+  marketUpdated: '',
+  stats: { rounds: 0, best: 0, totalFallen: 0 },
+  lastResult: null, hudKey: '', lastHeight: undefined,
+  resultSeq: 0,
+  soundOn: true, ptr: null,
+  // id
+  nextId: 1,
+};
+function logEv(type, data){ try{ S.events.push(Object.assign({ type, t: +S.time.toFixed(2), height: S.startFloor + S.floors.length, dirt: S.dirt }, data||{})); if(S.events.length > 60) S.events.shift(); }catch(e){} }
+
+// ───────────── DOM
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+const floorNumEl = $('floorNum'), heightPill = $('heightPill');
+const dirtNumEl = $('dirtNum'), dirtFillEl = $('dirtFill'), dirtNextEl = $('dirtNext');
+const windBadge = $('windBadge'), windVal = $('windVal');
+const toastEl = $('toast'), toastMain = $('toastMain'), toastSub = $('toastSub');
+const speedBtn = $('speedBtn'), nextBtn = $('nextBtn'), resetBtn = $('resetBtn'), soundBtn = $('soundBtn');
+
+// ───────────── 캔버스 크기
+let cssW = 360, cssH = 640, H = 640, GROUND_Y = 564, PX = 1;
+let decor = { clouds: [], flowers: [], tufts: [], foragers: [] };
+function resize(){
+  const r = canvas.getBoundingClientRect();
+  cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+  PX = canvas.width / W;
+  H = cssH / (cssW / W);
+  GROUND_Y = H - 86;
+  buildDecor();
+}
+function buildDecor(){
+  const horizon = H * 0.44;
+  decor.clouds = [0,1,2,3].map(i => ({ x: hash(i*3.1+1)*W, y: 112 + hash(i*5.7+2)*Math.max(30, horizon-180), s: 0.6 + hash(i*7.3+3)*0.7, spd: 2.2 + hash(i*2.2)*3.2 }));
+  decor.flowers = Array.from({length: 24}, (_,i) => {
+    const y = horizon + 40 + hash(i*4.7+9)*(H - horizon - 70);
+    return { x: hash(i*9.1+4)*W, y, s: 0.7 + (y-horizon)/Math.max(1,(H-horizon))*1.3, kind: Math.floor(hash(i*3.3+7)*3) };
+  });
+  decor.tufts = Array.from({length: 46}, (_,i) => {
+    const y = horizon + 24 + hash(i*6.1+13)*(H - horizon - 26);
+    return { x: hash(i*8.3+5)*W, y, s: 0.62 + (y-horizon)/Math.max(1,(H-horizon))*1.15, ph: hash(i*2.9)*6.28, n: 3 + (i%2) };
+  });
+  decor.foragers = Array.from({length: 5}, (_,i) => ({ y: GROUND_Y + 9 + i*7 + hash(i*3.7)*5, x0: hash(i*5.3+2)*W, dir: i%2?1:-1, spd: 9 + hash(i*4.9)*8, leaf: i%2===0, s: 0.62 }));
+}
+
+// ───────────── 오디오 (가벼운 합성 효과음 — 첫 터치 뒤에만 켜짐)
+let AC = null;
+function ensureAudio(){
+  if(!S.soundOn) return null;
+  try{
+    if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; AC = new C(); }
+    if(AC.state === 'suspended') AC.resume();
+    return AC;
+  }catch(e){ return null; }
+}
+function tone(f0, f1, dur, type='sine', vol=0.04, when=0){
+  try{
+    const ac = ensureAudio(); if(!ac) return;
+    const t0 = ac.currentTime + when;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(Math.max(30,f0), t0);
+    if(f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(30,f1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+function noiseBurst(dur, vol, freq=1200, when=0){
+  try{
+    const ac = ensureAudio(); if(!ac) return;
+    const t0 = ac.currentTime + when; const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate); const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2 - 1) * (1 - i/len);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.9;
+    const g = ac.createGain(); g.gain.value = vol;
+    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t0);
+  }catch(e){}
+}
+const SFX = {
+  tick(){ tone(620 + Math.random()*140, 780, 0.045, 'triangle', 0.016); },
+  place(){ tone(540, 300, 0.09, 'triangle', 0.05); noiseBurst(0.05, 0.028, 2400); },
+  squeak(){ tone(900, 1500, 0.13, 'sine', 0.05); tone(1040, 1700, 0.1, 'sine', 0.028, 0.09); },
+  bounce(){ noiseBurst(0.045, 0.03, 650); },
+  thudSoft(){ tone(120, 68, 0.085, 'sine', 0.045); },
+  creak(){ tone(165, 92, 0.34, 'sawtooth', 0.03); noiseBurst(0.22, 0.02, 420); },
+  crack(){ noiseBurst(0.15, 0.1, 1500); tone(150, 46, 0.2, 'square', 0.045); },
+  pack(){ tone(92, 52, 0.22, 'sine', 0.1); noiseBurst(0.12, 0.045, 480); tone(523,523,0.12,'sine',0.03,0.11); tone(659,659,0.12,'sine',0.03,0.19); tone(784,784,0.17,'sine',0.03,0.27); },
+  rebound(){ tone(330, 560, 0.2, 'sine', 0.032); },
+  flag(){ tone(680, 900, 0.07, 'triangle', 0.04); },
+};
+
+// ───────────── 좌표 도우미
+function pedTopWorld(){ return GROUND_Y - S.pedPX; }
+function yFeetWorld(f){ return pedTopWorld() - (f-1)*FLOOR_H; }   // 개미-층 f의 발 라인(월드 y)
+function pedHalfTop(){ return Math.max(34, 60 - Math.max(0, S.startFloor-1)*1.5); }
+function slotsFor(f){ return (f % 3 === 2) ? 2 : 3; }
+function slotOffset(f,k,n){
+  const base = n === 3 ? [-18, 0, 18][k] : [-9.5, 9.5][k];
+  return base + (hash(f*7.13 + k*13.7) - 0.5) * 5;
+}
+function slotYOff(f,k){ return (hash(f*11.7 + k*3.9) - 0.5) * 2.2; }
+function floorSway(f, N){
+  const rel = Math.pow(f / Math.max(10, N+2), 1.45);
+  const gi = S.windSign * S.windMag;
+  return gi * (1.5 + 0.55*Math.sin(S.time*1.35 + f*0.42)) * rel * 3.1;
+}
+function snapChance(gGlobal, peakGlobal, windMag){
+  const start = S.startFloor;
+  const span = Math.max(1, peakGlobal - start);
+  const rel = clamp((gGlobal - start) / span, 0, 1);      // 탑에서 얼마나 높이 걸었나(0=바닥, 1=꼭대기)
+  const above = Math.max(0, peakGlobal - gGlobal);        // 위에서 받아 내야 할 층수
+  const base = 0.03 + 0.55*rel*rel + 0.004*above + 0.03*(windMag - 0.5);
+  return clamp(base, 0.05, 0.82);
+}
+function riskLabel(gGlobal){
+  const refPeak = Math.max(gGlobal+1, S.startFloor + S.floors.length);
+  const p = snapChance(gGlobal, refPeak, S.windMag);
+  if(p <= 0.26) return { t:'안전', c:'#1f8a5b' };
+  if(p <= 0.42) return { t:'보통', c:'#c57a00' };
+  return { t:'위험', c:'#e5384b' };
+}
+
+// ───────────── 저장
+function loadSave(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if(d && Number.isFinite(d.dirt)) S.dirt = Math.max(0, Math.min(99999, Math.floor(d.dirt)));
+    if(d && Number.isFinite(d.best)) S.stats.best = Math.max(0, Math.floor(d.best));
+    if(d && Number.isFinite(d.rounds)) S.stats.rounds = Math.max(0, Math.floor(d.rounds));
+  }catch(e){}
+  S.startFloor = startFloorFor(S.dirt);
+  S.pedPX = S.startFloor * FLOOR_H;
+  S.pedLayerDone = S.startFloor;
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({ v:1, dirt:S.dirt, best:S.stats.best, rounds:S.stats.rounds })); }catch(e){}
+}
+
+// ───────────── 토스트
+let toastTimer = 0;
+function showToast(main, sub, dur=2600){
+  toastMain.textContent = main || '';
+  toastSub.textContent = sub || '';
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
+}
+
+// ───────────── HUD
+function updateHud(){
+  const height = S.startFloor + S.floors.length;
+  const key = S.startFloor + '|' + height + '|' + S.dirt;
+  if(S.hudKey === key){ return; }
+  const prev = S.lastHeight;
+  S.hudKey = key; S.lastHeight = height;
+  floorNumEl.textContent = String(height);
+  if(prev !== undefined && prev !== height){
+    heightPill.classList.remove('bump'); void heightPill.offsetWidth; heightPill.classList.add('bump');
+  }
+  dirtNumEl.textContent = String(S.dirt);
+  const cur = needFor(S.startFloor), nxt = needFor(S.startFloor+1);
+  const frac = clamp((S.dirt - cur) / Math.max(1, nxt - cur), 0, 1);
+  dirtFillEl.style.width = (frac*100).toFixed(1) + '%';
+  dirtNextEl.textContent = S.startFloor > 0 ? ('시작 ' + S.startFloor + '층 · 다음까지 ' + (nxt - S.dirt)) : ('첫 바닥까지 ' + (nxt - S.dirt));
+}
+function renderWindBadge(){
+  if(S.windExample){
+    windVal.textContent = (S.windChg >= 0 ? '+' : '') + S.windChg.toFixed(1) + '% (예시)';
+  }else{
+    windVal.textContent = 'QQQ ' + (S.windChg >= 0 ? '+' : '') + S.windChg.toFixed(2) + '%';
+  }
+  windVal.classList.toggle('up', S.windChg >= 0);
+  windVal.classList.toggle('dn', S.windChg < 0);
+}
+
+// ───────────── 시장 데이터(있으면 읽고, 없으면 예시 표시)
+function lastChg(items, sym){
+  const it = items[sym];
+  if(!it || !Array.isArray(it.p) || it.p.length < 2) return null;
+  const p = it.p, dd = it.d || [];
+  const a = p[p.length-2], b = p[p.length-1];
+  if(!(a > 0)) return null;
+  const ds = String(dd[dd.length-1] || '');
+  return { chg: (b/a - 1) * 100, date: ds.length >= 6 ? (ds.slice(2,4) + '/' + ds.slice(4,6)) : '' };
+}
+function flagPhrase(sym, chg){
+  if(chg < 0) return '오늘은 잠깐 쉬는 중…';
+  return { NVDA:'나 오늘도 오른다!', SOXL:'반도체 3배! 출발~', TSLA:'쭉쭉 가자!', SPY:'시장 전체가 좋아!' }[sym] || '함께 올라가자!';
+}
+async function loadMarket(){
+  try{
+    const r = await fetch('/charts.json', { cache:'no-store' });
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    const items = d && d.items;
+    if(!items) throw 0;
+    const q = lastChg(items, 'QQQ') || lastChg(items, 'SPY');
+    if(q){
+      S.windExample = false; S.windChg = q.chg; S.windDate = q.date;
+      S.windMag = clamp(0.28 + Math.abs(q.chg)*0.5, 0.28, 1.5);
+      S.windSign = q.chg >= 0 ? 1 : -1;
+      renderWindBadge();
+    }
+    const fs = [];
+    for(const sym of ['NVDA','SOXL','TSLA','SPY']){
+      const c = lastChg(items, sym);
+      if(c && fs.length < 2) fs.push({ ticker:sym, chg:c.chg, date:c.date, up:c.chg>=0, example:false, phrase:flagPhrase(sym, c.chg) });
+    }
+    if(fs.length === 2) S.flags = fs;
+    S.marketUpdated = d.updated || '';
+  }catch(e){ /* 예시 값 유지 */ }
+}
+
+// ───────────── 개미/층 만들기
+function makeAnt(){
+  const id = S.nextId++;
+  return {
+    id, seed: hash(id*3.17+1), hue: Math.floor(hash(id*5.3+0.7)*3),
+    sz: 0.92 + hash(id*7.7+0.3)*0.16,
+    face: hash(id*9.1+0.5) < 0.5 ? -1 : 1,
+    blinkOff: hash(id*11.3+0.9)*4,
+    flagIdx: null, panicked: false, reliefUntil: 0,
+    state: 'hold', climb: null, ret: null,
+  };
+}
+function openPending(){
+  const f = S.floors.length + 1;
+  const n = slotsFor(f);
+  const reqs = [];
+  for(let k=0;k<n;k++) reqs.push({ k, due: S.time + 0.03 + k*0.115, done:false });
+  S.pending = { f, n, slots: new Array(n).fill(null), reqs };
+  // 새 개미들이 들판에서 달려오는 연출(장식)
+  const nRun = 1 + Math.floor(Math.random()*2);
+  for(let i=0;i<nRun;i++){
+    const side = hash(f*3.1 + i*7.7 + S.nextId) < 0.5 ? -1 : 1;
+    S.runners.push({ x: CX + side*rnd(120, 190), y: GROUND_Y + rnd(2, 16), side, spd: rnd(120, 170), life: 0, hue: Math.floor(Math.random()*3), seed: Math.random()*10, sz: 0.72 });
+  }
+}
+
+function startClimb(a, f, k, fromReady){
+  const n = S.pending ? S.pending.n : slotsFor(f);
+  const tx = CX + slotOffset(f,k,n);
+  const ty = yFeetWorld(f) + slotYOff(f,k);
+  const pedTop = pedTopWorld();
+  const side = a.side || (tx >= CX ? 1 : -1);
+  const path = [];
+  if(fromReady){
+    // 떨어진 개미가 다시 기어오름: 바닥 → 탑 뒤쪽을 타고 올라와 꼭대기에서 올라선다
+    a.x = CX + side*36; a.y = pedTop;
+    path.push({ x: CX + side*16, y: pedTop });
+    const midY = (f > 1) ? yFeetWorld(f-1) : pedTop;
+    path.push({ x: CX + side*5, y: midY + 2 });
+    path.push({ x: tx, y: ty });
+  }else{
+    // 새 개미: 아래 층 개미들 뒤에서 올라와 어깨에 올라선다
+    const baseY = (f > 1) ? yFeetWorld(f-1) + 2 : pedTop + 3;
+    a.x = tx + (hash(a.id*1.9+2) - 0.5)*9; a.y = baseY;
+    path.push({ x: tx, y: ty });
+  }
+  // 경로 길이 → 이동 시간(약 0.2~0.55초)
+  let len = Math.hypot(path[0].x - a.x, path[0].y - a.y);
+  for(let i=1;i<path.length;i++) len += Math.hypot(path[i].x - path[i-1].x, path[i].y - path[i-1].y);
+  const dur = fromReady ? clamp(len/520, 0.3, 0.8) : clamp(len/90, 0.16, 0.3);
+  a.climb = { path, seg:0, speed: Math.max(40, len/Math.max(0.05, dur)), f, k };
+  a.state = 'climb';
+  S.climbers.push(a);
+}
+
+function updateClimbers(dt){
+  for(let i=S.climbers.length-1; i>=0; i--){
+    const a = S.climbers[i]; const c = a.climb;
+    if(!c){ S.climbers.splice(i,1); continue; }
+    let step = c.speed * dt;
+    while(step > 0 && c.seg < c.path.length){
+      const tgt = c.path[c.seg];
+      const dx = tgt.x - a.x, dy = tgt.y - a.y, d = Math.hypot(dx, dy);
+      if(d <= step){ a.x = tgt.x; a.y = tgt.y; step -= d; c.seg++; }
+      else { a.x += dx/d*step; a.y += dy/d*step; a.walk = (a.walk||0) + step*0.32; step = 0; }
+    }
+    a.walk = (a.walk||0) + 0.05;
+    if(c.seg >= c.path.length) arriveClimber(a, i);
+  }
+}
+function arriveClimber(a, idx){
+  const c = a.climb; a.climb = null;
+  const i = S.climbers.indexOf(a); if(i >= 0) S.climbers.splice(i,1);
+  if(S.pending && S.pending.f === c.f){
+    a.f = c.f; a.k = c.k; a.state = 'hold'; a.x = 0; a.y = 0; a.panicked = false;
+    const fi = FLAG_FLOORS.indexOf(c.f);
+    if(fi >= 0 && c.k === 0){ a.flagIdx = fi; a.face = 1; }
+    S.pending.slots[c.k] = a;
+    if(S.pending.slots.every(Boolean)){
+      const fl = { f:S.pending.f, n:S.pending.n, slots:S.pending.slots };
+      S.floors.push(fl);
+      S.pending = null;
+      onFloorComplete(fl);
+    }
+  }else{
+    a.state = 'ready'; a.side = a.x >= CX ? 1 : -1;
+    S.ready.push(a);
+  }
+}
+function onFloorComplete(fl){
+  const yL = yFeetWorld(fl.f);
+  spawnDust(CX - 22, yL + 2, 2, { small:true });
+  spawnDust(CX + 22, yL + 2, 2, { small:true });
+  SFX.tick();
+  updateHud();
+}
+
+function updateBuild(dt){
+  if(S.calmT > 0) S.calmT = Math.max(0, S.calmT - dt);
+  if(!S.pending){
+    if(S.buildGap > 0){ S.buildGap -= dt; return; }
+    openPending();
+  }
+  const p = S.pending;
+  for(const rq of p.reqs){
+    if(rq.done || S.time < rq.due) continue;
+    rq.done = true;
+    let a = S.ready.shift();
+    if(a){ a.state = 'climb'; a.fromReady = true; }
+    else { a = makeAnt(); }
+    startClimb(a, p.f, rq.k, !!a.fromReady);
+    a.fromReady = false;
+  }
+}
+
+// ───────────── 공포 판정(개미 한 마리씩 독립) → 붕괴 시작
+function updateFear(dt){
+  if(S.mode !== 'build' || S.calmT > 0) return;
+  const N = S.floors.length;
+  if(N < 4) return;
+  S.fearTimer -= dt;
+  if(S.fearTimer > 0) return;
+  S.fearTimer = FEAR_TICK;
+  let trig = null;
+  for(let f = Math.max(1, N-2); f <= N; f++){
+    const fl = S.floors[f-1]; if(!fl) continue;
+    for(const a of fl.slots){
+      if(!a) continue;
+      const p = P0_FEAR * Math.pow(f / H0_FEAR, 2.2) * (0.55 + 0.65*S.windMag);
+      if(Math.random() < p) trig = a;
+    }
+  }
+  if(N >= HEIGHT_CAP){
+    const top = S.floors[N-1].slots.find(Boolean);
+    trig = top || trig;
+  }
+  if(trig) startCollapse(trig);
+}
+
+function startCollapse(trig){
+  if(S.mode !== 'build' || S.floors.length < 1) return;
+  const N = S.floors.length;
+  // 아직 완성되지 않은 꼭대기 층(올라오던 개미들)은 그 자리에서 쏟아진다
+  if(S.pending){
+    const P = S.pending, pf = P.f;
+    for(let k=0;k<P.n;k++){
+      const a = P.slots[k];
+      if(a) launchFaller(a, CX + slotOffset(pf,k,P.n) + floorSway(pf, N+1), yFeetWorld(pf) + slotYOff(pf,k), pf);
+    }
+    for(const a of S.climbers){ launchFaller(a, a.x, a.y, pf); }
+    S.climbers.length = 0;
+    S.pending = null;
+  }
+  S.mode = 'collapse';
+  const C = {
+    peak: S.startFloor + N, firstFloor: N, waveFloor: N, waveT: 1.0, timer: 0.3, active: true,
+    snapped: false, held: false, bottom: null, fallen: 0, complete: false, settleT: 0, settleHold: 0.35,
+    fast: false, trigger: trig,
+  };
+  S.collapse = C;
+  S.round.peak = C.peak;
+  logEv('collapseStart', { peak: C.peak, branchG: S.branch ? S.branch.g : null });
+  trig.panicked = true;
+  const f = trig.f, fl = S.floors[f-1];
+  const wx = CX + slotOffset(f, trig.k, fl ? fl.n : 2) + floorSway(f, N);
+  S.bubbles.length = 0;
+  pushBubbleAt(wx, yFeetWorld(f) - 22, '나 무서워!!', { big:true, dur:1.15, color:'#e5384b' });
+  SFX.squeak();
+  S.shake = Math.max(S.shake, 2.6);
+  spawnDust(wx, yFeetWorld(f) + 2, 3, { small:true });
+}
+
+function updateCollapse(dt){
+  const C = S.collapse; if(!C || !C.active) return;
+  C.timer -= dt;
+  if(C.timer > 0) return;
+  if(C.fast){
+    let guard = 0;
+    while(C.active && guard++ < 64){
+      const f = C.waveFloor;
+      if(f < 1){ C.bottom = S.startFloor; finishWave(); break; }
+      processFloor(f); C.waveFloor--;
+    }
+  }else{
+    const f = C.waveFloor;
+    if(f < 1){ C.bottom = S.startFloor; finishWave(); }
+    else { processFloor(f); C.waveFloor--; C.timer = 0.082; }
+  }
+}
+
+function processFloor(f){
+  const C = S.collapse; const g = S.startFloor + f;
+  const br = S.branch;
+  // ── 나뭇가지(지지선)가 이 층에 걸려 있다
+  if(br && br.state === 'idle' && br.antFloor === f){
+    if(f === C.peak){
+      // 꼭대기 층 자체가 무너지는 중 → 가지가 받쳐 줄 윗층이 없다
+      br.state = 'snap'; br.snapAt = S.time; snapBranchFx(br, false);
+    }else{
+      br.state = 'held'; br.loadedAt = S.time; br.bendVel = 150;
+      SFX.creak(); S.shake = Math.max(S.shake, 4.2);
+      const pSnap = snapChance(br.g, C.peak, S.windMag);
+      br.pSnap = pSnap;
+      if(Math.random() < pSnap){
+        br.state = 'snap'; br.snapAt = S.time; C.snapped = true;
+        logEv('branchSnap', { g, peak: C.peak, pSnap });
+        snapBranchFx(br, true);
+        C.waveT = Math.min(1.15, C.waveT * 1.12);
+        // 가지가 뚫렸다 → 이 층 개미들의 판정을 계속한다
+      }else{
+        C.held = true; C.bottom = g; logEv('branchHeld', { g, peak: C.peak, pSnap }); finishWave(); return;
+      }
+    }
+  }
+  const fl = S.floors[f-1];
+  if(!fl){ C.bottom = g; finishWave(); return; }
+  const n = fl.n; let fell = 0;
+  const Nnow = S.floors.length;
+  for(const a of fl.slots){
+    if(!a) continue;
+    if(a === C.trigger || a.panicked){ fell++; continue; }
+    // 개미 한 마리 독립 판정: 오늘 이 개미가 버틸지 뛸지
+    const braveRoll = Math.random();
+    const p = clamp((WAVE_BASE + WAVE_HK*Math.min(1.1, g/26)) * C.waveT + 0.08*(S.windMag - 0.5) - BRAV*(braveRoll - 0.5), 0.02, 0.975);
+    if(Math.random() < p) fell++;
+  }
+  if(f === C.firstFloor) fell = Math.max(fell, 1);   // 맨 위 층은 방아쇠 개미 때문에 반드시 무너짐
+  if(fell === 0){ C.bottom = g; logEv('floorHeld', { f, g, waveT: +C.waveT.toFixed(2) }); finishWave(); return; }
+  // 이 층 무너짐
+  const yL = yFeetWorld(f);
+  S.floors.pop();
+  for(let k=0;k<n;k++){
+    const a = fl.slots[k]; if(!a) continue;
+    a.panicked = true;
+    launchFaller(a, CX + slotOffset(f,k,n) + floorSway(f, Nnow), yL + slotYOff(f,k), f);
+  }
+  spawnDust(CX, yL + 4, 3, { small:true });
+  C.fallen++;
+  C.waveT *= (T_DECAY + T_BOOST * (fell / n));
+  C.bottom = g - 1;
+  S.shake = Math.max(S.shake, 1.4);
+  if(f === 1) finishWave();
+}
+
+function finishWave(){
+  const C = S.collapse; if(!C || C.complete) return;
+  C.complete = true; C.active = false;
+  if(C.bottom === null) C.bottom = S.startFloor;
+  const fallen = Math.max(0, C.peak - C.bottom);
+  C.fallen = fallen;
+  logEv('finishWave', { peak: C.peak, bottom: C.bottom, fallen, snapped: !!C.snapped, held: !!C.held, waveFloor: C.waveFloor });
+  const br = S.branch;
+  if(C.held && br && br.state === 'held'){
+    floatText(CX, yFeetWorld(br.antFloor) + 13, '딱!', { size:19, color:'#1f8a5b', dur:1.0, delay:0.28, vy:-10 });
+  }
+  applyDirt(fallen, C.snapped);
+  for(const fl of S.floors){
+    for(const a of fl.slots){
+      if(a){ a.panicked = false; a.reliefUntil = S.time + 2.4; }
+    }
+  }
+  S.mode = 'settle'; C.settleT = 0; C.settleHold = C.held ? 0.62 : 0.34;
+}
+
+function applyDirt(fallen, snapped){
+  const gain = Math.ceil(fallen * (snapped ? 1.5 : 1));
+  const oldStart = S.startFloor;
+  S.dirt += gain;
+  S.startFloor = startFloorFor(S.dirt);
+  const C = S.collapse;
+  S.lastResult = { seq: ++S.resultSeq, peak:C.peak, bottom:C.bottom, fallen, gain, snapped:!!snapped, held:!!C.held, prevStart:oldStart, startFloor:S.startFloor, floorUp: S.startFloor - oldStart };
+  S.stats.rounds++; S.stats.totalFallen += fallen; S.stats.best = Math.max(S.stats.best, C.peak);
+  logEv('applyDirt', { gain, fallen, snapped: !!snapped, prevStart: oldStart, startFloor: S.startFloor, dirt: S.dirt, peak: C.peak, bottom: C.bottom });
+  save();
+  const rose = S.startFloor > oldStart;
+  const remain = needFor(S.startFloor + 1) - S.dirt;
+  if(rose){
+    const main = '바닥이 단단해졌어요 · 다음 탑은 +' + S.startFloor + '층 위에서 시작!';
+    let sub = '다진 흙 +' + gain + ' · ' + fallen + '층이 무너졌어요';
+    if(snapped) sub = '다진 흙 +' + gain + ' · 지지선 뚫림 보너스!';
+    else if(C.held) sub = '다진 흙 +' + gain + ' · 지지선이 버텼어요!';
+    showToast(main, sub, 3600);
+    SFX.pack(); S.shake = Math.max(S.shake, 4.2);
+    spawnClods(CX + rnd(-30,30), pedTopWorld() - 30, 7);
+    spawnDust(CX - 40, GROUND_Y - 4, 4); spawnDust(CX + 40, GROUND_Y - 4, 4);
+  }else if(snapped){
+    showToast('지지선이 뚫렸어요! 다진 흙 +' + gain + ' (보너스)', '다음 바닥까지 ' + remain, 2800);
+  }else if(C.held){
+    showToast('지지선이 버텼어요! 다진 흙 +' + gain, '다음 바닥까지 ' + remain, 2800);
+  }else{
+    showToast('다진 흙 +' + gain + ' · 다음 바닥까지 ' + remain, '', 2400);
+  }
+  S.hudKey = '';
+  updateHud();
+}
+
+function updateSettle(dt){
+  const C = S.collapse;
+  if(!C){ S.mode = 'build'; return; }
+  C.settleT += dt;
+  const falling = S.fallers.some(a => a.state === 'fall');
+  if(C.settleT >= C.settleHold && (!falling || C.settleT >= 2.4)) startRebuild();
+}
+function startRebuild(){
+  S.mode = 'build';
+  logEv('rebuild', { floors: S.floors.length, startFloor: S.startFloor });
+  S.collapse = null;
+  S.calmT = 2.3; S.fearTimer = FEAR_TICK; S.branchTipWait = 0.4;
+  S.round = { peak: 0 };
+  const br = S.branch;
+  if(br){
+    if(br.state === 'held'){ br.fading = true; spawnLeaves(CX, yFeetWorld(br.antFloor), 5); }
+    else S.branch = null;
+  }
+  const N = S.floors.length;
+  if(N > 0) floatText(CX + 82, yFeetWorld(N) - 4, '다시, 위로!', { size:11.5, color:'#1f8a5b', dur:1.35, vy:-14 });
+  SFX.rebound();
+}
+
+// ───────────── 떨어진 개미(물리 · 먼지 털기 · 걸어 돌아오기)
+function launchFaller(a, x, y, fromFloor){
+  a.state = 'fall';
+  a.x = x; a.y = y;
+  a.vx = (x - CX)*1.6 + rnd(-75, 75);
+  a.vy = rnd(-80, 95);
+  a.vr = rnd(-13, 13);
+  a.rot = rnd(-0.4, 0.4);
+  a.bounces = 0;
+  a.panicked = true;
+  a.reliefUntil = 0;
+  a.fellFrom = fromFloor;
+  S.fallers.push(a);
+}
+function landingYAt(x){
+  if(S.startFloor > 0 && Math.abs(x - CX) <= pedHalfTop()) return pedTopWorld();
+  return GROUND_Y;
+}
+function startReturn(a){
+  const side = a.x >= CX ? 1 : -1;
+  const pedTop = pedTopWorld();
+  const pts = [];
+  const onPed = (S.startFloor > 0 && Math.abs(a.x - CX) <= pedHalfTop());
+  if(!onPed && a.y > pedTop + 4){
+    const edge = CX + side * (pedHalfTop() + 3);
+    pts.push({ x: edge, y: GROUND_Y });
+    if(S.startFloor > 0) pts.push({ x: edge, y: pedTop });
+  }
+  pts.push({ x: CX + side * rnd(24, 40), y: pedTop });
+  a.ret = { path: pts, seg: 0 };
+  a.state = 'walk';
+}
+function updateFallers(dt){
+  for(let i = S.fallers.length - 1; i >= 0; i--){
+    const a = S.fallers[i];
+    if(a.state === 'fall'){
+      a.vy += 1500 * dt;
+      a.x += a.vx * dt; a.y += a.vy * dt; a.rot += a.vr * dt;
+      const landY = landingYAt(a.x);
+      if(a.y >= landY && a.vy > 0){
+        if(a.bounces < 1 && Math.abs(a.vy) > 210){
+          a.y = landY; a.vy *= -0.3; a.vx *= 0.55; a.vr *= 0.55; a.bounces++;
+          spawnDust(a.x, landY, 3, { small:true }); SFX.bounce();
+        }else{
+          a.y = landY; a.vy = 0; a.vx = 0; a.state = 'down';
+          a.timer = rnd(0.26, 0.5);
+          a.rot = (Math.random() < 0.5 ? -1 : 1) * rnd(1.28, 1.62);
+          if(a.flagIdx != null) a.flagIdx = null;
+          spawnDust(a.x, landY, 4, { small:true }); SFX.thudSoft();
+        }
+      }
+    }else if(a.state === 'down'){
+      a.timer -= dt;
+      if(Math.abs(a.x - CX) <= pedHalfTop() && a.y > pedTopWorld()) a.y = pedTopWorld();
+      if(a.timer <= 0){ a.state = 'dust'; a.timer = 0.22; spawnDust(a.x, a.y, 2, { small:true }); }
+    }else if(a.state === 'dust'){
+      a.timer -= dt;
+      a.rot *= Math.pow(0.0005, dt);
+      if(Math.abs(a.x - CX) <= pedHalfTop() && a.y > pedTopWorld()) a.y = pedTopWorld();
+      if(a.timer <= 0){ startReturn(a); }
+    }else if(a.state === 'walk'){
+      const R = a.ret; if(!R){ a.state = 'ready'; continue; }
+      const tgt = R.path[R.seg];
+      const dx = tgt.x - a.x, dy = tgt.y - a.y, d = Math.hypot(dx, dy);
+      const step = 115 * dt;
+      if(d <= step){
+        a.x = tgt.x; a.y = tgt.y; R.seg++;
+        if(R.seg >= R.path.length){
+          a.state = 'ready'; a.side = a.x >= CX ? 1 : -1;
+          S.ready.push(a); S.fallers.splice(i,1);
+          continue;
+        }
+      }else{
+        a.x += dx/d*step; a.y += dy/d*step; a.walk = (a.walk||0) + step*0.16;
+      }
+      if(S.startFloor > 0 && Math.abs(a.x - CX) <= pedHalfTop() && a.y > pedTopWorld()) a.y = pedTopWorld();
+    }
+  }
+  // 장식용 달려오는 개미
+  for(let i = S.runners.length - 1; i >= 0; i--){
+    const r = S.runners[i];
+    r.life += dt;
+    r.x -= r.side * r.spd * dt;
+    if(r.life > 1.6 || Math.abs(r.x - CX) < 40) S.runners.splice(i,1);
+  }
+}
+
+// ───────────── 나뭇가지(지지선)
+function placeBranch(g, f){
+  const br = S.branch;
+  if(br && br.state === 'idle' && !br.fading){
+    if(br.g === g){ SFX.place(); return; }
+    br.g = g; br.antFloor = f; br.t = S.time;
+  }else{
+    S.branch = { g, antFloor: f, state:'idle', bend: 1.2, bendVel: 0, alpha: 1, t: S.time, fading: false, pSnap: 0 };
+  }
+  logEv('branchPlaced', { g, antFloor: f });
+  const y = yFeetWorld(f) + 2;
+  for(let i=0;i<5;i++){
+    S.parts.push({ type:'leaf', wx: CX + rnd(-36,36), wy: y + rnd(-6,6), vx: rnd(-35,35), vy: rnd(-55,-10), g: 150, rot: rnd(0,6), vr: rnd(-8,8), life: rnd(0.75,1.1), max:1.1, size: rnd(2.6,3.6), col:'#4f9e3f' });
+  }
+  spawnDust(CX, y + 2, 4, { small:true });
+  floatText(clamp(CX - 72, 44, W-44), y - 22, '지지선 ' + g + '층!', { size:13, color:'#5c3a1c', dur:1.15, vy:-10 });
+  SFX.place(); S.shake = Math.max(S.shake, 1.6);
+  if(!S.branchTipShown){
+    S.branchTipShown = true;
+    showToast('나뭇가지가 ' + g + '층에 꽂혔어요', '낮게 = 안전 · 높게 = 많이 지키지만 뚫릴 수 있어요', 2600);
+  }
+}
+function snapBranchFx(br, bonus){
+  SFX.crack(); S.shake = Math.max(S.shake, 6);
+  const y = yFeetWorld(br.antFloor) + 2;
+  for(let i=0;i<7;i++){
+    S.parts.push({ type:'chip', wx: CX + rnd(-30,30), wy: y + rnd(-3,3), vx: rnd(-150,150), vy: rnd(-170,-40), g: 950, rot: rnd(0,6), vr: rnd(-18,18), life: rnd(0.8,1.15), max:1.15, size: rnd(2.6,4.6), col: (i%2? '#8a5a2e' : '#5c3a1c') });
+  }
+  for(let i=0;i<4;i++){
+    S.parts.push({ type:'leaf', wx: CX + rnd(-45,45), wy: y + rnd(-8,4), vx: rnd(-60,60), vy: rnd(-70,-15), g: 130, rot: rnd(0,6), vr: rnd(-8,8), life: rnd(0.9,1.25), max:1.25, size: rnd(2.8,3.8), col:'#4f9e3f' });
+  }
+  floatText(CX, y - 8, '뚝!', { size:19, color:'#c8302f', dur:1.05, delay:0.04, vy:-12 });
+  if(bonus) spawnDust(CX, y, 5, { small:true });
+}
+function updateBranch(dt){
+  const br = S.branch; if(!br) return;
+  if(br.fading || br.state === 'snap'){
+    br.alpha -= dt * (br.state === 'snap' ? 6.5 : 3.2);
+    if(br.alpha <= 0){ S.branch = null; return; }
+  }
+  let target;
+  if(br.state === 'idle') target = 1.0 + Math.sin(S.time*1.9)*0.8;
+  else if(br.state === 'held'){ const e = S.time - br.loadedAt; target = e < 0.32 ? 15.5 : 10.2; }
+  else target = 0;
+  const k = br.state === 'held' ? 62 : 42, c = br.state === 'held' ? 4.6 : 6.5;
+  br.bendVel += ((target - br.bend)*k - br.bendVel*c) * dt;
+  br.bend += br.bendVel * dt;
+  if(br.bend < 0) br.bend = 0;
+}
+
+// ───────────── 카메라 · 바닥(다진 흙) · 장식
+function updateCamera(dt){
+  const N = S.floors.length + (S.pending ? 0.5 : 0);
+  const towerTop = N > 0 ? yFeetWorld(N) - 34 : pedTopWorld() - 80;
+  const target = Math.min(0, towerTop - TOP_SAFE);
+  const rate = S.mode === 'collapse' ? 6.2 : 4.1;
+  S.cameraY += (target - S.cameraY) * (1 - Math.exp(-rate*dt));
+  if(S.cameraY > 0) S.cameraY = 0;
+}
+function updatePedestal(dt){
+  const target = S.startFloor * FLOOR_H;
+  if(S.pedPX < target - 0.05){
+    const sp = Math.max(46, (target - S.pedPX) * 7.5) * dt;
+    S.pedPX = Math.min(target, S.pedPX + sp);
+    while((S.pedLayerDone + 1) * FLOOR_H <= S.pedPX + 0.6 && S.pedLayerDone < S.startFloor){
+      S.pedLayerDone++;
+      const ty = GROUND_Y - S.pedLayerDone * FLOOR_H;
+      spawnDust(CX - 36, ty + 4, 3); spawnDust(CX + 36, ty + 4, 3);
+      SFX.thudSoft(); S.shake = Math.max(S.shake, 1.8);
+    }
+  }else if(S.pedPX > target){
+    S.pedPX = target; S.pedLayerDone = S.startFloor;
+  }
+  if(Math.abs(S.pedPX - target) < 0.06) S.pedPX = target;
+}
+
+// ───────────── 입자 · 글자 · 말풍선
+function spawnDust(wx, wy, n, o={}){
+  for(let i=0;i<n;i++){
+    S.parts.push({ type:'dust', wx: wx + rnd(-6,6), wy: wy + rnd(-3,3), vx: rnd(-1,1)*(o.small?24:50), vy: rnd(-28,-7), g: 0, life: rnd(0.4,0.62), max: 0.62, size: (o.small?2.6:4.2) + Math.random()*2.6, col:'216,196,162' });
+  }
+}
+function spawnLeaves(wx, wy, n){
+  for(let i=0;i<n;i++){
+    S.parts.push({ type:'leaf', wx: wx + rnd(-34,34), wy: wy + rnd(-8,2), vx: rnd(-40,40), vy: rnd(-50,-8), g: 130, rot: rnd(0,6), vr: rnd(-7,7), life: rnd(0.8,1.2), max:1.2, size: rnd(2.6,3.6), col:'#4f9e3f' });
+  }
+}
+function spawnClods(wx, wy, n){
+  for(let i=0;i<n;i++){
+    S.parts.push({ type:'clod', wx: wx + rnd(-28,28), wy: wy + rnd(-16,0), vx: rnd(-40,40), vy: rnd(-20, 30), g: 900, rot: rnd(0,6), vr: rnd(-8,8), life: rnd(0.5,0.85), max:0.85, size: rnd(2,4), col: (i%2 ? '#8b5a33' : '#a06c40') });
+  }
+}
+function floatText(wx, wy, text, opt={}){
+  S.texts.push({ wx: clamp(wx, 34, W-34), wy, text, t: -(opt.delay||0), dur: opt.dur||1.1, size: opt.size||12, color: opt.color||'#2b2118', vy: opt.vy===undefined ? -14 : opt.vy });
+}
+function pushBubbleAt(wx, wy, text, opt={}){
+  if(S.bubbles.length >= 3) S.bubbles.shift();
+  S.bubbles.push({ wx, wy, text, t: 0, dur: opt.dur||1.4, big: !!opt.big, color: opt.color||'#2b2118' });
+}
+function updateParticles(dt){
+  for(let i=S.parts.length-1;i>=0;i--){
+    const p = S.parts[i];
+    p.life -= dt;
+    if(p.life <= 0){ S.parts.splice(i,1); continue; }
+    p.wx += p.vx*dt; p.wy += p.vy*dt;
+    if(p.g) p.vy += p.g*dt;
+    if(p.type === 'dust'){ p.vx *= Math.exp(-2.2*dt); p.vy *= Math.exp(-1.4*dt); }
+    if(p.type === 'leaf'){ p.vx += Math.sin(S.time*4 + p.rot)*14*dt; p.vx *= Math.exp(-0.8*dt); }
+    if(p.vr) p.rot = (p.rot||0) + p.vr*dt;
+  }
+  for(let i=S.texts.length-1;i>=0;i--){ const t=S.texts[i]; t.t += dt; if(t.t > t.dur) S.texts.splice(i,1); }
+  for(let i=S.bubbles.length-1;i>=0;i--){ const b=S.bubbles[i]; b.t += dt; if(b.t > b.dur) S.bubbles.splice(i,1); }
+}
+
+// ───────────── 시뮬레이션 한 걸음
+function step(realDt){
+  const dt = realDt * S.speed;
+  S.time += dt;
+  S.shake *= Math.exp(-7.5*dt);
+  if(S.mode === 'build'){ updateBuild(dt); updateFear(dt); }
+  else if(S.mode === 'collapse'){ updateCollapse(dt); }
+  else if(S.mode === 'settle'){ updateSettle(dt); }
+  updateClimbers(dt);
+  updateFallers(dt);
+  updateBranch(dt);
+  updateParticles(dt);
+  updatePedestal(dt);
+  updateCamera(dt);
+  updateAmbient(dt);
+  updateHud();
+}
+function updateAmbient(dt){
+  S.bubbleTimer -= dt;
+  if(S.mode === 'build' && S.bubbleTimer <= 0 && S.floors.length >= 5){
+    S.bubbleTimer = 1.2 + Math.random()*1.5;
+    if(S.bubbles.length === 0){
+      const N = S.floors.length;
+      const f = Math.max(1, N - Math.floor(Math.random()*Math.min(3, N)));
+      const fl = S.floors[f-1];
+      if(fl){
+        const k = Math.floor(Math.random()*fl.n), a = fl.slots[k];
+        if(a){
+          const lines = f >= 17 ? ['나 무서워…','여기 높다…','손이 떨려…','저 아래가 안 보여…']
+                      : f >= 9 ? ['여기 높다…','조금 무섭다…','언제까지 올라가?','발끝 조심!']
+                      : ['위로 위로!','오늘도 쌓자!','우르르~'];
+          pushBubbleAt(CX + slotOffset(f,k,fl.n) + floorSway(f,N), yFeetWorld(f) - 23, lines[Math.floor(Math.random()*lines.length)], { dur:1.3 });
+        }
+      }
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  그리기
+// ══════════════════════════════════════════════════════════════
+const ANT_PALETTE = [
+  { body:'#3d2c22', head:'#4a3528', leg:'#2a1c14', far:'#5b4030' },
+  { body:'#4a2c1e', head:'#5a3624', leg:'#2a170f', far:'#6b4530' },
+  { body:'#33282a', head:'#3e3032', leg:'#20171a', far:'#514245' },
+];
+
+function drawAnt(g, x, y, o){
+  const s = o.s || 1;
+  const C = ANT_PALETTE[(o.tint||0) % 3];
+  const t = S.time;
+  g.save();
+  g.translate(x, y);
+  if(o.rot) g.rotate(o.rot);
+  g.scale((o.face||1) * s, s);
+  // 다리
+  const walk = (o.walk === null || o.walk === undefined) ? null : o.walk;
+  const legs = [[-3.2,-5.0,-7.0,-2.3,-8.1,0.0,1],[-0.6,-4.8,-2.0,-1.9,-2.3,0.0,-1],[2.0,-4.6,4.5,-2.0,5.1,0.0,1]];
+  g.lineCap = 'round';
+  g.strokeStyle = C.far; g.lineWidth = 1.0;
+  for(const L of legs){
+    const sw = walk != null ? Math.sin(walk*6.5 + L[6]*0.7)*2.3 : 0;
+    g.beginPath(); g.moveTo(L[0]+0.9, L[1]); g.lineTo(L[2]+1.7+sw*0.5, L[3]); g.lineTo(L[4]+2.5+sw, L[5]-0.2); g.stroke();
+  }
+  g.strokeStyle = C.leg; g.lineWidth = 1.2;
+  for(const L of legs){
+    const sw = walk != null ? Math.sin(walk*6.5 + L[6]*0.7 + Math.PI)*2.3 : 0;
+    g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(L[2]+sw*0.5, L[3]); g.lineTo(L[4]+sw, L[5]-0.2); g.stroke();
+  }
+  // 배(복부)
+  g.save(); g.translate(-5.4,-6.3); g.rotate(-0.22);
+  g.beginPath(); g.ellipse(0,0,4.7,3.7,0,0,Math.PI*2); g.fillStyle = C.body; g.fill();
+  g.beginPath(); g.ellipse(-0.9,-1.1,2.3,1.25,-0.1,0,Math.PI*2); g.fillStyle = 'rgba(255,236,200,.22)'; g.fill();
+  g.strokeStyle = 'rgba(20,12,8,.5)'; g.lineWidth = 0.9; g.beginPath(); g.ellipse(0,0,4.7,3.7,0,0,Math.PI*2); g.stroke();
+  g.restore();
+  // 허리 · 가슴
+  g.beginPath(); g.arc(-0.9,-5.4,1.15,0,Math.PI*2); g.fillStyle = C.body; g.fill();
+  g.beginPath(); g.ellipse(1.6,-6.2,2.7,2.5,0.15,0,Math.PI*2); g.fillStyle = C.body; g.fill();
+  g.beginPath(); g.ellipse(1.2,-7.1,1.2,0.8,0,0,Math.PI*2); g.fillStyle = 'rgba(255,236,200,.18)'; g.fill();
+  // 팔(깃발 들기/손 흔들기)
+  if(o.flag || o.armUp){
+    g.strokeStyle = C.leg; g.lineWidth = 1.15; g.beginPath(); g.moveTo(3.0,-7.2); g.lineTo(5.7,-10.4); g.stroke();
+  }
+  // 머리
+  g.beginPath(); g.arc(5.0,-8.7,3.55,0,Math.PI*2); g.fillStyle = C.head; g.fill();
+  g.strokeStyle = 'rgba(20,12,8,.45)'; g.lineWidth = 0.9; g.stroke();
+  // 더듬이
+  const aw = Math.sin(t*5 + (o.seed||0)*10)*0.9;
+  g.strokeStyle = C.leg; g.lineWidth = 0.95;
+  g.beginPath(); g.moveTo(5.9,-11.7); g.quadraticCurveTo(7.6,-13.6, 7.9+aw*0.4,-15.4); g.stroke();
+  g.beginPath(); g.moveTo(4.6,-11.9); g.quadraticCurveTo(5.6,-14.2, 5.2+aw*0.5,-15.9); g.stroke();
+  g.fillStyle = C.leg;
+  g.beginPath(); g.arc(7.9+aw*0.4,-15.5,0.66,0,Math.PI*2); g.fill();
+  g.beginPath(); g.arc(5.2+aw*0.5,-16.0,0.66,0,Math.PI*2); g.fill();
+  // 볼
+  g.beginPath(); g.arc(4.3,-7.3,1.05,0,Math.PI*2); g.fillStyle = 'rgba(255,120,120,.30)'; g.fill();
+  // 눈
+  const mood = o.mood || 'calm';
+  if(mood === 'dizzy'){
+    g.strokeStyle = '#fff'; g.lineWidth = 1.15; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(4.3,-10.2); g.lineTo(7.3,-7.8); g.moveTo(7.3,-10.2); g.lineTo(4.3,-7.8); g.stroke();
+  }else if(mood === 'relief' || mood === 'happy'){
+    g.strokeStyle = '#fff'; g.lineWidth = 1.3; g.beginPath(); g.arc(6.0,-9.1,1.6,Math.PI*1.08,Math.PI*1.92); g.stroke();
+  }else if(o.blink){
+    g.strokeStyle = '#fff'; g.lineWidth = 1.25; g.beginPath(); g.moveTo(4.6,-9.0); g.lineTo(7.4,-9.0); g.stroke();
+  }else{
+    const wide = mood === 'panic' ? 1.22 : mood === 'worry' ? 1.08 : 1;
+    g.beginPath(); g.ellipse(6.0,-9.0,1.65*wide,1.85*wide,0,0,Math.PI*2); g.fillStyle = '#fff'; g.fill();
+    const px = mood === 'panic' ? 0.55 : 0.35;
+    const py = (mood === 'worry' || mood === 'panic') ? 0.45 : 0.0;
+    g.beginPath(); g.arc(6.0+px,-9.0+py, mood === 'panic' ? 0.62 : 0.82, 0, Math.PI*2); g.fillStyle = '#1c120b'; g.fill();
+    g.beginPath(); g.arc(6.3+px,-9.5+py, 0.27, 0, Math.PI*2); g.fillStyle = '#fff'; g.fill();
+  }
+  // 눈썹(불안·공포)
+  if(mood === 'worry' || mood === 'panic'){
+    g.strokeStyle = '#1c120b'; g.lineWidth = 1.0; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(3.9,-11.7); g.lineTo(6.6,-12.5); g.stroke();
+    g.beginPath(); g.moveTo(4.4,-12.6); g.lineTo(7.2,-11.9); g.stroke();
+  }
+  // 입
+  g.strokeStyle = '#1c120b'; g.lineWidth = 0.9; g.lineCap = 'round';
+  if(mood === 'panic'){
+    g.beginPath(); g.ellipse(7.35,-7.1,0.85,1.08,0,0,Math.PI*2); g.fillStyle = '#3b1a16'; g.fill();
+  }else if(mood === 'worry'){
+    g.beginPath(); g.moveTo(6.5,-6.85); g.quadraticCurveTo(7.1,-7.35, 7.7,-6.85); g.stroke();
+  }else if(mood === 'happy' || mood === 'relief'){
+    g.beginPath(); g.moveTo(6.4,-7.35); g.quadraticCurveTo(7.1,-6.6, 7.8,-7.35); g.stroke();
+  }else{
+    g.beginPath(); g.moveTo(6.6,-7.0); g.lineTo(7.6,-7.0); g.stroke();
+  }
+  // 땀방울
+  if(o.sweat && o.sweat > 0.02){
+    const sy = ((t*1.5 + (o.seed||0)*3) % 1);
+    const dx = 8.7, dy = -12.8 + sy*3.2;
+    g.globalAlpha = clamp(o.sweat, 0, 1) * (1 - sy*0.75);
+    g.fillStyle = '#8fd8ff'; g.strokeStyle = '#3a9ad9'; g.lineWidth = 0.6;
+    g.beginPath(); g.moveTo(dx, dy-2.7); g.quadraticCurveTo(dx+1.9, dy, dx, dy+1.3); g.quadraticCurveTo(dx-1.9, dy, dx, dy-2.7); g.fill(); g.stroke();
+    g.globalAlpha = 1;
+  }
+  // 깃발
+  if(o.flag) drawFlag(g, o.flag, t);
+  g.restore();
+}
+
+function drawFlag(g, fl, t){
+  const col = fl.chg >= 0 ? '#e5384b' : '#2f6fe8';
+  g.strokeStyle = '#6b4423'; g.lineWidth = 1.4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(5.8,-9.8); g.lineTo(5.8,-33.5); g.stroke();
+  const wave = Math.sin(t*5.5 + (fl.chg||0))*1.2;
+  g.beginPath();
+  g.moveTo(5.8,-33.0);
+  g.quadraticCurveTo(13, -32.4 + wave, 20, -31.0 + wave*1.4);
+  g.quadraticCurveTo(26, -30 + wave, 32.5, -28.8 + wave*0.6);
+  g.lineTo(32.5, -20.4 + wave*0.6);
+  g.quadraticCurveTo(26, -21.6 + wave, 20, -22.6 + wave*1.4);
+  g.quadraticCurveTo(13, -23.6 + wave, 5.8, -24.2);
+  g.closePath();
+  g.fillStyle = col; g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 0.7; g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 7.4px ' + FONT;
+  g.fillText(fl.ticker, 19, -26.6 + wave*0.8);
+}
+
+function drawLeaf(g, x, y, rot, s){
+  g.save(); g.translate(x,y); g.rotate(rot);
+  g.beginPath(); g.ellipse(0,0,s*1.45,s*0.72,0,0,Math.PI*2); g.fillStyle = '#58a844'; g.fill();
+  g.strokeStyle = 'rgba(28,80,26,.55)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-s*1.3,0); g.lineTo(s*1.3,0); g.stroke();
+  g.restore();
+}
+
+// ── 배경
+function drawCloud(g, x, y, s){
+  g.save(); g.translate(x,y); g.scale(s,s); g.fillStyle = 'rgba(255,255,255,.86)';
+  g.beginPath();
+  g.arc(-22,2,13,0,Math.PI*2); g.arc(-6,-8,18,0,Math.PI*2); g.arc(14,-3,15,0,Math.PI*2); g.arc(30,3,11,0,Math.PI*2);
+  g.ellipse(4,6,34,10,0,0,Math.PI*2); g.fill();
+  g.restore();
+}
+function drawFlower(g, f){
+  const sway = Math.sin(S.time*1.6 + f.x*0.05)*S.windSign*S.windMag*1.6;
+  const h = 5.5*f.s;
+  g.strokeStyle = 'rgba(50,110,40,.8)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(f.x, f.y); g.quadraticCurveTo(f.x + sway*0.4, f.y - h*0.5, f.x + sway, f.y - h); g.stroke();
+  const px = f.x + sway, py = f.y - h;
+  const col = ['#fff8e7','#ffe066','#ffb3c7'][f.kind % 3];
+  g.fillStyle = col;
+  for(let i=0;i<5;i++){ const a = i*Math.PI*2/5 + f.x; g.beginPath(); g.arc(px + Math.cos(a)*1.55*f.s, py + Math.sin(a)*1.55*f.s, 1.15*f.s, 0, Math.PI*2); g.fill(); }
+  g.fillStyle = f.kind === 1 ? '#e58a00' : '#ffd23d';
+  g.beginPath(); g.arc(px, py, 0.95*f.s, 0, Math.PI*2); g.fill();
+}
+function drawTuft(g, t){
+  const swayA = (Math.sin(S.time*1.7 + t.ph) * (0.16 + S.windMag*0.26) + S.windSign*S.windMag*0.14) * S.windSign;
+  g.strokeStyle = 'rgba(42,104,36,.72)'; g.lineCap = 'round';
+  for(let i=0;i<t.n;i++){
+    const off = (i - (t.n-1)/2) * 2.1 * t.s;
+    const h = (6.5 + (i%2)*3) * t.s;
+    const a = swayA + (i - (t.n-1)/2)*0.16;
+    g.lineWidth = 1.15;
+    g.beginPath(); g.moveTo(t.x + off, t.y);
+    g.quadraticCurveTo(t.x + off + Math.sin(a)*h*0.5, t.y - h*0.6, t.x + off + Math.sin(a)*h, t.y - h);
+    g.stroke();
+  }
+}
+function drawBackground(g){
+  const horizon = H*0.44;
+  // 하늘
+  const sky = g.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,'#86cfff'); sky.addColorStop(0.55,'#c4eaff'); sky.addColorStop(1,'#eef9dc');
+  g.fillStyle = sky; g.fillRect(0,0,W,horizon+2);
+  // 해
+  const sx = W-52, sy = horizon-92;
+  const gl = g.createRadialGradient(sx,sy,4,sx,sy,64);
+  gl.addColorStop(0,'rgba(255,247,196,.95)'); gl.addColorStop(0.28,'rgba(255,238,160,.5)'); gl.addColorStop(1,'rgba(255,238,160,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(sx,sy,64,0,Math.PI*2); g.fill();
+  g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(sx,sy,16,0,Math.PI*2); g.fill();
+  // 구름(바람 따라 흐름)
+  for(const c of decor.clouds){
+    const span = W + 140;
+    let x = (c.x + S.time * c.spd * S.windSign * (0.5 + S.windMag*0.5)) % span;
+    if(x < 0) x += span;
+    drawCloud(g, x - 70, c.y, c.s);
+  }
+  // 바람 줄기(센 날만)
+  if(S.windMag > 0.5){
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.lineCap = 'round';
+    for(let i=0;i<3;i++){
+      const span = W + 160;
+      let x = (S.time * (90 + i*25) * S.windSign + i*137) % span; if(x < 0) x += span; x -= 80;
+      const y = horizon - 78 + i*24;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 22, y - 5*i - 2, x + 46, y - 6); g.stroke();
+    }
+  }
+  // 먼 언덕
+  g.fillStyle = '#b9dd9a';
+  g.beginPath(); g.moveTo(0,horizon+12);
+  g.quadraticCurveTo(W*0.18, horizon-28, W*0.36, horizon-2);
+  g.quadraticCurveTo(W*0.55, horizon-32, W*0.78, horizon-6);
+  g.quadraticCurveTo(W*0.92, horizon-22, W, horizon-4);
+  g.lineTo(W,horizon+46); g.lineTo(0,horizon+46); g.closePath(); g.fill();
+  g.fillStyle = '#98cf7d';
+  g.beginPath(); g.moveTo(0,horizon+16);
+  g.quadraticCurveTo(W*0.2, horizon-6, W*0.45, horizon+8);
+  g.quadraticCurveTo(W*0.7, horizon-12, W, horizon+6);
+  g.lineTo(W,horizon+52); g.lineTo(0,horizon+52); g.closePath(); g.fill();
+  // 들판
+  const fg = g.createLinearGradient(0,horizon,0,H);
+  fg.addColorStop(0,'#bae17f'); fg.addColorStop(0.36,'#8fcb5c'); fg.addColorStop(1,'#5fa540');
+  g.fillStyle = fg; g.fillRect(0,horizon+12,W,H-horizon-12);
+  // 밭이랑 결
+  g.save(); g.globalAlpha = 0.09; g.fillStyle = '#fff5b8';
+  for(let i=0;i<4;i++){
+    const y0 = horizon + 46 + i*(H-horizon)*0.21;
+    g.beginPath(); g.moveTo(0,y0); g.quadraticCurveTo(W/2, y0+16, W, y0-4);
+    g.lineTo(W, y0+18); g.quadraticCurveTo(W/2, y0+36, 0, y0+22); g.closePath(); g.fill();
+  }
+  g.restore();
+  // 꽃 · 풀
+  for(const f of decor.flowers) drawFlower(g, f);
+  for(const t of decor.tufts) drawTuft(g, t);
+  // 들판의 일꾼 개미들(장식)
+  for(const a of decor.foragers){
+    const span = W + 80;
+    let x = (a.x0 + S.time * a.spd * a.dir) % span; if(x < 0) x += span; x -= 40;
+    drawAnt(g, x, a.y, { s:a.s, tint: 1, face: a.dir, seed: a.x0, mood:'calm', walk: S.time*7 + a.x0 });
+  }
+  // 하단 가독성 그라데이션
+  const bg2 = g.createLinearGradient(0,H-96,0,H);
+  bg2.addColorStop(0,'rgba(18,46,16,0)'); bg2.addColorStop(1,'rgba(18,46,16,.45)');
+  g.fillStyle = bg2; g.fillRect(0,H-96,W,96);
+}
+
+// ── 다진 흙 바닥
+function drawPedestal(g){
+  // 그림자
+  g.save(); g.globalAlpha = 0.16; g.fillStyle = '#12240c';
+  g.beginPath(); g.ellipse(CX, GROUND_Y + 4, Math.min(92, 70 + S.startFloor*1.4), 8, 0, 0, Math.PI*2); g.fill();
+  g.restore();
+  const pedH = Math.min(S.pedPX, S.startFloor * FLOOR_H);
+  if(S.startFloor <= 0 || pedH <= 0.4) return;
+  const topY = GROUND_Y - pedH;
+  const cols = ['#8b5a33','#96633a','#7d4f2c','#9c6a3f'];
+  for(let i=0;i<S.startFloor;i++){
+    const y1 = GROUND_Y - i*FLOOR_H, y0 = y1 - FLOOR_H;
+    const visTop = Math.max(y0, topY), visBot = Math.min(y1, GROUND_Y);
+    if(visBot <= visTop + 0.1) continue;
+    const half = Math.max(34, 60 - i*1.5);
+    const rad = Math.min(4, visBot - visTop);
+    g.fillStyle = cols[(i + (i>>1)) % cols.length];
+    rr(g, CX-half, visTop, half*2, visBot-visTop, rad); g.fill();
+    // 흙 결(음영)
+    g.fillStyle = 'rgba(60,34,16,.16)'; g.fillRect(CX-half, visBot - Math.min(4, (visBot-visTop)*0.3), half*2, Math.min(4, (visBot-visTop)*0.3));
+    // 테두리
+    g.strokeStyle = 'rgba(70,42,22,.6)'; g.lineWidth = 1;
+    rr(g, CX-half, visTop, half*2, visBot-visTop, rad); g.stroke();
+    // 벽돌 이음선
+    if(visBot - visTop > 6){
+      const sx = CX + ((i % 2 === 0) ? -12 : 11);
+      g.strokeStyle = 'rgba(70,42,22,.4)'; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(sx, visTop + 3.5); g.lineTo(sx, visBot - 1.4); g.stroke();
+    }
+    // 알갱이 · 자갈
+    for(let d=0; d<3; d++){
+      const hx = hash(i*9.7 + d*3.3), hy = hash(i*5.1 + d*7.7);
+      const px = CX - half + 8 + hx*(half*2-16);
+      const py = visTop + 6 + hy*Math.max(2, visBot-visTop-9);
+      g.fillStyle = d === 0 ? 'rgba(255,225,180,.22)' : 'rgba(60,36,18,.26)';
+      g.beginPath(); g.arc(px, py, d === 0 ? 1.3 : 1.0, 0, Math.PI*2); g.fill();
+    }
+  }
+  // 꼭대기 흙 표면
+  const ht = pedHalfTop();
+  g.strokeStyle = 'rgba(255,232,190,.7)'; g.lineWidth = 1.6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(CX - ht + 4, topY + 1); g.lineTo(CX + ht - 4, topY + 1); g.stroke();
+  // 옆 풀잎
+  const sway = Math.sin(S.time*1.8)*0.15 + S.windSign*S.windMag*0.12;
+  g.strokeStyle = '#4c8f34'; g.lineWidth = 1.4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(CX - ht + 2, topY + 1); g.quadraticCurveTo(CX - ht - 2, topY - 4, CX - ht - 1 + sway*8, topY - 8); g.stroke();
+  g.beginPath(); g.moveTo(CX + ht - 2, topY + 1); g.quadraticCurveTo(CX + ht + 2, topY - 4, CX + ht + 1 + sway*8, topY - 8); g.stroke();
+}
+
+// ── 탑 위에 서 있는 개미들
+function drawStandingTower(g){
+  const N = S.floors.length;
+  const drawFloorAnts = (f, n, slots, isPending) => {
+    const yL = yFeetWorld(f);
+    const sway = floorSway(f, N + (isPending ? 1 : 0));
+    const topness = clamp((f - (N - 3)) / 3, 0.15, 1);
+    const fearAmt = clamp((f - 7)/14, 0, 1) * (0.65 + 0.5*S.windMag);
+    for(let k=0;k<n;k++){
+      const a = slots[k]; if(!a) continue;
+      let mood = 'calm', sweat = 0;
+      if(S.time < (a.reliefUntil||0) && !isPending){
+        mood = a.seed < 0.55 ? 'relief' : 'happy';
+      }else if(a.panicked && !isPending){
+        mood = 'panic';
+      }else if(topness > 0.2 || f >= 16){
+        const amt = fearAmt + 0.25*(1 - topness);
+        if(amt >= 0.72){ mood = 'worry'; sweat = 0.95*topness; }
+        else if(amt >= 0.42){ mood = 'worry'; sweat = 0.5*topness; }
+        else if(fearAmt > 0.2 && topness > 0.5) sweat = 0.3;
+        if(mood === 'calm' && f >= 16 && hash(a.id*3.1) < 0.22) mood = 'worry';
+      }
+      const blink = mood === 'calm' && ((S.time + a.blinkOff) % 3.9) < 0.11;
+      const tremble = topness > 0.4 ? Math.sin(S.time*38 + a.seed*37) * 0.6 * clamp((fearAmt - 0.35)*2, 0, 1) : 0;
+      const wx = CX + slotOffset(f,k,n) + sway + tremble;
+      const wy = yL + slotYOff(f,k);
+      const flg = (a.flagIdx != null) ? S.flags[a.flagIdx] : null;
+      drawAnt(g, wx, wy, {
+        s: a.sz, tint: a.hue, face: flg ? 1 : a.face, seed: a.seed,
+        mood, sweat, blink, flag: flg, walk: null,
+        rot: Math.sin(S.time*1.7 + a.seed*20)*0.03,
+      });
+    }
+  };
+  for(let f=1; f<=N; f++){
+    const fl = S.floors[f-1]; if(!fl) continue;
+    drawFloorAnts(f, fl.n, fl.slots, false);
+  }
+  if(S.pending) drawFloorAnts(S.pending.f, S.pending.n, S.pending.slots, true);
+}
+
+function drawClimbers(g){
+  for(const a of S.climbers){
+    const c = a.climb; if(!c) continue;
+    const tgt = c.path[c.seg] || { x:a.x, y:a.y };
+    const face = (tgt.x >= a.x - 0.5) ? 1 : -1;
+    const wob = Math.sin((a.walk||0)*2.4)*1.0;
+    drawAnt(g, a.x + wob, a.y, {
+      s: a.sz, tint: a.hue, face, seed: a.seed, mood:'calm', walk: a.walk||0, sweat: 0.22,
+      rot: Math.sin((a.walk||0)*3)*0.08,
+    });
+  }
+  // 들판에서 달려오는 장식 개미
+  for(const r of S.runners){
+    const fade = clamp(1.6 - r.life, 0, 1);
+    g.save(); g.globalAlpha = clamp(r.life*6, 0, 1) * clamp(fade*3, 0, 1);
+    drawAnt(g, r.x, r.y, { s:r.sz, tint:r.hue, face:-r.side, seed:r.seed, mood:'calm', walk: r.life*16 });
+    g.restore();
+  }
+}
+
+function drawFallers(g){
+  for(const a of S.fallers){
+    const flg = (a.flagIdx != null) ? S.flags[a.flagIdx] : null;
+    if(a.state === 'fall'){
+      drawAnt(g, a.x, a.y, { s:a.sz, tint:a.hue, face: flg ? 1 : a.face, seed:a.seed, rot:a.rot, mood:'panic', sweat:1, armUp:true, flag: flg });
+    }else if(a.state === 'down'){
+      drawAnt(g, a.x, a.y, { s:a.sz, tint:a.hue, face:a.face, seed:a.seed, rot:a.rot, mood:'dizzy' });
+      const k = 1 - clamp(a.timer/0.5, 0, 1);
+      g.save(); g.globalAlpha = Math.min(1, k*3)*0.9; g.fillStyle = '#ffd84a';
+      for(let i=0;i<3;i++){
+        const ang = S.time*7 + i*2.1;
+        g.beginPath(); g.arc(a.x + Math.cos(ang)*8, a.y - 18 + Math.sin(ang)*2.5, 1.4, 0, Math.PI*2); g.fill();
+      }
+      g.restore();
+    }else if(a.state === 'dust'){
+      drawAnt(g, a.x, a.y, { s:a.sz, tint:a.hue, face:a.face, seed:a.seed, rot:a.rot, mood:'relief' });
+    }else if(a.state === 'walk'){
+      const tgt = a.ret ? a.ret.path[a.ret.seg] : null;
+      const face = tgt ? (tgt.x >= a.x - 0.5 ? 1 : -1) : 1;
+      const mood = Math.sin(S.time*2 + a.seed*14) > 0.72 ? 'worry' : 'calm';
+      drawAnt(g, a.x, a.y, { s:a.sz, tint:a.hue, face, seed:a.seed, walk:a.walk||0, mood });
+    }
+  }
+  // 바닥에서 기다리는 개미들(곧 다시 올라간다)
+  const pedTop = pedTopWorld();
+  const nDraw = Math.min(S.ready.length, 16);
+  for(let i=0;i<nDraw;i++){
+    const a = S.ready[i]; const idx = a.id % 6; const side = a.side || 1;
+    const wx = CX + side*(24 + idx*5.8) + Math.sin(S.time*7 + a.id*1.3)*1.4;
+    const wy = pedTop + 1.5 + (idx % 2)*2.6;
+    drawAnt(g, wx, wy, { s:a.sz, tint:a.hue, face: side > 0 ? -1 : 1, seed:a.seed, mood: Math.sin(S.time*2.4 + a.id) > 0.55 ? 'worry' : 'calm', walk: S.time*7 + a.id, sweat:0.2 });
+  }
+}
+
+// ── 나뭇가지(지지선)
+function drawTag(g, x, y, label, risk, color){
+  g.font = '850 8.5px ' + FONT;
+  const tw = g.measureText(label + ' · ' + risk).width;
+  const w = tw + 17, h = 16;
+  rr(g, x, y - h/2, w, h, 8); g.fillStyle = 'rgba(255,253,243,.94)'; g.fill();
+  g.strokeStyle = color; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = color; g.beginPath(); g.arc(x + 7.5, y, 2.6, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#2b2118'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(label + ' · ' + risk, x + 12.5, y + 0.5);
+}
+function drawBranch(g){
+  const br = S.branch; if(!br || br.alpha <= 0) return;
+  const sag = (br.state === 'idle') ? (1.0 + Math.sin(S.time*2.1)*0.8) : Math.max(0, br.bend);
+  const y = yFeetWorld(br.antFloor) + 2;
+  const half = 46;
+  g.save();
+  g.globalAlpha = clamp(br.alpha, 0, 1);
+  const curve = (dy) => {
+    g.beginPath(); g.moveTo(CX-half, y + dy - 1);
+    g.quadraticCurveTo(CX, y + sag*2.0 + dy, CX+half, y + dy + 0.5);
+  };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(40,24,10,.25)'; g.lineWidth = 5.5; curve(2.6); g.stroke();
+  g.strokeStyle = '#5c3a1c'; g.lineWidth = 5.4; curve(0); g.stroke();
+  g.strokeStyle = '#8a5a2e'; g.lineWidth = 3.7; curve(-0.4); g.stroke();
+  g.strokeStyle = 'rgba(226,178,120,.85)'; g.lineWidth = 1.1; curve(-1.6); g.stroke();
+  // 왼쪽 뿌리 갈라짐
+  g.strokeStyle = '#6b4423'; g.lineWidth = 3.2;
+  g.beginPath(); g.moveTo(CX-half+3, y-1); g.quadraticCurveTo(CX-half-8, y-4, CX-half-13, y-10); g.stroke();
+  g.beginPath(); g.moveTo(CX-half+3, y-1); g.quadraticCurveTo(CX-half-8, y+2, CX-half-12, y+8); g.stroke();
+  drawLeaf(g, CX-half-13, y-12, -0.7 + Math.sin(S.time*3)*0.15, 4.6);
+  drawLeaf(g, CX-half-12, y+9, 0.6 + Math.sin(S.time*2.6+1)*0.15, 4.0);
+  // 오른쪽 끝 잔가지
+  g.strokeStyle = '#6b4423'; g.lineWidth = 2.2;
+  g.beginPath(); g.moveTo(CX+half-4, y+0.4); g.quadraticCurveTo(CX+half+5, y-2, CX+half+11, y-7 + sag*0.3); g.stroke();
+  drawLeaf(g, CX+half+12, y-8 + sag*0.3, -0.5 + Math.sin(S.time*2.9+2)*0.2, 4.4);
+  drawLeaf(g, CX+half+3, y-3, 0.25, 3.4);
+  drawLeaf(g, CX-10, y + sag*0.85 - 4, -0.9, 3.6);
+  drawLeaf(g, CX+14, y + sag*0.7 - 4.6, 0.5, 3.2);
+  g.restore();
+  // 태그
+  if(br.state === 'idle' && !br.fading){
+    const rk = riskLabel(br.g);
+    drawTag(g, CX + half + 15, y - 12, '지지선 ' + br.g + '층', rk.t, rk.c);
+  }else if(br.state === 'held' && !br.fading){
+    drawTag(g, CX + half + 15, y - 12, '지지선 ' + br.g + '층', '버팀!', '#1f8a5b');
+  }
+}
+
+// ── 입자 · 글자 · 말풍선(그리기)
+function drawParticles(g){
+  for(const p of S.parts){
+    const k = clamp(p.life / p.max, 0, 1);
+    if(p.type === 'dust'){
+      g.fillStyle = 'rgba(' + p.col + ',' + (0.34 * k).toFixed(3) + ')';
+      g.beginPath(); g.arc(p.wx, p.wy, p.size * (1.9 - k*0.8), 0, Math.PI*2); g.fill();
+    }else if(p.type === 'chip'){
+      g.save(); g.translate(p.wx, p.wy); g.rotate(p.rot||0); g.globalAlpha = clamp(k*2.2, 0, 1);
+      g.fillStyle = p.col; g.fillRect(-p.size, -p.size*0.4, p.size*2, p.size*0.8);
+      g.restore();
+    }else if(p.type === 'leaf'){
+      g.save(); g.globalAlpha = clamp(k*2.2, 0, 1);
+      drawLeaf(g, p.wx, p.wy, p.rot||0, p.size);
+      g.restore();
+    }else if(p.type === 'clod'){
+      g.save(); g.globalAlpha = clamp(k*2.5, 0, 1); g.fillStyle = p.col;
+      g.beginPath(); g.arc(p.wx, p.wy, p.size, 0, Math.PI*2); g.fill();
+      g.restore();
+    }
+  }
+}
+function drawTexts(g){
+  for(const t of S.texts){
+    if(t.t < 0) continue;
+    const k = clamp(t.t / t.dur, 0, 1);
+    const a = k > 0.7 ? 1 - (k - 0.7)/0.3 : 1;
+    const sx = clamp(t.wx, 36, W-36);
+    const sy = t.wy - S.cameraY - easeOutCubic(Math.min(1, k*1.25)) * Math.abs(t.vy);
+    const sc = t.t < 0.14 ? easeOutBack(clamp(t.t/0.14, 0, 1)) : 1;
+    g.save(); g.globalAlpha = clamp(a, 0, 1); g.translate(sx, sy); g.scale(sc, sc);
+    g.font = '900 ' + t.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(255,253,243,.96)'; g.lineWidth = Math.max(3, t.size*0.3); g.strokeText(t.text, 0, 0);
+    g.fillStyle = t.color; g.fillText(t.text, 0, 0);
+    g.restore();
+  }
+}
+function drawBubbles(g){
+  for(const b of S.bubbles){
+    const pop = b.t < 0.16 ? easeOutBack(clamp(b.t/0.16, 0, 1)) : 1;
+    const fade = clamp((b.dur - b.t)/0.2, 0, 1);
+    const fs = b.big ? 12 : 9.5;
+    g.font = (b.big ? '900 ' : '800 ') + fs + 'px ' + FONT;
+    const tw = g.measureText(b.text).width;
+    const w = Math.min(W - 16, tw + 15), h = fs + 9.5;
+    const sx = clamp(b.wx, w/2 + 6, W - w/2 - 6);
+    const sy = Math.max(129, b.wy - S.cameraY);
+    g.save();
+    g.globalAlpha = clamp(fade * pop, 0, 1);
+    g.translate(sx, sy);
+    g.scale(pop, pop);
+    g.fillStyle = 'rgba(255,253,243,.97)'; g.strokeStyle = b.color; g.lineWidth = 1.25; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-4.5,-2.5); g.lineTo(4.5,-2.5); g.lineTo(0,6.5); g.closePath(); g.fill(); g.stroke();
+    rr(g, -w/2, -h-2, w, h, 7); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,253,243,.97)'; g.fillRect(-3.3, -3.4, 6.6, 2.8);
+    g.fillStyle = b.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(b.text, 0, -h/2 - 1.8);
+    g.restore();
+  }
+}
+
+// ── 한 프레임
+function render(){
+  ctx.setTransform(PX, 0, 0, PX, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  drawBackground(ctx);
+  const shx = (Math.random() - 0.5) * S.shake, shy = (Math.random() - 0.5) * S.shake;
+  ctx.save();
+  ctx.translate(shx, -S.cameraY + shy);
+  drawPedestal(ctx);
+  drawClimbers(ctx);
+  drawStandingTower(ctx);
+  drawBranch(ctx);
+  drawFallers(ctx);
+  drawParticles(ctx);
+  ctx.restore();
+  drawBubbles(ctx);
+  drawTexts(ctx);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  입력 · 버튼
+// ══════════════════════════════════════════════════════════════
+function flagBubble(a){
+  const fl = S.flags[a.flagIdx]; if(!fl) return;
+  const sign = fl.chg >= 0 ? '+' : '';
+  const txt = fl.ticker + ' ' + sign + fl.chg.toFixed(1) + '%' + (fl.example ? ' (예시)' : ' · ' + fl.date + ' 종가') + ' · ' + fl.phrase;
+  const f = a.f; const flr = S.floors[f-1];
+  if(!flr) return;
+  const wx = CX + slotOffset(f, a.k, flr.n) + floorSway(f, S.floors.length);
+  pushBubbleAt(wx, yFeetWorld(f) - 27, txt, { dur:2.3, color: fl.chg >= 0 ? '#c8302f' : '#2457c5' });
+  SFX.flag();
+}
+function handleTap(vx, vy){
+  // 1) 깃발 개미
+  for(const f of FLAG_FLOORS){
+    const fl = S.floors[f-1]; if(!fl) continue;
+    const a = fl.slots[0]; if(!a || a.flagIdx == null) continue;
+    const wx = CX + slotOffset(f, 0, fl.n) + floorSway(f, S.floors.length);
+    const wy = yFeetWorld(f) + slotYOff(f, 0) - 9 - S.cameraY;
+    const dx = vx - wx, dy = vy - wy;
+    if(dx*dx + dy*dy < 24*24){ flagBubble(a); return; }
+  }
+  // 2) 나뭇가지 꽂기
+  if(S.mode === 'collapse' || S.mode === 'settle'){
+    showToast('붕괴 중이에요! 다시 쌓이면 그때 콕!', '', 1300);
+    return;
+  }
+  const N = S.floors.length;
+  if(N < 1) return;
+  if(Math.abs(vx - CX) > 104) return;
+  const worldY = vy + S.cameraY;
+  const pedTop = pedTopWorld();
+  const f = clamp(Math.round((pedTop - worldY) / FLOOR_H + 0.5), 1, N);
+  const yF = yFeetWorld(f);
+  if(worldY < yF - FLOOR_H - 12 || worldY > yF + 12) return;
+  placeBranch(S.startFloor + f, f);
+}
+function nextRound(){
+  if(S.mode === 'build'){
+    if(S.floors.length < 1){ showToast('개미들이 첫 층을 쌓고 있어요', '', 1100); return; }
+    S.calmT = 0;
+    const N = S.floors.length;
+    const top = S.floors[N-1].slots.find(Boolean);
+    if(top) startCollapse(top);
+  }else if(S.mode === 'collapse' && S.collapse){
+    S.collapse.fast = true; S.collapse.timer = 0;
+  }else if(S.mode === 'settle' && S.collapse){
+    S.collapse.settleT = 99;
+  }
+}
+function resetAll(){
+  S.dirt = 0; S.startFloor = 0; S.pedPX = 0; S.pedLayerDone = 0;
+  S.floors.length = 0; S.pending = null; S.climbers.length = 0; S.fallers.length = 0; S.ready.length = 0; S.runners.length = 0;
+  S.branch = null; S.collapse = null; S.round = { peak: 0 }; S.lastResult = null;
+  S.parts.length = 0; S.texts.length = 0; S.bubbles.length = 0;
+  S.mode = 'build'; S.calmT = 1.0; S.fearTimer = FEAR_TICK; S.cameraY = 0; S.shake = 0;
+  S.stats = { rounds: 0, best: 0, totalFallen: 0 }; S.branchTipShown = false;
+  save();
+  S.hudKey = ''; updateHud();
+  showToast('처음부터 다시 시작할게요', '다진 흙 0', 1500);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  ensureAudio();
+  S.ptr = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+});
+canvas.addEventListener('pointerup', (e) => {
+  if(!S.ptr) return;
+  const dx = e.clientX - S.ptr.x, dy = e.clientY - S.ptr.y;
+  S.ptr = null;
+  if(dx*dx + dy*dy > 20*20) return;
+  const r = canvas.getBoundingClientRect();
+  const sc = r.width / W;
+  handleTap((e.clientX - r.left) / sc, (e.clientY - r.top) / sc);
+});
+canvas.addEventListener('pointercancel', () => { S.ptr = null; });
+
+speedBtn.addEventListener('click', () => {
+  ensureAudio();
+  S.speed = S.speed === 1 ? 2 : 1;
+  speedBtn.textContent = '⏩ 속도 ' + S.speed + 'x';
+});
+nextBtn.addEventListener('click', () => { ensureAudio(); nextRound(); });
+resetBtn.addEventListener('click', () => { ensureAudio(); resetAll(); });
+soundBtn.addEventListener('click', () => {
+  S.soundOn = !S.soundOn;
+  soundBtn.textContent = S.soundOn ? '🔊' : '🔇';
+  soundBtn.setAttribute('aria-label', S.soundOn ? '소리 끄기' : '소리 켜기');
+  if(S.soundOn) ensureAudio();
+});
+windBadge.addEventListener('click', () => {
+  ensureAudio();
+  const ex = S.windExample ? ' (지금은 예시 값)' : ' · ' + S.windDate + ' 종가';
+  const sign = S.windChg >= 0 ? '+' : '';
+  showToast('오늘의 바람 = 전일 나스닥(QQQ) 등락', sign + S.windChg.toFixed(2) + '%' + ex + ' · 바람이 셀수록 탑이 더 흔들려요', 3400);
+});
+
+// ══════════════════════════════════════════════════════════════
+//  루프 · 초기화
+// ══════════════════════════════════════════════════════════════
+let lastT = 0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(!lastT) lastT = ts;
+  const realDt = Math.min(0.05, Math.max(0.001, (ts - lastT) / 1000));
+  lastT = ts;
+  step(realDt);
+  render();
+}
+
+// 테스트·검증용 읽기 전용 상태 창(게임에는 영향 없음)
+window.__antTower = {
+  snapshot(){
+    const C = S.collapse, br = S.branch;
+    return {
+      mode: S.mode,
+      height: S.startFloor + S.floors.length,
+      floors: S.floors.length,
+      pending: !!S.pending,
+      startFloor: S.startFloor,
+      dirt: S.dirt,
+      nextNeed: needFor(S.startFloor + 1),
+      peak: C ? C.peak : (S.round ? S.round.peak : 0),
+      collapse: C ? { active: !!C.active, complete: !!C.complete, snapped: !!C.snapped, held: !!C.held, bottom: C.bottom, fallen: C.fallen } : null,
+      branch: br ? { g: br.g, antFloor: br.antFloor, state: br.state, bend: br.bend, fading: !!br.fading, pSnap: br.pSnap||0 } : null,
+      falling: S.fallers.filter(a => a.state === 'fall').length,
+      fallersTotal: S.fallers.length,
+      ready: S.ready.length,
+      climbers: S.climbers.length,
+      last: S.lastResult,
+      resultSeq: S.resultSeq,
+      bubbles: S.bubbles.map(b => b.text),
+      events: S.events.slice(-24),
+      toast: toastEl.classList.contains('show') ? (toastMain.textContent + ' ' + toastSub.textContent).trim() : '',
+      wind: { mag: S.windMag, sign: S.windSign, chg: S.windChg, example: S.windExample, badge: windVal.textContent, date: S.windDate },
+      flags: S.flags.map(f => ({ ticker: f.ticker, chg: f.chg, example: !!f.example, date: f.date })),
+      speed: S.speed, cameraY: S.cameraY, pedPX: S.pedPX,
+      scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth,
+      branchTipShown: !!S.branchTipShown,
+    };
+  },
+  floorPoint(gGlobal){
+    const f = clamp(gGlobal - S.startFloor, 1, Math.max(1, S.floors.length));
+    const r = canvas.getBoundingClientRect(); const sc = r.width / W;
+    const wy = yFeetWorld(f) - FLOOR_H*0.5;
+    return { x: r.left + CX*sc, y: r.top + (wy - S.cameraY)*sc, f, g: S.startFloor + f };
+  },
+  flagPoint(i){
+    const f = FLAG_FLOORS[i||0]; const fl = S.floors[f-1];
+    const r = canvas.getBoundingClientRect(); const sc = r.width / W;
+    if(!fl) return null;
+    const wx = CX + slotOffset(f, 0, fl.n) + floorSway(f, S.floors.length);
+    const wy = yFeetWorld(f) + slotYOff(f, 0) - 9 - S.cameraY;
+    return { x: r.left + wx*sc, y: r.top + wy*sc };
+  },
+};
+
+function init(){
+  loadSave();
+  resize();
+  updateHud();
+  renderWindBadge();
+  S.round = { peak: 0 };
+  S.calmT = 1.2;
+  if(window.ResizeObserver){
+    try{ new ResizeObserver(() => resize()).observe($('app')); }catch(e){}
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+  requestAnimationFrame(frame);
+  loadMarket();
+}
+init();
+
+})();
+</script>
+</body>
+</html>
