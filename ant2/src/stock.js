@@ -95,7 +95,7 @@ export function createStock(ctx) {
       return '<div class="box">' + pair('현재가 · 일간', q ? '$' + q.p.toFixed(2) + ' · ' + (q.chg != null ? sgn(q.chg) + '%' : '—') : '시세 대기')
         + pair('보유 · 평단', qs(x.q) + (lk > 0n ? '(묶임 ' + qs(lk) + ')' : '') + ' · ' + p4s(x.a))
         + pair('×3 정산 평가액', usd(v) + ' · ' + sgn(Number((BigInt(v) - BigInt(bb)) * 10000n / BigInt(bb)) / 100) + '%')
-        + pair('오늘 반영 예상', usd(today) + (BigInt(today) !== BigInt(v) ? ' (' + sgn(Number((today - BigInt(v))) / 1e6 / 1) + '$)' : ''))
+        + pair('오늘 반영 예상', usd(today) + (BigInt(today) !== BigInt(v) ? ' (' + (() => { const d = Number(BigInt(today) - BigInt(v)) / 1e6; return (d > 0 ? '+' : d < 0 ? '−' : '±') + '$' + Math.abs(d).toFixed(2); })() + ')' : ''))
         + pair('정산 기준일', x.d ? dayKo(x.d) : (x.t ? dayKo(x.t) + ' 매수 · 정산 전' : '—'))
         + '</div>';
     }
