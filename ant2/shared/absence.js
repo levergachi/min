@@ -1,6 +1,6 @@
 // shared/absence.js — 결근개미 (순수 계산, 보상 0)
 // 평가는 실제 확정 종가 + 모의투자와 같은 ×3 일별 정산. 저장값은 모두 $100 환산이다.
-import { mark3x, rollForward, state3x } from '../shared/settle3x.js?v=p2-6';
+import { mark3x, rollForward, state3x } from '../shared/settle3x.js?v=p2-7';
 export const CASE_DAYS = 5; // 매매 당일 종가 이후 비교할 거래일
 export const CASE_MAX = 5; // 남겨 둘 완료 사례 수
 const UNIT = 100_000_000n; // $100 (µ$)

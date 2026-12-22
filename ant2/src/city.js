@@ -1,11 +1,11 @@
 // 개미시티 2D · 1단계 도시 데이터 — 확정 2(×3 정산)·확정 7(평단 아파트·본전항·결근개미·분실물센터)·확정 3(용병 뽑기·합성)
 // 계산은 shared/ 순수 모듈(Claude Opus 5.6 구현)에만 맡기고, 이 파일은 데이터 로드·저장·바텀시트 UI만 담당한다.
-import * as S3 from '../shared/settle3x.js?v=p2-6';
-import * as AP from '../shared/apartment.js?v=p2-6';
-import * as AB from '../shared/absence.js?v=p2-6';
-import * as LF from '../shared/lostfound.js?v=p2-6';
-import * as MG from '../shared/merge3.js?v=p2-6';
-import { SPIN_COST } from '../shared/slot.js?v=p2-6';
+import * as S3 from '../shared/settle3x.js?v=p2-7';
+import * as AP from '../shared/apartment.js?v=p2-7';
+import * as AB from '../shared/absence.js?v=p2-7';
+import * as LF from '../shared/lostfound.js?v=p2-7';
+import * as MG from '../shared/merge3.js?v=p2-7';
+import { SPIN_COST } from '../shared/slot.js?v=p2-7';
 
 const DATA = (typeof window !== 'undefined' && window.AC2_DATA) || {};
 const URL_CHARTS = DATA.charts || '/charts.json';
@@ -137,12 +137,14 @@ export function createCity(ctx) {
     updateChips();
   }
   function updateChips() {
-    const a = $('#chip-att'), l = $('#chip-lost'); if (!a || !l) return;
+    const a = $('#chip-att'), l = $('#chip-lost'), p = $('#chip-apt');
+    if (p) p.innerHTML = '<img src="' + IMG('02_apt_cutaway_floors.webp') + '" alt="" width="20" height="20"><span>아파트</span>';
+    if (!a || !l) return;
     const acc = getAcc();
     const nDone = (acc.absence || []).length;
-    a.innerHTML = '<img src="' + IMG('09_absent_ant_chill.webp') + '" alt="" width="22" height="22"><span>근태 기록</span>' + (nDone ? '<b>' + nDone + '</b>' : '');
+    a.innerHTML = '<img src="' + IMG('09_absent_ant_chill.webp') + '" alt="" width="20" height="20"><span>근태 기록</span>' + (nDone ? '<b>' + nDone + '</b>' : '');
     const found = (acc.lost || []).filter(r => r.f).length;
-    l.innerHTML = '<img src="' + IMG('13_mailbox_icon.webp') + '" alt="" width="22" height="22"><span>분실물</span>' + (found ? '<b>' + found + '</b>' : '');
+    l.innerHTML = '<img src="' + IMG('13_mailbox_icon.webp') + '" alt="" width="20" height="20"><span>분실물</span>' + (found ? '<b>' + found + '</b>' : '');
   }
 
   // ── 확정 7 ① 평단 아파트 + 본전항 ──
@@ -182,7 +184,7 @@ export function createCity(ctx) {
     const c = $('#aptCopy'); if (c) c.onclick = () => copy(info.lines.join('\n'), '공유 문구를 복사했어요');
     const b = $('#boatSel'); if (b) b.onclick = () => shipSheet(sym);
   }
-  function shipSheet(sym) {
+  function shipSheet(sym, done) {
     const acc = getAcc();
     const it = st.items[sym];
     const mine = (acc.harbor || {})[sym];
@@ -202,8 +204,9 @@ export function createCity(ctx) {
       const m = +btn.dataset.ship;
       acc.harbor = acc.harbor || {};
       acc.harbor[sym] = m >= 0 ? { d: day, m } : { d: day };
-      save(); closeSheet(); play('ok');
+      save(); play('ok');
       say(m >= 0 ? '출항 완료 · 남긴 말은 귀항할 때까지 봉인돼요' : '말 없이 출항');
+      if (typeof done === 'function') done(); else closeSheet();
     });
   }
 

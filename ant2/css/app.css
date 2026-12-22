@@ -70,9 +70,10 @@ main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}ma
 #fold .buffs{margin:0 0 2px;min-height:44px;padding:3px 8px;font-size:11.5px}
 #filterrow{flex:none}
 #filterrow .filters{margin:0 0 4px}
-#inn{flex:none;display:flex;gap:6px;height:32px;margin:2px 0 2px}
-.inn-chip{flex:1;min-width:0;height:32px;min-height:32px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;background:#fff7e8;border:1px solid #ecd2a6;font-size:12px;color:#5b4632;padding:0 6px;white-space:nowrap;overflow:hidden}
-.inn-chip img{display:block;border-radius:6px;flex:none}
+#inn{flex:none;display:flex;gap:5px;height:44px;margin:2px 0 2px}
+.inn-chip{flex:1;min-width:0;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:11px;background:#fff7e8;border:1px solid #ecd2a6;font-size:12px;color:#5b4632;padding:0 4px;white-space:nowrap;overflow:hidden}
+.inn-chip.apt-chip{background:#FFF3C4;border-color:#F4C553;color:#6b4a00;font-weight:850}
+.inn-chip img{display:block;border-radius:6px;flex:none;width:20px;height:20px}
 .inn-chip b{background:var(--up);color:#fff;border-radius:9px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
 #quotes{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #quotes .quote{min-height:60px;height:60px;padding:0;gap:6px}
@@ -86,8 +87,8 @@ main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}ma
 @media(max-height:710px){
  #app.on-stock{grid-template-rows:50% 50%}
  #stock{padding-top:2px}
- #inn{height:30px;margin:1px 0}
- .inn-chip{height:30px;min-height:30px}
+ #inn{height:40px;margin:1px 0}
+ .inn-chip{height:40px;min-height:40px}
  #quotes .quote{min-height:58px;height:58px}
 }
 @media(max-height:520px){#inn{display:none}}
@@ -130,3 +131,107 @@ main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}ma
 .mrg-row small{font-size:11px}
 .mrg-row button{flex:none;min-width:56px;min-height:38px;border-radius:10px;background:#fff;border:1.5px solid #ecd2a6;font-size:12px}
 .retry{position:relative;flex:none;min-height:44px;padding:0 10px;border-radius:14px;background:#ffd84a;color:#3a2205;border:1.5px solid #7a4416;font-size:12px;font-weight:850;white-space:nowrap}
+
+/* ── 움직이는 평단 아파트 · 유리 엘리베이터 · 옥상 본전항 (확정 7 ①) ── */
+.aptv{margin:4px 0 6px}
+.aptv-quick{display:flex;gap:5px;overflow-x:auto;padding:1px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.aptv-quick::-webkit-scrollbar{display:none}
+.aptv-pill{flex:none;min-height:40px;padding:0 10px;border-radius:20px;background:#fff7e8;border:1.5px solid #ecd2a6;font-size:12px;font-weight:800;color:#5b4632;display:flex;align-items:center;gap:4px}
+.aptv-pill.on{background:#1E2D4F;color:#fff;border-color:#1E2D4F;box-shadow:0 2px 0 #0d1730}
+.aptv-held{width:6px;height:6px;border-radius:50%;background:#F4C553;display:inline-block;flex:none}
+.aptv-stage{position:relative;height:238px;border-radius:16px;overflow:hidden;background:linear-gradient(#1E2D4F 0%,#243763 58%,#2A3F6E 100%);box-shadow:inset 0 0 0 1.5px #0f1a33;isolation:isolate}
+.aptv-stars{position:absolute;inset:0;pointer-events:none;opacity:.85;background-image:
+ radial-gradient(1.4px 1.4px at 8% 12%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1px 1px at 18% 30%,#fff 60%,transparent 61%),
+ radial-gradient(1.6px 1.6px at 30% 16%,#F4C553 60%,transparent 61%),
+ radial-gradient(1px 1px at 41% 7%,#fff 60%,transparent 61%),
+ radial-gradient(1.2px 1.2px at 63% 11%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1px 1px at 74% 26%,#fff 60%,transparent 61%),
+ radial-gradient(1.6px 1.6px at 88% 17%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1px 1px at 95% 36%,#F4C553 60%,transparent 61%),
+ radial-gradient(1.2px 1.2px at 5% 44%,#fff 60%,transparent 61%),
+ radial-gradient(1px 1px at 22% 52%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1.3px 1.3px at 78% 50%,#fff 60%,transparent 61%),
+ radial-gradient(1px 1px at 92% 58%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1.2px 1.2px at 14% 74%,#fff 60%,transparent 61%),
+ radial-gradient(1px 1px at 86% 78%,#FFF6D0 60%,transparent 61%),
+ radial-gradient(1.5px 1.5px at 66% 88%,#F4C553 60%,transparent 61%),
+ radial-gradient(1px 1px at 33% 86%,#fff 60%,transparent 61%);
+ opacity:.85}
+.aptv-top{position:absolute;left:7px;right:7px;top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:4;pointer-events:none}
+.aptv-comm{background:#FFFCF4f2;color:#2b2118;font-size:10.5px;font-weight:850;padding:4px 8px;border-radius:9px;border:1.5px solid #2b2118;white-space:nowrap;max-width:54%;overflow:hidden;text-overflow:ellipsis}
+.aptv-minepill{background:#F4C553;color:#2b2118;font-size:10.5px;font-weight:900;padding:4px 8px;border-radius:9px;border:1.5px solid #2b2118;box-shadow:0 2px 0 #0d1730;white-space:nowrap}
+.aptv-minepill.off{background:#33466f;color:#CFE0FF;border-color:#0f1a33;box-shadow:none}
+.aptv-delta{position:absolute;top:30px;z-index:4;max-width:106px;display:grid;gap:1px;background:#0f1a33d9;border:1px solid #F4C553;border-radius:10px;padding:4px 7px;color:#FFE79B;font-size:10px;font-weight:850;line-height:1.25;pointer-events:none}
+.aptv-delta.up{left:7px}
+.aptv-delta.down{right:7px}
+.aptv-delta b{font-size:10.5px;white-space:nowrap}
+.aptv-tower{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:216px}
+.aptv-roof{position:relative;height:54px;display:flex;justify-content:flex-end;align-items:flex-end}
+.aptv-roof::before{content:"";position:absolute;left:52px;right:0;bottom:0;height:7px;background:linear-gradient(#F1C95A,#C9973A);border:1.5px solid #7a5a38;border-radius:4px 4px 0 0;box-shadow:0 2px 6px #0b122699}
+.aptv-roof img{position:relative;height:46px;width:auto;margin-right:52px;margin-bottom:4px;filter:drop-shadow(0 4px 5px #0b122699);display:block}
+.aptv-body{display:grid;grid-template-columns:52px 130px 34px;align-items:stretch}
+.aptv-labels{display:grid;grid-template-rows:repeat(8,23px)}
+.aptv-lb{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.05;padding-right:5px;color:#CFE0FF;font-size:11.5px;font-weight:800}
+.aptv-lb.mine{color:#F4C553}
+.aptv-lb.mine b{font-size:11px;white-space:nowrap}
+.aptv-lb.mine em{font-style:normal;font-size:8px;font-weight:850;letter-spacing:-.2px}
+.aptv-facade{background:linear-gradient(90deg,#E9D5AE,#F5E8CE 22%,#F5E8CE 78%,#E2CBA0);border-left:3px solid #7a5a38;border-right:3px solid #7a5a38;box-shadow:0 8px 16px #0b1226aa}
+.aptv-flr{position:relative;height:23px;display:grid;grid-template-columns:17px 17px 15px 1fr;gap:5px;align-items:center;padding:0 5px;border-bottom:1.5px solid #C7A676}
+.aptv-flr:last-child{border-bottom:3px solid #7a5a38}
+.aptv-flr.gone{filter:brightness(.62) saturate(.55)}
+.aptv-flr.mine{background:linear-gradient(#FFF3C4,#FFE79B);box-shadow:inset 0 0 0 2px #F4C553,0 0 10px #F4C55399;z-index:1}
+.aptv-win{display:block;width:17px;height:20px;background:url(../assets/top3/apt/window_off.webp) center/contain no-repeat}
+.aptv-win.on{background-image:url(../assets/top3/apt/window_on.webp);filter:drop-shadow(0 0 3px #FFD463)}
+.aptv-door{display:block;width:15px;height:20px;border-radius:3px 3px 0 0;background:linear-gradient(#6b4a2c,#4b3220);border:1.5px solid #3a2718;position:relative}
+.aptv-door::after{content:"";position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:2px;background:#2b3a5e}
+.aptv-door.on{background:linear-gradient(#8a5d33,#5d3d24)}
+.aptv-door.on::after{background:#FFE79B;box-shadow:0 0 4px #FFD463}
+.aptv-ants{justify-self:end;font-size:8.5px;font-weight:900;color:#3a2410;background:#F4C553d9;border-radius:7px;padding:0 4px 0 3px;line-height:13px;white-space:nowrap;display:flex;align-items:center;gap:1px}
+.aptv-ants::before{content:"🐜";font-size:8px;line-height:1}
+.aptv-shaft{position:relative;overflow:hidden;background:linear-gradient(90deg,#9cc4e040,#d6e8f740 32%,#d6e8f730 50%,#9cc4e040);border-left:1.5px solid #8fb3d6;border-right:2px solid #6f93b8;border-radius:0 4px 0 0}
+.aptv-shaft::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(#F1C95A,#C9973A);border-bottom:1.5px solid #7a5a38;z-index:3}
+.aptv-shaft::after{content:"";position:absolute;left:50%;top:5px;bottom:0;width:1px;background:#ffffff66}
+.aptv-car{position:absolute;left:50%;width:24px;height:28px;margin-left:-12px;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;transition:bottom 1.05s cubic-bezier(.4,.05,.25,1);will-change:bottom}
+.aptv-car img{display:block;height:28px;width:auto;filter:drop-shadow(0 2px 3px #06102a99)}
+.aptv-spark{position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;bottom:0;border-radius:50%;background:radial-gradient(circle,#FFF6D0 0%,#FFE79B 30%,transparent 68%);opacity:0;pointer-events:none;z-index:3}
+.aptv-stage.arrived .aptv-car img{animation:aptGlow .9s ease-out}
+.aptv-stage.arrived .aptv-spark{animation:aptSpark .9s ease-out}
+.aptv-stage.arrived + .aptv-sum{animation:aptSum .9s ease-out}
+.aptv-flr.sweep{animation:aptSweep .55s ease-out var(--sd,0ms) both}
+@keyframes aptGlow{0%{filter:drop-shadow(0 0 0 #fff0) brightness(1)}35%{filter:drop-shadow(0 0 9px #FFE79B) brightness(1.4)}100%{filter:drop-shadow(0 2px 3px #06102a99) brightness(1)}}
+@keyframes aptSpark{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes aptSum{0%{filter:brightness(1)}30%{filter:brightness(1.25)}100%{filter:brightness(1)}}
+@keyframes aptSweep{0%{box-shadow:inset 0 0 0 2px #FFE79B,0 0 10px #FFE79B}100%{box-shadow:inset 0 0 0 2px transparent,0 0 0 transparent}}
+.aptv-sum{display:flex;align-items:center;gap:6px;margin-top:5px;border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:850;line-height:1.35}
+.aptv-sum.dark{background:#223459;color:#FFE79B;border:1px solid #3d5385}
+.aptv-sum.lit{background:#FFF3C4;color:#6b4a00;border:1px solid #F4C553}
+.aptv-sum.none{background:#fff7e8;color:#6e5a46;border:1px solid #ecd2a6}
+.aptv-sum .aptv-sumi{font-size:14px;line-height:1;flex:none}
+.aptv-warn{color:#a4372b!important;font-size:11.5px!important;margin:4px 0 0!important;font-weight:700}
+.aptv-port{display:flex;align-items:center;gap:8px;margin-top:5px;border-radius:12px;padding:2px 10px 2px 6px;min-height:42px;background:linear-gradient(100deg,#173257,#1E4A70);color:#EAF3FF;border:1.5px solid #0f1a33}
+.aptv-boat{display:block;width:38px;height:auto;flex:none;filter:drop-shadow(0 2px 3px #06102a99)}
+.aptv-port-txt{min-width:0;line-height:1.3}
+.aptv-port-txt b{display:block;font-size:11.5px;color:#FFE79B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aptv-port-txt small{display:block;font-size:10.5px;color:#BFD6F5;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aptv-acts{margin-top:5px}
+.aptv-re{width:100%;min-height:44px;border-radius:13px;background:linear-gradient(#FFE27A,#F4C553);border:2px solid #2b2118;box-shadow:0 3px 0 #2b2118;font-size:14px;font-weight:900;color:#2b2118;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
+.aptv-re small{font-size:11px;font-weight:800;color:#6b4a00}
+.aptv-re:active{transform:translateY(2px);box-shadow:0 1px 0 #2b2118}
+#sheet .aptv-acts .row{margin:6px 0 0}
+#sheet .aptv-note{font-size:10.5px;color:#8a7357;margin:5px 0 0;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.aptv-car{transition:none!important}}
+
+/* ── 주문 시트 빠른 수량 (1주 · +1주 · 10/20/50/100%) ── */
+.qpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0}
+#sheet .qpick{margin-top:4px}
+#sheet .qrow{margin:6px 0 0}
+#sheet h3.qsec{font-size:12px;margin:12px 0 2px;color:#8a7357;font-weight:800}
+.qpick button{min-width:0;min-height:44px;padding:0 2px;border-radius:12px;background:#fff;border:1.5px solid #ecd2a6;box-shadow:0 2px #ecd2a6;font-size:12.5px;font-weight:850;white-space:nowrap;overflow:hidden;color:#5b4632}
+.qpick button.pct{background:#FFF3C4;border-color:#F4C553;box-shadow:0 2px #dfae37;color:#6b4a00}
+.qpick button:active{transform:translateY(1px);box-shadow:none}
+#sheet .qmsg{font-size:10.5px;color:#1f6b46;font-weight:750;margin:3px 0 0;min-height:0;line-height:1.2}
+#sheet .qclaim p{margin:4px 0 0}
+#sheet #confirm{margin-top:4px}
+#sheet .qmsg:empty{display:none}
+@media(max-height:710px){.qpick button{min-height:40px}}

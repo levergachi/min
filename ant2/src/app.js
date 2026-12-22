@@ -1,18 +1,19 @@
 // 개미시티 2D — Phase 2. 판정은 shared/의 순수 함수만 사용한다.
-import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-6';
-import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-6';
-import * as E from '../shared/economy.js?v=p2-6';
-import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-6';
-import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-6';
-import { newWeather, weatherTick, weatherRound, usSession, usLastClose, WEATHER } from '../shared/market.js?v=p2-6';
-import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-6';
-import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-6';
-import { createField, ME, FORT } from './field.js?v=p2-6';
-import { createNet, newCode, ROOM } from './net.js?v=p2-6';
-import { createQuotes } from './quotes.js?v=p2-6';
-import { createStock } from './stock.js?v=p2-6';
-import { createCity } from './city.js?v=p2-6';
-import * as S3 from '../shared/settle3x.js?v=p2-6';
+import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-7';
+import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-7';
+import * as E from '../shared/economy.js?v=p2-7';
+import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-7';
+import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-7';
+import { newWeather, weatherTick, weatherRound, usSession, usLastClose, WEATHER } from '../shared/market.js?v=p2-7';
+import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-7';
+import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-7';
+import { createField, ME, FORT } from './field.js?v=p2-7';
+import { createNet, newCode, ROOM } from './net.js?v=p2-7';
+import { createQuotes } from './quotes.js?v=p2-7';
+import { createStock } from './stock.js?v=p2-7';
+import { createCity } from './city.js?v=p2-7';
+import { createApartmentView } from './apartment_view.js?v=p2-7';
+import * as S3 from '../shared/settle3x.js?v=p2-7';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings';     // 구 3D 키(lv_*, lv3d_*)와 겹치지 않는 2D 전용 키
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -96,6 +97,12 @@ const LIVE_SYMS = [...new Set(WATCH.map(w => w.sym).concat(['SOX', 'KS000660', '
 
 // ── 1단계 도시 레이어: ×3 정산 · 평단 아파트/본전항 · 결근개미 · 분실물센터 · 용병 로스터
 const city = createCity({ $, $$, modal: (t, h) => modal(t, h), closeSheet: () => closeSheet(), say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, store, copy: copyText, spendGold: n => E.spend(acc, n, 'summon'), openChat: sym => { selectTab('chat'); const inp = $('#chatin'); if (inp) { inp.value = '$' + sym + ' '; inp.focus(); } } });
+// 움직이는 평단 아파트 · 엘리베이터 · 옥상 본전항(확정 7 ①) — 표시 전용, 보상·전투력·확률 영향 0
+const aptView = createApartmentView({
+  $, modal, say, play, copy: copyText, city,
+  avgOf: sym => (stock ? stock.avgOf(sym) : null),
+  heldSyms: () => (stock ? stock.heldSyms() : []),
+});
 
 // ── 전장
 const me = { x: 120 + Math.random() * 130, y: 228 + Math.random() * 60, dir: 'r', target: null };   // 광장에서 겹치지 않게 흩어 서기
@@ -459,8 +466,9 @@ for (const ev of ['resize', 'scroll']) window.visualViewport?.addEventListener(e
 addEventListener('resize', vsched); ['focusin', 'focusout'].forEach(e => document.addEventListener(e, vsched)); vview();
 
 // ── 주식 탭
-stock = createStock({ sim: SIM, readonly: () => readonly, $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, city, onTrade: () => { renderBuffs(); publishRank(); } });
+stock = createStock({ sim: SIM, readonly: () => readonly, $, $$, modal, closeSheet, say, play, getAcc: () => acc, save: () => { dirty = true; save(); cloudSave(true); }, quotes, net, city, apt: aptView, onTrade: () => { renderBuffs(); publishRank(); } });
 stock.bind();
+$('#chip-apt').onclick = () => aptView.openDefault();
 $('#chip-att').onclick = () => city.openAbsence();
 $('#chip-lost').onclick = () => city.openLost();
 $('#retry').onclick = () => { if (readonly) return; clock = 0; startRound(); $('#retry').hidden = true; say('재도전!'); refresh(); };
@@ -497,7 +505,7 @@ function refresh() {
   whoLine(); tape(); stock.render();
   cityReady.then(() => { tape(); if (!$('#stock').hidden) { stock.render(); renderBuffs(); } refresh(); });
 })();
-window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)), sim: SIM, processOrders: () => stock.processReserves(), book: () => JSON.parse(JSON.stringify(acc.invest.book)), city: () => ({ loaded: city.isLoaded(), names: Object.keys(city.st.names).length, harbor: city.harbor() ? city.harbor().total : null, longest: city.harbor() ? city.harbor().longest : null, settled: city.st.settled ? { events: city.st.settled.events.length, held: city.st.settled.held.length } : null, openAbs: city.st.openAbs.length, col: city.col() ? { c: city.col().c, i: city.col().i, own: { ...city.col().own } } : null }), citySettle: () => city.settle(true), setWave: n => { acc.wave = Math.max(1, n | 0); startRound(); refresh(); }, forceBossFail: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); return lastBoss; } };
+window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)), sim: SIM, processOrders: () => stock.processReserves(), book: () => JSON.parse(JSON.stringify(acc.invest.book)), city: () => ({ loaded: city.isLoaded(), names: Object.keys(city.st.names).length, harbor: city.harbor() ? city.harbor().total : null, longest: city.harbor() ? city.harbor().longest : null, settled: city.st.settled ? { events: city.st.settled.events.length, held: city.st.settled.held.length } : null, openAbs: city.st.openAbs.length, col: city.col() ? { c: city.col().c, i: city.col().i, own: { ...city.col().own } } : null }), citySettle: () => city.settle(true), apt: () => aptView.debug(), aptOpen: sym => aptView.open(sym), aptDefault: () => aptView.defaultSym(), setWave: n => { acc.wave = Math.max(1, n | 0); startRound(); refresh(); }, forceBossFail: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); return lastBoss; } };
 selectTab(['stock', 'chat'].includes(settings.tab) ? settings.tab : 'slot');
 if (readonly) $('#ro').hidden = false;
 $('#ro').onclick = () => { try { sessionStorage.setItem('ac2:takeover', '1'); } catch {} location.reload(); };
