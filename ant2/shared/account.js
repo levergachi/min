@@ -1,5 +1,5 @@
 // 2D 계정 스키마 v1. 구 3D 세이브(lv_*, lv3d_*)는 읽지도 쓰지도 않는다.
-import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-5';
+import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-6';
 
 export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 'p1-2026.12.21';
@@ -42,10 +42,14 @@ export function getOrCreate(storage, key, uid) {
   return { acc, created: true };
 }
 
-// Phase 1 → 2 필드 보강(값은 보존)
+// Phase 1 → 2 · 1단계(확정 7) 필드 보강(값은 보존). 모두 선택 필드라 schema 는 1 그대로.
 export function upgrade(a) {
   a.invest = migrateWallet(a.invest);
   if (typeof a.nick !== 'string') a.nick = '';
   if (!a.cloud) a.cloud = { code: '', rev: 0, at: 0 };
+  if (!a.harbor || typeof a.harbor !== 'object') a.harbor = {};   // 본전항: 종목별 내 배 {d, m}
+  if (!Array.isArray(a.absence)) a.absence = [];                 // 결근개미: 완료된 인사평가 사례(≤5)
+  if (!Array.isArray(a.lost)) a.lost = [];                       // 분실물센터: 분실 신고(≤5)
+  if (a.col === undefined) a.col = null;                         // 용병 도감(압축)
   return a;
 }

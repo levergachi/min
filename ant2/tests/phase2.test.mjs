@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as PF from '../shared/portfolio.js';
 import { usSession, zonedEpoch, judgeFill, newWeather, weatherTick, weatherRound, EVENT_ROUNDS } from '../shared/market.js';
-import { seedDropForWave, newInvestWallet, migrateWallet, investBuff, returnBand, rankBand, powerBp } from '../shared/invest.js';
+import { seedDropForWave, newInvestWallet, migrateWallet, investBuff, powerBp } from '../shared/invest.js';
 import { newRound, stepSecond } from '../shared/combat.js';
 import { UNIT_THEME, levelTitle, CODEX_PAGES, WATCH } from '../shared/themes.js';
 import { newAccount, upgrade } from '../shared/account.js';
@@ -124,13 +124,11 @@ test('시드 드롭: 승리 $1 × 전투력(≤×2) × 드롭, 센트 내림, �
 test('골드와 시드 분리: 시드 드롭은 골드를 바꾸지 않음', () => {
   const a = newAccount('u'); seedDropForWave({ result: 'win', level: 1, dropBp: 10000 }, a.invest, 'd'); assert.equal(a.gold, 0); assert.equal(a.invest.book.cashMu, '1000000');
 });
-test('버프 구간: 수익률 +10/+3/0/손실, 순위 상위 10/50%(5명 이상), 공격은 날씨와 큰 값 하나', () => {
-  assert.equal(returnBand(1200, 3).atkBp, 10800); assert.equal(returnBand(300, 1).atkBp, 10500); assert.equal(returnBand(0, 1).atkBp, 10300);
-  assert.equal(returnBand(-50, 1).atkBp, 10000); assert.equal(returnBand(5000, 0).atkBp, 10000);
-  assert.equal(rankBand(1, 4).dropBp, 10000); assert.equal(rankBand(1, 10).dropBp, 10800); assert.equal(rankBand(5, 10).dropBp, 10500); assert.equal(rankBand(6, 10).dropBp, 10000);
-  const b = investBuff(null, { returnBp: 400, trades: 2, weather: { atkBp: 10800, leak: 0 } });
-  assert.equal(b.atkBp, 10800); assert.equal(b.source, 'weather');
-  assert.equal(investBuff(null, { returnBp: 400, trades: 2 }).source, 'return');
+test('확정 1: 수익률·순위·등락률 버프 삭제 — investBuff 는 항상 중립, 날씨는 연출 문구만', () => {
+  const b = investBuff(null, { returnBp: 5000, trades: 9, rank: 1, n: 10, weather: { label: '반도체 충전' } });
+  assert.equal(b.atkBp, 10000); assert.equal(b.dropBp, 10000); assert.equal(b.goldBp, 10000); assert.equal(b.leak, 0);
+  assert.equal(b.source, 'none'); assert.equal(b.wx, '반도체 충전');
+  assert.equal(investBuff(null).atkBp, 10000);
 });
 test('Phase 1 저장본 마이그레이션: 골드·레벨 보존, 투자 지갑 v1', () => {
   const old = newAccount('u'); old.gold = 777; old.level = 9; old.invest = { v: 0, seedCents: '250', enabled: false };

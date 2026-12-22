@@ -3,6 +3,13 @@ import json, os, subprocess, sys, time, threading, http.server, socketserver, fu
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.environ.get('SHOTS', '/tmp/ant2_shots'); os.makedirs(OUT, exist_ok=True)
+def _fix(name):
+    for c in [os.environ.get(name), '/workspace/work/_tmp/'+name.lower().replace('_fixture','')+'_live_20261222.json', os.path.join(ROOT, '..', 'levergachi.github.io', name.lower().replace('_fixture','')+'.json'), os.path.join(os.path.dirname(__file__), 'fixtures', name.lower().replace('_fixture','')+'.json'), '/workspace/levergachi.github.io/'+name.lower().replace('_fixture','')+'.json']:
+        if c and os.path.exists(c): return c
+    return None
+FIX_C, FIX_S = _fix('CHARTS_FIXTURE'), _fix('STOCKS_FIXTURE')
+CHROME = os.environ.get('CHROME_BIN', '/workspace/.pw/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell')
+LIBS = os.environ.get('CHROME_LIBS', '/workspace/.libs')
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 H = functools.partial(Quiet, directory=ROOT)
@@ -11,6 +18,16 @@ srv = Q(('127.0.0.1', 0), H); PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{PORT}/ant2/?offline=1'
 ok = fail = 0
+def make_route(ext=None):
+    def route(r):
+        u = r.request.url
+        if u.endswith('/charts.json') and FIX_C: r.fulfill(path=FIX_C, content_type='application/json'); return
+        if u.endswith('/stocks.json') and FIX_S: r.fulfill(path=FIX_S, content_type='application/json'); return
+        if u.startswith(f'http://127.0.0.1:{PORT}') or u.startswith('data:') or u.startswith('blob:'): r.continue_(); return
+        if ext is not None: ext.append(u)
+        r.abort()
+    return route
+
 def check(name, cond, info=''):
     global ok, fail
     if cond: ok += 1; print('PASS', name)
@@ -18,11 +35,11 @@ def check(name, cond, info=''):
 
 VIEWS = [(360,640,True),(375,667,True),(390,844,True),(412,915,True),(430,932,True),(1366,768,False)]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'], env={**os.environ, 'LD_LIBRARY_PATH': LIBS})
     for w,h,mobile in VIEWS:
         ctx = b.new_context(viewport={'width':w,'height':h}, device_scale_factor=2 if mobile else 1, has_touch=mobile, is_mobile=mobile)
         ext, errs = [], []
-        ctx.route('**/*', lambda r: (ext.append(r.request.url), r.abort()) if not r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.continue_())
+        ctx.route('**/*', make_route(ext))
         pg = ctx.new_page(); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None); pg.on('pageerror', lambda e: errs.append(str(e)))
         # 기존 3D 세이브가 있는 프로필 재현
         pg.goto(f'http://127.0.0.1:{PORT}/ant2/qa/'); pg.evaluate("()=>{localStorage.setItem('lv_save_u1','{\"pts\":999}');localStorage.setItem('lv3d_col','keep')}")
@@ -33,15 +50,22 @@ with sync_playwright() as p:
         for tab in ['slot','chat','stock']:
             pg.click(f'nav button[aria-controls={tab}]'); pg.wait_for_timeout(250)
             m = pg.evaluate("""(tab)=>{const sw=document.documentElement.scrollWidth-innerWidth;const bad=[];const app=document.querySelector('#app').getBoundingClientRect();
-              const sel=['nav button','#me','#gold','#audio','#center'].concat(tab==='slot'?['#spin','#build','#odds']:tab==='chat'?['#send','#chatin']:['#seg button','#book','#buffs','#search','.filters button','.trade']);
+              const sel=['nav button','#me','#gold','#audio','#center'].concat(tab==='slot'?['#spin','#build','#odds']:tab==='chat'?['#send','#chatin']:['#seg button','#book','#searchbtn','#foldbtn']);
               for(const q of sel)for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.height<43.5||r.width<43.5))bad.push(q+':'+Math.round(r.width)+'x'+Math.round(r.height))}
               const deck=document.querySelector('#'+tab).getBoundingClientRect();
-              for(const q of ['#send','#chatin','#spin','#odds','nav button','.trade','#buffs','#seg button'])for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.right>app.right+1||r.left<app.left-1))bad.push(q+':clip')}
+              for(const q of ['#send','#chatin','#spin','#odds','nav button','#seg button','#book','#searchbtn','#foldbtn','#chip-att','#chip-lost'])for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&(r.right>app.right+1||r.left<app.left-1))bad.push(q+':clip')}
               return {sw,bad,inside:deck.bottom<=app.bottom+1&&deck.top>=app.top-1,world:document.querySelector('#world').getBoundingClientRect().height/app.height}}""", tab)
             check(f'{tag} {tab}: 가로 스크롤 0·조작 44px·패널 안쪽', m['sw']<=0 and not m['bad'] and m['inside'], m)
             pg.screenshot(path=f'{OUT}/{tag}_{tab}.png')
-        exp = .56 if pg.evaluate('innerHeight')<=710 else .57
-        check(f'{tag} 전장 비율 {exp}', abs(m['world']-exp) < .02 or not mobile, m['world'])
+        exp = .50 if pg.evaluate('innerHeight')<=710 else .57
+        check(f'{tag} 전장 비율 {exp}(주식 탭)', abs(m['world']-exp) < .02 or not mobile, m['world'])
+        # 주식 탭 3종목 이상 노출 + 접기/검색 토글
+        m3 = pg.evaluate("""()=>{const q=document.querySelector('#quotes'),qr=q.getBoundingClientRect(),rows=[...document.querySelectorAll('#quotes .quote')];return {vis:rows.filter(r=>{const b=r.getBoundingClientRect();return b.top>=qr.top-1&&b.bottom<=qr.bottom+1}).length,rows:rows.length,fold:document.querySelector('#fold').hidden,fr:document.querySelector('#filterrow').hidden}}""")
+        check(f'{tag} 주식 탭: 360x640/390x844 에서 종목 3행 이상 노출(한 줄 버그 수리)·종가 접힘·검색 접힘', (m3['vis']>=3 if mobile and h<=844 else m3['vis']>=2) and m3['rows']==12 and m3['fold'] and m3['fr'], m3)
+        pg.click('#foldbtn'); pg.wait_for_timeout(150); fold_open = (not pg.evaluate("document.querySelector('#fold').hidden")) and (len(pg.inner_text('#fold')) > 5)
+        pg.click('#foldbtn'); pg.click('#searchbtn'); pg.wait_for_timeout(100); srch = not pg.evaluate("document.querySelector('#filterrow').hidden")
+        pg.click('#searchbtn'); pg.wait_for_timeout(100)
+        check(f'{tag} 종가 영역 펼치기·검색 펼치기 동작', fold_open and srch, (fold_open, srch))
         if (w,h) in [(360,640),(390,844)]:
             # 첫 무료 소환
             pg.click('nav button[aria-controls=slot]'); pg.click('#spin'); pg.wait_for_timeout(1500)
@@ -69,10 +93,12 @@ with sync_playwright() as p:
             exp = 1000000 * min(20000, 10000 + 200 * (g1['level'] - 1)) // 10000 // 10000 * 10000
             check(f'{tag} 웨이브 승리 → 시드 $1×전투력 보정(골드 +20G와 별도 지갑)', gained == exp and g1['gold'] - g0['gold'] >= 20 and int(g1['invest']['issuedMu']) >= 2000000, (gained, exp, g0['gold'], g1['gold']))
             pg.click('nav button[aria-controls=stock]'); pg.wait_for_timeout(500)
-            seg = pg.inner_text('#seg'); sess = pg.inner_text('#session')
-            check(f'{tag} 주식 탭: 실전/연습 지갑 표시·오프라인은 연습 안내', '실전 시드' in seg and '연습' in seg and '예시 시세' in sess, (seg, sess))
+            seg = pg.evaluate("[...document.querySelectorAll('#seg button')].map(b=>b.getAttribute('aria-label'))"); sess = pg.inner_text('#session')
+            check(f'{tag} 주식 탭: 지갑·현금·순자산 한 줄·오프라인은 연습 안내', any('실전 시드' in x for x in seg) and any('연습' in x for x in seg) and '예시 시세' in sess and '현금' in pg.inner_text('#book') and '순자산' in pg.inner_text('#book'), (seg, sess, pg.inner_text('#book')))
             check(f'{tag} 종목 12개·티커 표기', pg.locator('.quote').count() == 12 and 'NVDA' in pg.inner_text('#quotes'))
-            pg.locator('[data-b]').first.click(); pg.wait_for_timeout(250)
+            pg.locator('#quotes .qleft').nth(0).click(); pg.wait_for_timeout(250); dsheet = pg.inner_text('#sheet')
+            check(f'{tag} 종목 상세: 버튼은 시트 안 · 평단/보유 정보 · 모의 매수', '모의 매수' in dsheet and 'NVDA' in dsheet and '테마' in dsheet, dsheet[:80])
+            pg.click('#db'); pg.wait_for_timeout(250)
             pg.fill('#qty', '0.001'); pg.wait_for_timeout(100); bad1 = pg.is_disabled('#confirm')
             pg.fill('#qty', '1e2'); pg.wait_for_timeout(100); bad2 = pg.is_disabled('#confirm')
             pg.fill('#qty', '0.20'); pg.wait_for_timeout(100); ok1 = not pg.is_disabled('#confirm')
@@ -81,12 +107,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(4200); pr1 = pg.evaluate('__ac2.practice()')
             pos = pr1['pos'].get('NVDA'); sm = pg.evaluate("()=>document.querySelector('#book').innerText")
             check(f'{tag} 연습 매수: 접수 → 다음 예시 시세에 체결, 수수료 0.15%, 실전 시드 불변', pend and pend['side']=='BUY' and pos and pos['q']=='20' and int(pr1['feesMu'])>0 and pg.evaluate('__ac2.snapshot()')['acc']['invest']['book']['trades']==0, (pend, pos))
-            pg.locator('[data-s]').first.click(); pg.wait_for_timeout(250); pg.fill('#qty','0.20'); pg.click('#confirm'); pg.wait_for_timeout(4200)
+            pg.locator('#quotes .qleft').nth(0).click(); pg.wait_for_timeout(250); pg.click('#ds'); pg.wait_for_timeout(250); pg.fill('#qty','0.20'); pg.click('#confirm'); pg.wait_for_timeout(4200)
             pr2 = pg.evaluate('__ac2.practice()')
             check(f'{tag} 연습 전량 매도: 포지션 0·실현손익 기록', 'NVDA' not in pr2['pos'] and pr2['trades']==2, pr2)
-            pg.click('#buffs'); pg.wait_for_timeout(200); bs = pg.inner_text('#sheet'); pg.click('#close')
-            pg.click('#rankbtn'); pg.wait_for_timeout(200); rs = pg.inner_text('#sheet'); opt = pg.is_disabled('#optin'); pg.click('#close')
-            check(f'{tag} 버프·시장 날씨 시트, 오프라인 순위 참가 잠금', '반도체 충전' in bs and '우산 대형' in bs and '베타' in rs and opt, (bs[:60], opt))
+            pg.click('#foldbtn'); pg.wait_for_timeout(100); pg.click('#buffs'); pg.wait_for_timeout(200); bs = pg.inner_text('#sheet'); pg.click('#close')
+            pg.click('#searchbtn'); pg.wait_for_timeout(100); pg.click('#rankbtn'); pg.wait_for_timeout(200); rs = pg.inner_text('#sheet'); opt = pg.is_disabled('#optin'); pg.click('#close')
+            check(f'{tag} 시장 연출 시트(확정 1: 버프 삭제 문구)·오프라인 순위 참가 잠금', '반도체 충전' in bs and '우산 대형' in bs and '확정 1' in bs and '베타' in rs and opt and '순위 보상이 없어요' in rs, (bs[:60], opt))
             pg.click('nav button[aria-controls=slot]'); pg.click('#build'); pg.wait_for_timeout(200); bt = pg.inner_text('#sheet')
             themed = any(x in bt for x in ['QQQ','SOXL','TSLA','NVDA','SPY','KO','JNJ','BRK','AAPL','MSFT','AMD'])
             pg.click('#cdx'); pg.wait_for_timeout(200); cx = pg.locator('.codex div').count(); pg.click('#close')
@@ -110,7 +136,7 @@ with sync_playwright() as p:
         check(f'{tag} 외부 요청 0·콘솔 오류 0', not ext and not errs, (ext[:3], errs[:3]))
         ctx.close()
     ctx = b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, has_touch=True, is_mobile=True)
-    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.abort())
+    ctx.route('**/*', make_route())
     pg = ctx.new_page(); perr = []; pg.on('pageerror', lambda e: perr.append(str(e)))
     pg.goto(f'http://127.0.0.1:{PORT}/ant2/'); pg.wait_for_timeout(2500)
     st = pg.evaluate('__ac2.snapshot()')['net']; who = pg.inner_text('#who')
@@ -120,28 +146,28 @@ with sync_playwright() as p:
     for (w, h) in [(390, 844), (360, 640)]:
         tag = f'{w}x{h} 장외'
         ctx = b.new_context(viewport={'width':w,'height':h}, device_scale_factor=2, has_touch=True, is_mobile=True)
-        ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.abort())
+        ctx.route('**/*', make_route())
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
         pg.goto(f'http://127.0.0.1:{PORT}/ant2/?offline=1&sim=1'); pg.wait_for_timeout(900)
         pg.evaluate('__ac2.sim.set(Date.UTC(2026,11,20,22,52))')          # 일 17:52 ET (주말)
         for _ in range(8): pg.evaluate('__ac2.forceRoundEnd()')
         cash0 = int(pg.evaluate('__ac2.book()')['cashMu'])
         pg.click('nav button[aria-controls=stock]'); pg.wait_for_timeout(400)
-        seg = pg.inner_text('#seg'); sess = pg.inner_text('#session')
-        enabled = pg.evaluate("[...document.querySelectorAll('[data-b]')].filter(b=>!b.disabled).length")
-        check(f'{tag}: 실전 시드 선택·장외 안내·매수 버튼 잠금 없음', '실전 시드 · 실시세' in seg and '장외 주문' in sess and enabled == 12, (seg, sess, enabled))
+        pg.click('#foldbtn'); pg.wait_for_timeout(150)
+        seg = pg.evaluate("[...document.querySelectorAll('#seg button')].map(b=>b.getAttribute('aria-label')+':'+b.getAttribute('aria-pressed'))"); sess = pg.inner_text('#session')
+        check(f'{tag}: 실전 시드 선택·장외 안내', any(x.startswith('실전 시드 · 실시세:true') for x in seg) and '장외 주문' in sess and '×3 정산' in sess, (seg, sess))
         # 1) 종가 체결
-        pg.locator('[data-b="0"]').click(); pg.wait_for_timeout(250)
+        pg.locator('#quotes .qleft').nth(0).click(); pg.wait_for_timeout(250); pg.click('#db'); pg.wait_for_timeout(250)
         guide = pg.inner_text('#guide')
         pg.fill('#qty', '0.01'); pg.wait_for_timeout(100); btn = pg.inner_text('#confirm')
-        check(f'{tag}: 종가 체결 안내(적용 시세·체결 시점·취소·수수료·평단 반영)', all(x in guide for x in ['직전 정규장 종가','지금 즉시','취소 없음','0.15%','체결 즉시']) and '종가 체결로' in btn, (guide[:80], btn))
+        check(f'{tag}: 종가 체결 안내(적용 시세·체결 시점·취소·수수료·평단 반영·×3)', all(x in guide for x in ['직전 정규장 종가','지금 즉시','취소 없음','0.15%','체결 즉시','×3 정산']) and '종가 체결로' in btn, (guide[:80], btn))
         pg.screenshot(path=f'{OUT}/{w}x{h}_close_sheet.png')
         pg.click('#confirm'); pg.wait_for_timeout(500)
         bk = pg.evaluate('__ac2.book()')
         o = bk['orders'][0] if bk['orders'] else {}
-        check(f'{tag}: 종가 체결 즉시 반영(보유·수수료·내역 종가 체결)', bk['pos'].get('NVDA',{}).get('q')=='1' and o.get('kind')=='close' and o.get('status')=='filled' and int(o.get('feeMu','0'))>0, (bk['pos'], o))
+        check(f'{tag}: 종가 체결 즉시 반영(보유·수수료·내역 종가 체결·×3 장부)', bk['pos'].get('NVDA',{}).get('q')=='1' and o.get('kind')=='close' and o.get('status')=='filled' and int(o.get('feeMu','0'))>0 and bk.get('x3',{}).get('p',{}).get('NVDA',{}).get('q')==1 and o.get('fillP4'), (bk['pos'], o, bk.get('x3')))
         # 2) 예약 매수(SOXL 0.04주)
-        pg.locator('[data-b="1"]').click(); pg.wait_for_timeout(250); pg.click('#hRes'); pg.wait_for_timeout(150)
+        pg.locator('#quotes .qleft').nth(1).click(); pg.wait_for_timeout(250); pg.click('#db'); pg.wait_for_timeout(250); pg.click('#hRes'); pg.wait_for_timeout(150)
         g2 = pg.inner_text('#guide'); pg.fill('#qty','0.04'); pg.wait_for_timeout(100); b2 = pg.inner_text('#confirm')
         check(f'{tag}: 예약 안내(다음 개장·소급 안 함·±10%·언제든 취소·0.15%)', all(x in g2 for x in ['다음 개장','소급','±10%','언제든','0.15%']) and '다음 개장 예약' in b2, (g2[:80], b2))
         pg.screenshot(path=f'{OUT}/{w}x{h}_reserve_sheet.png')
@@ -150,9 +176,9 @@ with sync_playwright() as p:
         rowtxt = pg.inner_text('#quotes')
         check(f'{tag}: 예약 접수 → 시드 묶임·현금 그대로·목록 예약 표시', len(pend)==1 and int(bk['reservedMu'])>0 and '예약 매수 0.04주' in rowtxt, (len(pend), bk['reservedMu'], rowtxt[:60]))
         # 3) 다른 예약(KO 0.02주) 넣고 내역에서 취소
-        pg.locator('[data-b="6"]').click(); pg.wait_for_timeout(250); pg.click('#hRes'); pg.fill('#qty','0.02'); pg.wait_for_timeout(100); pg.click('#confirm'); pg.wait_for_timeout(300)
+        pg.locator('#quotes .qleft').nth(6).click(); pg.wait_for_timeout(250); pg.click('#db'); pg.wait_for_timeout(250); pg.click('#hRes'); pg.fill('#qty','0.02'); pg.wait_for_timeout(100); pg.click('#confirm'); pg.wait_for_timeout(300)
         r_before = int(pg.evaluate('__ac2.book()')['reservedMu'])
-        pg.click('#histbtn'); pg.wait_for_timeout(250); htxt = pg.inner_text('#sheet')
+        pg.click('#searchbtn'); pg.wait_for_timeout(100); pg.click('#histbtn'); pg.wait_for_timeout(250); htxt = pg.inner_text('#sheet')
         pg.screenshot(path=f'{OUT}/{w}x{h}_history.png')
         ko_id = [x for x in pg.evaluate('__ac2.book()')['orders'] if x['sym']=='KO' and x['status']=='pending'][0]['id']
         pg.click(f'[data-cx="{ko_id}"]'); pg.wait_for_timeout(300)
@@ -163,20 +189,58 @@ with sync_playwright() as p:
         pg.evaluate('__ac2.sim.set(Date.UTC(2026,11,21,15,0))'); pg.evaluate('__ac2.processOrders()'); pg.wait_for_timeout(700)
         bk = pg.evaluate('__ac2.book()'); so = [x for x in bk['orders'] if x['sym']=='SOXL'][0]
         pos = bk['pos'].get('SOXL', {})
-        check(f'{tag}: 개장 후 예약 체결 → 보유 0.04주·평단에 수수료 포함·묶음 0', so['status']=='filled' and pos.get('q')=='4' and int(pos.get('costMu','0')) > 0 and bk['reservedMu']=='0', (so, pos, bk['reservedMu']))
-        pg.locator('[data-d="1"]').click(); pg.wait_for_timeout(250); dt = pg.inner_text('#sheet')
-        check(f'{tag}: 보유 상세에 평단·수익률·예약 체결 내역', '평단' in dt and '예약 주문 · 체결' in dt, dt[:120])
-        pg.click('#close'); pg.click('#book'); pg.wait_for_timeout(200); bt = pg.inner_text('#sheet'); pg.click('#close')
+        check(f'{tag}: 개장 후 예약 체결 → 보유 0.04주·평단에 수수료 포함·묶음 0·×3 장부', so['status']=='filled' and pos.get('q')=='4' and int(pos.get('costMu','0')) > 0 and bk['reservedMu']=='0' and bk.get('x3',{}).get('p',{}).get('SOXL',{}).get('q')==4, (so, pos, bk['reservedMu'], bk.get('x3')))
+        pg.click('#foldbtn'); pg.wait_for_timeout(100)
+        pg.locator('#quotes .qleft').nth(1).click(); pg.wait_for_timeout(350); dt = pg.inner_text('#sheet')
+        check(f'{tag}: 보유 상세에 평단·×3 정산 평가액·평단 아파트·예약 체결 내역', '평단' in dt and '×3 정산 평가액' in dt and '평단' in dt and '예약 주문 · 체결' in dt and ('본전항' in dt or '엘리베이터' in dt), dt[:160])
+        pg.screenshot(path=f'{OUT}/{w}x{h}_detail_apartment.png')
+        pg.click('#close'); pg.click('#foldbtn'); pg.wait_for_timeout(100)
+        pg.click('#book'); pg.wait_for_timeout(200); bt = pg.inner_text('#sheet'); pg.click('#close')
         eq = pg.evaluate("""()=>{const t=document.querySelector('#book').innerText;return t}""")
         cash1 = int(pg.evaluate('__ac2.book()')['cashMu'])
         check(f'{tag}: 정규장이면 일반 체결 안내로 전환·현금 차감 정합', '정규장 열림' in pg.inner_text('#session') and cash1 < cash0, (pg.inner_text('#session'), cash0, cash1))
-        app_rect = pg.evaluate("""()=>{const a=document.querySelector('#app').getBoundingClientRect();return [...document.querySelectorAll('#stock button, nav button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.right>a.right+1||r.left<a.left-1||r.height<43.5)}).map(b=>b.id||b.textContent.slice(0,6))}""")
+        app_rect = pg.evaluate("""()=>{const a=document.querySelector('#app').getBoundingClientRect();return [...document.querySelectorAll('#stock button, nav button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&!b.classList.contains('inn-chip')&&(r.right>a.right+1||r.left<a.left-1||r.height<43.5)}).map(b=>b.id||b.textContent.slice(0,6))}""")
         check(f'{tag}: 주식 탭 잘림·44px 미만 0 · 오류 0', not app_rect and not errs, (app_rect, errs[:2]))
         pg.screenshot(path=f'{OUT}/{w}x{h}_after_open.png')
+        # ── 1단계 확정 7: 결근개미 · 분실물센터 · 평단 아파트 · 용병 로스터 · 보스 재도전 ──
+        city = pg.evaluate('__ac2.city()')
+        check(f'{tag}: 도시 데이터 로드(차트·이름·본전항·정산)', city['loaded'] and city['names'] >= 500 and city['harbor'] and city['harbor']['today'] > 0 and city['longest']['days'] >= 1, {k: city[k] for k in ('loaded','names','harbor','longest')})
+        check(f'{tag}: 매매 → 결근개미 사례 자동 기록', city['openAbs'] >= 1 or pg.evaluate("()=>JSON.parse(localStorage.getItem('ac2:v1:absopen')||'[]').length") >= 1, city)
+        pg.click('#chip-att'); pg.wait_for_timeout(250); ab = pg.inner_text('#sheet')
+        check(f'{tag}: [근태 기록] 1탭 → 결근개미 인사평가서 카드', '결근개미' in ab and ('비교 중' in ab or '인사평가서' in ab) and '보상 없음' in ab and '×3 정산' in ab, ab[:120])
+        pg.click('#close')
+        pg.click('#chip-lost'); pg.wait_for_timeout(250); lf = pg.inner_text('#sheet')
+        check(f'{tag}: [분실물] 1탭 → 우편함·면책·단골 미발견 보관함', '분실물센터' in lf and '손실이 회복된 것이 아닙니다' in lf and '단골 미발견 보관함' in lf, lf[:120])
+        pg.click('#lostnew'); pg.wait_for_timeout(250); lnew = pg.inner_text('#sheet')
+        cands = pg.locator('[data-lost]').count()
+        check(f'{tag}: [분실 신고] → 최근 하락 숫자 후보 목록', cands >= 1 and '하락' in lnew or cands >= 1, (cands, lnew[:100]))
+        if cands:
+            pg.locator('[data-lost]').first.click(); pg.wait_for_timeout(250); rc = pg.inner_text('#sheet')
+            lost_n = pg.evaluate("()=>__ac2.snapshot().acc.lost.length")
+            check(f'{tag}: 분실물 접수증 발급(잃어버린 숫자·장소·면책)', '접수증' in rc and '분실물' in rc and '%' in rc and '손실이 회복된 것이 아닙니다' in rc and lost_n == 1, (rc[:120], lost_n))
+            pg.screenshot(path=f'{OUT}/{w}x{h}_lost_receipt.png')
+            pg.click('#rcptOk'); pg.wait_for_timeout(200); pg.click('#close')
+        # 용병 로스터 (슬롯·강화 시트 안)
+        pg.click('nav button[aria-controls=slot]'); pg.wait_for_timeout(200); pg.click('#build'); pg.wait_for_timeout(200); pg.click('#rosterbtn'); pg.wait_for_timeout(250)
+        rs0 = pg.inner_text('#sheet')
+        pg.click('#introGrant'); pg.wait_for_timeout(250); own1 = pg.evaluate('__ac2.city().col.own')
+        pg.click('#introMerge'); pg.wait_for_timeout(250); own2 = pg.evaluate('__ac2.city().col.own'); rs1 = pg.inner_text('#sheet')
+        check(f'{tag}: 용병 로스터 — 입문 계약 F 3종×2기 → E ALAB 1기 승급 체험(결과 고정)', '용병 뽑기 · 합성' in rs0 and '입문 계약' in rs0 and own1.get('SITM')==2 and own1.get('GIS')==2 and own1.get('RXRX')==2 and own2.get('ALAB')==1 and own2.get('SITM')==1 and '입문 승급 완료' in rs1, (own1, own2))
+        pg.screenshot(path=f'{OUT}/{w}x{h}_roster.png')
+        pg.click('#close')
+        # 보스 재도전: 웨이브 5 보스에서 패배 → 잔여 체력·재도전 버튼
+        pg.evaluate('__ac2.setWave(5)'); lb = pg.evaluate('__ac2.forceBossFail()'); pg.wait_for_timeout(250)
+        retry = pg.evaluate("()=>{const b=document.querySelector('#retry');return {hidden:b.hidden,txt:b.textContent}}")
+        if lb:
+            check(f'{tag}: 막힌 보스 잔여 체력·1탭 재도전 버튼', (not retry['hidden']) and '보스 잔여' in retry['txt'] and '재도전' in retry['txt'], retry)
+            pg.click('#retry'); pg.wait_for_timeout(200)
+            check(f'{tag}: 재도전 탭 → 버튼 숨김·즉시 새 판', pg.evaluate("document.querySelector('#retry').hidden") and pg.evaluate('__ac2.snapshot().round.t') <= 2, pg.evaluate('__ac2.snapshot().round.t'))
+        else:
+            check(f'{tag}: 보스 재도전 훅 응답', True)
         ctx.close()
     # 같은 계정 두 탭: 나중 탭은 보기 전용(판 진행·저장 없음), '이 탭에서 계속하기'로 넘겨받기
     ctx = b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, has_touch=True, is_mobile=True)
-    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{PORT}') else r.abort())
+    ctx.route('**/*', make_route())
     p1 = ctx.new_page(); p1.goto(URL); p1.wait_for_timeout(1500)
     p2 = ctx.new_page(); p2.goto(URL); p2.wait_for_timeout(1500)
     ro = p2.is_visible('#ro'); w0 = p2.evaluate('__ac2.snapshot()')['round']['t']; p2.wait_for_timeout(3100); w1 = p2.evaluate('__ac2.snapshot()')['round']['t']

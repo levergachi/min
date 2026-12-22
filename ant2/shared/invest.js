@@ -1,9 +1,10 @@
-// Phase 2 — 달러 시드 지갑 · 시드 드롭 · 투자 성과 버프 (순수)
+// Phase 2 — 달러 시드 지갑 · 시드 드롭 (순수) — 확정 1(2026-12-21 밤) 반영
 // 원칙
 //  1) 게임 골드(G)와 모의투자 시드(µ$)는 지갑·원장·상한이 완전히 분리된다. 서로 환전하지 않는다.
 //  2) 시드는 웨이브 승리 이벤트로만 발급한다(서버 원장 도입 전까지는 이 기기·계정 저장의 연습 원장).
-//  3) 버프는 수익률·순위 '구간'으로만 결정하고, 특정 종목 매수 버튼과 연결하지 않는다. 손실 구간 벌칙 없음.
-import { newBook, MU } from './portfolio.js?v=p2-5';
+//  3) 확정 1로 수익률 구간 공격력 버프·수익률 상위권 시드 추가 지급(순위 드롭 버프)·보유 종목 등락률 연동 버프는 전부 삭제했다.
+//     시장 날씨는 공격 모션·지형 연출에만 쓰고 전투력·발급량에 영향을 주지 않는다(연출 전용).
+import { newBook, MU } from './portfolio.js?v=p2-6';
 
 export const INVEST_HOOK_VERSION = 1;
 export const INVEST_ENABLED = true;
@@ -28,6 +29,7 @@ export const powerBp = level => Math.min(POWER_CAP_BP, 10000 + 200 * (level - 1)
 
 /**
  * 웨이브 결과 → 달러 시드 드롭(µ$). 승리 1회당 $1 × 전투력 보정(≤×2) × 드롭 배율, 센트 단위 내림, 일일 $100 상한.
+ * 확정 1: 순위 드롭 버프 삭제 — dropBp 는 항상 10000(보정 없음)으로 호출한다.
  * @param {{result:string, level:number, dropBp:number}} ctx
  */
 export function seedDropForWave(ctx, wallet, dayKey) {
@@ -44,32 +46,12 @@ export function seedDropForWave(ctx, wallet, dayKey) {
   return { mu: got, cut: amt - got, reason: got < amt ? 'daily-cap' : 'ok' };
 }
 
-/** 수익률 구간 → 공격 버프 (누적 매매 수익률 = (실현+평가손익)/누적 매수원가) */
-export function returnBand(returnBp, trades) {
-  if (!trades || returnBp == null) return { band: 'none', atkBp: 10000, label: '매매 기록 없음' };
-  if (returnBp >= 1000) return { band: 'r10', atkBp: 10800, label: '수익률 +10% 이상' };
-  if (returnBp >= 300) return { band: 'r3', atkBp: 10500, label: '수익률 +3% 이상' };
-  if (returnBp >= 0) return { band: 'r0', atkBp: 10300, label: '수익률 0% 이상' };
-  return { band: 'neg', atkBp: 10000, label: '손실 구간 · 벌칙 없음' };
-}
-/** 순위 구간 → 시드 드롭 버프. 공개 참가자 5명 이상일 때만 */
-export function rankBand(rank, n) {
-  if (!rank || n < 5) return { band: 'none', dropBp: 10000, label: n < 5 ? '참가자 5명 미만' : '순위 밖' };
-  if (rank <= Math.ceil(n * 0.1)) return { band: 'top10', dropBp: 10800, label: '수익률 상위 10%' };
-  if (rank <= Math.ceil(n * 0.5)) return { band: 'top50', dropBp: 10500, label: '수익률 상위 50%' };
-  return { band: 'rest', dropBp: 10000, label: '순위 참가 중' };
-}
-
 /**
- * 전투에 들어가는 최종 버프. 공격 버프는 시장 날씨와 수익률 중 큰 값 하나(중첩 금지).
- * weather: weatherRound() 결과 또는 null
+ * 전투에 들어가는 버프 — 확정 1로 전투력·발급량에 영향을 주는 버프는 전부 삭제됐다.
+ * 시장 날씨(weather)는 연출 문구로만 남는다.
  */
-export function investBuff(wallet, { returnBp = null, trades = 0, rank = 0, n = 0, weather = null } = {}) {
-  const rb = returnBand(returnBp, trades), kb = rankBand(rank, n);
-  const wAtk = weather ? weather.atkBp : 10000;
-  const atkBp = Math.max(wAtk, rb.atkBp);
-  const source = atkBp === 10000 ? 'none' : wAtk >= rb.atkBp ? 'weather' : 'return';
-  return { atkBp, goldBp: 10000, dropBp: kb.dropBp, leak: weather ? weather.leak : 0, source, ret: rb, rank: kb };
+export function investBuff(wallet, { weather = null } = {}) {
+  return { atkBp: 10000, goldBp: 10000, dropBp: 10000, leak: 0, source: 'none', wx: weather ? weather.label : null };
 }
 
 // 티커 테마 자리는 shared/themes.js 로 이동
