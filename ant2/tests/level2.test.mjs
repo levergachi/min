@@ -1,8 +1,8 @@
-// 2단계(p2-8) 규칙: 확정 4 배수 레버 · 일괄 합성(연쇄) · 목표 예약 소환 · 200종 도감/편성 전투 보정
+// 2단계(p2-9) 규칙: 확정 4 배수 레버 · 일괄 합성(연쇄) · 목표 예약 소환 · 200종 도감/편성 전투 보정
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as MG from '../shared/merge3.js?v=p2-8';
+import * as MG from '../shared/merge3.js?v=p2-9';
 import * as LV from '../shared/lever.js';
 import * as RS from '../shared/reserve.js';
 import * as SQ from '../shared/squad.js';

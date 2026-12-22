@@ -1,5 +1,5 @@
 // 2D 계정 스키마 v1. 구 3D 세이브(lv_*, lv3d_*)는 읽지도 쓰지도 않는다.
-import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-8';
+import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-9';
 
 export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 'p1-2026.12.21';
@@ -53,5 +53,17 @@ export function upgrade(a) {
   if (a.col === undefined) a.col = null;                         // 용병 도감(압축)
   if (!a.lever || typeof a.lever !== 'object') a.lever = { rolls: 0, normal: 0, big: 0, jack: 0, bomb: 0, bust: 0 };  // 확정 4 배수 레버 누적(칭호)
   if (!a.rsv || typeof a.rsv !== 'object') a.rsv = null;         // 2단계 목표 예약 소환 상태
+  // 3단계(p2-9): 아침 종가 개봉식 · 주간 같은 차트전 · 배당락 해적단 · 옷장/패스 · 손실 직후 가드(모두 선택 필드)
+  if (!a.morningOpen || typeof a.morningOpen !== 'object') a.morningOpen = { last: '', at: 0, count: 0 };
+  if (!a.contest || typeof a.contest !== 'object') a.contest = null;
+  if (!a.pirate || typeof a.pirate !== 'object') a.pirate = {};
+  if (!a.look || typeof a.look !== 'object') a.look = {};        // 3단계: 옷장 무료 시착 상태(모자·테두리·칭호·아파트 스킨)
+  if (typeof a.look.hat !== 'string') a.look.hat = 'hat_basic';
+  if (typeof a.look.frame !== 'string') a.look.frame = 'frame_basic';
+  if (typeof a.look.title !== 'string') a.look.title = 'title_basic';
+  if (typeof a.look.skin !== 'string') a.look.skin = 'skin_basic';
+  if (!a.pass || typeof a.pass !== 'object') a.pass = {};
+  if (a.lossGuard === undefined) a.lossGuard = null;
+  if (!a.dayPnl || typeof a.dayPnl !== 'object') a.dayPnl = { day: '', realizedMu: '0' };
   return a;
 }

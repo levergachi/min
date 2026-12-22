@@ -1,14 +1,15 @@
 // 개미시티 2D · 1단계 도시 데이터 — 확정 2(×3 정산)·확정 7(평단 아파트·본전항·결근개미·분실물센터)·확정 3(용병 뽑기·합성)
 // 계산은 shared/ 순수 모듈(Claude Opus 5.6 구현)에만 맡기고, 이 파일은 데이터 로드·저장·바텀시트 UI만 담당한다.
-import * as S3 from '../shared/settle3x.js?v=p2-8';
-import * as AP from '../shared/apartment.js?v=p2-8';
-import * as AB from '../shared/absence.js?v=p2-8';
-import * as LF from '../shared/lostfound.js?v=p2-8';
-import * as MG from '../shared/merge3.js?v=p2-8';
-import * as LV from '../shared/lever.js?v=p2-8';
-import * as RS from '../shared/reserve.js?v=p2-8';
-import * as SQ from '../shared/squad.js?v=p2-8';
-import { SPIN_COST } from '../shared/slot.js?v=p2-8';
+import * as S3 from '../shared/settle3x.js?v=p2-9';
+import * as AP from '../shared/apartment.js?v=p2-9';
+import * as AB from '../shared/absence.js?v=p2-9';
+import * as LF from '../shared/lostfound.js?v=p2-9';
+import * as MG from '../shared/merge3.js?v=p2-9';
+import * as LV from '../shared/lever.js?v=p2-9';
+import * as RS from '../shared/reserve.js?v=p2-9';
+import * as SQ from '../shared/squad.js?v=p2-9';
+import * as OB from '../shared/codex_bonus.js?v=p2-9';
+import { SPIN_COST } from '../shared/slot.js?v=p2-9';
 
 const DATA = (typeof window !== 'undefined' && window.AC2_DATA) || {};
 const URL_CHARTS = DATA.charts || '/charts.json';
@@ -76,6 +77,8 @@ export function createCity(ctx) {
       st.settled = out;
       if (out.events.length) {
         save();
+        const closedSyms = out.events.filter(e => e.closed).map(e => e.sym);   // 3단계: −100% 청산 직후 옷장·상점 추천 금지 가드
+        if (closedSyms.length && ctx.onLiquidated) { try { ctx.onLiquidated(closedSyms); } catch {} }
         if (!quiet) {
           const lines = S3.eventLines(out.events);
           say(lines.slice(0, 2).join(' · ') + (lines.length > 2 ? ' 외 ' + (lines.length - 2) : ''), 5200);
@@ -634,9 +637,10 @@ export function createCity(ctx) {
     $('#bulkDone').onclick = () => openRoster('merge');
   }
 
-  // ── 도감 탭: 11단계(F~신화) 200종 — 등급 필터 · 보유/미보유 · 섹터·역할 ──
+  // ── 도감 탭: 11단계(F~신화) 200종 — 등급 필터 · 보유/미보유 · 섹터·역할 + 3단계 영구 보유 효과 배지·칭호 ──
   function dexHtml(col) {
     const own = col.own || {};
+    const cb = OB.badge(ownedCount());
     const all = st.roster || [];
     const byGrade = {};
     for (const u of all) (byGrade[u.grade] = byGrade[u.grade] || []).push(u);
@@ -658,6 +662,7 @@ export function createCity(ctx) {
         + '</button>';
     }).join('');
     return '<h3>용병 도감 <small>11단계 F~신화 · 200종</small></h3>'
+      + '<div class="box gold dexbx" id="dexBonus" data-count="' + cb.count + '" data-bp="' + cb.bp + '" data-title="' + esc(cb.title || '') + '"><b>도감 영구 보너스 +' + cb.pct.toFixed(2) + '%</b> <small>고유 보유 ' + cb.count + '/' + OB.BONUS_CAP_COUNT + '종 × +0.05% · 상한 +10.0% · 전체 공격력(개인 모험)</small><br><small>달성 칭호: <b>' + esc(cb.title || '아직 없음') + '</b>' + (cb.next ? ' · 다음 ' + esc(cb.next.name) + '까지 ' + cb.next.left + '종 (' + cb.next.n + '종)' : ' · 최고 칭호 달성') + '</small></div>'
       + '<div class="dexfilter" role="group" aria-label="등급 필터">' + chips + '</div>'
       + '<p class="small">' + (f === 'ALL' ? '전체' : gradeKr(f)) + ' ' + list.length + '종 · 보유 ' + list.filter(u => own[u.ticker]).length + '종 · 카드를 누르면 섹터·역할·모티브</p>'
       + '<div class="dexgrid">' + cards + '</div>'
@@ -697,5 +702,6 @@ export function createCity(ctx) {
     chatTicker, names: () => st.names, nameOf: sym => st.names[sym] || sym,
     isLoaded: () => st.loaded, harbor: () => st.harbor, col: () => st.col,
     squadStats, squadMap, autoSquad, reserveTick, reserveState: () => getAcc().rsv || null, give,
+    dexOwned: ownedCount, dexBonus: () => OB.badge(ownedCount()),
   };
 }

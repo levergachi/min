@@ -322,3 +322,138 @@ main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}ma
 .dexdet .pair{min-height:26px}
 .dexdet .pair span{white-space:nowrap;flex:none;margin-right:8px}
 .dexmotif{font-size:12.5px;color:#5b4632;line-height:1.6;background:#fff7e8;border-radius:12px;padding:8px 11px;margin:6px 0}
+
+/* ── 3단계(p2-9): 도감 영구 보너스 · 아침 종가 개봉식 · 평단선 베기 · 배당락 해적단 · 같은 차트전 · 옷장/패스 · 손실 가드 ── */
+.box.dexbx{padding:8px 11px;line-height:1.5;margin:4px 0 6px}
+.box.dexbx b{color:#8a5a1f;font-size:13px}
+.mbtn{background:#fff4dd;border-color:#ecd2a6;color:#6b4a2a;margin:0 0 2px}
+#fold .mbtn{min-height:42px}
+.buffs.mglow{background:#fff3c4;border-color:#f4c553;color:#6b4a00;box-shadow:0 0 0 2px #f4c55344}
+.buffs .bdg{font-style:normal;background:var(--up);color:#fff;border-radius:8px;font-size:9.5px;padding:1px 5px;margin-left:3px;font-weight:900}
+/* 아침 종가 개봉식 */
+.mo-eggs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.mo-egg{min-height:86px;border-radius:14px;background:linear-gradient(#fffaf0,#ffe9bd);border:1.5px solid #ecd2a6;display:grid;justify-items:center;align-content:center;gap:1px;line-height:1.2;box-shadow:0 2px #ecd2a6}
+.mo-egg-ico{font-size:26px;line-height:1}
+.mo-egg b{font-size:12.5px}
+.mo-egg small{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-fever{background:linear-gradient(100deg,#ffe27a,#ffbf2e);border:2px solid #7a4416;border-radius:14px;padding:8px 11px;margin:6px 0;color:#3a2205;line-height:1.45;box-shadow:0 3px 0 #ad6727;animation:moPop .45s ease-out}
+.mo-fever small{color:#6b4a00}
+@keyframes moPop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
+.mo-nofever{background:#fff7e8;border:1px solid #ecd2a6;border-radius:12px;padding:6px 10px;font-size:11.5px;color:#6e5a46;margin:6px 0;font-weight:700}
+.mo-rows{display:grid;gap:5px;margin:6px 0}
+.mo-row{display:flex;align-items:center;gap:8px;background:#fffaf0;border:1.5px solid #ecd2a6;border-radius:12px;padding:6px 9px;min-height:52px}
+.mo-row>div:nth-child(2){flex:1;min-width:0;line-height:1.3}
+.mo-row b{font-size:12.5px}
+.mo-row .mo-ico{font-size:22px;flex:none;width:28px;text-align:center}
+.mo-num{text-align:right;display:grid;line-height:1.25;flex:none}
+.mo-num b{font-size:13.5px}
+.mo-row.mo-rocket{border-color:#f4c553;background:#FFF3C4}
+.mo-row.mo-shell{background:#f7f1e6;opacity:.9}
+/* 평단선 베기 */
+.avgc{background:#fffaf0;border:1.5px solid #ecd2a6;border-radius:14px;padding:8px 10px;margin:8px 0}
+.avgc-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.avgc-head b{font-size:12.5px;color:#5b4632}
+.avgc-badge{font-size:11px;font-weight:900;border-radius:10px;padding:2px 8px;white-space:nowrap;background:#efe7e0;color:#6e5a46}
+.avgc-badge.st-breakout{background:#FFF3C4;color:#8a4b00;border:1px solid #f4c553;box-shadow:0 0 0 3px #f4c55355;animation:avgGlow 1.1s ease-in-out infinite}
+.avgc-badge.st-above{background:#eaf1ff;color:#2457c5}
+.avgc-badge.st-below{background:#f2f4f7;color:#5b6b80}
+.avgc-badge.st-none{background:#fff6e5;color:#8a7357}
+@keyframes avgGlow{50%{box-shadow:0 0 0 6px #f4c55322}}
+.avgc-svg{display:block;width:100%;height:auto;max-width:100%}
+.avgc-line{stroke:#2b2118}
+.avgc-avglb{font-size:9.5px;font-weight:850;fill:#a06d00}
+.avgc-hi,.avgc-lo{font-size:8.5px;fill:#9a8670;font-weight:700}
+.avgc-spark{font-size:10px;font-weight:900;fill:#b35c00;animation:avgSpark 0.9s ease-in-out infinite}
+@keyframes avgSpark{50%{opacity:.35}}
+.avgc-dot.breakout{animation:avgDot 1s ease-in-out infinite}
+@keyframes avgDot{50%{r:6}}
+.avgc-foot{font-size:11px;color:#5b4632;font-weight:700;margin:4px 0;line-height:1.4}
+.avgc-btn{min-height:44px !important;text-align:center !important}
+.shot-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.shot-presets button{min-height:44px;line-height:1.15;padding:2px 4px;display:grid;justify-items:center;align-content:center}
+.shot-presets small{font-size:10px}
+.box.shot-out.rec{background:#FFF3C4;border:1.5px solid #f4c553}
+.shot-list{margin:6px 0 4px;display:grid;gap:3px}
+.shot-row{display:flex;align-items:baseline;gap:6px;font-size:12px;background:#fff;border-radius:8px;padding:3px 7px}
+.shot-row span{color:#8a7357;font-size:11px;flex:none}
+.shot-row b{flex:1}
+.shot-row small{font-size:10px}
+/* 배당락 해적단 */
+.pirate-banner{display:flex;align-items:center;gap:8px;background:linear-gradient(100deg,#2b3a5e,#1E2D4F);color:#EAF3FF;border-radius:14px;padding:8px 10px;margin:8px 0;border:1.5px solid #0f1a33}
+.pirate-banner>div{flex:1;min-width:0;line-height:1.35}
+.pirate-banner b{color:#FFE79B;font-size:12.5px}
+.pirate-banner small{color:#BFD6F5;font-size:10.5px}
+.pirate-banner button{flex:none;min-width:62px;min-height:42px;background:#FFE79B;border-color:#f4c553;color:#3a2205;font-weight:900;border-radius:12px}
+.pr-boss{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:12px;font-weight:800}
+.pr-boss>span{flex:none;max-width:46%;line-height:1.2}
+.pr-hp{flex:1;height:10px;border-radius:8px;background:#e8dcc8;overflow:hidden}
+.pr-hp i{display:block;height:100%;background:linear-gradient(90deg,#e5384b,#f4c553);border-radius:8px;transition:width .25s}
+#prHp{flex:none;min-width:38px;text-align:right}
+.pr-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0}
+.pr-chest{min-height:58px;border-radius:12px;background:#fffaf0;border:1.5px solid #ecd2a6;display:grid;justify-items:center;align-content:center;line-height:1.1;gap:1px}
+.pr-chest span{font-size:20px}
+.pr-chest small{font-size:9.5px;color:#6e5a46}
+.pr-chest.opened.saved{background:#e8f5ee;border-color:#9ad4b6}
+.pr-chest.opened.taken{background:#f2e5e5;border-color:#e0b6b6;opacity:.85}
+.pr-chest:disabled{opacity:.62}
+.pr-chest.opened{opacity:1}
+.pr-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
+.pr-item small{margin-left:auto;font-size:10.5px;color:#8a5a1f}
+/* 주간 같은 차트전 */
+.box.ct-rules{padding:8px 12px;line-height:1.5}
+.box.ct-rules ul{margin:4px 0 0;padding-left:16px}
+.box.ct-rules li{font-size:11.5px;color:#5b4632;margin:2px 0}
+.ct-svg{display:block;width:100%;height:auto}
+.ct-day{font-size:8.5px;fill:#9a8670;font-weight:700}
+.ct-day.on{fill:#e5384b;font-weight:900}
+.ct-px{font-size:8px;fill:#8a7357;font-weight:750}
+.ct-px.on{fill:#b3261e;font-weight:900}
+.box.ct-run{padding:7px 12px;line-height:1.35}
+.box.ct-run .pair{min-height:25px}
+.seg.ct-tac{margin:6px 0 4px}
+.ct-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
+.ct-btns button{min-height:44px;padding:0 2px;font-size:11.5px;white-space:nowrap}
+#sheet .ct-result{margin-top:8px}
+.ct-board{display:grid;gap:4px;margin:4px 0}
+.ct-row{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;background:#fffaf0;border:1.5px solid #ecd2a6;border-radius:11px;padding:5px 8px;font-size:12px;line-height:1.3}
+.ct-row b{font-size:12px}
+.ct-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-row small{grid-column:2/4;font-size:10px;color:#9a8670}
+.ct-row.me{background:#FFF3C4;border-color:#f4c553}
+.ct-row.bench{background:#eef3f9;border-color:#cbd8e6}
+/* 옷장 · 도시 수집 패스 */
+.wd-prev{display:flex;align-items:center;gap:12px;background:linear-gradient(#1E2D4F,#2A3F6E);border-radius:16px;padding:10px 12px;margin:6px 0 8px;border:1.5px solid #0f1a33}
+.wd-frame{position:relative;flex:none;width:122px;height:122px;border-radius:16px;display:grid;place-items:center;background:#fff6e5}
+.wd-frame.f-yeouido{box-shadow:inset 0 0 0 4px #F4C553,0 0 0 3px #1E2D4F}
+.wd-frame.f-suit{box-shadow:inset 0 0 0 4px #6ec3ff,0 0 0 3px #1E2D4F}
+.wd-frame.f-pass{box-shadow:inset 0 0 0 4px #e5384b,0 0 0 3px #1E2D4F}
+.wd-frame.f-earned{box-shadow:inset 0 0 0 4px #8a3fc0,0 0 0 3px #1E2D4F}
+.wd-frame.f-free{box-shadow:inset 0 0 0 4px #ecdcc0}
+.wd-title{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#2b2118e6;color:#FFE79B;font-size:9.5px;font-weight:850;border-radius:8px;padding:1px 6px;white-space:nowrap;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.wd-meta{flex:1;min-width:0;color:#EAF3FF;line-height:1.45}
+.wd-meta small{color:#BFD6F5;font-size:10.5px}
+.wd-tabs{display:flex;gap:4px;overflow-x:auto;padding:2px 1px 6px;margin:0 -1px;scrollbar-width:none}
+.wd-tabs::-webkit-scrollbar{display:none}
+.wd-tabs button{flex:none;min-height:40px;padding:0 11px;border-radius:20px;background:#fff7e8;border:1.5px solid #ecd2a6;font-size:12px;font-weight:800;color:#5b4632;white-space:nowrap}
+.wd-tabs button.on{background:#2b2118;border-color:#2b2118;color:#ffd84a}
+.wd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0}
+.wd-item{display:grid;gap:1px;text-align:left;min-height:76px;align-content:center;background:#fff7e8;border:1.5px solid #ecd2a6;border-radius:12px;padding:6px 9px;line-height:1.3;min-width:0}
+.wd-item b{font-size:12.5px}
+.wd-item small{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-item.on{background:#FFF3C4;border-color:#f4c553;box-shadow:0 0 0 2px #f4c55355}
+.wd-products{display:grid;gap:5px;margin:4px 0 6px}
+.wd-prod{background:#fff7e8;border:1.5px solid #ecd2a6;border-radius:12px;padding:6px 10px;line-height:1.45;font-size:12.5px}
+.wd-prod em{font-style:normal;float:right;color:#8a5a1f;font-weight:850;font-size:12px}
+.wd-prod small{font-size:10.5px}
+.wd-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:4px 0 6px}
+.wd-slot{border-radius:11px;padding:5px 3px;display:grid;justify-items:center;line-height:1.25;font-size:11px;border:1.5px solid #ecd2a6;background:#fffaf0;opacity:.72}
+.wd-slot b{font-size:11.5px}
+.wd-slot small{font-size:9.5px}
+.wd-slot.free{border-color:#9ad4b6;background:#eef9f2}
+.wd-slot.paid{border-color:#f4c553;background:#fff7df}
+.wd-slot.open{opacity:1;box-shadow:0 0 0 2px #f4c55355}
+.box.guard{background:#fff0ee;border:1.5px solid #f4b39f;color:#7a2b1d}
+.box.guard b{color:#a4372b}
+.mbrow{display:flex;gap:4px;margin:0 0 2px}
+.mbrow .mbtn{flex:1 1 0;min-width:0;min-height:44px !important;height:44px;padding:0 4px;text-align:center;display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;white-space:nowrap;overflow:hidden}
+.mbrow .mbtn b{font-size:11px;overflow:hidden;text-overflow:ellipsis}

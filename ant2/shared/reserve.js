@@ -1,8 +1,8 @@
 // shared/reserve.js — 2단계 목표 예약 소환: 골드가 모일 때마다 자동 소환 큐 (순수 로직)
 // 확정 5 2단계 ①(목표 예약 소환): 최초 10회 한도 → 이후 30회 · 목표 달성/횟수 소진 중 먼저 닿는 순간 정지 ·
 // 부족하면 자동 충전 없이 기다림 · '합성 가능'이 이미 충족이면 0회 종료 · 목표는 'S 이상·미보유·합성 가능' 중 하나.
-import * as MG from './merge3.js?v=p2-8';
-import { SPIN_COST } from './slot.js?v=p2-8';
+import * as MG from './merge3.js?v=p2-9';
+import { SPIN_COST } from './slot.js?v=p2-9';
 
 export const BAG_G = SPIN_COST;                        // 1회 소환 = 120G
 export const LIMIT_FIRST = 10, LIMIT_LATER = 30;       // 최초 10회 한도, 이후 30회(50회 보류)

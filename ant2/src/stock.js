@@ -1,12 +1,12 @@
 // 주식 탭: 달러 시드 모의투자 (실전 시드 = 실제 시세 · 일별 ×3 정산 / 연습 = 예시 시세, 원장 분리)
 // 정규장: 접수 후 첫 유효 시세(30초) 체결 · 장외·주말: 종가 체결(즉시) 또는 예약 주문(다음 개장) — shared/orders.js
 // 1단계: 평단 아파트·본전항(확정 7 ①) · 결근개미 기록(확정 7 ②) · ×3 정산(확정 2)을 도시 데이터에 연결한다.
-import * as PF from '../shared/portfolio.js?v=p2-8';
-import * as O from '../shared/orders.js?v=p2-8';
-import * as S3 from '../shared/settle3x.js?v=p2-8';
-import * as AB from '../shared/absence.js?v=p2-8';
-import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../shared/market.js?v=p2-8';
-import { WATCH } from '../shared/themes.js?v=p2-8';
+import * as PF from '../shared/portfolio.js?v=p2-9';
+import * as O from '../shared/orders.js?v=p2-9';
+import * as S3 from '../shared/settle3x.js?v=p2-9';
+import * as AB from '../shared/absence.js?v=p2-9';
+import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../shared/market.js?v=p2-9';
+import { WATCH } from '../shared/themes.js?v=p2-9';
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const usdShort = mu => usd(mu).replace(/\.00$/, '');
@@ -122,6 +122,7 @@ export function createStock(ctx) {
     const aptAvg = isLive() ? (x ? x.a : null) : null;
     modal(w.sym + ' · ' + w.name, '<p>테마: ' + w.theme + ' · ' + (isLive() ? '실전 시드 지갑 · 일별 ×3 정산' : '연습 지갑 · 예시 시세') + '</p>' + position(w)
       + (city && city.isLoaded() && apt ? apt.html(w.sym, aptAvg) : '')
+      + (ctx.phase3 ? ctx.phase3.detailHtml(w.sym, aptAvg, isLive()) : '')   // 3단계: 차트 위 평단선 베기 · 배당락 해적단 배너
       + (isLive() ? '<h3>주문·체결 내역</h3>' + orderRows(list.slice(0, 6)) : '') + disclaim(w)
       + '<div class="row"><button id="db" class="go">모의 매수</button><button id="ds" class="outline" ' + (hasPos ? '' : 'disabled') + '>모의 매도</button></div>'
       + '<div class="row"><button id="dchat" class="outline">티커 대화</button><button id="dhist" class="outline">주문 내역</button></div>');
@@ -131,6 +132,7 @@ export function createStock(ctx) {
     bindCancel(() => detail(w));
     if (apt) apt.bind($('#sheet'), w.sym, aptAvg);
     else if (isLive() && city) city.bindApartment(w.sym, x ? x.a : null);
+    if (ctx.phase3) ctx.phase3.bindDetail($('#sheet'), w.sym, aptAvg);
   }
   function history() {
     const b = book(), list = b.orders || [];
@@ -279,6 +281,7 @@ export function createStock(ctx) {
     const r = run3x(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, p4: BigInt(p4), q: qty, quote: { ts: now(), chg: q.chg } }, () => O.fillAtClose(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, qty }, closeP4, extP4), rr => { out = rr; });
     if (!r || r.ok === false) { say('체결 거절 · ' + ({ cash: '쓸 수 있는 시드 부족', qty: '매도 가능 수량 부족', noprice: '가격 없음', 'no-quote': '시세 없음', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음')); $('#confirm').disabled = false; return; }
     O.logFill(b, { id: 'C' + now().toString(36), kind: 'close', side: buy ? 'BUY' : 'SELL', sym: w.sym, qty: String(qty), status: 'filled', fillP4: String(out && out.p4 != null ? out.p4 : p4), basis: (out && out.basis) || 'close', feeMu: String((out && out.fee) || r.fee || 0), placedAt: now(), endedAt: now() });
+    if (ctx.onFill) { try { ctx.onFill(buy ? 'BUY' : 'SELL', w.sym, out && out.realized != null ? out.realized : (r && r.realized != null ? r.realized : 0n)); } catch {} }   // 3단계: 손실 직후 상점 금지 가드
     save(); onTrade?.(); closeSheet(); play('ok');
     say(w.sym + ' ' + qs(qty) + ' 종가 체결 · ' + p4s(out && out.p4 != null ? out.p4 : p4) + (out && out.basis === 'ext' ? '(장외가가 불리해 장외가 적용)' : '(직전 종가)') + (city && city.isLoaded() ? ' · 종가 ×3 정산' : '')); render();
   }
@@ -303,7 +306,7 @@ export function createStock(ctx) {
       const r = o.live
         ? run3x(b, { side: o.side, sym: o.sym, p4: BigInt(q.p4), q: o.qty, quote: { ts: q.ts, chg: q.chg ?? (quotes.live[o.sym]?.chg) } }, () => (o.side === 'BUY' ? PF.buy(b, o.sym, q.p4, PF.USD_F, o.qty) : PF.sell(b, o.sym, q.p4, PF.USD_F, o.qty)), rr => { out = rr; })
         : (o.side === 'BUY' ? PF.buy(b, o.sym, q.p4, PF.USD_F, o.qty) : PF.sell(b, o.sym, q.p4, PF.USD_F, o.qty));
-      if (r && r.ok) { play('ok'); say(o.sym + ' ' + qs(o.qty) + ' 모의 ' + (o.side === 'BUY' ? '매수' : '매도') + ' 체결 · ' + p4s(out && out.p4 ? out.p4 : q.p4)); if (o.live) { O.logFill(b, { id: 'M' + now().toString(36), kind: 'market', side: o.side, sym: o.sym, qty: String(o.qty), status: 'filled', fillP4: String(q.p4), feeMu: String((out && out.fee) || r.fee), placedAt: o.acceptedAt, endedAt: now() }); save(); onTrade?.(); } }
+      if (r && r.ok) { play('ok'); say(o.sym + ' ' + qs(o.qty) + ' 모의 ' + (o.side === 'BUY' ? '매수' : '매도') + ' 체결 · ' + p4s(out && out.p4 ? out.p4 : q.p4)); if (o.live) { O.logFill(b, { id: 'M' + now().toString(36), kind: 'market', side: o.side, sym: o.sym, qty: String(o.qty), status: 'filled', fillP4: String(q.p4), feeMu: String((out && out.fee) || r.fee), placedAt: o.acceptedAt, endedAt: now() }); save(); onTrade?.(); if (ctx.onFill) { try { ctx.onFill(o.side, o.sym, out && out.realized != null ? out.realized : (r.realized != null ? r.realized : 0n)); } catch {} } } }
       else say('체결 거절 · ' + ({ cash: '시드 부족', qty: '수량 확인', min: '최소 $1', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중', 'no-quote': '시세 없음' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음'));
     } else say({ range: '가격이 허용 범위(±1%)를 벗어나 취소됐어요', expired: '45초 안에 유효 시세가 없어 취소됐어요', closed: '장이 닫혀 취소됐어요' }[v]);
     render();
@@ -326,7 +329,8 @@ export function createStock(ctx) {
         if (v === 'fill') {
           let out = null;
           const r = run3x(b, { side: o.side, sym: o.sym, p4: BigInt(q.p4), q: BigInt(o.qty), quote: { ts: q.ts, chg: q.chg } }, () => O.fillReserve(b, o.id, BigInt(q.p4), now()), rr => { out = rr; });
-          changed = true; say(r && r.ok ? o.sym + ' 예약 ' + (o.side === 'BUY' ? '매수' : '매도') + ' 체결 · ' + p4s(q.p4) + ' · 평단·손익 반영' : o.sym + ' 예약 체결 실패 · ' + (r && (r.why || r.reason) || 'unknown')); if (r && r.ok) play('ok');
+          changed = true; if (r && r.ok && ctx.onFill) { try { ctx.onFill(o.side, o.sym, out && out.realized != null ? out.realized : (r.realized != null ? r.realized : 0n)); } catch {} }
+          say(r && r.ok ? o.sym + ' 예약 ' + (o.side === 'BUY' ? '매수' : '매도') + ' 체결 · ' + p4s(q.p4) + ' · 평단·손익 반영' : o.sym + ' 예약 체결 실패 · ' + (r && (r.why || r.reason) || 'unknown')); if (r && r.ok) play('ok');
         }
         else if (v === 'range') { O.cancelReserve(b, o.id, now(), 'range'); changed = true; say(o.sym + ' 예약 취소 · 개장가가 기준가 ±10% 밖이에요'); }
       }
@@ -359,5 +363,6 @@ export function createStock(ctx) {
     return out;
   };
   return { render, bind, processReserves, get pending() { return pending; }, practice, setMode: m => { mode = m; render(); },
-    avgOf, heldSyms, defaultAptSym: () => heldSyms()[0] || (city && city.st.items.NVDA ? 'NVDA' : city && city.st.items.SOXL ? 'SOXL' : 'NVDA') };
+    avgOf, heldSyms, detailBySym: sym => { const w = WATCH.find(x => x.sym === sym); if (w) detail(w); },
+    defaultAptSym: () => heldSyms()[0] || (city && city.st.items.NVDA ? 'NVDA' : city && city.st.items.SOXL ? 'SOXL' : 'NVDA') };
 }

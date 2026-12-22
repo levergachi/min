@@ -2,8 +2,8 @@
 // ×n 은 가방 n개(1가방 = 일반 소환 1회분 = 120G)를 한 묶음으로 소비한다.
 // 결과 배수(일반 ×1 · 대박 ×3 · 잭팟 ×20 · 폭탄 ×0.5 · 파산 ×0)의 기대 지급량은 투입 가방 n개 × 1.25.
 // 파산(×0)이어도 묶음 밖의 G·모의금은 잃지 않는다. 소환 카운터는 실제로 지급된 소환 횟수만큼만 오른다.
-import * as MG from './merge3.js?v=p2-8';
-import { SPIN_COST } from './slot.js?v=p2-8';
+import * as MG from './merge3.js?v=p2-9';
+import { SPIN_COST } from './slot.js?v=p2-9';
 
 export const BAG_G = SPIN_COST;                 // 가방 1개 = 120 G = 일반 소환 1회분
 // Lv별 해금: ×1(Lv.1) / ×2(Lv.5) / ×3(Lv.12) / ×5(Lv.20) / ×10(Lv.30) — 확률표는 GPT안(확정 4 원안 유지)

@@ -46,8 +46,9 @@ export function hitFor(p, k, boss, crit) {
   const skill = p.A && (k === 4 || k === 8) ? 6n * S : 0n;
   const raw = 10n * S + unitScaled('A', p.A, boss) + unitScaled('B', p.B, boss) + skill;
   const sq = p.squad && p.squad.atkBp ? BigInt(p.squad.atkBp) : BP;   // 2단계: 200종 용병 편성 공격 보정(없으면 중립)
+  const db = p.dexBp ? BigInt(p.dexBp) : BP;                          // 3단계: 도감 영구 보유 효과(종×+0.05%·없으면 중립 10000)
   const mul = BigInt(levelBp(p.level)) * (BP + 200n * BigInt(p.gearLv || 0)) * BigInt(p.eventBp || 10000) * (crit ? 17500n : 10000n);
-  return Number(raw * mul * sq / (S * BP * BP * BP * BP * BP));
+  return Number(raw * mul * sq * db / (S * BP * BP * BP * BP * BP * BP));
 }
 
 // 방패 효과는 참가자 중 최댓값 하나(중첩 금지)

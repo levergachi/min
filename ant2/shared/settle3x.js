@@ -1,6 +1,6 @@
 // shared/settle3x.js — 전 종목 ×3 일별 정산 (순수 함수, DOM·저장 없음)
 // 날짜 키는 거래소 현지 날짜 'YYMMDD'(charts.json 과 동일). 환율 변동은 정산에 넣지 않는다.
-import { buy, sell, mark, notional, fee, USD_F } from '../shared/portfolio.js?v=p2-8';
+import { buy, sell, mark, notional, fee, USD_F } from '../shared/portfolio.js?v=p2-9';
 export const LEV = 3;
 const LEV_N = BigInt(LEV);
 const ONE = 100_000_000n; // 배율 고정소수 1.0

@@ -4,7 +4,7 @@
 //  2) 시드는 웨이브 승리 이벤트로만 발급한다(서버 원장 도입 전까지는 이 기기·계정 저장의 연습 원장).
 //  3) 확정 1로 수익률 구간 공격력 버프·수익률 상위권 시드 추가 지급(순위 드롭 버프)·보유 종목 등락률 연동 버프는 전부 삭제했다.
 //     시장 날씨는 공격 모션·지형 연출에만 쓰고 전투력·발급량에 영향을 주지 않는다(연출 전용).
-import { newBook, MU } from './portfolio.js?v=p2-8';
+import { newBook, MU } from './portfolio.js?v=p2-9';
 
 export const INVEST_HOOK_VERSION = 1;
 export const INVEST_ENABLED = true;

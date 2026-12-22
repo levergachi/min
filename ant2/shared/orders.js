@@ -6,7 +6,7 @@
 //  예약(RESERVE):     다음 정규장 개장 뒤 앱이 처음 받는 유효 시세(30초 이내 거래)로 전량 체결.
 //                    접수 기준가 ±10% 밖이면 자동 취소. 체결 전엔 언제든 취소. 매수는 시드(기준가+10%+수수료)를, 매도는 수량을 묶는다.
 //                    지나간 시가로 소급 체결하지 않는다(시가를 보고 고르는 차익 방지).
-import * as PF from './portfolio.js?v=p2-8';
+import * as PF from './portfolio.js?v=p2-9';
 
 export const RESERVE_BAND_BP = 1000, MAX_PENDING = 5, MAX_HISTORY = 20, RES_MAX_AGE = 30000, RES_MAX_LAG = 20000;
 const big = v => typeof v === 'bigint' ? v : BigInt(v);
