@@ -1,7 +1,7 @@
 // 시세 공급자: LIVE(기존 min 시세 데이터 mkt/q + 정규장 Finnhub 보충) / FIXTURE(예시 시세, 연습 지갑 전용)
-import { quoteOf, usSession } from '../shared/market.js?v=p2-7';
-import { toP4 } from '../shared/portfolio.js?v=p2-7';
-import { WATCH } from '../shared/themes.js?v=p2-7';
+import { quoteOf, usSession } from '../shared/market.js?v=p2-8';
+import { toP4 } from '../shared/portfolio.js?v=p2-8';
+import { WATCH } from '../shared/themes.js?v=p2-8';
 
 export function createQuotes({ net, finnhubKey, onChange }) {
   const live = {};          // sym → quoteOf + {src, p4}

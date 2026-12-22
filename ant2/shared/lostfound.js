@@ -1,6 +1,6 @@
 // shared/lostfound.js — 국제 주가 분실물센터 (순수 계산, 보상·자금 이동 0)
 // 매칭에는 ×3 정산 전 실제 종목 일별 등락률만 쓴다.
-import { isKR, splitFactor } from '../shared/settle3x.js?v=p2-7';
+import { isKR, splitFactor } from '../shared/settle3x.js?v=p2-8';
 export const FOUND_SIGN = 1; // 1=상승 종목에서 발견, -1=하락 종목에서 발견
 export const LONG_DAYS = 20; // 이 거래일 수를 넘기면 장기 미발견 보관함
 export const LOST_MAX = 5; // 동시에 보관할 신고 수

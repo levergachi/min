@@ -1,8 +1,8 @@
 // src/apartment_view.js — 움직이는 평단 아파트 · 유리 엘리베이터 · 옥상 본전항 (확정 7 ①)
 // 층·정전·폐건물·본전항 계산은 shared/apartment.js(apartmentFor → apartmentOf)를 그대로 쓰고,
 // 이 파일은 "눈으로 보고 즐기는" 단면 타워와 엘리베이터 이동 연출만 맡는다. (보상·전투력·확률·순위 영향 0)
-import * as AP from '../shared/apartment.js?v=p2-7';
-import { priceToP4, splitFactor } from '../shared/settle3x.js?v=p2-7';
+import * as AP from '../shared/apartment.js?v=p2-8';
+import { priceToP4, splitFactor } from '../shared/settle3x.js?v=p2-8';
 
 const IMG = n => 'assets/top3/apt/' + n;
 export const VIEW_ROWS = 8;          // 한 화면에 보여 주는 층 수

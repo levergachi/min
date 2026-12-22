@@ -236,6 +236,55 @@ export function mergeAll(col, grade, rng = Math.random) {
   }
   return results;
 }
+// ── 2단계: 일괄 합성(연쇄 승급) — 신화·지정 등급 제외, 여분 3기 규칙과 보호 집합 그대로 ──
+export const BULK_GRADES = Object.freeze(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'LEGEND']);
+/**
+ * 일괄 합성 미리 보기(상태 변경 없음): 결과를 넣지 않고 지금 여분만으로 확정되는 최소 횟수.
+ * 실제 실행(bulkMerge)은 결과로 생긴 여분까지 연쇄하므로 이보다 많을 수 있다(연쇄 보너스).
+ */
+export function bulkPreview(col) {
+  const { order } = need();
+  const sim = JSON.parse(JSON.stringify(col));
+  const rows = []; let total = 0;
+  for (const g of BULK_GRADES) {
+    let times = 0;
+    for (;;) {
+      const pv = mergePreview(sim, g);
+      if (!pv.ok) break;
+      for (const t of pv.use) { sim.own[t] -= 1; if (sim.own[t] <= 0) delete sim.own[t]; }
+      sim.m += 1; times += 1;
+    }
+    if (times) { rows.push({ grade: g, next: order[order.indexOf(g) + 1], times }); total += times; }
+  }
+  return { total, rows };
+}
+/**
+ * 연쇄 일괄 합성: F→LEGEND 를 낮은 등급부터, 가능한 만큼 모두 승급한다(1탭).
+ * 결과는 상위 등급 내 무작위 100% 확정 · MYTHIC 은 재료로 쓰지 않음 · 소환 카운터 제외.
+ */
+export function bulkMerge(col, rng = Math.random, { max = 400 } = {}) {
+  const results = [];
+  for (const g of BULK_GRADES) {
+    while (results.length < max) {
+      const r = merge(col, g, rng);
+      if (!r.ok) break;
+      results.push({ used: r.used, grade: g, result: r.result, tierDrop: r.tierDrop });
+    }
+  }
+  const byGrade = {}, graded = {};
+  for (const r of results) {
+    byGrade[r.grade] = (byGrade[r.grade] || 0) + 1;          // 재료 등급별 횟수
+    graded[r.result.grade] = (graded[r.result.grade] || 0) + 1; // 결과 등급별 횟수
+  }
+  return { total: results.length, results, byGrade, graded };
+}
+/** 시험·보상용: 보유 수 직접 추가(도감 밖 ticker 는 무시) */
+export function giveCopies(col, ticker, n = 1) {
+  const { byTicker } = need();
+  if (!byTicker[ticker]) return false;
+  add(col, ticker, n);
+  return true;
+}
 /** 초월 단계(0~3). 중복 1·3·5기 = 보유 2·4·6기 */
 export function transcendTier(copies) {
   const dup = Math.max(0, copies - 1);
@@ -264,6 +313,7 @@ export function packCollection(col) {
   if (col.lock.length) out.l = col.lock;
   if (col.fav.length) out.f = col.fav;
   if (Object.keys(col.rsv).length) out.r = col.rsv;
+  if (Object.keys(col.out || {}).length) out.d = col.out;   // 2단계: 출전 편성(보호 집합의 '출전')
   return out;
 }
 /** 저장값 복원. 이후 setDeployed 로 출전 목록을 다시 넣는다 */
@@ -284,5 +334,6 @@ export function unpackCollection(saved) {
   col.lock = [...(saved.l ?? [])];
   col.fav = [...(saved.f ?? [])];
   col.rsv = { ...(saved.r ?? {}) };
+  col.out = { ...(saved.d ?? {}) };
   return col;
 }

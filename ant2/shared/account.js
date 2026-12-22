@@ -1,5 +1,5 @@
 // 2D 계정 스키마 v1. 구 3D 세이브(lv_*, lv3d_*)는 읽지도 쓰지도 않는다.
-import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-7';
+import { newInvestWallet, migrateWallet, THEME_NONE } from './invest.js?v=p2-8';
 
 export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 'p1-2026.12.21';
@@ -51,5 +51,7 @@ export function upgrade(a) {
   if (!Array.isArray(a.absence)) a.absence = [];                 // 결근개미: 완료된 인사평가 사례(≤5)
   if (!Array.isArray(a.lost)) a.lost = [];                       // 분실물센터: 분실 신고(≤5)
   if (a.col === undefined) a.col = null;                         // 용병 도감(압축)
+  if (!a.lever || typeof a.lever !== 'object') a.lever = { rolls: 0, normal: 0, big: 0, jack: 0, bomb: 0, bust: 0 };  // 확정 4 배수 레버 누적(칭호)
+  if (!a.rsv || typeof a.rsv !== 'object') a.rsv = null;         // 2단계 목표 예약 소환 상태
   return a;
 }

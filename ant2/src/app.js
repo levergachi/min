@@ -1,19 +1,20 @@
 // 개미시티 2D — Phase 2. 판정은 shared/의 순수 함수만 사용한다.
-import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-7';
-import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-7';
-import * as E from '../shared/economy.js?v=p2-7';
-import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-7';
-import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-7';
-import { newWeather, weatherTick, weatherRound, usSession, usLastClose, WEATHER } from '../shared/market.js?v=p2-7';
-import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-7';
-import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-7';
-import { createField, ME, FORT } from './field.js?v=p2-7';
-import { createNet, newCode, ROOM } from './net.js?v=p2-7';
-import { createQuotes } from './quotes.js?v=p2-7';
-import { createStock } from './stock.js?v=p2-7';
-import { createCity } from './city.js?v=p2-7';
-import { createApartmentView } from './apartment_view.js?v=p2-7';
-import * as S3 from '../shared/settle3x.js?v=p2-7';
+import { resolveSpin, drawSpin, MODES, GRADES, GRADE_NAMES, lineOdds, PITY_AT } from '../shared/slot.js?v=p2-8';
+import { newRound, stepSecond, nextWave, outcomeLabel, leakNote, BRANCH, ROUND_SEC, GROUP_SEC } from '../shared/combat.js?v=p2-8';
+import * as E from '../shared/economy.js?v=p2-8';
+import { getOrCreate, upgrade, SCHEMA_VERSION } from '../shared/account.js?v=p2-8';
+import { investBuff, seedDropForWave } from '../shared/invest.js?v=p2-8';
+import { newWeather, weatherTick, weatherRound, usSession, usLastClose, WEATHER } from '../shared/market.js?v=p2-8';
+import { fmtMu, mark, USD_F } from '../shared/portfolio.js?v=p2-8';
+import { unitLabel, BRANCH_THEME, levelTitle, CODEX_PAGES, WATCH, TAPE } from '../shared/themes.js?v=p2-8';
+import { createField, ME, FORT } from './field.js?v=p2-8';
+import { createNet, newCode, ROOM } from './net.js?v=p2-8';
+import { createQuotes } from './quotes.js?v=p2-8';
+import { createStock } from './stock.js?v=p2-8';
+import { createCity } from './city.js?v=p2-8';
+import { createApartmentView } from './apartment_view.js?v=p2-8';
+import * as S3 from '../shared/settle3x.js?v=p2-8';
+import { goldGain } from '../shared/squad.js?v=p2-8';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings';     // 구 3D 키(lv_*, lv3d_*)와 겹치지 않는 2D 전용 키
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -151,8 +152,11 @@ function startRound() {
   weatherFx = weatherRound(weather, Date.now(), liveValid());   // 확정 1: 날씨는 연출 전용
   computeBuff();
   parts = [E.combatant(acc, 10000)];                             // 수익률·등락률 공격력 버프 삭제
+  const sq = city && city.squadStats ? city.squadStats() : null; // 2단계: 200종 용병 편성(판 시작 때 동결)
+  if (sq && sq.count) parts[0].squad = { atkBp: sq.atkBp, shield: sq.shield, goldBp: sq.goldBp };
   round = newRound(acc.wave, parts); round.leakExtra = 0;
   round.dropBp = 10000;                                          // 순위 시드 드롭 버프 삭제
+  round.goldBp = sq && sq.count ? sq.goldBp : 10000;             // 골드 슬롯 보정(빈 편성이면 10000)
 }
 startRound();
 function onSecond() {
@@ -164,11 +168,12 @@ function onSecond() {
     if (e.type === 'end') endRound(e);
   }
   if (round.t % 3 === 0) {
-    const r = E.grant(acc, E.PARTICIPATION_G, 'participation', dayKey());
+    const r = E.grant(acc, goldGain(E.PARTICIPATION_G, round.goldBp), 'participation', dayKey());
     if (E.addXp(acc, E.XP_PER_BUCKET, dayKey())) say('레벨 ' + acc.level + ' · ' + levelTitle(acc.level) + ' · 다음 판부터 반영');
     if (r.got) { field.coin(r.got); play('coin', .86); }
     dirty = true;
   }
+  if (city && city.reserveTick) city.reserveTick();   // 2단계: 목표 예약 소환 — 골드가 모이면 자동 1회 소환
   refresh();
 }
 let roundsSinceRank = 0, lastBoss = null;
@@ -176,7 +181,7 @@ function endRound(e) {
   acc.stats.rounds++;
   let msg;
   if (e.result === 'win') {
-    const r = E.grant(acc, E.WIN_G, 'win', dayKey()); acc.stats.wins++; if (e.baseHp === 100) acc.stats.perfect++;
+    const r = E.grant(acc, goldGain(E.WIN_G, round.goldBp), 'win', dayKey()); acc.stats.wins++; if (e.baseHp === 100) acc.stats.perfect++;
     const sd = seedDropForWave({ result: 'win', level: acc.level, dropBp: round.dropBp }, acc.invest, dayKey());
     msg = outcomeLabel(e.baseHp) + (e.baseHp < 100 ? ' · HP ' + e.baseHp + '%' : '') + '  +' + r.got + ' G';
     if (sd.mu > 0n) { msg += ' · 시드 +$' + fmtMu(sd.mu); field.seed('+$' + fmtMu(sd.mu)); play('seed'); }
@@ -272,7 +277,7 @@ $$('nav button').forEach((x, i) => { x.onclick = () => selectTab(x.getAttribute(
 // ── 프로필·저장 코드·도감
 function profile() {
   const L = acc.ledger.byReason, on = net.st.status === 'online';
-  modal(esc(acc.nick) + ' · Lv. ' + acc.level, '<div class="box">' + pair('칭호', levelTitle(acc.level)) + pair('경험치(EPS)', acc.xp + ' / ' + E.xpNeed(acc.level)) + pair('현재 웨이브', acc.wave) + pair('참여·방어 수당', fmt((L.participation || 0) + (L.win || 0)) + ' G') + pair('소환·강화 지출', fmt(-((L.spin || 0) + (L.upgrade || 0) + (L.branch || 0))) + ' G') + pair('골드 지갑', fmt(acc.gold) + ' G') + pair('달러 시드(모의투자)', '$' + fmtMu(acc.invest.book.cashMu) + ' 현금') + pair('방어 기록', acc.stats.wins + '승 / ' + acc.stats.rounds + '판 · 완전 방어 ' + acc.stats.perfect) + '</div>'
+  modal(esc(acc.nick) + ' · Lv. ' + acc.level, '<div class="box">' + pair('칭호', levelTitle(acc.level)) + pair('경험치(EPS)', acc.xp + ' / ' + E.xpNeed(acc.level)) + pair('현재 웨이브', acc.wave) + pair('참여·방어 수당', fmt((L.participation || 0) + (L.win || 0)) + ' G') + pair('소환·강화 지출', fmt(-((L.spin || 0) + (L.upgrade || 0) + (L.branch || 0))) + ' G') + pair('골드 지갑', fmt(acc.gold) + ' G') + pair('달러 시드(모의투자)', '$' + fmtMu(acc.invest.book.cashMu) + ' 현금') + pair('용병 편성', (() => { const sq = city.squadStats(); return sq.count + '/4 · 전투력 ' + sq.power; })()) + pair('방어 기록', acc.stats.wins + '승 / ' + acc.stats.rounds + '판 · 완전 방어 ' + acc.stats.perfect) + '</div>'
     + '<h3>광장 이름</h3><div class="row"><input id="nick" class="txt" maxlength="12" value="' + esc(acc.nick) + '" aria-label="광장 이름 1~12자"><button id="nickok" class="outline">바꾸기</button></div>'
     + '<h3>다른 기기에서 이어하기</h3>' + (on ? (acc.cloud.code ? '<p>이 코드를 적어 두면 다른 기기에서 기록을 불러올 수 있어요. 남에게 알려 주지 마세요.</p><div class="code" id="mycode">' + esc(acc.cloud.code) + '</div><p class="small" id="savedAt">' + (acc.cloud.at ? '마지막 서버 저장 ' + new Date(acc.cloud.at).toLocaleTimeString('ko-KR') : '저장 준비 중') + '</p>' : '<p>첫 서버 저장을 준비 중이에요.</p>')
       + '<div class="row"><input id="rcode" class="txt" placeholder="XXXX-XXXX-XXXX" maxlength="14" aria-label="복구 코드"><button id="restore" class="outline">불러오기</button></div><p class="feedback" id="rfb2"></p>' : '<p>서버에 연결되면 복구 코드가 생겨요. 지금은 이 기기에만 저장돼요.</p>')
@@ -406,8 +411,8 @@ function build() {
     s += '</div>';
     if (k !== 'C') s += '<div class="row">' + [1, 2].map(j => { const b = BRANCH[k][j], t = BRANCH_THEME[k][j], bc = E.branchCost(acc, slot, j); return '<button class="outline ' + (u.job === j ? 'active' : '') + '" data-job="' + slot + j + '" ' + (bc.ok && acc.gold >= bc.gold ? '' : 'disabled') + '>' + t.label + ' · ' + (u.job === j ? '선택됨' : bc.ok ? bc.gold + 'G' : bc.why) + '<br><small>' + b.name + ' · ' + b.desc + '</small></button>'; }).join('') + '</div>';
   }
-  modal('내 동료 · 강화', s + '<p class="feedback" id="feedback"></p><div class="row"><button id="cdx" class="outline">도감</button><button id="rosterbtn" class="outline">용병 뽑기·합성</button><button id="back" class="go">소환판으로</button></div>');
-  $('#back').onclick = () => { closeSheet(); selectTab('slot'); }; $('#cdx').onclick = codex; $('#rosterbtn').onclick = () => city.openRoster();
+  modal('내 동료 · 강화', s + '<p class="feedback" id="feedback"></p><div class="row"><button id="cdx" class="outline">도감</button><button id="squadbtn" class="outline">용병 편성</button><button id="rosterbtn" class="outline">용병 뽑기·합성</button></div><button id="back" class="go">소환판으로</button>');
+  $('#back').onclick = () => { closeSheet(); selectTab('slot'); }; $('#cdx').onclick = codex; $('#rosterbtn').onclick = () => city.openRoster(); $('#squadbtn').onclick = () => city.openRoster('squad');
   $$('[data-ab]').forEach(b => b.onclick = () => { const n = E.absorb(acc, b.dataset.ab); save(); play('ok'); refresh(); build(); say('흡수 +' + n + '점'); });
   $$('[data-up]').forEach(b => b.onclick = () => { if (E.upgrade(acc, b.dataset.up)) { save(); play('ok'); refresh(); build(); } else $('#feedback').textContent = '점수나 골드가 부족해요.'; });
   $$('[data-job]').forEach(b => b.onclick = () => { const [slot, j] = b.dataset.job; if (E.branch(acc, slot, +j)) { save(); play('ok'); refresh(); build(); say('다음 판부터 적용돼요'); } else $('#feedback').textContent = '조건이 맞지 않아요.'; });
@@ -505,7 +510,7 @@ function refresh() {
   whoLine(); tape(); stock.render();
   cityReady.then(() => { tape(); if (!$('#stock').hidden) { stock.render(); renderBuffs(); } refresh(); });
 })();
-window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp }, net: net.st.status, buff, weather: weatherFx })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)), sim: SIM, processOrders: () => stock.processReserves(), book: () => JSON.parse(JSON.stringify(acc.invest.book)), city: () => ({ loaded: city.isLoaded(), names: Object.keys(city.st.names).length, harbor: city.harbor() ? city.harbor().total : null, longest: city.harbor() ? city.harbor().longest : null, settled: city.st.settled ? { events: city.st.settled.events.length, held: city.st.settled.held.length } : null, openAbs: city.st.openAbs.length, col: city.col() ? { c: city.col().c, i: city.col().i, own: { ...city.col().own } } : null }), citySettle: () => city.settle(true), apt: () => aptView.debug(), aptOpen: sym => aptView.open(sym), aptDefault: () => aptView.defaultSym(), setWave: n => { acc.wave = Math.max(1, n | 0); startRound(); refresh(); }, forceBossFail: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); return lastBoss; } };
+window.__ac2 = { snapshot: () => JSON.parse(JSON.stringify({ acc, round: { wave: round.wave, t: round.t, baseHp: round.baseHp, goldBp: round.goldBp, squad: parts[0] && parts[0].squad ? parts[0].squad : null }, net: net.st.status, buff, weather: weatherFx, squad: city.squadStats() })), demoJackpot: () => spin(true), cam: () => ({ ...field.cam, fit: field.fit, ...field.size }), forceRoundEnd: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); }, stockPending: () => stock.pending ? { ...stock.pending, qty: String(stock.pending.qty), seenP4: String(stock.pending.seenP4), reserveMu: String(stock.pending.reserveMu) } : null, practice: () => JSON.parse(JSON.stringify(stock.practice)), sim: SIM, processOrders: () => stock.processReserves(), book: () => JSON.parse(JSON.stringify(acc.invest.book)), city: () => ({ loaded: city.isLoaded(), names: Object.keys(city.st.names).length, harbor: city.harbor() ? city.harbor().total : null, longest: city.harbor() ? city.harbor().longest : null, settled: city.st.settled ? { events: city.st.settled.events.length, held: city.st.settled.held.length } : null, openAbs: city.st.openAbs.length, col: city.col() ? { c: city.col().c, i: city.col().i, own: { ...city.col().own } } : null }), citySettle: () => city.settle(true), apt: () => aptView.debug(), aptOpen: sym => aptView.open(sym), aptDefault: () => aptView.defaultSym(), setWave: n => { acc.wave = Math.max(1, n | 0); startRound(); refresh(); }, forceBossFail: () => { const r = round; let n = 0; while (!r.done && n++ < 40) onSecond(); return lastBoss; }, openRoster: t => city.openRoster(t), reserveTick: () => city.reserveTick(false), reserveState: () => (city.reserveState() ? JSON.parse(JSON.stringify(city.reserveState())) : null), give: (t, n) => city.give(t, n), squad: () => city.squadStats(), squadMap: () => city.squadMap(), setLevel: n => { acc.level = Math.max(1, Math.min(50, n | 0)); acc.xp = 0; refresh(); }, grantGold: n => { acc.gold = Math.max(0, (Number(acc.gold) || 0) + (Number(n) | 0)); save(); refresh(); }, rosterState: () => ({ rtab: city.st.rtab, leverN: city.st.leverN, dexFilter: city.st.dexFilter, col: city.col() ? { c: city.col().c, own: { ...city.col().own }, out: { ...city.col().out } } : null, rsv: city.reserveState() ? JSON.parse(JSON.stringify(city.reserveState())) : null, lever: acc.lever || null }) };
 selectTab(['stock', 'chat'].includes(settings.tab) ? settings.tab : 'slot');
 if (readonly) $('#ro').hidden = false;
 $('#ro').onclick = () => { try { sessionStorage.setItem('ac2:takeover', '1'); } catch {} location.reload(); };

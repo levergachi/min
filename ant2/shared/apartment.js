@@ -1,5 +1,5 @@
 // shared/apartment.js — 평단 아파트 + 본전항 (순수 계산, 종가는 charts.json 의 p 배열)
-import { LEV, isKR, priceToP4, splitFactor } from '../shared/settle3x.js?v=p2-7';
+import { LEV, isKR, priceToP4, splitFactor } from '../shared/settle3x.js?v=p2-8';
 // ── 시험값 ──
 export const FLOOR_STEP = 1.01; // 한 층 = 1%
 export const FLOOR_BASE_P4 = 10_000; // 미국 기준가 $1

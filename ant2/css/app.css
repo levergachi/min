@@ -235,3 +235,90 @@ main.typing #app{grid-template-rows:min(30%,120px) 1fr;height:100%;--safe:0px}ma
 #sheet #confirm{margin-top:4px}
 #sheet .qmsg:empty{display:none}
 @media(max-height:710px){.qpick button{min-height:40px}}
+
+/* ── 2단계(p2-8): 주문 시트 '정산' 라벨 1줄 고정 ── */
+#sheet #calc .pair span{white-space:nowrap;flex:none;margin-right:8px}
+
+/* ── 2단계: 용병 메뉴 탭 · 배수 레버(확정 4) · 예약 소환 · 일괄 합성 · 도감 · 편성 ── */
+#sheet h3 small{font-size:11px;font-weight:700;color:#9a8670}
+.seg.rtab{margin:0 0 8px}
+.seg.rtab button{font-size:12.5px;min-height:44px}
+.levrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0 6px}
+.lev-chip{min-width:0;min-height:44px;border-radius:12px;background:#fff;border:1.5px solid #ecd2a6;box-shadow:0 2px #ecd2a6;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.12;font-size:14px;font-weight:900;color:#5b4632;padding:0 2px;white-space:nowrap}
+.lev-chip small{font-size:9.5px;font-weight:750;color:#9a8670}
+.lev-chip.on{background:#2b2118;border-color:#2b2118;color:#ffd84a;box-shadow:0 2px #0d1730}
+.lev-chip.on small{color:#ffe79b}
+.lev-chip.lock{opacity:.55;background:#f4ead6}
+.box.levbox{padding:8px 11px;line-height:1.5}
+.levline{font-size:12.5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.levline b{color:#8a3fc0;font-size:12px;flex:none}
+.levline small{font-size:11px;color:var(--dim)}
+.levprobs{display:flex;flex-wrap:wrap;gap:3px 5px;margin:4px 0;font-size:11px;font-weight:750}
+.lp{padding:1px 6px;border-radius:8px;background:#fff;border:1px solid #ecd2a6;white-space:nowrap;color:#6e5a46}
+.lp b{color:#2b2118}
+.lp-jack{background:#FFF3C4;border-color:#F4C553;color:#6b4a00}
+.lp-big{background:#ffe9e3;border-color:#f4b39f;color:#a4372b}
+.lp-bomb{background:#fff0dd;color:#b35c00}
+.lp-bust{background:#efe7e0;color:#6e5a46}
+.levgo{margin-top:2px}
+.box.levres{margin:6px 0 4px;border:1.5px solid #ecd2a6}
+.box.levres.normal{background:#fff7e8}
+.box.levres.big{background:#ffe9e3;border-color:#f4b39f}
+.box.levres.jack{background:#FFF3C4;border-color:#F4C553;box-shadow:0 0 0 2px #f4c55355}
+.box.levres.bomb{background:#fff0dd;border-color:#f4c58f}
+.box.levres.bust{background:#efe7e0;border-color:#cfc0b0}
+.box.rsvcard{padding:8px 11px}
+.rsvhead{font-size:12.5px}
+.rsvhead b{color:#1f6b46}
+.rsvbar{height:6px;border-radius:6px;background:#eadff0;margin:5px 0;overflow:hidden}
+.rsvbar i{display:block;height:100%;background:#1f8a5b;border-radius:6px}
+.rsvgoals,.rsvlims{display:flex;gap:4px;margin:4px 0}
+.rsvgoals button,.rsvlims button{flex:1 1 0;min-width:0;font-size:12px;padding:0 4px}
+.rsvsum{font-size:12px;font-weight:750;margin:4px 0;color:#5b4632}
+.rsvnote{display:block;font-size:10.5px;color:#8a7357;margin-top:5px;line-height:1.4}
+.squad-sum{text-align:left}
+.squad-power{font-size:14px}
+.squad-power b{font-size:20px;color:#8a3fc0}
+.squad-stats{font-size:12px;color:#5b4632;margin-top:2px}
+.squad-stats b{color:#1f6b46}
+.sqslot{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:56px;border-radius:12px;background:#fffaf0;border:1.5px solid #ecd2a6;padding:6px 9px;margin:4px 0}
+.sqslot.on{background:#fff7e8;border-color:#F4C553}
+.sqname{flex:none;width:62px;display:grid;line-height:1.2;font-size:13px;font-weight:850}
+.sqname small{font-size:9.5px;font-weight:700;color:#9a8670}
+.squnit{flex:1;min-width:0;display:grid;line-height:1.3}
+.squnit b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.squnit small{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.squnit em{font-style:normal;font-size:10.5px;color:#8a3fc0;font-weight:750}
+.squnit.none{font-size:12px;color:#9a8670;font-weight:650}
+.sqcand{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+.sqcand.on{border-color:#8a3fc0;background:#f6eeff}
+.sqcand small{font-size:11px}
+.bulk-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px;font-size:13px}
+.bulk-row span{font-weight:850;color:#8a3fc0}
+.bulk-list{display:grid;gap:4px}
+.bulk-res{background:#fff7e8;border-radius:10px;border-left:4px solid #ecd2a6;padding:5px 8px;font-size:12px;line-height:1.4;animation:bulkIn .25s ease-out both;animation-delay:calc(var(--i,0) * .12s)}
+.bulk-res small{display:block;font-size:10.5px;color:var(--dim)}
+.bulk-res .new{color:#e5384b;font-weight:900;font-size:10.5px}
+.bulk-res.g-S,.bulk-res.g-SS,.bulk-res.g-SSS{border-left-color:#f4c553;background:#FFF9DF}
+.bulk-res.g-LEGEND,.bulk-res.g-MYTHIC{border-left-color:#e5384b;background:#fff0ee}
+@keyframes bulkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dexfilter{display:flex;gap:4px;overflow-x:auto;padding:2px 1px 6px;margin:0 -1px;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+.dexfilter::-webkit-scrollbar{display:none}
+.dexchip{flex:none;min-height:38px;padding:0 10px;border-radius:19px;background:#fff7e8;border:1.5px solid #ecd2a6;font-size:12px;font-weight:800;color:#5b4632;white-space:nowrap}
+.dexchip.on{background:#2b2118;border-color:#2b2118;color:#ffd84a}
+.dexgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+.dexcard{display:grid;gap:1px;text-align:left;background:#fff7e8;border:1.5px solid #ecd2a6;border-radius:12px;padding:7px 8px;min-height:96px;align-content:start;line-height:1.32;min-width:0}
+.dexcard.miss{background:#f7f1e6;opacity:.72}
+.dexcard.miss .dextop b{color:#6e5a46}
+.dextop{display:flex;align-items:flex-start;gap:4px;min-width:0}
+.dextop b{font-size:12.5px;flex:1;min-width:0;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dexcard small{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dexcard small.dexrole{color:#8a5a1f}
+.dexcnt{font-size:11px;font-weight:850;color:#1f8a5b;margin-top:2px}
+.dexcnt.no{color:#9a8670;font-weight:700}
+.g{flex:none;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:7px;background:#e8e0d4;color:#5b4632;white-space:nowrap}
+.g-F{background:#e8e0d4}.g-E{background:#d9ecdc}.g-D{background:#cfe6f5}.g-C{background:#d5d9f7}.g-B{background:#e6d2f5}.g-A{background:#f8d9a8}.g-S{background:#fbe39a}.g-SS{background:#ffd0a8}.g-SSS{background:#ffc2b8}.g-LEGEND{background:#e5384b;color:#fff}.g-MYTHIC{background:#f4c553;color:#3a2205}
+.dexdet{padding:9px 12px}
+.dexdet .pair{min-height:26px}
+.dexdet .pair span{white-space:nowrap;flex:none;margin-right:8px}
+.dexmotif{font-size:12.5px;color:#5b4632;line-height:1.6;background:#fff7e8;border-radius:12px;padding:8px 11px;margin:6px 0}

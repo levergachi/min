@@ -39,20 +39,27 @@ function unitScaled(kind, c, boss) {
 
 /**
  * 참가자 한 명의 틱 피해.
- * p = {level, A?:{grade,rank,job}, B?:{grade,rank,job}, gearLv, eventBp?}
+ * p = {level, A?:{grade,rank,job}, B?:{grade,rank,job}, gearLv, eventBp?, squad?:{atkBp}}
  * k = 무리 안의 틱(1~8), crit = 이 틱 치명 여부
  */
 export function hitFor(p, k, boss, crit) {
   const skill = p.A && (k === 4 || k === 8) ? 6n * S : 0n;
   const raw = 10n * S + unitScaled('A', p.A, boss) + unitScaled('B', p.B, boss) + skill;
+  const sq = p.squad && p.squad.atkBp ? BigInt(p.squad.atkBp) : BP;   // 2단계: 200종 용병 편성 공격 보정(없으면 중립)
   const mul = BigInt(levelBp(p.level)) * (BP + 200n * BigInt(p.gearLv || 0)) * BigInt(p.eventBp || 10000) * (crit ? 17500n : 10000n);
-  return Number(raw * mul / (S * BP * BP * BP * BP));
+  return Number(raw * mul * sq / (S * BP * BP * BP * BP * BP));
 }
 
 // 방패 효과는 참가자 중 최댓값 하나(중첩 금지)
 export function shieldOf(parts) {
   let s = 0;
   for (const p of parts) if (p.B) s = Math.max(s, p.B.job === 2 ? 12 : 5);
+  return s;
+}
+// 2단계: 용병 편성 탱커 슬롯의 누수 방패(방벽 12에 더해진다 · 최대 8)
+export function squadShieldOf(parts) {
+  let s = 0;
+  for (const p of parts) if (p.squad && p.squad.shield > s) s = p.squad.shield;
   return s;
 }
 
@@ -87,7 +94,7 @@ export function stepSecond(r, parts, critFor, leakExtra = 0) {
     if (k === GROUP_SEC) {
       if (r.enemyHp > 0) {
         const base = boss ? 60 : 40;
-        const loss = Math.max(0, base - shieldOf(parts) - leakExtra);
+        const loss = Math.max(0, base - shieldOf(parts) - squadShieldOf(parts) - leakExtra);
         const before = r.baseHp;
         r.baseHp = Math.max(0, r.baseHp - loss);
         r.leaks.push({ g, boss, short: r.enemyHp, loss });

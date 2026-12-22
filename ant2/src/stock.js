@@ -1,12 +1,12 @@
 // 주식 탭: 달러 시드 모의투자 (실전 시드 = 실제 시세 · 일별 ×3 정산 / 연습 = 예시 시세, 원장 분리)
 // 정규장: 접수 후 첫 유효 시세(30초) 체결 · 장외·주말: 종가 체결(즉시) 또는 예약 주문(다음 개장) — shared/orders.js
 // 1단계: 평단 아파트·본전항(확정 7 ①) · 결근개미 기록(확정 7 ②) · ×3 정산(확정 2)을 도시 데이터에 연결한다.
-import * as PF from '../shared/portfolio.js?v=p2-7';
-import * as O from '../shared/orders.js?v=p2-7';
-import * as S3 from '../shared/settle3x.js?v=p2-7';
-import * as AB from '../shared/absence.js?v=p2-7';
-import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../shared/market.js?v=p2-7';
-import { WATCH } from '../shared/themes.js?v=p2-7';
+import * as PF from '../shared/portfolio.js?v=p2-8';
+import * as O from '../shared/orders.js?v=p2-8';
+import * as S3 from '../shared/settle3x.js?v=p2-8';
+import * as AB from '../shared/absence.js?v=p2-8';
+import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../shared/market.js?v=p2-8';
+import { WATCH } from '../shared/themes.js?v=p2-8';
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const usdShort = mu => usd(mu).replace(/\.00$/, '');
@@ -203,7 +203,7 @@ export function createStock(ctx) {
       if (!reason && !buy && qty > have) reason = '매도 가능한 수량을 넘었어요';
       if (!reason && live && ah && how === 'reserve' && (b.orders || []).filter(o => o.status === 'pending').length >= O.MAX_PENDING) reason = '예약은 최대 ' + O.MAX_PENDING + '건까지예요';
       if (!reason && live && ah && how === 'reserve' && !s.openAt) reason = '다음 개장 시각 확인 불가';
-      $('#calc').innerHTML = '<div class="box">' + pair('쓸 수 있는 현금', usd(cash)) + pair('명목(현재 기준) · 수수료 0.15%', usd(n) + ' · $' + PF.fmtMu(fe, 4)) + pair(buy ? '출금 예상' : '입금 예상', usd(buy ? n + fe : n - fe)) + (band ? pair(how === 'reserve' && ah ? '묶이는 시드(최대)' : '허용 범위', buy ? (ah ? usd(maxTotal) : '표시가 +1% 이내 · 최대 ' + usd(maxTotal)) : (ah ? qs(qty || 0n) + ' 묶임' : '표시가 −1% 이상')) : '') + (live ? pair('정산', '매수 원금부터 일별 ×3 · −100%면 그 포지션만 $0 종료') : '') + '</div>';
+      $('#calc').innerHTML = '<div class="box calc">' + pair('쓸 수 있는 현금', usd(cash)) + pair('명목(현재 기준) · 수수료 0.15%', usd(n) + ' · $' + PF.fmtMu(fe, 4)) + pair(buy ? '출금 예상' : '입금 예상', usd(buy ? n + fe : n - fe)) + (band ? pair(how === 'reserve' && ah ? '묶이는 시드(최대)' : '허용 범위', buy ? (ah ? usd(maxTotal) : '표시가 +1% 이내 · 최대 ' + usd(maxTotal)) : (ah ? qs(qty || 0n) + ' 묶임' : '표시가 −1% 이상')) : '') + (live ? pair('정산', '매수 원금부터 일별 ×3 · −100%면 그 포지션만 $0 종료') : '') + '</div>';
       $('#confirm').textContent = reason || qs(qty) + ' ' + (!live ? '예시 시세로 연습 ' : !ah ? '다음 유효 시세로 모의 ' : how === 'close' ? '종가 체결로 모의 ' : '다음 개장 예약 ') + (buy ? '매수' : '매도');
       $('#confirm').disabled = !!reason; return reason ? null : { qty, q };
     }
