@@ -17,7 +17,7 @@ H = functools.partial(Quiet, directory=ROOT)
 class Q(socketserver.TCPServer): allow_reuse_address = True
 srv = Q(('127.0.0.1', 0), H); PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{PORT}/ant2/?offline=1'
+URL = f'http://127.0.0.1:{PORT}/ant2/old.html?offline=1'
 ok = fail = 0
 def make_route(ext=None):
     def route(r):
@@ -159,7 +159,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, has_touch=True, is_mobile=True)
     ctx.route('**/*', make_route())
     pg = ctx.new_page(); perr = []; pg.on('pageerror', lambda e: perr.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{PORT}/ant2/'); pg.wait_for_timeout(2500)
+    pg.goto(f'http://127.0.0.1:{PORT}/ant2/old.html'); pg.wait_for_timeout(2500)
     st = pg.evaluate('__ac2.snapshot()')['net']; who = pg.inner_text('#who')
     check('서버 연결 실패 시 연습판으로 전환(예외 0)', st in ('error','off') and '연습판' in who and not perr, (st, who, perr[:2]))
     ctx.close()
@@ -169,7 +169,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={'width':w,'height':h}, device_scale_factor=2, has_touch=True, is_mobile=True)
         ctx.route('**/*', make_route())
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
-        pg.goto(f'http://127.0.0.1:{PORT}/ant2/?offline=1&sim=1'); pg.wait_for_timeout(900)
+        pg.goto(f'http://127.0.0.1:{PORT}/ant2/old.html?offline=1&sim=1'); pg.wait_for_timeout(900)
         pg.evaluate('__ac2.sim.set(Date.UTC(2026,11,20,22,52))')          # 일 17:52 ET (주말)
         for _ in range(8): pg.evaluate('__ac2.forceRoundEnd()')
         cash0 = int(pg.evaluate('__ac2.book()')['cashMu'])
