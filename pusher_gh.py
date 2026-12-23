@@ -189,11 +189,25 @@ def rss(url, n=10):
     except Exception as e: print("뉴스 실패", url[:60], repr(e)[:160])
     return out
 
+def youtube(channel, n=5):
+    out = []
+    try:
+        r = requests.get("https://www.youtube.com/feeds/videos.xml?channel_id=" + channel, headers=UA, timeout=20); r.raise_for_status()
+        ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+        for e in ET_XML.fromstring(r.content).findall("a:entry", ns)[:n]:
+            t = (e.findtext("a:title", "", ns) or "").strip(); vid = (e.findtext("yt:videoId", "", ns) or "").strip(); pub = e.findtext("a:published", "", ns) or ""
+            try: ts = int(dt.datetime.fromisoformat(pub).timestamp() * 1000)
+            except Exception: ts = 0
+            if t and vid: out.append({"t": t[:140], "u": "https://www.youtube.com/watch?v=" + vid, "ts": ts})
+    except Exception as e: print("유튜브 실패", repr(e)[:160])
+    return out
+
 def news(fb):
     kr = rss("https://news.google.com/rss/search?q=%EC%A6%9D%EC%8B%9C+OR+%EC%BD%94%EC%8A%A4%ED%94%BC+OR+%EB%82%98%EC%8A%A4%EB%8B%A5+when:1d&hl=ko&gl=KR&ceid=KR:ko")
     us = rss("https://news.google.com/rss/search?q=stock+market+when:1d&hl=en-US&gl=US&ceid=US:en")
     blog = rss("https://rss.blog.naver.com/leverage_expert.xml", 5)  # 레가 아저씨 NPC용 블로그 최신 글
-    if kr or us or blog: fb.patch({"mkt/news": {"kr": kr, "us": us, "blog": blog, "ts": int(time.time() * 1000)}})
+    yt = youtube("UCxgpU_0d-Pz1O2hPhERD_1w", 5)  # 2D 개미시티 광장 간판용 유튜브 최신 영상
+    if kr or us or blog or yt: fb.patch({"mkt/news": {"kr": kr, "us": us, "blog": blog, "yt": yt, "ts": int(time.time() * 1000)}})
 
 def main():
     global REQ
