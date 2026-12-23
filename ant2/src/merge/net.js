@@ -1,0 +1,112 @@
+// 합친 판용 연결(src/net.js 에서 옮김). 다른 점: 접속자에 펫·모습·감정 표시, 45초마다 살아 있음 알림, 시험판 전용 순위·저장 열쇠.
+// Firebase 연결 (RTDB wonbok-gaekjang). 기존 보안 규칙 안의 2D 전용 자리만 쓴다.
+//  - 광장·채팅: rooms/ac2-bell-01/{users,chat}   (3D 방은 ch1~ch3 — 겹치지 않음)
+//  - 순위판:   rooms/ac2-rank-<주차>/users/{uid} {nick, pts=순자산 센트, stv=수익률 bp, title, ts}  (공개 동의자만)
+//  - 계정 저장: saves/<sha256('ac2:v1:'+복구코드)>  {nick, pts=누적 판수, inv=계정 JSON, ts}
+//  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
+//  - 신고:     reports/<push>  (운영자 열람)
+// 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
+const FB_VER = '10.12.2';
+const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
+export const ROOM = 'ac2-bell-01';
+export function weekId(ms) {                                  // KST 기준 ISO 주차 'YYYYwWW'
+  const d = new Date(ms + 9 * 3600000), t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const thu = t + (3 - (new Date(t).getUTCDay() + 6) % 7) * 86400000, y = new Date(thu).getUTCFullYear();
+  return y + 'w' + String(1 + Math.floor((thu - Date.UTC(y, 0, 1)) / 604800000)).padStart(2, '0');
+}
+export const rankRoom = ms => 'ac2-mrank-' + weekId(ms);   // 시험판 순위는 본편과 섞지 않는다
+
+export async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+export function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12)); return [...r].map(x => a[x % a.length]).join('').replace(/(.{4})(?=.)/g, '$1-'); }
+
+export function createNet(cfg, h) {
+  const st = { status: 'off', uid: null, err: '', peers: new Map(), db: null, D: null, hiddenAt: 0, offline: false };
+  let presenceRef = null, lastPres = '', presTimer = 0, myPres = null, unsub = [];
+  const set = (s, err = '') => { st.status = s; st.err = err; h.onStatus?.(s, err); };
+
+  async function connect() {
+    if (!cfg?.firebase?.databaseURL) { set('off', '설정 없음'); return false; }
+    set('connecting');
+    try {
+      const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      const [{ initializeApp, getApps }, A, D] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-database.js')]);
+      const app = getApps().find(a => a.name === 'ac2') || initializeApp(cfg.firebase, 'ac2');
+      const auth = A.getAuth(app);
+      const cred = await Promise.race([A.signInAnonymously(auth), new Promise((_, rj) => setTimeout(() => rj(new Error('인증 시간 초과')), 12000))]);
+      st.uid = cred.user.uid; st.D = D; st.db = D.getDatabase(app);
+      set('online');
+      return true;
+    } catch (e) { set('error', String(e?.message || e).slice(0, 80)); return false; }
+  }
+  const R = p => st.D.ref(st.db, p);
+
+  // ── 광장 접속·채팅
+  function joinRoom(me) {
+    const D = st.D; myPres = me;
+    presenceRef = R(`rooms/${ROOM}/users/${st.uid}`);
+    unsub.push(D.onValue(R('.info/connected'), async s => {
+      if (s.val() !== true) return;
+      try { await D.onDisconnect(presenceRef).remove(); await D.set(presenceRef, presRow()); lastPres = ''; } catch (e) { h.onError?.('presence', e); }
+    }));
+    const users = R(`rooms/${ROOM}/users`);
+    const upd = s => { const v = s.val(); if (!v || s.key === st.uid) return; st.peers.set(s.key, { uid: s.key, nick: String(v.nick || '개미').slice(0, 12), x: +v.x || 50, y: +v.y || 50, dir: v.dir, ts: +v.ts || 0, title: v.title }); h.onPeer?.(s.key, v); h.onPeers?.(st.peers); };
+    unsub.push(D.onChildAdded(users, upd), D.onChildChanged(users, upd), D.onChildRemoved(users, s => { st.peers.delete(s.key); h.onPeer?.(s.key, null); h.onPeers?.(st.peers); }));
+    const q = D.query(R(`rooms/${ROOM}/chat`), D.orderByChild('ts'), D.limitToLast(40));
+    unsub.push(D.onChildAdded(q, s => { const v = s.val(); if (v && typeof v.text === 'string') h.onChat?.({ id: s.key, uid: v.uid, nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || 0, mine: v.uid === st.uid }); }));
+  }
+  const presRow = () => { const m = myPres(); return { nick: m.nick, x: Math.round(m.x), y: Math.round(m.y), dir: m.dir, mv: !!m.mv, title: m.title.slice(0, 12), pet: m.pet, lk: m.lk, pose: m.pose, ts: st.D.serverTimestamp() }; };
+  function presence() {                                       // 바뀐 경우만, 초당 2회 이하
+    if (st.status !== 'online' || !presenceRef || st.offline) return;
+    const r = presRow(), key = [r.nick, r.x, r.y, r.dir, r.mv, r.title, r.pet, r.lk, r.pose].join('|');
+    if (Date.now() - presTimer < (key === lastPres ? 45000 : 600)) return;
+    lastPres = key; presTimer = Date.now(); st.D.set(presenceRef, r).catch(e => h.onError?.('presence', e));
+  }
+  async function sendChat(nick, text) {
+    const D = st.D; const ref = D.push(R(`rooms/${ROOM}/chat`));
+    await D.set(ref, { uid: st.uid, nick, text, ts: D.serverTimestamp() });
+    return ref.key;
+  }
+  async function report(m, why, myNick) {
+    const D = st.D;
+    await D.set(D.push(R('reports')), { by: st.uid, bn: myNick, u: String(m.uid || '').slice(0, 64), un: m.nick || '-', why: why.slice(0, 30), t: m.text.slice(0, 200), mid: String(m.id).slice(0, 40), rm: ROOM, ts: Date.now() });
+  }
+
+  // ── 시세
+  const quoteSubs = new Map();
+  function watchQuotes(syms) {
+    for (const s of syms) {
+      if (quoteSubs.has(s)) continue;
+      quoteSubs.set(s, st.D.onValue(R('mkt/q/' + s), snap => h.onQuote?.(s, snap.val(), Date.now())));
+    }
+  }
+  async function writeQuote(sym, row) { await st.D.set(R('mkt/q/' + sym), row); }   // 3D와 같은 {p, pc, ts}
+
+  // ── 저장·복구
+  async function saveAccount(code, data, kind = 'acc') { const k = await sha256hex(KEYS[kind] + code); await st.D.set(R('saves/' + k), data); return k; }
+  async function loadAccount(code, kind = 'acc') { const k = await sha256hex(KEYS[kind] + code); const s = await st.D.get(R('saves/' + k)); return s.val(); }
+
+  // ── 순위판
+  let rankUnsub = null;
+  function watchRank(cb) {
+    rankUnsub?.(); const room = rankRoom(Date.now());
+    rankUnsub = st.D.onValue(R(`rooms/${room}/users`), s => { const v = s.val() || {}; cb(Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), equityC: +r.pts || 0, returnBp: typeof r.stv === 'number' ? r.stv : null, title: r.title || '', ts: +r.ts || 0, me: uid === st.uid })), room); });
+  }
+  async function putRank(row) { await st.D.set(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+  async function dropRank() { await st.D.remove(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`)); }
+
+  // 러시 주간 순위: rooms/ac2-rush-<주차>/users/{uid} {nick, pts=러시 최고 스테이지, title, ts} — 기존 규칙 안
+  const denRoom = () => 'ac2-rush-' + weekId(Date.now());
+  async function readDen() { const s = await st.D.get(st.D.query(R(`rooms/${denRoom()}/users`), st.D.limitToLast(300))); const v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, title: String(r.title || '').slice(0, 12), me: uid === st.uid })).sort((x, y) => y.pts - x.pts); }
+  async function putDen(row) { await st.D.set(R(`rooms/${denRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+
+  async function readNews() { const [b, y] = await Promise.all(['blog', 'yt'].map(k => st.D.get(R('mkt/news/' + k)).then(s => s.val()).catch(() => null))); return { blog: b, yt: y }; }   // 새 글·영상(시세 수집기가 10여 분마다 갱신)
+
+  // ── 연결 예산: 2분 넘게 숨기면 끊고, 돌아오면 다시 연결(Spark 동시 연결 100)
+  document.addEventListener('visibilitychange', () => {
+    if (st.status !== 'online') return;
+    if (document.hidden) { st.hiddenAt = Date.now(); setTimeout(() => { if (document.hidden && Date.now() - st.hiddenAt >= 119000) { st.D.goOffline(st.db); st.offline = true; } }, 120000); }
+    else if (st.offline) { st.D.goOnline(st.db); st.offline = false; lastPres = ''; }
+  });
+
+  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
+}
