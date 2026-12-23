@@ -8,7 +8,7 @@ export function createField(canvas, { onTap, reduced }) {
   const ctx = canvas.getContext('2d');
   let c = ctx, W = 400, H = 400, dpr = 1, fit = 1, t = 0, shake = 0, impact = 0;
   const cam = { x: 200, y: 215, z: 1 };
-  const pool = Array.from({ length: 96 }, () => ({ life: 0 }));
+  const pool = Array.from({ length: 280 }, () => ({ life: 0 }));
   let at = 0, seed = 7792;
   const pr = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
@@ -101,7 +101,8 @@ export function createField(canvas, { onTap, reduced }) {
   function hpbar(x, y, w, v, co) { box(x - w / 2, y, w, 7, 4, '#3a2a1c'); if (v > 0) box(x - w / 2 + 1.5, y + 1.5, (w - 3) * v, 4, 2, co); }
 
   // ── 연출 풀
-  function fx(type, x, y, life, label = '', co = '#ffdd5c', dx = 0, dy = 0) { const f = pool[at++ % pool.length]; Object.assign(f, { type, x, y, life, total: life, label, co, dx, dy }); }
+  const WORDS = new Set(['word']);
+  function fx(type, x, y, life, label = '', co = '#ffdd5c', dx = 0, dy = 0) { if (WORDS.has(type)) for (const a of pool) if (a.type === 'word' && a.life > 0 && Math.abs(a.x - x) < 90) a.life = 0; const f = pool[at++ % pool.length]; Object.assign(f, { type, x, y, life, total: life, label, co, dx, dy }); }
   function strike(x, y, dmg, crit, bolt) {
     if (bolt) fx('bolt', x, y, .45);
     if (crit) for (const a of pool) if ((a.type === 'dmg' || a.type === 'crit') && a.life > 0) a.life = 0;
@@ -110,7 +111,7 @@ export function createField(canvas, { onTap, reduced }) {
     impact = .14; if (crit && !reduced) shake = .11;
   }
   let meNow = { ...ME };
-  function coin(g) { fx('coin', meNow.x - 20, meNow.y - 70, 1.1, '+' + g + ' G', '#ffe573'); }
+  function coin(g) { fx('coin', meNow.x - 20, meNow.y - 74, .8, '+' + g + ' G', '#ffe573'); }
   function seedFx(label) { fx('coin', meNow.x + 26, meNow.y - 92, 1.6, label, '#7dffb0'); }
   function burst() { for (let i = 0; i < (reduced ? 10 : 55); i++) fx('star', 198, 215, 1 + Math.random() * .6, '', ['#ffcf33', '#ff6b7b', '#7fd7ff'][i % 3], Math.random() * 350 - 175, Math.random() * 220 - 130); }
   function drawFX(dt) {
@@ -118,10 +119,90 @@ export function createField(canvas, { onTap, reduced }) {
       if (f.life <= 0) continue; const u = 1 - f.life / f.total; f.life -= dt;
       local(f.x + f.dx * u, f.y + f.dy * u); c.globalAlpha = Math.min(1, (1 - u) * 3);
       if (f.type === 'bolt') { const p = [-32, -153, -15, -123, -28, -107, 5, -72, -14, -59, 6, -28, -3, -24, 0, 0]; c.shadowBlur = 12; c.shadowColor = '#ffd84a'; poly(p, null, '#e58a00', 11); poly(p, null, '#ffe680', 7); poly(p, null, '#fff', 3); oval(0, 0, 9 + u * 38, 5 + u * 8, null, '#fff3b0', 4); }
+      else if (BFX[f.type]) BFX[f.type](u, f);
       else if (f.type === 'star') star(0, 20 * u * u, 5 * (1 - u) + 1, f.co);
       else { const z = f.type === 'crit' ? 22 : f.type === 'coin' ? 15 : 16; const k = 1 + .15 * Math.sin(u * TAU); c.scale(k, k); txt(f.label, 0, -u * 33, z, f.co, '#3a2a1c', 3.7); }
       end();
     }
+  }
+
+  // ── 전투판(v2): 쏟아지는 몬스터·스킬 연출
+  const X0 = 108, X1 = 376, wx = x => X0 + (X1 - X0) * x, laneY = id => 214 + (id * 37 % 80), seenM = new Map(); let flash = 0, flashCo = '#fff', feverT = 0;
+  const eyes = (d, ex, ey, r = 3.2, mad = 1) => { for (const j of [-1, 1]) { oval(j * ex, ey, r + 1.4, r + 1.8, '#fff'); oval(j * ex - .8, ey + .5, r * .62, r * .8, d); if (mad) poly([j * (ex + 4), ey - 7, j * (ex - 4), ey - 4], null, d, 2.4); } };
+  const MOB = {
+    cub(w) { oval(-9, -3, 6, 5, w.d); oval(9, -3, 6, 5, w.d); oval(-13, -35, 7, 7, w.f('#8fa3c8'), w.d, 2); oval(13, -35, 7, 7, w.f('#8fa3c8'), w.d, 2); oval(0, -19, 19, 18, w.f('#8fa3c8'), w.d, 2.4); oval(0, -12, 11, 8, '#e8eefb'); eyes(w.d, 7, -24); oval(0, -17, 3.6, 2.6, w.d); },
+    fox(w) { c.rotate(-.1); poly([12, -12, 34, -26, 30, -6], w.f('#ff9d45'), w.d, 2.2); poly([28, -24, 34, -26, 32, -15], '#fff'); oval(4, -11, 15, 9, w.f('#ff9d45'), w.d, 2.2); poly([-17, -28, -18, -42, -7, -33], w.f('#ff9d45'), w.d, 2); poly([1, -31, 7, -42, 9, -26], w.f('#ff9d45'), w.d, 2); oval(-4, -22, 14, 12, w.f('#ff9d45'), w.d, 2.2); poly([-18, -21, -26, -14, -10, -13], '#fff', w.d, 1.6); eyes(w.d, 5, -24, 2.6); for (const j of [-6, 4, 12]) poly([j, -4, j - 5 + Math.sin(t * 26 + j) * 5, 2], null, w.d, 3.4); },
+    slime(w) { const q = 1 + Math.sin(t * 9 + w.id) * .12; c.scale(1 / q, q); c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(-21, -32, 0, -33); c.quadraticCurveTo(21, -32, 20, 0); c.closePath(); paint(w.f('#ff6f8d'), w.d, 2.4); oval(-9, -24, 5, 4, '#ffffffaa'); eyes(w.d, 7, -16, 3, 0); poly([-5, -7, 0, -9, 5, -7], null, w.d, 2); },
+    bat(w) { c.translate(0, -30 + Math.sin(t * 8 + w.id) * 5); const q = Math.sin(t * 22 + w.id) * 12; for (const j of [-1, 1]) poly([j * 8, -18, j * 34, -32 + q, j * 28, -16 + q * .4, j * 20, -10 + q * .3, j * 9, -8], w.f('#7a55b8'), w.d, 2.2); oval(0, -15, 12, 12, w.f('#9871d6'), w.d, 2.2); poly([-9, -23, -10, -34, -2, -26], w.f('#9871d6'), w.d, 1.8); poly([9, -23, 10, -34, 2, -26], w.f('#9871d6'), w.d, 1.8); eyes(w.d, 5, -17, 2.7); poly([-4, -9, -2, -5, 0, -9, 2, -5, 4, -9], '#fff'); },
+    tank(w) { c.scale(1.3, 1.3); MOB.cub({ ...w, f: () => w.f('#6d7f9c') }); box(-20, -46, 40, 13, 5, w.f('#c5ccd6'), w.d, 2.2); box(-15, -16, 30, 13, 4, w.f('#c5ccd6'), w.d, 2); poly([-3, -14, 4, -10, -3, -5], '#e5384b'); },
+    mole(w) { oval(0, 0, 24, 8, '#9a6b3e', '#6b4226', 2); c.save(); c.translate(0, Math.sin(t * 11 + w.id) * 4); oval(0, -14, 15, 16, w.f('#8a6450'), w.d, 2.2); box(-13, -34, 26, 10, 5, '#ffd23e', w.d, 2); oval(0, -14, 4.6, 3.6, '#ff8fa3', w.d, 1.6); eyes(w.d, 6, -20, 2.2, 0); for (const j of [-1, 1]) poly([j * 13, -9, j * 23, -15, j * 20, -5], '#ffe3cf', w.d, 1.8); c.restore(); oval(0, 3, 24, 6, '#b88350'); },
+    robot(w) { for (const j of [-9, 9]) box(j - 4, -8, 8, 9, 2, '#5b6776', w.d, 1.8); box(-17, -30, 34, 24, 5, w.f('#a9bccd'), w.d, 2.3); box(-13, -49, 26, 18, 6, w.f('#cfdbe6'), w.d, 2.3); poly([0, -49, 0, -57], null, w.d, 2.4); oval(0, -59, 3.6, 3.6, '#e5384b', w.d, 1.5); box(-9, -44, 18, 8, 3, '#1c2836'); box(-7 + Math.sin(t * 5) * 3, -42, 6, 4, 1, '#ff4d5e'); poly([-9, -14, -3, -19, 2, -15, 9, -24], null, '#2a62d8', 2.4); },
+    ghost(w) { c.translate(0, -8 + Math.sin(t * 5 + w.id) * 4); c.globalAlpha *= .85; c.beginPath(); c.moveTo(-17, 0); c.lineTo(-17, -22); c.arc(0, -22, 17, Math.PI, TAU); c.lineTo(17, 0); for (let i = 0; i < 4; i++) c.lineTo(17 - (i + .5) * 8.5, i % 2 ? 0 : -6); c.closePath(); paint(w.f('#eef4ff'), w.d, 2.2); eyes(w.d, 6, -22, 3.4, 0); oval(0, -11, 4, 5, w.d); },
+    boss(w) {
+      if (w.boss === 'short') { c.scale(2, 2); c.translate(0, 16); MOB.bat(w); c.translate(0, -30); crown(); return; }
+      if (w.boss === 'rate') { c.scale(1.5, 1.5); for (const j of [-1, 1]) oval(j * 28, -24 + Math.sin(t * 4 + j) * 4, 10, 13, w.f('#8c8f9d'), w.d, 2.4); box(-22, -52, 44, 50, 9, w.f('#a8abb8'), w.d, 2.8); eyes(w.d, 9, -38, 4); txt('%', 0, -15, 24, '#e5384b', '#fff', 4); c.translate(0, -10); crown(); return; }
+      if (w.boss === 'margin') { c.scale(1.45, 1.45); poly([-24, 0, -18, -44, 0, -60, 18, -44, 24, 0], w.f('#3b2b52'), w.d, 2.8); oval(0, -40, 13, 12, '#17101f'); for (const j of [-1, 1]) oval(j * 5, -41, 3, 2.4, '#ff4d5e'); poly([-28, 4, -28, -62], null, '#7a5230', 4); poly([-28, -62, -52, -58, -44, -46, -30, -52], w.f('#dfe6ef'), w.d, 2); txt('CALL', 2, -14, 12, '#ffdf5c', '#3b2b52', 3); c.translate(0, -12); crown(); return; }
+      c.scale(1.75, 1.75); MOB.cub({ ...w, f: () => w.f('#7a6a9e') }); poly([-14, -5, 14, -5], null, '#e5384b', 5); c.translate(0, 6); crown();
+    },
+  };
+  function crown() { poly([-13, -46, -15, -62, -6, -54, 0, -65, 6, -54, 15, -62, 13, -46], '#ffc83d', '#2c2638', 2); }
+  const BFX = {
+    orb(u, f) { oval(0, 0, 5, 5, f.co, '#fff', 2); poly([-f.dx * .06, -f.dy * .06, 0, 0], null, f.co, 4); },
+    puff(u) { c.globalAlpha = 1 - u; for (let i = 0; i < 5; i++) { const a = i * 1.26; oval(Math.cos(a) * 20 * u, -14 + Math.sin(a) * 15 * u, 8 * (1 - u) + 2, 8 * (1 - u) + 2, '#fff'); } },
+    flame(u, f) { const h = 95 * Math.sin(Math.min(1, u * 1.5) * Math.PI); for (const [w, co] of [[17, '#ff5a2a'], [11, '#ffae2e'], [5, '#fff3b0']]) { c.beginPath(); c.moveTo(-w, 4); c.quadraticCurveTo(-w * 1.2 + Math.sin(t * 30 + f.x) * 5, -h * .5, 0, -h); c.quadraticCurveTo(w * 1.2 + Math.sin(t * 27 + f.x) * 5, -h * .5, w, 4); paint(co); } },
+    ice(u) { c.globalAlpha = Math.min(1, (1 - u) * 2.5); const k = Math.min(1, u * 9); for (const [x, h, r] of [[-11, 26, -.3], [0, 44, 0], [11, 30, .32]]) { c.save(); c.translate(x, 4); c.rotate(r); poly([-7 * k, 0, 0, -h * k, 7 * k, 0], '#aee9ffd8', '#fff', 2); c.restore(); } },
+    runner(u, f) { ant(0, 0, .42, f.label | 0, Math.sin(t * 40 + f.x) * 5); },
+    rocket(u) { if (u < .55) { const k = u / .55; c.translate((1 - k) * -170, (1 - k) * -250); c.rotate(.6); oval(0, -14, 11, 27, '#fff', INK, 2.6); poly([-10, -30, 0, -48, 10, -30], '#e5384b', INK, 2.4); oval(0, -18, 5, 5, '#6ec3ff', INK, 2); for (const j of [-1, 1]) poly([j * 9, 2, j * 19, 14, j * 7, 10], '#e5384b', INK, 2); poly([-6, 12, 0, 34 + Math.sin(t * 60) * 8, 6, 12], '#ffb52e'); } else { const k = (u - .55) / .45; c.globalAlpha = 1 - k; oval(0, -6, 175 * k, 88 * k, '#fff3b055', '#ffb52e', 10 * (1 - k) + 1); oval(0, -6, 110 * k, 60 * k, '#ff7a2e77'); } },
+    word(u, f) { const k = u < .15 ? u / .15 * 1.25 : 1.25 - Math.min(.25, (u - .15) * 2); c.globalAlpha = Math.min(1, (1 - u) * 4); c.scale(k, k); txt(f.label, 0, 0, f.k || 26, f.co, '#3a2a1c', 6); },
+  };
+  function shot(from, m, co) { const y = laneY(m.id) - 18 - (m.fly ? 26 : 0), x = wx(m.x); fx('orb', from[0], from[1], .13, '', co, x - from[0], y - from[1]); }
+  /** 규칙이 돌려준 사건을 그림으로. 표시 전용 */
+  let shotN = 0;
+  function act(e, m) {
+    const y = m ? laneY(m.id) : 250, x = e.x != null ? wx(e.x) : 200;
+    if (e.type === 'hit') {
+      const st = seenM.get(e.id); if (st) st.hurt = .1;
+      if (e.by === 'shot') { shotN++; const src = [[meNow.x + 14, meNow.y - 26], [204, 194], [210, 280]][shotN % 3]; shot(src, { id: e.id, x: e.x }, ['#ffe066', '#ffb000', '#6ec3ff'][shotN % 3]); }
+      if (e.crit || e.by !== 'shot' || shotN % 3 === 0) fx(e.crit ? 'crit' : 'dmg', x + (Math.random() * 16 - 8), laneY(e.id) - 34, e.crit ? .7 : .5, e.label, e.crit ? '#ffdf43' : e.by !== 'shot' ? '#ffc9a3' : '#fff');
+    }
+    if (e.type === 'kill') { fx('puff', x, laneY(e.id), .3); if (e.mob === 'boss') { flash = .3; flashCo = '#fff7d6'; if (!reduced) shake = .5; for (let i = 0; i < 34; i++) fx('star', x, laneY(e.id) - 30, .9 + Math.random() * .5, '', ['#ffcf33', '#ff6b7b', '#7fd7ff', '#7dffb0'][i % 4], Math.random() * 300 - 150, Math.random() * 190 - 130); fx('word', 235, 170, 1.3, '보스 격파!', '#ffe14d'); } else for (let i = 0; i < 4; i++) fx('star', x, laneY(e.id) - 14, .35, '', '#ffd84a', Math.random() * 60 - 30, Math.random() * -40); }
+    if (e.type === 'leak') { fx('word', FORT.x + 30, FORT.y - 40, .7, '-' + e.loss, '#ff5a68'); if (!reduced) shake = Math.max(shake, .16); }
+    if (e.type === 'spawn' && e.mob === 'boss') fx('word', 235, 165, 1.5, e.label, '#ff5a68');
+    if (e.type === 'fever') { fx('word', 235, 175, 1.2, '피버!', '#ff9a1f'); flash = .22; flashCo = '#ffcf33'; }
+    if (e.type === 'win') fx('word', 235, 175, .55, '돌파!', '#7dffb0');
+    if (e.type === 'lose') fx('word', 235, 175, 1, '후퇴!', '#ff8a8a');
+    if (e.type === 'skill') {
+      const xs = e.xs.map((v, i) => [wx(v), laneY(e.ids[i])]);
+      if (e.tap) { flash = .1; flashCo = '#fff'; }
+      if (e.key === 'bolt') { for (const [a, b] of xs) fx('bolt', a, b, .4); if (!reduced) shake = Math.max(shake, .14); }
+      if (e.key === 'fire') for (const [a, b] of xs) fx('flame', a, b, .55);
+      if (e.key === 'ice') { for (const [a, b] of xs) fx('ice', a, b, 1.7); flash = .16; flashCo = '#bfeeff'; }
+      if (e.key === 'swarm') for (let i = 0; i < 16; i++) fx('runner', 70 - Math.random() * 90, 206 + i * 6.2, .75 + Math.random() * .25, i % 3, '', 420, 0);
+      if (e.key === 'rocket') { fx('rocket', xs.reduce((a, q) => a + q[0], 0) / xs.length, 262, .95); setTimeout(() => { flash = .2; flashCo = '#ffe7b0'; if (!reduced) shake = .4; }, 520); }
+    }
+  }
+  function battle(dt, v) {
+    feverT += ((v.fever ? 1 : 0) - feverT) * Math.min(1, dt * 6);
+    if (feverT > .02) { c.globalAlpha = feverT * .42; box(-400, 190, 1200, 118, 0, '#ff9a1f'); if (!reduced) for (let i = 0; i < 12; i++) { const x = 420 - ((t * 900 + i * 83) % 560); box(x, 198 + i * 9, 70, 3, 2, '#fff6c2'); } c.globalAlpha = 1; }
+    fortress(FORT.x, FORT.y, v.units); hpbar(FORT.x, FORT.y + 12, 76, v.baseHp / 100, v.baseHp > 50 ? '#3fd47a' : v.baseHp > 20 ? '#ffb340' : '#ff5a5a'); txt('요새 ' + Math.ceil(v.baseHp) + '%', FORT.x, FORT.y + 28, 11, '#fff', '#3a2a1c', 3);
+    if (v.guest) guestDraw(v.guest);
+    const M = v.me || ME, atkBob = reduced ? 0 : Math.sin(t * (v.fever ? 30 : 16)) * 2.4; meNow = M;
+    const list = [{ y: 214, d: () => ant(192, 214, .58, 0, atkBob, 1, '#ffb000') }, { y: 298, d: () => ant(198, 298, .58, 2, -atkBob, 1, '#6ec3ff') }, { y: M.y, d: () => { oval(M.x, M.y, 25, 8, null, '#fff3a8', 3); ant(M.x, M.y, 1, 0, atkBob, 1); nameTag(M.x, M.y + 6, v.nick || '나', true); } }];
+    const alive = new Set();
+    for (const m of v.mobs) {
+      alive.add(m.id); let st = seenM.get(m.id); if (!st || st.wave !== v.wave) { st = { x: m.x + .03, hurt: 0, wave: v.wave }; seenM.set(m.id, st); }
+      st.x += (m.x - st.x) * Math.min(1, dt * 14); st.hurt -= dt; const y = m.type === 'boss' ? 268 : laneY(m.id);
+      list.push({ y, d: () => { const big = m.type === 'boss'; local(wx(st.x), y, big ? 1 : .74); oval(0, 1, big ? 42 : 19, big ? 9 : 5, '#5a3a2a44'); c.save(); c.translate(0, m.type === 'mole' ? 0 : -Math.abs(Math.sin(t * 9 + m.id)) * (v.frozen ? 0 : 4)); MOB[m.type]({ d: '#2c2638', id: v.frozen ? 0 : m.id, boss: m.boss, f: co => st.hurt > 0 ? '#fff4c2' : v.frozen ? '#a9e4ff' : co }); c.restore(); end(); const h = big ? 112 : m.type === 'tank' ? 58 : m.type === 'bat' ? 66 : 42; if (big || m.hp < m.max) hpbar(wx(st.x), y - h, big ? 92 : 30, clamp(m.hp / m.max, 0, 1), big ? '#e5384b' : '#ff6e76'); if (big) txt(v.bossName || '', wx(st.x), y - h - 9, 11, '#fff', '#3a2a1c', 3.4); } });
+    }
+    for (const k of seenM.keys()) if (!alive.has(k)) seenM.delete(k);
+    list.sort((a, b) => a.y - b.y).forEach(o => o.d()); drawFX(dt);
+    if (flash > 0) { c.globalAlpha = Math.min(.55, flash * 2.4); box(-400, -300, 1200, 1000, 0, flashCo); c.globalAlpha = 1; flash -= dt; }
+  }
+  /** 오늘의 저점신호 손님: 길 위쪽에 팻말을 들고 서 있다 */
+  function guestDraw(g) {
+    const x = g.x, y = 197, b = Math.abs(Math.sin(t * 4)) * 3; oval(x, y, 20, 5, '#5b423652'); ant(x, y - b, .66, 1, 0, -1, '#4fdc8a'); poly([x + 20, y - 4, x + 20, y - 34], null, '#7a5230', 3.5);
+    box(x - 4, y - 66 - b, 62, 32, 7, '#fffdf7', '#1f7a50', 2.6); txt(g.sym, x + 27, y - 56 - b, g.sym.length > 5 ? 9.5 : 12, INK); txt(g.grade + '등급', x + 27, y - 42 - b, 9.5, '#1f7a50');
+    if (Math.sin(t * 5) > -.4) { oval(x + 58, y - 67 - b, 7, 7, '#e5384b', '#fff', 1.8); txt('!', x + 58, y - 66.500 - b, 10, '#fff'); }
   }
 
   // ── 카메라 입력
@@ -157,7 +238,8 @@ export function createField(canvas, { onTap, reduced }) {
     c.fillStyle = '#8fcf6f'; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2 + (shake > 0 ? Math.sin(t * 210) * 2 : 0), H / 2); c.scale(fit * cam.z, fit * cam.z); c.translate(-cam.x, -cam.y);
     c.drawImage(back, -400, -300, 1200, 1000);
-    if (v.plaza) { stage(FORT.x + 6, FORT.y); drawPeople(v); drawFX(dt); c.restore(); impact -= dt; shake -= dt; return; }
+    if (v.plaza) { stage(FORT.x + 6, FORT.y, v.news); drawPeople(v); drawFX(dt); c.restore(); impact -= dt; shake -= dt; return; }
+    if (v.battle) { battle(dt, v); c.restore(); impact -= dt; shake -= dt; return; }
     fortress(FORT.x, FORT.y, v.units);
     hpbar(FORT.x, FORT.y + 12, 76, v.baseHp / 100, v.baseHp > 50 ? '#3fd47a' : v.baseHp > 20 ? '#ffb340' : '#ff5a5a');
     txt('요새 ' + v.baseHp + '%', FORT.x, FORT.y + 28, 11, '#fff', '#3a2a1c', 3);
@@ -185,11 +267,11 @@ export function createField(canvas, { onTap, reduced }) {
   }
 
   // 광장(3화면 판): 요새·곰 없이 채널 무대와 사람들만
-  function stage(x, y) {
+  function stage(x, y, title) {
     local(x, y); oval(0, 6, 62, 13, '#7a4a2255'); box(-54, -8, 108, 16, 6, '#c98d55', '#6b3f22', 2.5);
     box(-46, -92, 7, 86, 3, '#8a5634', '#4a2f1c', 2); box(39, -92, 7, 86, 3, '#8a5634', '#4a2f1c', 2);
     box(-52, -104, 104, 62, 9, '#fffdf7', '#4a2f1c', 3); box(-17, -90, 34, 24, 7, '#e5384b'); poly([-5, -85, -5, -71, 8, -78], '#fff');
-    txt('레버가치 새 소식', 0, -54, 11, INK); txt('눌러 보기', 0, 1, 10, '#fff', '#6b3f22', 3); end();
+    txt(title ? (title.length > 11 ? title.slice(0, 10) + '…' : title) : '레버가치 새 소식', 0, -54, title ? 9.5 : 11, INK); txt('눌러 보기', 0, 1, 10, '#fff', '#6b3f22', 3); end();
   }
   function drawPeople(v) {
     const M = v.me || ME, bob = reduced ? 0 : Math.sin(t * 5) * 1.7; meNow = M;
@@ -206,5 +288,5 @@ export function createField(canvas, { onTap, reduced }) {
   // 아바타(HUD·채팅)
   function avatar(k) { const a = document.createElement('canvas'); a.width = a.height = 84; c = a.getContext('2d'); c.lineCap = c.lineJoin = 'round'; oval(42, 42, 41, 41, ['#fff2be', '#ffe4eb', '#d4f5e6'][k]); ant(42, 80, 1.16, k, 0); c = ctx; return '<img alt="" width="36" height="36" src="' + a.toDataURL() + '">'; }
 
-  return { clear() { for (const f of pool) f.life = 0; }, draw, strike, coin, seed: seedFx, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
+  return { clear() { for (const f of pool) f.life = 0; flash = 0; shake = 0; }, act, draw, strike, coin, seed: seedFx, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
 }

@@ -97,6 +97,8 @@ export function createNet(cfg, h) {
   async function readDen() { const s = await st.D.get(st.D.query(R(`rooms/${denRoom()}/users`), st.D.limitToLast(300))); const v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, title: String(r.title || '').slice(0, 12), me: uid === st.uid })).sort((x, y) => y.pts - x.pts); }
   async function putDen(row) { await st.D.set(R(`rooms/${denRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
 
+  async function readNews() { const [b, y] = await Promise.all(['blog', 'yt'].map(k => st.D.get(R('mkt/news/' + k)).then(s => s.val()).catch(() => null))); return { blog: b, yt: y }; }   // 새 글·영상(시세 수집기가 10여 분마다 갱신)
+
   // ── 연결 예산: 2분 넘게 숨기면 끊고, 돌아오면 다시 연결(Spark 동시 연결 100)
   document.addEventListener('visibilitychange', () => {
     if (st.status !== 'online') return;
@@ -104,5 +106,5 @@ export function createNet(cfg, h) {
     else if (st.offline) { st.D.goOnline(st.db); st.offline = false; lastPres = ''; }
   });
 
-  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen };
+  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
 }
