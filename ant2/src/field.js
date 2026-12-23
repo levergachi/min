@@ -157,6 +157,7 @@ export function createField(canvas, { onTap, reduced }) {
     c.fillStyle = '#8fcf6f'; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2 + (shake > 0 ? Math.sin(t * 210) * 2 : 0), H / 2); c.scale(fit * cam.z, fit * cam.z); c.translate(-cam.x, -cam.y);
     c.drawImage(back, -400, -300, 1200, 1000);
+    if (v.plaza) { stage(FORT.x + 6, FORT.y); drawPeople(v); drawFX(dt); c.restore(); impact -= dt; shake -= dt; return; }
     fortress(FORT.x, FORT.y, v.units);
     hpbar(FORT.x, FORT.y + 12, 76, v.baseHp / 100, v.baseHp > 50 ? '#3fd47a' : v.baseHp > 20 ? '#ffb340' : '#ff5a5a');
     txt('요새 ' + v.baseHp + '%', FORT.x, FORT.y + 28, 11, '#fff', '#3a2a1c', 3);
@@ -171,7 +172,7 @@ export function createField(canvas, { onTap, reduced }) {
       if (!v.boss) { bear(x0 + 40, 226, .78, false, flash); bear(x0 + 52, 272, .82, false, flash); }
       bear(x0, 258, v.boss ? 1.35 : 1.0, v.boss, flash);
       hpbar(x0, v.boss ? 170 : 200, v.boss ? 58 : 40, clamp(v.enemyHp / v.enemyMax, 0, 1), '#ff6e76');
-    } else { txt(v.phase === 'repair' ? '요새 수리 중' : '다음 곰 무리 준비', 320, 210, 11, '#fff', INK); }
+    } else { txt(v.note || (v.phase === 'repair' ? '요새 수리 중' : '다음 곰 무리 준비'), 320, 210, 11, '#fff', INK); }
     const bob = reduced ? 0 : Math.sin(t * 5) * 1.7, M = v.me || ME; meNow = M;
     for (const p of v.peers || []) { ant(p.x, p.y, .74, p.k, Math.sin(t * 5 + p.x) * 1.4, p.dir === 'l' ? -1 : 1); nameTag(p.x, p.y + 6, p.nick, false); }
     oval(M.x, M.y, 25, 8, null, '#fff3a8', 3); ant(M.x, M.y, 1.02, 0, v.moving ? Math.sin(t * 14) * 3 : bob, M.dir === 'l' ? -1 : 1); nameTag(M.x, M.y + 7, '나 · ' + (v.nick || '개미 대장'), true);
@@ -183,8 +184,27 @@ export function createField(canvas, { onTap, reduced }) {
     drawFX(dt); c.restore(); impact -= dt; shake -= dt;
   }
 
+  // 광장(3화면 판): 요새·곰 없이 채널 무대와 사람들만
+  function stage(x, y) {
+    local(x, y); oval(0, 6, 62, 13, '#7a4a2255'); box(-54, -8, 108, 16, 6, '#c98d55', '#6b3f22', 2.5);
+    box(-46, -92, 7, 86, 3, '#8a5634', '#4a2f1c', 2); box(39, -92, 7, 86, 3, '#8a5634', '#4a2f1c', 2);
+    box(-52, -104, 104, 62, 9, '#fffdf7', '#4a2f1c', 3); box(-17, -90, 34, 24, 7, '#e5384b'); poly([-5, -85, -5, -71, 8, -78], '#fff');
+    txt('레버가치 새 소식', 0, -54, 11, INK); txt('눌러 보기', 0, 1, 10, '#fff', '#6b3f22', 3); end();
+  }
+  function drawPeople(v) {
+    const M = v.me || ME, bob = reduced ? 0 : Math.sin(t * 5) * 1.7; meNow = M;
+    const list = (v.peers || []).map(p => ({ ...p, z: p.y })); if (v.bots) { list.push({ x: 168 + Math.sin(t * .7) * 14, y: 292, nick: '꿀벌주주 · 봇', k: 1, z: 292 }, { x: 308 + Math.sin(t * .9) * 12, y: 226, nick: '민트콩 · 봇', k: 2, z: 226 }); }
+    list.push({ me: true, z: M.y }); list.sort((a, b) => a.z - b.z);
+    for (const p of list) {
+      if (!p.me) { ant(p.x, p.y, .8, p.k, Math.sin(t * 5 + p.x) * 1.4, p.dir === 'l' ? -1 : 1); nameTag(p.x, p.y + 6, p.nick, false); continue; }
+      oval(M.x, M.y, 25, 8, null, '#fff3a8', 3); ant(M.x, M.y, 1.02, 0, v.moving ? Math.sin(t * 14) * 3 : bob, M.dir === 'l' ? -1 : 1); nameTag(M.x, M.y + 7, '나 · ' + (v.nick || '개미'), true);
+      if (v.say) { c.font = '900 11px Pretendard,sans-serif'; const s = v.say.length > 16 ? v.say.slice(0, 15) + '…' : v.say, w = c.measureText(s).width + 18; box(M.x - w / 2, M.y - 102, w, 23, 10, '#fff', '#4a2f1c', 1.6); txt(s, M.x, M.y - 90, 11, INK); }
+    }
+    if (v.target) oval(v.target.x, v.target.y, 10, 4, null, '#ffffffaa', 2);
+  }
+
   // 아바타(HUD·채팅)
   function avatar(k) { const a = document.createElement('canvas'); a.width = a.height = 84; c = a.getContext('2d'); c.lineCap = c.lineJoin = 'round'; oval(42, 42, 41, 41, ['#fff2be', '#ffe4eb', '#d4f5e6'][k]); ant(42, 80, 1.16, k, 0); c = ctx; return '<img alt="" width="36" height="36" src="' + a.toDataURL() + '">'; }
 
-  return { draw, strike, coin, seed: seedFx, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
+  return { clear() { for (const f of pool) f.life = 0; }, draw, strike, coin, seed: seedFx, burst, recenter, zoomBy, pan, avatar, cam, get fit() { return fit; }, get size() { return { W, H }; } };
 }

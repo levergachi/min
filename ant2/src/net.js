@@ -92,6 +92,11 @@ export function createNet(cfg, h) {
   async function putRank(row) { await st.D.set(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function dropRank() { await st.D.remove(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`)); }
 
+  // 내 굴 주간 순위: rooms/ac2-den-<주차>/users/{uid} {nick, pts=최고 파도, title, ts} — 기존 규칙 안
+  const denRoom = () => 'ac2-den-' + weekId(Date.now());
+  async function readDen() { const s = await st.D.get(st.D.query(R(`rooms/${denRoom()}/users`), st.D.limitToLast(300))); const v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, title: String(r.title || '').slice(0, 12), me: uid === st.uid })).sort((x, y) => y.pts - x.pts); }
+  async function putDen(row) { await st.D.set(R(`rooms/${denRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+
   // ── 연결 예산: 2분 넘게 숨기면 끊고, 돌아오면 다시 연결(Spark 동시 연결 100)
   document.addEventListener('visibilitychange', () => {
     if (st.status !== 'online') return;
@@ -99,5 +104,5 @@ export function createNet(cfg, h) {
     else if (st.offline) { st.D.goOnline(st.db); st.offline = false; lastPres = ''; }
   });
 
-  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank };
+  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen };
 }
