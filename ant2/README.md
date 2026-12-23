@@ -1,6 +1,6 @@
 # 개미시티 2D (ant2) — Phase 1 연습판
 
-> **지금 첫 화면은 3화면 판(n1)** — `index.html`·`src/main.js`·`src/signals.js`·`shared/den.js`·`css/den.css`. 기록은 `qa/phase-4-three-screens.md`. 아래 설명은 이전 판(`old.html`·`src/app.js`) 기준.
+> **지금 첫 화면은 3화면 판(n2, 빠른 전투·소리·손님·새 소식)** — `index.html`·`src/main.js`·`src/signals.js`·`src/sound.js`·`shared/den.js`·`css/den.css`. 기록은 `qa/phase-4-three-screens.md`·`qa/phase-5-fast-battle.md`. 아래 설명은 이전 판(`old.html`·`src/app.js`) 기준.
 
 하락장에서 올라온 곰 군단을 개미굴 요새에서 막는 방치형 디펜스. 기존 3D(`/min/room3d.html`)와 완전히 분리된 제로베이스 경로.
 
