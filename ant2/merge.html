@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#2b2118"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>개미시티 2D 시험판 · 굴과 러시가 하나로 | 레버가치</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="골드가 쌓이는 개미굴과 무쌍 러시, 광장 수다, 오늘의 저점신호까지. 레버가치 개미시티 2D 시험판">
+<link rel="stylesheet" href="css/den.css?v=n3">
+<link rel="stylesheet" href="css/merge.css?v=m1">
+</head><body><main>
+<section id="app" aria-label="개미시티 2D">
+ <header id="top">
+  <button id="me" class="chip" aria-label="내 개미 정보"><span id="face"></span><span class="who"><b id="nickv"></b><small id="lvv"></small><i class="xp"><i id="xpb"></i></i></span></button>
+  <button id="gold" class="chip money" aria-label="골드"></button>
+  <button id="sugar" class="chip money" aria-label="각설탕" hidden></button>
+  <button id="seed" class="chip money" aria-label="모의투자 달러 시드"></button>
+ </header>
+ <div id="menu" role="toolbar" aria-label="바로가기"></div>
+ <section id="scene">
+  <canvas id="game" tabindex="0" aria-label="화면. 끌어서 이동, 두 손가락이나 휠로 확대"></canvas>
+  <div id="wave" class="pill"><b id="wtx"></b><span id="wsub"></span></div>
+  <div id="ctl"><button id="sndb"></button><button id="speed"></button><button id="guestb" hidden></button></div>
+  <div id="combo" hidden></div>
+  <div id="skills" role="toolbar" aria-label="스킬"></div>
+  <div id="feverw" aria-hidden="true"><i id="feverb"></i></div>
+  <div id="zoom" role="group" aria-label="시야 조절"><button data-z="1.25" aria-label="확대">＋</button><button data-z="0.8" aria-label="축소">－</button><button data-z="0" aria-label="시야 처음으로">⟲</button></div>
+  <div id="whoat" class="pill low" hidden></div>
+  <button id="ro" class="ro" hidden>다른 탭에서 하는 중이에요 · 여기서 계속하기</button>
+ </section>
+ <section id="deck">
+  <section id="den" class="panel" role="tabpanel" aria-labelledby="t-den">
+   <button id="gob" class="gob"><span><b id="pmv"></b><small id="pms"></small></span><strong>출격 <small id="gos"></small></strong></button>
+   <div id="rooms"></div>
+   <div class="autorow"><button id="auto" role="switch" aria-checked="false"><i></i><span>자동으로 키우기</span></button><p id="hint"></p></div>
+  </section>
+  <section id="plaza" class="panel" role="tabpanel" aria-labelledby="t-plaza" hidden>
+   <div class="ptop"><a id="newsb" target="_blank" rel="noopener" hidden></a><div id="links"></div></div>
+   <div id="feed" role="log" aria-live="polite"><div class="sys" id="chatsys">광장 연결 중…</div></div>
+   <div id="emos" hidden></div>
+   <button id="newmsg" class="newmsg" hidden>새 글</button>
+   <form id="compose"><input id="chatin" placeholder="광장에 한마디" autocomplete="off" maxlength="120" enterkeyhint="send" aria-label="채팅 입력"><button type="button" id="emob" class="sub" aria-label="감정 표현">😀</button><button id="send" class="go">보내기</button></form>
+  </section>
+  <section id="signal" class="panel" role="tabpanel" aria-labelledby="t-signal" hidden>
+   <div class="seg" id="sigseg" role="group" aria-label="보기 선택"><button data-s="list" class="on">오늘의 저점신호</button><button data-s="invest">모의투자</button></div>
+   <div id="siglist"></div>
+   <section id="stock" hidden>
+    <div id="stbar"><div id="seg" class="seg" role="group" aria-label="지갑 선택"></div><button id="book" class="sum" aria-label="내 모의 자산"></button></div>
+    <div id="session" class="note"></div>
+    <div class="filters"><input id="search" aria-label="종목 검색" placeholder="종목 검색"><button class="on">전체</button><button>보유</button><button id="histbtn" class="histbtn">내역</button></div>
+    <div id="quotes"></div>
+   </section>
+  </section>
+ </section>
+ <nav role="tablist" aria-label="화면">
+  <button role="tab" id="t-den" aria-controls="den"></button><button role="tab" id="t-rush" aria-controls="rush"></button><button role="tab" id="t-plaza" aria-controls="plaza"></button><button role="tab" id="t-signal" aria-controls="signal"></button>
+ </nav>
+ <div id="rush" role="tabpanel" aria-labelledby="t-rush"></div>
+ <div id="toast" role="status" hidden></div>
+ <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+</section></main>
+<script src="../config.js"></script>
+<script type="module" src="src/merge/main.js?v=m1"></script>
+</body></html>
