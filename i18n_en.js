@@ -3,6 +3,7 @@
 (function () {
   var W = { '찜질방': 'Sauna', '별 관측소': 'Star Observatory', '폭락의 지하 묘지': 'Crash Catacombs', '세계 포털 광장': 'World Portal Plaza' };
   var dict = {
+    '저점신호': 'Signals', '채널': 'Channel', '📺 레버가치 채널': '📺 Levergachi channels', '확대': 'Zoom in', '축소': 'Zoom out',
     // 첫 화면·오류
     '👆 화면을 눌러 조작을 시작하세요': '👆 Tap the screen to start',
     '이 기기에서는 3D(WebGL)를 쓸 수 없습니다': '3D (WebGL) is not available on this device',
@@ -51,7 +52,7 @@
     // 속성(placeholder·title)
     '예: 존버개미27': 'e.g. LuckyAnt27', '예) 현대차 · 005380 · TSLA · 엔비디아': 'e.g. TSLA · NVDA · 005930', '평단가': 'Avg. price', '선택': 'Optional',
     '방장이 아니면 비워 두세요': 'Leave empty unless you are the host', '아이디': 'ID', '비밀번호(4자 이상)': 'Password (4+ characters)', '한마디 (Enter)': 'Say something (Enter)',
-    '🔎 무엇을 할까요? 예) 지도 · 낚시 · 찜질방 · 가방 · 시세나무': '🔎 What do you want to do? e.g. map · fishing · sauna · bag · Ticker Tree', '채널 바꾸기': 'Change channel',
+    '🔎 무엇을 할까요? 예) 지도 · 낚시 · 상점 · 가방 · 시세나무': '🔎 What do you want to do? e.g. map · fishing · shop · bag · Ticker Tree', '채널 바꾸기': 'Change channel',
     '눌러서 큰 지도 · 순간이동': 'Tap for the big map · teleport', '쪽지함': 'Messages', '누르면 자동 이동 취소': 'Tap to cancel auto-walk', '각성 (V)': 'Awaken (V)', '원기옥 (B)': 'Spirit bomb (B)', '탈것 타기/내리기 (X)': 'Ride / dismount (X)',
     // 알림
     '✨ 부활! 체력 가득': '✨ Revived! Full HP', '😵 기절! 5초 뒤 입구에서 부활해요': '😵 Knocked out! You respawn at the entrance in 5 s',
@@ -63,7 +64,7 @@
     '🤖 이 세계에서는 자동사냥이 안 돼요': '🤖 Auto-hunt is not available in this world', '🤖 자동사냥 멈춤': '🤖 Auto-hunt off',
     '이미 다른 개미가 앉아 있어요': 'Another ant is already sitting there',
     '🗺 오른쪽 위 지도(또는 🌀 포털)를 누르면 사냥터·투기장·레이드 광장으로 순간이동!': '🗺 Tap the map at the top right (or a 🌀 portal) to teleport to hunting grounds, the arena and the raid plaza!',
-    '🌐 푸른 빛기둥 = 세계 관문! 들어가면 찜질방·포털 광장으로 가요': '🌐 The blue light pillar is the world gate! Step in to reach the sauna and the portal plaza',
+    '🌐 푸른 빛기둥 = 세계 관문! 들어가면 사냥 세계로 가는 문이 있어요': '🌐 The blue light pillar is the world gate! Step in to find the doors to the hunting worlds',
     // v46 개미시티: 광장·카페·시세나무·도시 말
     'XP 모으는 법': 'How to earn XP', '(또는 상호작용 버튼)': '(or the Use button)',
     '꾸벅 인사 +3 · 물타기 +2 · 응원 북 +1 · 저금 +5 · 1분 머물기 +1 · 108 꾸벅 완주 +108 · 🌳 시세나무 꼭대기 하루 보너스': 'Bow +3 · Pour water +2 · Cheer drum +1 · Piggy bank +5 · Stay 1 min +1 · 108 bows +108 · 🌳 Ticker Tree top: daily bonus',

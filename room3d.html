@@ -914,6 +914,16 @@ html body.nx.acDay:not(.acTouch) #tapeRun,html body.nx.acDay:not(.acTouch) #tape
 html body.nx.acDay:not(.acTouch) #nxTab{left:50%!important;right:auto!important;width:384px!important;bottom:16px!important;height:52px!important;padding:0!important;border:1px solid var(--dLine)!important;border-radius:18px!important;transform:translateX(-50%)!important;box-shadow:var(--dSh)!important}
 html body.nx.acDay:not(.acTouch) #nxTab>button{height:50px!important}
 html body.nx.acDay:not(.acTouch) #nxTab>button.on{border-radius:16px!important}
+/* v99 상단 메뉴 7칸 · 시야 버튼 */
+html body.nx.acDay #nxQ{position:fixed;z-index:12;left:calc(var(--acL) + var(--pad));right:calc(var(--acR) + var(--pad));top:calc(var(--acT) + 88px);display:grid;grid-template-columns:repeat(7,1fr);gap:4px;pointer-events:auto}
+html body.nx.acDay #nxQ button{min-width:0;height:48px;padding:0;border:1px solid var(--dLine);border-radius:13px;background:var(--dSurf);box-shadow:var(--dSh);color:var(--dInk);font-family:var(--nxFont);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}
+html body.nx.acDay #nxQ i{font-style:normal;font-size:18px;line-height:22px}html body.nx.acDay #nxQ span{font-size:11px;font-weight:700;line-height:14px;white-space:nowrap}
+html body.nx.acDay #nxV{position:fixed;z-index:12;right:calc(var(--acR) + var(--pad));top:calc(var(--acT) + 146px);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+html body.nx.acDay #nxV button{width:44px;height:44px;padding:0;border:1px solid var(--dLine);border-radius:14px;background:var(--dSurf);box-shadow:var(--dSh);color:var(--dInk);font:700 20px/1 var(--nxFont);cursor:pointer}
+html body.nx.acDay:not(.acTouch) #nxQ{left:20px;right:auto;top:112px;width:420px}html body.nx.acDay:not(.acTouch) #nxV{right:20px;top:138px}
+html body.nx.acDay.acWide #nxQ{left:calc(var(--acL) + 270px);right:calc(var(--acR) + 80px);top:calc(var(--acT) + 6px)}html body.nx.acDay.acWide #nxV{top:calc(var(--acT) + 74px);right:calc(var(--acR) + 80px);flex-direction:row}
+html body.nx.acDay.acTiny :is(#nxV){display:none}
+html body.photo #nxQ,html body.photo #nxV,html body.inRealm #nxV.off{display:none!important}
 html body.nx.acDay:not(.acTouch) #nxSheet{bottom:80px!important}
 html body.nx.acDay:not(.acTouch) .act{background:var(--dSurf)!important;color:var(--dInk)!important;border:1px solid var(--dLine)!important;box-shadow:var(--dSh)!important;text-shadow:none!important;font-family:var(--nxFont)!important}
 html body.nx.acDay:not(.acTouch) .act.big{background:radial-gradient(circle at 35% 30%,#ffe29a,#ffbd45 60%,#f0a22a)!important;color:#3a2405!important}
@@ -1017,7 +1027,7 @@ html body.nx.acDay:not(.acTouch) .act.big{background:radial-gradient(circle at 3
 <div class="modal" id="mRep"><div class="mbox rep"><div class="mh"><span>📈 개미시티 시장 리포트 센터</span><button data-close>닫기 ✕</button></div><div class="rtabs" id="repTabs"><button type="button" data-t="all">🌍 한눈에</button><button type="button" data-t="us">🇺🇸 미국 히트맵</button><button type="button" data-t="kr">🇰🇷 국장 히트맵</button><button type="button" data-t="sig">🚦 저점매수 신호</button><button type="button" data-t="news">📰 뉴스</button><button type="button" data-t="me">📌 내 종목·원복 계산</button></div><div id="repBody"></div><label class="small repoff"><input type="checkbox" id="repOff"> 입장할 때 리포트 자동으로 열지 않기</label></div></div>
 <div class="modal" id="mMap"><div class="mbox" style="width:min(780px,100%)"><h2>🗺 개미시티 지도 · 순간이동</h2><canvas id="bigMap" width="1400" height="846" style="width:100%;height:auto;border-radius:12px;display:block"></canvas><div class="small" style="margin:6px 0">🖱 휠·＋－로 확대, 끌어서 이동 · 🟡 화살표=나 · 🔴 점=다른 개미 · 🟣 점=몬스터 · 🟥 네모=보스 · 깜빡이는 원=재난 레이드</div><div class="tps" id="tpList"></div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div id="zoneT"></div><div id="photoBar"><button type="button" id="phSave">💾 사진 저장</button><button type="button" id="phUi">👀 이름표 켜기/끄기</button><button type="button" id="phEnd">✕ 사진 모드 끝</button></div>
-<div class="modal" id="mCmd"><div class="mbox cmdbox"><input id="cmdQ" type="search" placeholder="🔎 무엇을 할까요? 예) 지도 · 낚시 · 찜질방 · 가방 · 시세나무" autocomplete="off" enterkeyhint="go"><div id="cmdList"></div><div class="small" style="margin-top:8px">Enter=첫 결과 · ↑↓ 선택 · Esc 닫기 · <b>Ctrl+K</b>로 언제든 열기</div><button class="mbtn sec" data-close>닫기</button></div></div>
+<div class="modal" id="mCmd"><div class="mbox cmdbox"><input id="cmdQ" type="search" placeholder="🔎 무엇을 할까요? 예) 지도 · 낚시 · 상점 · 가방 · 시세나무" autocomplete="off" enterkeyhint="go"><div id="cmdList"></div><div class="small" style="margin-top:8px">Enter=첫 결과 · ↑↓ 선택 · Esc 닫기 · <b>Ctrl+K</b>로 언제든 열기</div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div class="modal" id="mWorld"><div class="mbox" style="width:min(560px,100%)"><h2>🌐 세계 관문</h2><div class="sub">어디로 갈까요? 광장 서쪽 → 파란 <b>빛의 길</b>을 따라 걸어도 돼요 (자동 안내도 있어요)</div><div id="wBody"></div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div class="modal" id="mGuide"><div class="mbox" style="width:min(640px,100%)"><h2>❓ 개미시티 사용법</h2><div class="sub">처음 왔다면 「🚀 처음이라면」부터! 장소 이름을 누르면 바로 순간이동해요.</div><div class="gtabs" id="gTabs"></div><div class="gbody" id="gBody"></div><button class="mbtn sec" data-close>닫기</button></div></div>
 <div class="modal" id="mNpc"><div class="mbox" style="width:min(520px,100%)"><h2>🧓 레가 아저씨</h2><div class="sub">“어이 개미 친구! 오늘 시장 딱 3줄로 알려줄게.”</div><div id="npcBody"></div><div class="small" style="margin-top:8px;color:#8fa0bd">⚠ 재미·참고용 요약이에요. 투자 조언이 아니며 투자 판단과 책임은 본인에게 있어요.</div><button class="mbtn sec" data-close>닫기</button></div></div>
@@ -1402,27 +1412,34 @@ scene.fog = new THREE.FogExp2(0xcfe6ff, 0.0042);
 const dayPersp = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
 const dayOrtho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 900);
 /* v98 🎥 시점: 새 화면은 45°/35.26° 직교 쿼터뷰가 기본, #qView로 자유 시점 왕복 (예전 화면은 원래 원근 카메라) */
-const AC_VIEW = { enabled: LS.get('lv3d_ui', '') !== 'old', mode: 'quarter', userZoom: 1, snap: true, pending: false, free: { yaw: Math.PI / 4, pitch: 32 * Math.PI / 180, dist: TOUCH ? 22 : 18 } };
+const V99 = Object.assign({ z: 1, y: Math.PI / 4, p: Math.atan(1 / Math.sqrt(2)) }, LS.get('lv3d_view99', null) || {}); for (const [k, d] of [['z', 1], ['y', Math.PI / 4], ['p', Math.atan(1 / Math.sqrt(2))]]) if (!Number.isFinite(V99[k])) V99[k] = d;
+const AC_VIEW = { enabled: LS.get('lv3d_ui', '') !== 'old', mode: 'quarter', userZoom: Math.min(3.2, Math.max(.4, V99.z)), qYaw: V99.y, qPitch: Math.min(1.3, Math.max(.36, V99.p)), snap: true, pending: false, free: { yaw: Math.PI / 4, pitch: 32 * Math.PI / 180, dist: TOUCH ? 22 : 18 } };
 let camera = AC_VIEW.enabled ? dayOrtho : dayPersp;
 const dayClamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const dayQuarter = () => camera === dayOrtho;
 const daySafe = f => { try { return f(); } catch (e) { return false; } };
 function dayProjection() { const a = Math.max(1, VW) / Math.max(1, VH); dayPersp.aspect = a; dayPersp.fov = AC_VIEW.enabled ? (a < 1 ? 64 : 50) : (a < 1 ? 76 : 55); dayPersp.updateProjectionMatrix();
   const half = (TOUCH ? 18 : 24) / (2 * Math.min(1, a)); Object.assign(dayOrtho, { left: -half * a, right: half * a, top: half, bottom: -half }); dayOrtho.updateProjectionMatrix(); }
-function daySyncYaw() { if (!dayQuarter()) return; cam.yaw = Math.PI / 4; cam.pitch = Math.atan(1 / Math.sqrt(2)); }
+function daySyncYaw() { if (!dayQuarter()) return; let y = AC_VIEW.qYaw; if (daySafe(() => entered && inHall(ME.X, ME.Z))) y = dayClamp(y, Math.PI / 4 - DAY_TURN, Math.PI / 4 + DAY_TURN); /* 광장: 건물 지붕이 시야를 가리지 않는 폭까지만 */
+  const d = Math.atan2(Math.sin(y - cam.yaw), Math.cos(y - cam.yaw)); cam.yaw = AC_VIEW.snap || Math.abs(d) < .002 ? y : cam.yaw + d * .3; cam.pitch = AC_VIEW.qPitch; }
+const DAY_TURN = 1.25;
+let viewSaveT = 0; function daySaveView() { clearTimeout(viewSaveT); viewSaveT = setTimeout(() => { try { LS.set('lv3d_view99', { z: +AC_VIEW.userZoom.toFixed(3), y: +AC_VIEW.qYaw.toFixed(3), p: +AC_VIEW.qPitch.toFixed(3) }); } catch (e) {} }, 400); }
+function dayTurn(dx, dy) { if (!dayQuarter()) { cam.yaw -= dx * .006; cam.pitch = dayClamp(cam.pitch + dy * .004, .12, 1.45); return; } { let y = AC_VIEW.qYaw - dx * .006 - Math.PI / 4; y = Math.atan2(Math.sin(y), Math.cos(y)); if (daySafe(() => inHall(ME.X, ME.Z))) y = dayClamp(y, -DAY_TURN, DAY_TURN); AC_VIEW.qYaw = y + Math.PI / 4; } AC_VIEW.qPitch = dayClamp(AC_VIEW.qPitch + dy * .004, .36, 1.3); daySaveView(); }
+function dayZoomStep(f) { if (dayQuarter()) { dayPinch(AC_VIEW.userZoom, f); } else cam.dist = dayClamp(cam.dist / f, 4, 64); }
+function dayViewReset() { if (dayQuarter()) { AC_VIEW.userZoom = 1; AC_VIEW.qYaw = Math.PI / 4; AC_VIEW.qPitch = Math.atan(1 / Math.sqrt(2)); daySaveView(); } else Object.assign(cam, { yaw: Math.PI / 4, pitch: 32 * Math.PI / 180, dist: TOUCH ? 22 : 18 }); }
 function dayToggleView() { if (!AC_VIEW.enabled) return;
   if (daySafe(() => RBUSY) || (!REDUCE && !daySafe(() => CALM) && daySafe(() => cineCamW() > 0))) { AC_VIEW.pending = !AC_VIEW.pending; return; }
   if (dayQuarter()) { Object.assign(cam, AC_VIEW.free); camera = dayPersp; AC_VIEW.mode = 'free'; }
   else { AC_VIEW.free = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; camera = dayOrtho; AC_VIEW.mode = 'quarter'; daySyncYaw(); }
   AC_VIEW.snap = true; window.__cam = camera; dayProjection(); if (dayQuarter()) dayPlaceCamera(0);
   const b = document.getElementById('qView'); if (b) { b.setAttribute('aria-pressed', String(dayQuarter())); b.title = dayQuarter() ? '쿼터뷰 · 누르면 자유 시점' : '자유 시점 · 누르면 쿼터뷰'; }
-  try { toast(dayQuarter() ? '🔭 쿼터뷰 (두 손가락·휠로 확대)' : '🔭 자유 시점 (끌어서 돌리기 · 두 손가락·휠로 거리)'); } catch (e) {} }
-function dayPinch(start, ratio) { if (!Number.isFinite(ratio) || ratio <= 0) return; if (dayQuarter()) AC_VIEW.userZoom = dayClamp(start * ratio, .72, 1.65); else cam.dist = dayClamp(start / ratio, 4, 64); }
+  try { toast(dayQuarter() ? '🔭 쿼터뷰 (끌어서 돌리기 · 두 손가락·휠·＋－로 확대)' : '🔭 자유 시점 (끌어서 돌리기 · 두 손가락·휠로 거리)'); } catch (e) {} }
+function dayPinch(start, ratio) { if (!Number.isFinite(ratio) || ratio <= 0) return; if (dayQuarter()) { AC_VIEW.userZoom = dayClamp(start * ratio, .4, 3.2); daySaveView(); } else cam.dist = dayClamp(start / ratio, 4, 64); }
 function dayPlaceCamera(dt) { daySyncYaw(); const snap = AC_VIEW.snap, k = snap ? 1 : 1 - Math.exp(-9 * dt), ky = snap ? 1 : 1 - Math.exp(-6 * dt);
   const tx = entered ? ME.X : 0, tz = entered ? ME.Z : 6, ty = (entered ? ME.Y || 0 : 0) + 1.25;
   cam.tx += (tx - cam.tx) * k; cam.tz += (tz - cam.tz) * k; cam.ty += (ty - cam.ty) * ky;
   const height = myAnt ? (myAnt.labelH || 2.35) * (myAnt.hallK || 1) : 2.4, cp = Math.cos(cam.pitch), d = 60;
-  const fit = .40 * (dayOrtho.top - dayOrtho.bottom) / Math.max(.01, height * cp), target = Math.min(AC_VIEW.userZoom, fit);
+  const fit = .72 * (dayOrtho.top - dayOrtho.bottom) / Math.max(.01, height * cp), target = Math.min(AC_VIEW.userZoom, fit);
   const zoom = dayOrtho.zoom + (target - dayOrtho.zoom) * (snap || REDUCE || daySafe(() => CALM) ? 1 : 1 - Math.exp(-22 * dt));
   if (Math.abs(dayOrtho.zoom - zoom) > .00001) { dayOrtho.zoom = zoom; dayOrtho.updateProjectionMatrix(); }
   camera.position.set(cam.tx + Math.sin(cam.yaw) * cp * d, cam.ty + Math.sin(cam.pitch) * d, cam.tz + Math.cos(cam.yaw) * cp * d); camera.lookAt(cam.tx, cam.ty, cam.tz);
@@ -1482,7 +1499,7 @@ const DEBR = [4.3, 5.7]; TBLS.filter(T => T.arena).forEach(T => DEBR.forEach(r =
 const LOUNGE = { x: 10, z: 23 }; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = LOUNGE.x + Math.cos(a) * 3.6, z = LOUNGE.z + Math.sin(a) * 3.6; SEATS.push({ x, z, ry: Math.atan2(LOUNGE.x - x, LOUNGE.z - z), lounge: true }); }
 const ARENA = { x: -120, z: 72 }, CAMP = { x: -55, z: 80 }, RAIDP = { x: -188, z: 72 }; // 야외: 보스 투기장 · 존버 캠핑장 · 재난 레이드 광장
 /* v98: 운영을 마친 장소 — 신규 진입만 막아요 (기록·칭호·보상은 그대로) */
-const RETIRED = new Set(['sauna', 'mgdodge', 'mgtower', 'mgscale', 'mgbubble', 'race']);
+const RETIRED = new Set(['sauna', 'star', 'mgdodge', 'mgtower', 'mgscale', 'mgbubble', 'race']);
 const isRetired = id => RETIRED.has(id);
 function dayBlockEntry(id) { if (!isRetired(id)) return false; try { if (entered) toast(T('🚧 운영을 마친 장소예요 (기록·칭호는 그대로 남아 있어요)', '🚧 This area has closed (your records are kept)')); } catch (e) {} return true; }
 const INTER = {
@@ -1937,11 +1954,11 @@ function fillLabel(L, data, me) {
   L.bd.style.display = any ? '' : 'none';
 }
 if (!isRetired('sauna')) INTER.rz_sauna = { name: '♨ 찜질방 입장', type: 'rz', X: HUBP.x - 6, Z: HUBP.z - 4.6, h: 5.6, btn: '♨<br>입장', fn: () => realmEnter('sauna') };
-INTER.rz_star = { name: '🔭 별 관측소 입장', type: 'rz', X: HUBP.x, Z: HUBP.z - 4.2, h: 5.6, btn: '🔭<br>입장', fn: () => realmEnter('star') };
+if (!isRetired('star')) INTER.rz_star = { name: '🔭 별 관측소 입장', type: 'rz', X: HUBP.x, Z: HUBP.z - 4.2, h: 5.6, btn: '🔭<br>입장', fn: () => realmEnter('star') };
 INTER.rz_dun = { name: '🏰 던전 입장', type: 'rz', X: HUBP.x + 6, Z: HUBP.z - 4.6, h: 5.6, btn: '🏰<br>입장', fn: () => realmEnter('dungeon') };
 INTER.wgate = { name: '🌐 세계 관문 · 다른 세계로 (E)', type: 'rz', X: GATE.x, Z: GATE.z, h: 5.9, btn: '🌐<br>세계', fn: () => openWorlds() };
 if (!isRetired('sauna')) INTER.dr_sauna = { name: T('♨ 보리탕 찜질방 문 (E)', '♨ Barley Sauna door (E)'), type: 'rz', X: -13.6, Z: 31, h: 3.4, get btn() { return T('♨<br>입장', '♨<br>Enter'); }, fn: () => realmEnter('sauna') };
-INTER.dr_star = { name: T('🔭 옥상 관측소 문 (E)', '🔭 Rooftop door (E)'), type: 'rz', X: -13.6, Z: 36, h: 3.4, get btn() { return T('🔭<br>입장', '🔭<br>Enter'); }, fn: () => realmEnter('star') };
+if (!isRetired('star')) INTER.dr_star = { name: T('🔭 옥상 관측소 문 (E)', '🔭 Rooftop door (E)'), type: 'rz', X: -13.6, Z: 36, h: 3.4, get btn() { return T('🔭<br>입장', '🔭<br>Enter'); }, fn: () => realmEnter('star') };
 INTER.dr_dungeon = { name: T('🏰 폐선 지하역 문 (E)', '🏰 Old Subway door (E)'), type: 'rz', X: -13.6, Z: 41, h: 3.4, get btn() { return T('🏰<br>입장', '🏰<br>Enter'); }, fn: () => realmEnter('dungeon') };
 INTER.regular = { name: T('☕ 단골 카운터 · 꾸미기 (E)', '☕ Regulars counter (E)'), type: 'rz', X: LOUNGE.x + 3.2, Z: LOUNGE.z - 3.6, h: 2.4, get btn() { return T('☕<br>단골', '☕<br>Regular'); }, fn: () => openRegular() };
 INTER.dummy = { name: '🎯 훈련 표적 (E 연타 10초)', type: 'rz', X: ARENA.x, Z: ARENA.z + 12, h: 3.2, btn: '🎯<br>훈련', fn: () => dumHit() };
@@ -2030,7 +2047,7 @@ const joy = { x: 0, y: 0, id: null };
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0 && d > 0) { if (AC_VIEW.enabled) dayPinch(dist0, d / pinch0); else cam.dist = Math.max(4, Math.min(64, dist0 * pinch0 / d)); } return; }
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-    cam.yaw -= dx * .006; cam.pitch = Math.max(.12, Math.min(1.45, cam.pitch + dy * .004));
+    if (AC_VIEW.enabled) dayTurn(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = Math.max(.12, Math.min(1.45, cam.pitch + dy * .004)); }
   });
   const up = e => { pts.delete(e.pointerId); if (down && e.type === 'pointerup' && down.moved < 8 && performance.now() - down.t < 450) tapAt(e.clientX, e.clientY); if (pts.size === 0) down = null; };
   C.addEventListener('pointerup', up); C.addEventListener('pointercancel', up);
@@ -5225,7 +5242,7 @@ function tickSky(dt, t) {
 const WALK = [{ x0: -17.5, x1: 17.5, z0: -8, z1: 65 }, { x0: -28, x1: -17, z0: 24.6, z1: 31.4 }, { x0: -230, x1: -27.5, z0: -70, z1: 110 }];
 // 야외 구역 (지도·구역 이름 표시)
 const ZONESW = [
-  { n: '🌐 세계 포털', sub: '다른 세계로 가는 문 · ♨ 찜질방 · 🔭 별 관측소 · 🏰 던전 오픈', cx: HUBP.x, cz: HUBP.z, r: 13, col: 'rgba(80,200,255,.35)' },
+  { n: '🌐 세계 포털', sub: '사냥 세계로 가는 문 · 🏰 던전 오픈', cx: HUBP.x, cz: HUBP.z, r: 13, col: 'rgba(80,200,255,.35)' },
   { n: '⚔ PK 대경기장', sub: '안에서는 개미끼리 싸울 수 있어요! · 1:1 결투도 여기서 · 기둥 뒤로 숨어 보세요', cx: -46, cz: 58, r: 15, col: 'rgba(255,40,60,.55)' },
   { n: '🌀 포털 광장', sub: '어디든 순간이동', x0: -13, x1: -4, z0: 22.5, z1: 31.5 },
   { n: '🌳 시세나무', sub: '가지 발판을 밟고 꼭대기까지 · 하루 1번 등반 보너스', cx: 10.5, cz: 50, r: 6.5 },
@@ -5684,11 +5701,8 @@ WALK.push({ x0: -32, x1: -26, z0: 104, z1: 122 }, { x0: -32, x1: -17, z0: 117, z
   [-1, 1].forEach(k => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 6, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xc04ab0, emissiveIntensity: .5 })); p.position.set(-110 + k * 4.6, 3, 113); scene.add(p); }); }
 { const road = (x0, x1, z0, z1, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .24, z1 - z0), new THREE.MeshStandardMaterial({ color: c, roughness: .85 })); m.position.set((x0 + x1) / 2, .1, (z0 + z1) / 2); scene.add(m); };
   road(-249, -229, 64, 80, 0x2a2048); road(-208, -192, -90, -69, 0x3a1424);
-  road(-51, -45, -77, -69, 0x8a5a3a); road(-87, -81, -76, -69, 0x22305a); road(-127, -121, -76, -69, 0x3a3a46);
-  road(-31, -26, -131, -69, 0xc8a46a); road(-150, 2, -131, -123, 0xc8a46a);
-  [-131, -93, -55, -17].forEach(x => road(x - 3, x + 3, -137, -123, 0xe0b878));
-  [[-48, -70, '♨ 찜질방 ↓', '#ff9a5a'], [-84, -70, '🔭 별 관측소 ↓', '#7ab0ff'], [-124, -70, '🏰 던전 ↓ (9단계+)', '#c0c0d0'], [-28.5, -70, '🎮 미니게임 거리 ↓', '#ffb020'],
-   [-131, -125, '📉 하락장 피하기 ↓', '#ff4d57'], [-93, -125, '📈 상한가 점프 ↓', '#2fd07a'], [-55, -125, '⚖ 원복 저울 ↓', '#ffd76a'], [-17, -125, '🫧 버블 왕국 ↓', '#7ad8ff']]
+  road(-127, -121, -76, -69, 0x3a3a46);
+  [[-124, -70, '🏰 던전 ↓ (9단계+)', '#c0c0d0']]
     .forEach(([x, z, tx, c]) => { const s = signPlane(tx, 6, .9, '#ffffff', c); s.position.set(x, 4.2, z); scene.add(s); });
   [[-231, 72, Math.PI / 2, '🌑 심연 대륙 ← 60단계+ (Lv100~3000)', '#b89aff'], [-200, -71, 0, '🤪 난장판 모드 ↓ XP 1천만+', '#ff6a9a']].forEach(([x, z, ry, tx, c]) => { const s = signPlane(tx, 9, 1.1, '#ffffff', c); s.position.set(x, 5.2, z); s.rotation.y = ry; scene.add(s); }); }
 EDGE_G0.slice(0, 0).forEach(g => { WALK.push({ x0: -239, x1: -228, z0: g.z - 5, z1: g.z + 5 });
@@ -6665,7 +6679,6 @@ function stampSet(k) {
 window.__stamp = { get: stampGet, set: stampSet, reset: () => { LS.set(STAMP_K, null); stampUi(); } };
 // ---- 🚪 v49 골목 문 3개 (찜질방 · 별 관측소 · 던전) — 광장 서쪽 골목에서 바로 입장 ----
 const DOORS = [
-  { id: 'star', z: 36, c: 0x6ea8ff, e: 0x0c2a5a, ko: '🔭 옥상 관측소', en: '🔭 Rooftop Stargazing' },
   { id: 'dungeon', z: 41, c: 0xb06bff, e: 0x2a0c5a, ko: '🏰 폐선 지하역 (던전)', en: '🏰 Old Subway (Dungeon)' }
 ];
 {
@@ -6695,6 +6708,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
+  ['v99 · 12월 23일', ['🔭 시야 조절 수리: 끌어서 돌리기 · 휠·두 손가락으로 훨씬 크게·멀리 · 오른쪽 ＋－⟲ 버튼 (시야는 기억돼요)', '🧭 위쪽 바로가기 메뉴 7칸: 출석·이벤트·강화·상점·랭킹·저점신호·채널', '🧹 별 관측소 운영 종료, 닫힌 찜질방·미니게임 거리의 남은 길과 간판 정리 (기록은 그대로)']],
   ['v98 · 12월 20일', ['🌤 밝은 낮 디오라마로 새 단장: 크림색 석판 광장·파스텔 건물·따뜻한 햇빛·부드러운 그림자', '🎥 45° 쿼터뷰가 기본 시점이에요 · 🔭 시야(사냥 탭 또는 4키)로 자유 시점 왕복 · 두 손가락·휠로 확대', '🧭 아래 탭을 💬 소통 · ⚔ 사냥 · 📈 주식 3개로 정리 · 내 개미(왼쪽 위)를 누르면 내 정보·가방·다음 목표·설정이 한 장에', '👍 한 손 조작: 왼쪽 아래 조이스틱 · 오른쪽 큰 행동 버튼 · 점프·자동 · 스킬 줄 · 대화 한 줄 미리보기', '🚧 찜질방·미니게임 거리·각설탕 특급·오늘의 예측·폭락의 밤은 운영을 마쳤어요 (받은 칭호·기록·코인은 그대로)', '🔊 아이폰에서도 첫 터치에 소리가 바로 켜져요']],
   ['v97 · 12월 16일', ['📊 시장 리포트 지수 타일(S&P500·나스닥·다우·러셀·반도체·금리)이 전일 대비 등락률을 진짜 값으로 보여 줘요 (0.00%로 굳어 있던 문제)', '🔔 업데이트 안내가 리포트·시장 창을 가리지 않아요 (창을 닫으면 남은 시간만큼 다시 보여요)']],
   ['v96 · 12월 16일', ['🕳 「📣 레버가치」와 입장 화면에 물림 탈출 계산기를 넣었어요 (내 종목 몇 % 올라야 본전인지 3초)', '📌 내 종목 탭에서 「물림 탈출 계산기」를 누르면 내 손실률(-12% 같은 값)이 그대로 계산기에 입력돼요']],
@@ -6797,7 +6811,7 @@ const RDEF = { chaos: { n: '🌋 혼돈의 땅' }, studio: { n: '📸 개미 사
 { const g = new THREE.Group(); g.position.set(HUBP.x, 0, HUBP.z); scene.add(g);
   g.add(mesh(GEO.cyl, FM(0x10303c, { roughness: .7 }), [12, .25, 12], [0, .12, 0]), mesh(GEO.cyl, FB(0x41c9ff), [12.4, .2, 12.4], [0, .06, 0]), mesh(GEO.cyl, FM(0x0b1d26, { roughness: .8 }), [10.2, .3, 10.2], [0, .13, 0]));
   const sg = signPlane('🌐 세계 포털 광장', 9, 1.5, '#d6f3ff', '#2da8e8'); sg.position.set(0, 8, -8.5); g.add(sg);
-  [[-6, '♨ 찜질방', 0xffa22e, 1], [0, '🔭 별 관측소', 0x8fb4ff, 1, 0x2b3563], [6, '🏰 던전', 0xff6a5a, 1, 0x3a1020]].forEach(([x, nm, col, on, pc]) => {
+  [[6, '🏰 던전', 0xff6a5a, 1, 0x3a1020]].forEach(([x, nm, col, on, pc]) => {
     const z = -6 + Math.abs(x) * .1, pm = FM(on ? (pc || 0x6b3f1d) : 0x2a3140, { roughness: .6 });
     [-1.4, 1.4].forEach(s => g.add(mesh(GEO.box, pm, [.6, 4.4, .6], [x + s, 2.2, z]))); g.add(mesh(GEO.box, pm, [3.6, .6, .7], [x, 4.6, z]));
     const pl = mesh(new THREE.PlaneGeometry(2.2, 4), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: on ? .75 : .28, side: THREE.DoubleSide, depthWrite: false }), null, [x, 2.2, z]); g.add(pl);
@@ -6957,7 +6971,6 @@ function renderWorlds() {
   card('🌋', '혼돈의 땅 · 300단계↑', '지옥 들판 북쪽 끝 길 · 몬스터가 내 레벨보다 훨씬 세요 · XP·코인 대박 · EX 이상 장비 · 🗡 동료 장비 · 🐲 혼돈의 마룡(5분마다) · 🔥 혼돈석 → 😈 암흑 상인', [['🌋 바로 가기', () => { closeModals(); realmEnter('chaos'); }]]);
   card('🧚', '판타지 월드 · 누구나', '개미시티 북쪽에 이어진 마법의 땅 · 몬스터가 내 레벨에 맞춰 세져요 · 🦄 유니콘 · 🐉 드래곤(5분마다) · 💎 마력석 → 🧙 물약·장비 상자 · 🔮 하루 한 번 수정구', [['🧚 바로 가기', () => { closeModals(); realmEnter('fantasy'); }]]);
   card('🏠', '내 집 · 개인 공간', '가구·가전을 사서 꾸미고 💌 친구를 초대 · 집 안 대화는 그 집에 있는 사람끼리만', [['🏠 내 집 가기', () => { closeModals(); homeMy(); }], ['🔑 코드로 놀러가기', () => homeCodeAsk()]].concat(HOST ? [['👑 집 관리', () => homeAdmin()]] : []));
-  card('🔭', '별 관측소', '별똥별에 소원 빌고 별자리를 모아요 · 지금 오픈!', [['🔭 바로 입장', () => { closeModals(); realmEnter('star'); }]]);
   card('🤪', '난장판 모드 · 초고수 전용', 'XP 1천만부터 · 들어가면 바로 시작! 웨이브마다 더 많고 센 몹이 좀비처럼 · 3웨이브 🗿 거인 · 5웨이브 👑 마진콜 군주 · 🔑 조각 → SS·SSS 교환', [['🤪 바로 입장', () => { closeModals(); realmEnter('vault'); }]], (G.pts || 0) < 1e7);
   card('🌑', '심연 대륙 · 고렙 전용 사냥터', '60단계부터 · 아주 넓은 맵 · 바깥으로 갈수록 Lv100→3000 · 신종 24종 · ✨황금 변종 · 👑 필드 보스 4 (확정 SS↑)', [['🌑 바로 입장', () => { closeModals(); realmEnter('abyss'); }]], lvOf(G.pts) < 59);
   card('🏰', '던전 · 폭락의 지하 묘지', '혼자 도전! 웨이브 4 + 보스 · 9단계부터 · 클리어하면 장비 상자', [['🏰 바로 입장', () => { closeModals(); realmEnter('dungeon'); }]]);
@@ -6970,7 +6983,7 @@ function walkToHub() {
   rest.push({ x: HUBP.x, z: HUBP.z + 2, rt: true, done: () => { toast('🌐 세계 포털 광장 도착!'); tapeNote('🌐 세계 포털 광장 — 문으로 들어가 보세요', { ms: 3000, cls: 'tip' }); } });
   ME.fly = false; ME.fh = null; ME.seat = -1; ME.lie = false; ME.route = rest; ME.target = ME.route.shift(); ME.runRoute = true; ME.dest = { x: HUBP.x, z: HUBP.z + 2, label: '세계 포털 광장' }; tapeNote('🚶 빛의 길을 따라 자동으로 걸어가요 · 직접 움직이면 취소', { ms: 2600, cls: 'tip' });
 }
-const CMD_ACT = [['bRep', '📈', '시장 리포트', '시황 뉴스 신호 리포트 시장'], ['bPred', '🔮', '오늘의 예측', '예측 베팅 상승 하락'], ['bGb', '📖', '방명록', '글 남기기'], ['bSea', '🏆', '랭킹', '순위 시즌'], ['bPrice', '💹', '시세 입력', '가격 수동'], ['bBag', '🎒', '가방', '장비 아이템 인벤토리'], ['bWorld', '🌐', '세계 관문', '세계 찜질방 별 던전 포털'], ['bMap', '🗺', '지도·이동', '순간이동 텔레포트 위치'], ['qShop', '🛍', '상점', '구매 아이템'], ['qEnh', '🔨', '강화', '대장간 업그레이드'], ['qCard', '🃏', '카드', '도감 수집'], ['qEv', '📅', '이벤트·출석', '출석 보상'], ['qAuto', '🤖', '자동사냥', '사냥 오토'], ['qView', '🔭', '시야 바꾸기', '줌 카메라'], ['qOut', '⚔', '야외 사냥터로', '사냥 몬스터 이동'], ['bPhoto', '📸', '사진 모드', '스크린샷'], ['bBgm', '🎵', '음악 켜기/끄기', '브금 bgm'], ['bMute', '🔔', '소리 켜기/끄기', '효과음 음소거'], ['bMe', '🙍', '내 정보', '프로필 닉네임 평단'], ['bLink', '🔗', '방 링크 복사', '공유 초대'], ['bCol', '🎨', '색 관습 전환 (상승 빨강/초록)', '한국식 해외식 색 상승 하락 빨강 초록 파랑 설정'], ['bMeet', '📍', '여기서 만나기 링크 복사', '친구 위치 공유 초대 만나기 약속']];
+const CMD_ACT = [['bRep', '📈', '시장 리포트', '시황 뉴스 신호 리포트 시장'], ['bPred', '🔮', '오늘의 예측', '예측 베팅 상승 하락'], ['bGb', '📖', '방명록', '글 남기기'], ['bSea', '🏆', '랭킹', '순위 시즌'], ['bPrice', '💹', '시세 입력', '가격 수동'], ['bBag', '🎒', '가방', '장비 아이템 인벤토리'], ['bWorld', '🌐', '세계 관문', '세계 던전 포털'], ['bMap', '🗺', '지도·이동', '순간이동 텔레포트 위치'], ['qShop', '🛍', '상점', '구매 아이템'], ['qEnh', '🔨', '강화', '대장간 업그레이드'], ['qCard', '🃏', '카드', '도감 수집'], ['qEv', '📅', '이벤트·출석', '출석 보상'], ['qAuto', '🤖', '자동사냥', '사냥 오토'], ['qView', '🔭', '시야 바꾸기', '줌 카메라'], ['qOut', '⚔', '야외 사냥터로', '사냥 몬스터 이동'], ['bPhoto', '📸', '사진 모드', '스크린샷'], ['bBgm', '🎵', '음악 켜기/끄기', '브금 bgm'], ['bMute', '🔔', '소리 켜기/끄기', '효과음 음소거'], ['bMe', '🙍', '내 정보', '프로필 닉네임 평단'], ['bLink', '🔗', '방 링크 복사', '공유 초대'], ['bCol', '🎨', '색 관습 전환 (상승 빨강/초록)', '한국식 해외식 색 상승 하락 빨강 초록 파랑 설정'], ['bMeet', '📍', '여기서 만나기 링크 복사', '친구 위치 공유 초대 만나기 약속']];
 let cmdSel = 0;
 function cmdRec(nm) { if (!nm) return; const r = LS.get('lv3d_cmdrec', []).filter(x => x !== nm); r.unshift(nm); LS.set('lv3d_cmdrec', r.slice(0, 6)); }
 function cmdItems() {
@@ -7087,7 +7100,7 @@ function tickGate39(dt) {
   W39.boosts.forEach((b, i) => { b.k = Math.max(0, (b.k || 0) - dt * 2); b.mt.opacity = .5 + .4 * Math.sin(t * 6 + i) + b.k * .3; });
   if (entered && !REALM) {
     if (!W39.t0) W39.t0 = performance.now();
-    if (!W39.hint && !EMBED && performance.now() - W39.t0 > 7000 && !LS.get('lv3d_gate39', 0)) { W39.hint = 1; LS.set('lv3d_gate39', 1); tapeNote('🌐 푸른 빛기둥 = 세계 관문! 들어가면 찜질방·포털 광장으로 가요', { ms: 3600, cls: 'tip' }); }
+    if (!W39.hint && !EMBED && performance.now() - W39.t0 > 7000 && !LS.get('lv3d_gate39', 0)) { W39.hint = 1; LS.set('lv3d_gate39', 1); tapeNote('🌐 푸른 빛기둥 = 세계 관문! 들어가면 사냥 세계로 가는 문이 있어요', { ms: 3600, cls: 'tip' }); }
     const inG = Math.hypot(ME.X - GATE.x, ME.Z - GATE.z) < 1.25 && (ME.Y || 0) < 1.5; W39.dw = inG ? W39.dw + dt : 0;
     if (W39.dw > .35 && !document.querySelector('.modal.on') && cd('gateopen', 20000)) { W39.dw = 0; openWorlds(); }
   }
@@ -7197,7 +7210,7 @@ function landTick(dt, t) {
 function tickRealm(dt, t) { try { landTick(dt, t); } catch (e) { console.warn('landTick', e); } const R = REALM; if (!R || RBUSY || R.land) return; try { R.inst.tick && R.inst.tick(dt, t, { x: ME.X - R_ORG.x, z: ME.Z - R_ORG.z, y: ME.Y || 0, ry: ME.ry }); } catch (e) { console.warn(e); } }
 
 const TPS0 = [['🌋 혼돈의 땅 입구 (지옥 들판 북쪽 끝 · 300단계↑)', -215, 106], ['🏁 각설탕 특급 입구 (지옥 들판 동북쪽)', -29, 106], ['📸 개미 사진관 (광장 동쪽)', 16, 41], ['🧚 판타지 월드 입구 (북쪽)', -110, 103], ['🌑 심연 대륙 입구 (레이드 광장 서쪽)', -228, 72], ['🤪 난장판 모드 입구 (화산 남쪽)', -200, -67], ['♨ 찜질방 입구 (포털 남쪽)', -48, -67], ['🔭 별 관측소 입구', -84, -67], ['🏰 던전 입구', -124, -67], ['🎮 미니게임 거리', -28.5, -127], ['🚪 골목 문 (찜질방·관측소·던전)', -12.5, 36], ['🌐 세계 관문 (광장 안)', GATE.x + 3, GATE.z - 1.5], ['🌐 세계 포털 광장', HUBP.x, HUBP.z + 5], ['🏙 중앙 광장', 0, 9], ['🚪 야외 게이트', 13.6, -7.4], ['📖 방명록', 8.4, 0], ['☕ 병뚜껑 카페', HEAVEN.x, HEAVEN.z + 2.5], ['🌳 시세나무', 10.5, 43.4], ['🌀 포털 광장', -8.5, 23], ['📊 종목 토론 테이블', -3, 32.4], ['🏟 원형 토론장', -6, 46.2], ['🏢 원복 빌딩 계단', 15.6, -7.6], ['🌱 초보 사냥터', -32, 28], ['⚔ PK존', -46, 44.2], ['🎣 낚시터 부두', -56, 4], ['🏕 존버 캠핑장', CAMP.x, CAMP.z + 6], ['🌲 중급 숲', -100, 12], ['⚔ 보스 투기장', ARENA.x, ARENA.z - 16], ['🌋 화산지대', -165, 12], ['🌋 레이드 광장', RAIDP.x, RAIDP.z - 16], ['☠ 지옥 들판', -64, 98]];
-const TPS = TPS0.filter(([nm]) => !/각설탕|찜질|미니게임/.test(nm)).map(r => /골목 문/.test(r[0]) ? [r[0].replace('찜질방·', ''), r[1], r[2]] : r);
+const TPS = TPS0.filter(([nm]) => !/각설탕|찜질|미니게임|별 관측소/.test(nm)).map(r => /골목 문/.test(r[0]) ? ['🚪 골목 문 (던전)', -12.5, 41] : r);
 function drawMap(cv, big) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
   if (REALM && !REALM.land) { c.clearRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? 'rgba(10,16,44,.9)' : REALM.id === 'dungeon' ? 'rgba(34,6,12,.92)' : 'rgba(40,20,8,.88)'; c.fillRect(0, 0, W, H); c.fillStyle = REALM.id === 'star' ? '#cfe0ff' : REALM.id === 'dungeon' ? '#ffb4a0' : '#ffd9a0'; c.font = `bold ${Math.round(H / 7)}px sans-serif`; c.textAlign = 'center'; c.fillText(RDEF[REALM.id].n + ' 안', W / 2, H / 2); return; }
@@ -7967,7 +7980,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '98';
+const APP_V = '99';
 {
   let shown = false;
   const check = async () => {
@@ -8315,6 +8328,7 @@ const NXT = {
     ['🔎', '전체 메뉴·검색', () => openHub(), 'hot big'], ['🏆', '랭킹', nxCk('bSea'), 'c2 big'],
     ['👤', '내 정보', nxCk('bMe'), 'c4'], ['🧬', '진화 도감', () => { document.body.classList.toggle('nxHud'); }, 'c3'], ['📲', '앱으로 설치', nxCk('bApp'), 'c5'], ['🔋', '절전 모드', nxCk('bEco'), 'c6'],
     ['🎵', '음악', nxCk('bBgm'), 'c1'], ['🔔', '소리', nxCk('bMute'), 'c2'], ['🖥', '예전 화면으로', () => { LS.set('lv3d_ui', 'old'); location.reload(); }, 'c4'], ...(HOST ? [['👑', '방장 관리', nxCk('bHostEd'), 'c2']] : [])]],
+  ch: ['📺 레버가치 채널', () => { const o = [['🚦', '저점매수 신호', () => window.open('https://levergachi.github.io/', '_blank', 'noopener'), 'hot big']]; nxLinks().forEach(l => o.push([l.icon, l.name, () => window.open(l.url, '_blank', 'noopener'), l.hot || 'c' + (1 + (o.length % 6))])); return o; }],
   bell: ['🔔 알림', null] };
 function nxClose() { const S = document.getElementById('nxSheet'); if (S) S.classList.remove('on'); NXTAB = ''; document.querySelectorAll('#nxTab button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }); }
 function nxOpen(k) { const S = document.getElementById('nxSheet'); if (!S) return; if (NXTAB === k && S.classList.contains('on') && k !== 'bell') { nxClose(); return; }
@@ -8330,9 +8344,12 @@ function nxBuild() {
   const R = el('div'); R.id = 'nx';
   R.innerHTML = `<div id="nxTop"><button type="button" class="nxChip pe" id="nxPro"><span class="nxAv" id="nxAv">🐜</span><span class="nxPro"><b id="nxLv">아기개미</b><span class="nxXp"><i id="nxXpB"></i></span></span></button><span class="nxSp"></span><button type="button" class="nxChip nxCoin pe" id="nxCoin">🪙 0</button><button type="button" class="nxChip nxIc pe" id="nxBell">🔔<span class="nxBdg" id="nxBellB"></span></button></div>
   <div id="nxSide"><button type="button" class="pe" id="nxSRep">📈<small>시장</small></button><button type="button" class="pe" id="nxSPred">🔮<small>예측</small></button><button type="button" class="pe" id="nxSAtt">📅<small>출석</small></button><button type="button" class="pe" id="nxSAuto">🤖<small>자동</small></button></div>
+  <div id="nxQ" class="pe" role="toolbar" aria-label="바로가기 메뉴"></div><div id="nxV" class="pe" role="group" aria-label="시야 조절"></div>
   <div id="nxSheet" class="pe"></div>
   <nav id="nxTab" class="pe" aria-label="메뉴"><button type="button" data-k="town" aria-expanded="false"><i>💬</i><span>소통</span></button><button type="button" data-k="hunt" aria-expanded="false"><i>⚔</i><span>사냥</span></button><button type="button" data-k="stock" aria-expanded="false"><i>📈</i><span>주식</span></button></nav>`;
   document.body.appendChild(R);
+  [['📅', '출석', nxCk('bAtt')], ['🎁', '이벤트', nxCk('qEv')], ['🔨', '강화', () => openEnh('me')], ['🛍', '상점', nxCk('qShop')], ['🏆', '랭킹', nxCk('bSea')], ['🚦', '저점신호', () => window.open('https://levergachi.github.io/', '_blank', 'noopener')], ['📺', '채널', () => nxOpen('ch')]].forEach(([i, n, f]) => { const b = el('button'); b.type = 'button'; b.append(el('i', null, i), el('span', null, n)); b.onclick = () => { nxClose(); try { f(); } catch (e) { toast('열 수 없어요'); } }; $('nxQ').appendChild(b); });
+  [['＋', '확대', () => dayZoomStep(1.3)], ['－', '축소', () => dayZoomStep(1 / 1.3)], ['⟲', '시야 처음으로', () => { dayViewReset(); toast('🔭 시야를 처음으로 돌렸어요'); }]].forEach(([i, n, f]) => { const b = el('button', null, i); b.type = 'button'; b.title = n; b.setAttribute('aria-label', n); b.onclick = f; $('nxV').appendChild(b); });
   R.querySelectorAll('#nxTab button').forEach(b => b.onclick = () => nxOpen(b.dataset.k));
   $('nxBell').onclick = () => nxOpen('bell'); $('nxPro').onclick = () => nxOpen('me');
   $('nxCoin').onclick = nxCk('qShop'); $('nxSRep').onclick = nxCk('bRep'); $('nxSPred').onclick = nxCk('bPred'); $('nxSAtt').onclick = nxCk('bAtt'); $('nxSAuto').onclick = nxCk('qAuto');
@@ -8549,7 +8566,7 @@ setInterval(() => { try { const b = document.body; if (!b.classList.contains('ac
     o.push(['sec', '⚙ 설정 · 전체 메뉴']); let m = []; try { m = NXT.more[1](); } catch (e) {} m.filter(t => !(typeof t[1] === 'string' && DUP.test(t[1]))).forEach(t => o.push(t)); return o; }];
   try { const qv = document.getElementById('qView'); if (qv && AC_VIEW.enabled) { qv.onclick = dayToggleView; qv.setAttribute('aria-pressed', 'true'); } } catch (e) {}
   addEventListener('keydown', e => { if (!AC_VIEW.enabled || !entered || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return; if (document.querySelector('.modal.on')) return;
-    const k = { Digit1: 'town', Digit2: 'hunt', Digit3: 'stock' }[e.code]; if (k && document.getElementById('nx')) { e.preventDefault(); nxOpen(k); } else if (e.code === 'Digit4') { e.preventDefault(); dayToggleView(); } });
+    const k = { Digit1: 'town', Digit2: 'hunt', Digit3: 'stock' }[e.code]; if (k && document.getElementById('nx')) { e.preventDefault(); nxOpen(k); } else if (e.code === 'Digit4') { e.preventDefault(); dayToggleView(); } else if (e.key === '+' || e.key === '=') { e.preventDefault(); dayZoomStep(1.3); } else if (e.key === '-') { e.preventDefault(); dayZoomStep(1 / 1.3); } else if (e.key === '0') { e.preventDefault(); dayViewReset(); } });
 })();
 /* v98 🔊 첫 실제 입력에서 오디오 깨우기 (iOS Safari) */
 let daySoundNeeded = true, dayAudioBound = null;
