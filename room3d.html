@@ -920,7 +920,8 @@ html body.nx.acDay #nxQ button{min-width:0;height:48px;padding:0;border:1px soli
 html body.nx.acDay #nxQ i{font-style:normal;font-size:18px;line-height:22px}html body.nx.acDay #nxQ span{font-size:11px;font-weight:700;line-height:14px;white-space:nowrap}
 html body.nx.acDay #nxV{position:fixed;z-index:12;right:calc(var(--acR) + var(--pad));top:calc(var(--acT) + 146px);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 html body.nx.acDay #nxV button{width:44px;height:44px;padding:0;border:1px solid var(--dLine);border-radius:14px;background:var(--dSurf);box-shadow:var(--dSh);color:var(--dInk);font:700 20px/1 var(--nxFont);cursor:pointer}
-html body.nx.acDay:not(.acTouch) #nxQ{left:20px;right:auto;top:112px;width:420px}html body.nx.acDay:not(.acTouch) #nxV{right:20px;top:138px}
+html body.nx.acDay:not(.acTouch) #nxQ{left:20px;right:auto;top:112px;width:420px}html body.nx.acDay:not(.acTouch) #nxV{left:20px;right:auto;top:168px;flex-direction:row}
+@media (min-width:900px) and (max-width:1060px){html body.nx.acDay:not(.acTouch) #nxTab{left:calc((100vw - 330px)/2)!important}}
 html body.nx.acDay.acWide #nxQ{left:calc(var(--acL) + 270px);right:calc(var(--acR) + 80px);top:calc(var(--acT) + 6px)}html body.nx.acDay.acWide #nxV{top:calc(var(--acT) + 74px);right:calc(var(--acR) + 80px);flex-direction:row}
 html body.nx.acDay.acTiny :is(#nxV){display:none}
 html body.photo #nxQ,html body.photo #nxV,html body.inRealm #nxV.off{display:none!important}
@@ -6708,7 +6709,7 @@ drawGb();
 function openGb() { renderGbList(); openModal('mGb'); }
 // ---- 📋 업데이트 이력 (새 업데이트마다 맨 위에 한 줄씩 추가) ----
 const CHANGELOG = [
-  ['v99 · 12월 23일', ['🔭 시야 조절 수리: 끌어서 돌리기 · 휠·두 손가락으로 훨씬 크게·멀리 · 오른쪽 ＋－⟲ 버튼 (시야는 기억돼요)', '🧭 위쪽 바로가기 메뉴 7칸: 출석·이벤트·강화·상점·랭킹·저점신호·채널', '🧹 별 관측소 운영 종료, 닫힌 찜질방·미니게임 거리의 남은 길과 간판 정리 (기록은 그대로)']],
+  ['v99 · 12월 23일', ['🔭 시야 조절 수리: 끌어서 돌리기 · 휠·두 손가락으로 훨씬 크게·멀리 · ＋－⟲ 버튼 (시야는 기억돼요)', '🧭 위쪽 바로가기 메뉴 7칸: 출석·이벤트·강화·상점·랭킹·저점신호·채널', '🧹 별 관측소 운영 종료, 닫힌 찜질방·미니게임 거리의 남은 길과 간판 정리 (기록은 그대로)']],
   ['v98 · 12월 20일', ['🌤 밝은 낮 디오라마로 새 단장: 크림색 석판 광장·파스텔 건물·따뜻한 햇빛·부드러운 그림자', '🎥 45° 쿼터뷰가 기본 시점이에요 · 🔭 시야(사냥 탭 또는 4키)로 자유 시점 왕복 · 두 손가락·휠로 확대', '🧭 아래 탭을 💬 소통 · ⚔ 사냥 · 📈 주식 3개로 정리 · 내 개미(왼쪽 위)를 누르면 내 정보·가방·다음 목표·설정이 한 장에', '👍 한 손 조작: 왼쪽 아래 조이스틱 · 오른쪽 큰 행동 버튼 · 점프·자동 · 스킬 줄 · 대화 한 줄 미리보기', '🚧 찜질방·미니게임 거리·각설탕 특급·오늘의 예측·폭락의 밤은 운영을 마쳤어요 (받은 칭호·기록·코인은 그대로)', '🔊 아이폰에서도 첫 터치에 소리가 바로 켜져요']],
   ['v97 · 12월 16일', ['📊 시장 리포트 지수 타일(S&P500·나스닥·다우·러셀·반도체·금리)이 전일 대비 등락률을 진짜 값으로 보여 줘요 (0.00%로 굳어 있던 문제)', '🔔 업데이트 안내가 리포트·시장 창을 가리지 않아요 (창을 닫으면 남은 시간만큼 다시 보여요)']],
   ['v96 · 12월 16일', ['🕳 「📣 레버가치」와 입장 화면에 물림 탈출 계산기를 넣었어요 (내 종목 몇 % 올라야 본전인지 3초)', '📌 내 종목 탭에서 「물림 탈출 계산기」를 누르면 내 손실률(-12% 같은 값)이 그대로 계산기에 입력돼요']],
@@ -7980,7 +7981,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '99';
+const APP_V = '99.1';
 {
   let shown = false;
   const check = async () => {
