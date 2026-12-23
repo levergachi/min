@@ -7795,7 +7795,7 @@ function enter() {
   if (!LS.get('lv3d_maphint', 0)) { LS.set('lv3d_maphint', 1); setTimeout(() => toast('🗺 오른쪽 위 지도(또는 🌀 포털)를 누르면 사냥터·투기장·레이드 광장으로 순간이동!'), 7000); }
   room.onCounter('offer', n => { offerCount = n; olabs.offer.textContent = trText('🐷 응원 저금통 · 누적 ' + fmt(n, 0) + '닢'); });
   ['koru', 'soxl'].forEach(k => room.onVotes(k + '-' + kstDate(), (c, mine) => { votes[k] = { up: c.up, down: c.down, mine }; drawVoteBoard(); if ($('mVote').classList.contains('on')) renderVoteModal(); }));
-  sync(true); fillLabel(myLabel, myData(), true);
+  sync(true); fillLabel(myLabel, myData(), true); try { updHud(); setTimeout(() => { try { updHud(); } catch (e) {} }, 3000); } catch (e) { console.warn('hud', e); } // v99.2 입장 즉시 내 단계 표시
   ac(); applyVol(); setTimeout(bgmUpdate, 600);
   setInterval(() => sync(true), 25000); // 살아 있다는 신호(유령 방지)
   addEventListener('pagehide', () => { try { room.leave(); } catch (e) {} });
@@ -7981,7 +7981,7 @@ requestAnimationFrame(loop);
 
 
 /* ================= 🔄 자동 업데이트: 새 버전이 올라오면 안내 후 자동 새로고침 ================= */
-const APP_V = '99.1';
+const APP_V = '99.2';
 {
   let shown = false;
   const check = async () => {
