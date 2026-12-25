@@ -1,6 +1,6 @@
 // 내 굴: 땅 위 요새부터 여왕의 방까지 한 화면으로 이어지는 개미 왕국 단면도.
 // 방은 단계에 따라 살림이 늘고, 모은 종목 개미들이 실제로 돌아다닌다. 규칙은 shared/merge.js · rpg.js.
-import { ROOMS } from '../../shared/rpg.js?v=m2-3';
+import { ROOMS } from '../../shared/rpg.js?v=m2-7';
 const W = 400, G0 = 330, LH = 186, SX = 200, O = '#3a2116', TAU = 6.2832;
 /** 방 자리: 왼쪽·오른쪽 한 층에 둘, 맨 아래는 여왕 */
 export const SPOT = {

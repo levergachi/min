@@ -6,6 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-7';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -34,10 +35,13 @@ export function createNet(cfg, h) {
       const auth = A.getAuth(app);
       const cred = await Promise.race([A.signInAnonymously(auth), new Promise((_, rj) => setTimeout(() => rj(new Error('인증 시간 초과')), 12000))]);
       st.uid = cred.user.uid; st.D = D; st.db = D.getDatabase(app);
+      D.onValue(D.ref(st.db, '.info/connected'), s => { st.conn = s.val() === true; });
       set('online');
       return true;
     } catch (e) { set('error', String(e?.message || e).slice(0, 80)); return false; }
   }
+  /** 오래 끊겼다가 돌아오면 다음 재접속까지 몇 분을 기다리기도 한다. 끊겨 있을 때만 바로 다시 걸게 한다(접속 표시와 듣기는 연결되면 저절로 이어진다) */
+  const wake = () => { if (st.db && !st.conn && !st.offline) { try { st.D.goOffline(st.db); st.D.goOnline(st.db); } catch { /* 다음 차례에 다시 */ } } };
   const R = p => st.D.ref(st.db, p);
 
   // ── 광장 접속·채팅
@@ -140,5 +144,13 @@ export function createNet(cfg, h) {
   async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2m-${kind}-${key}/users/${st.uid}`)); }
   async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2m-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, me: uid === st.uid })); }
 
-  return { board: () => BD, watchBoard, hostIn, hostOut, cfgPut, banPut, visits, reports, reportDone, grantPut, watchGrant, visitStart, visitTouch, putBoardRank, dropBoardRank, readBoardRank, st, putRaid, readRaid, boardOpen, boardSend, watchVotes, vote, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
+  // 친구: 기존 규칙의 fr(내 친구 목록)·freq(받은 요청)과, 공개 모습 한 줄(rooms/ac2m-pal-<코드>/users/{uid})만 쓴다. 우편은 쓰지 않는다
+  const palRef = uid => R(`rooms/${palRoom(codeOf(uid))}/users/${uid}`), palPut = row => st.D.set(palRef(st.uid), { ...row, ts: st.D.serverTimestamp() }), palOff = () => st.D.remove(palRef(st.uid)), palGet = uid => st.D.get(palRef(uid)).then(s => s.val());
+  /** 코드로 찾기. 접속 번호에서 나온 코드와 맞는 줄만 믿는다(남의 코드 방에 끼어든 줄은 버린다) */
+  const palFind = code => st.D.get(R(`rooms/${palRoom(code)}/users`)).then(s => Object.entries(s.val() || {}).filter(([u, r]) => codeOf(u) === code && r).map(([uid, r]) => ({ uid, r }))[0] || null);
+  const frSet = (uid, o) => o ? st.D.set(R(`fr/${st.uid}/${uid}`), { ...o, ts: st.D.serverTimestamp() }) : st.D.remove(R(`fr/${st.uid}/${uid}`)), frGet = uid => st.D.get(R(`fr/${uid}/${st.uid}`)).then(s => s.val());
+  const reqSend = (to, n) => st.D.set(R(`freq/${to}/${st.uid}`), { n, ts: st.D.serverTimestamp() }), reqDrop = from => st.D.remove(R(`freq/${st.uid}/${from}`)), reqBack = to => st.D.remove(R(`freq/${to}/${st.uid}`));
+  const watchReq = cb => { unsub.push(st.D.onValue(R(`freq/${st.uid}`), s => cb(s.val() || {}), () => {})); };
+
+  return { wake, palPut, palOff, palGet, palFind, frSet, frGet, reqSend, reqDrop, reqBack, watchReq, board: () => BD, watchBoard, hostIn, hostOut, cfgPut, banPut, visits, reports, reportDone, grantPut, watchGrant, visitStart, visitTouch, putBoardRank, dropBoardRank, readBoardRank, st, putRaid, readRaid, boardOpen, boardSend, watchVotes, vote, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
 }
