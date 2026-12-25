@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="골드가 쌓이는 개미굴과 무쌍 러시, 광장 수다까지. 레버가치 개미시티 2D 시험판">
 <link rel="stylesheet" href="css/den.css?v=n3">
-<link rel="stylesheet" href="css/merge.css?v=m2-5">
+<link rel="stylesheet" href="css/merge.css?v=m2-7">
+<link rel="stylesheet" href="css/fort.css?v=m2-7">
+<link rel="stylesheet" href="css/season.css?v=m2-7">
 </head><body><main>
 <section id="app" aria-label="개미시티 2D">
  <header id="top">
@@ -17,6 +19,10 @@
  </header>
  <section id="scene">
   <canvas id="game" tabindex="0" aria-label="내 개미굴 단면. 위아래로 끌어서 둘러보고, 방을 눌러 고르기"></canvas>
+  <canvas id="fort" tabindex="0" hidden aria-label="내 성. 가운데 둥근 성으로 적이 사방에서 와요. 화살표 키로 방향을 고르고, 끌어서 둘러봐요"></canvas>
+  <div id="fview" role="group" aria-label="보기 고르기" hidden><button data-v="fort">성</button><button data-v="nest">굴 속</button></div>
+  <button id="fzoom" hidden>처음 크기로</button>
+  <div id="fcmd" role="group" aria-label="명령" hidden></div>
   <div id="wave" class="pill"><b id="wtx"></b><span id="wsub"></span></div>
   <div id="ctl"><button id="eye"></button><button id="menub" aria-label="메뉴" aria-expanded="false" aria-controls="menu"></button></div>
   <div id="newsig" hidden></div>
@@ -26,9 +32,9 @@
  </section>
  <section id="deck">
   <section id="den" class="panel" role="tabpanel" aria-labelledby="t-den">
-   <div class="hdl"><button id="grip" aria-controls="dbody" aria-expanded="true"><i></i><b id="gript">방 접기</b></button><button id="auto" role="switch" aria-checked="false"></button><button id="dall">전체</button></div>
+   <div class="hdl"><button id="grip" aria-controls="dbody" aria-expanded="true"><i></i><b id="gript">방 접기</b></button><div id="ftab" role="group" aria-label="성 꾸리기" hidden></div><button id="auto" role="switch" aria-checked="false"></button><button id="dall">전체</button></div>
    <div id="dbody"><div id="dmid"><div id="rooms" role="group" aria-label="방 고르기"></div>
-   <article id="roomcard" class="room" aria-live="polite"></article></div><div id="rlist" hidden></div></div>
+   <article id="roomcard" class="room" aria-live="polite"></article></div><div id="rlist" hidden></div><div id="fpan" hidden></div></div>
    <p id="firstl" hidden>개미가 알아서 싸워요. 첫 러시를 시작해 볼까요?</p>
    <button id="gob" class="gob"><span><b id="pmv"></b><small id="pms"></small></span><strong id="gos"></strong></button>
   </section>
@@ -61,5 +67,5 @@
  <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </section></main>
 <script src="../config.js"></script>
-<script type="module" src="src/merge/main.js?v=m2-5"></script>
+<script type="module" src="src/merge/main.js?v=m2-7"></script>
 </body></html>
