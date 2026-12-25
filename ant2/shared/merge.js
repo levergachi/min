@@ -1,21 +1,25 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
-// 골드 기준은 러시 식이다: 스테이지가 오를 때마다 값어치가 1.13배(러시 GBof 와 같은 배율).
+// 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import * as X from './rpg.js?v=m2-3';
+import * as X from './rpg.js?v=m2-7';
 import { ORDER } from '../src/merge/roster.js?v=m2';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
-export const PER_MIN = 30;                    // 스테이지 1, 창고 1단계일 때 1분에 쌓이는 골드(러시 한 판은 약 1,000)
 export const REST_RATE = 0.3, REST_CAP_H = 8, REST_MIN_SEC = 300, SUGAR_MIN = 12;
 export const CARRY = 20000;                   // 예전 굴 골드를 그대로 가져오는 한도. 넘는 몫은 각설탕으로
 export const LOGIN = [200, 100, 150, 200, 250, 300, 700];
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
-export const stageX = s => 1.13 ** (Math.max(1, s) - 1) * (1 + 0.08 * (Math.max(1, s) - 1));
+/* 러시 한 판에 보통 버는 골드(모의 진행 900여 판의 가운데 값). 굴 수입은 이 값의 몇 판어치인지로 정한다 */
+const RUN = [[1, 260], [3, 470], [6, 2100], [10, 7500], [16, 30000], [25, 120000], [35, 480000], [47, 2.5e6], [59, 12.5e6]];
+export const runGold = s => { s = Math.max(1, s); const n = RUN.length; let i = RUN.findIndex(q => q[0] >= s); if (i < 0) i = n - 1; if (!i) return RUN[0][1]; const a = RUN[i - 1], b = RUN[i]; return a[1] * (b[1] / a[1]) ** ((s - a[0]) / (b[0] - a[0])); };
+/* 하루를 꽉 채워 쉬면 처음엔 약 12판, 10단계부터는 약 5판어치. 금고와 최고 파도가 그 단계의 보통값일 때 기준이다 */
+export const REST_RUNS = s => Math.max(5, 13 - 0.8 * Math.max(1, s)), usual = s => (1 + 0.06 * s) * (1 + 0.1 * Math.sqrt(5 * s));
+export const stageX = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s));
 
 // ── 굴: 시간으로 쌓인다. 창고 단계와 최고 파도는 배율, 러시 최고 스테이지는 단위
 let DENX = 1; export const setDenX = v => { DENX = Number(v) > 0 ? Number(v) : 1; };   // 방장 조절값(굴 골드)
-export const perMin = (den, stage) => DENX * PER_MIN * stageX(stage) * D.earnOf(den.up.earn) * (1 + 0.1 * Math.sqrt(Math.max(0, den.best - 1)));
+export const perMin = (den, stage) => DENX * stageX(stage) * D.earnOf(den.up.earn) * (1 + 0.1 * Math.sqrt(Math.max(0, den.best - 1)));
 /** 예전 단계(den.b0)는 그대로 두고, 값은 합친 뒤 올린 만큼만 비싸진다 */
 export const costOf = (den, k) => Math.round(BASE[k] * GROW ** Math.max(0, den.up[k] - (den.b0?.[k] ?? 1)));
 export function up(acc, k, fromPot = false) {

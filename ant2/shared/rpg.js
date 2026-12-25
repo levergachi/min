@@ -44,7 +44,7 @@ export function dunReward(k, l, goldUnit) { const q = 1 + (l - 1) * .22; if (k =
 export const FLIP = [['stone', 6], ['sugar', 30], ['cube', 2], ['gold', 1], ['stone', 14], ['sugar', 80], ['cube', 5]], flipSet = r => { const a = FLIP.map((x, i) => [r(), i]).sort((x, y) => x[0] - y[0]).slice(0, 4).map(x => x[1]); return a; };
 
 // ── 원정: 싸우지 않는 종목 개미를 보낸다
-export const TRIPS = [{ k: 'short', n: '동네 증권사', h: 1, sugar: 12, stone: 3, gold: 25 }, { k: 'mid', n: '여의도 탐방', h: 4, sugar: 30, stone: 8, gold: 80 }, { k: 'long', n: '월가 원정', h: 8, sugar: 50, stone: 15, gold: 140, cube: 1 }];
+export const TRIPS = [{ k: 'short', n: '동네 증권사', h: 1, sugar: 12, stone: 3, gold: 4 }, { k: 'mid', n: '여의도 탐방', h: 4, sugar: 30, stone: 8, gold: 11 }, { k: 'long', n: '월가 원정', h: 8, sugar: 50, stone: 15, gold: 18, cube: 1 }];
 export const tripSlots = camp => camp ? Math.min(3, 1 + Math.floor(camp / 5)) : 0;
 export const tripMul = (gs, camp) => 1 + gs.reduce((a, g) => a + g * .12, 0) + camp * .03;
 
@@ -56,7 +56,7 @@ export const ROOMS = {
 };
 export const RX = ['mine', 'farm', 'camp', 'lab', 'smith', 'play', 'queen'], ROOM_MAX = 60;
 export const roomCost = (k, l) => Math.round(ROOMS[k].b * 1.2 ** l);
-export const sugarPerH = l => l ? 4 + l * 1.5 : 0, restCap = l => Math.min(16, 8 + (l || 0) * .4);
+export const sugarPerH = l => l ? 4 + l * .9 : 0, restCap = l => Math.min(16, 8 + (l || 0) * .4);
 export function roomText(k, l) { const p = v => '+' + (Math.round(v * 10) / 10) + '%'; return k === 'mine' ? '1시간에 ' + (Math.round(sugarPerH(l) * 10) / 10) + '개' : k === 'farm' ? '최대 ' + (Math.round(restCap(l) * 10) / 10) + '시간' : k === 'camp' ? '원정대 ' + tripSlots(l) + '팀 · 보상 ' + p(l * 3) : k === 'lab' ? p(l * .25) : k === 'smith' ? p(l * 1.5) : k === 'play' ? p(l * 1.5) : p(l); }
 export function roomHelps(rx = {}) { const l = k => int(rx[k]); return { crit: l('lab') * .0025, gear: l('smith') * .015, pet: l('play') * .015, all: l('queen') * .01 }; }
 
