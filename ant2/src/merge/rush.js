@@ -1,9 +1,11 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import { CSS, HTML } from './rush_ui.js?v=m1';
+import { CSS, HTML } from './rush_ui.js?v=m2-2';
 import { ROSTER, label, short as sname, nameOf, SECTORS } from './roster.js?v=m2';
+import { brief, detailOf } from './facts.js?v=m2-2';
+import { deadAudio } from './sound.js?v=m2-2';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2';
+import * as X from '../../shared/rpg.js?v=m2-2';
 export function createRush(el0, host) {
 const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
@@ -664,8 +666,12 @@ function drawBg() {
 /* ───────────────────────── 8. 사운드 (Web Audio 합성, 에셋 0) ───────────────────────── */
 const AU = {
   c: null, out: null, mus: null, mute: false, live: 0, last: {}, nb: null, beat: 0, nt: 0,
+  away: false, back: 0, t0: 0, tryAt: 0,
   unlock() {
-    if (this.c) { if (this.c.state !== 'running') this.c.resume().catch(() => {}); return; }
+    if (this.away && !document.hidden) { this.away = false; this.live = 0; this.last = {}; if (deadAudio(this.c, this.t0, performance.now() - this.back)) { const o = this.c; this.c = null; this.nt = 0; o.close().catch(() => {}); } }
+    if (this.c && this.c.state === 'running') { this.tryAt = 0; return; }
+    if (this.c && this.tryAt && performance.now() - this.tryAt > 700) { const o = this.c; this.c = null; this.nt = 0; this.live = 0; o.close().catch(() => {}); }
+    this.tryAt = performance.now(); if (this.c) { this.c.resume().catch(() => {}); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try {
       this.c = new A(); const cp = this.c.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; cp.connect(this.c.destination);
@@ -738,8 +744,9 @@ const G = {
 };
 const P = { x: 0, y: 0, vx: 0, vy: 0, hp: 100, inv: 0, face: 1, st: 0, dir: 0, thinkT: 0, ax: 0, ay: 0, shield: 0, shT: 0, aim: 0, ko: 0 };
 let ST = {}, camX = 0, camY = 0, viewY = 0, uid = 1;
-const lv = id => G.up[id] || 0;
-const at = (id, a) => { const l = G.up[id] || 0; return l ? a[l - 1] : 0; };
+const MAXL = 5, SLOTN = 7, raw = id => G.up[id] || 0;
+const lv = id => Math.min(3, G.up[id] || 0);   // 모습은 3단계까지 바뀌고, 4·5단계(초월)는 위력이 커진다
+const at = (id, a) => { const l = G.up[id] || 0; return l ? a[Math.min(l, a.length) - 1] : 0; };
 /* 세트 효과: 같은 테마 카드를 모으면 발동 */
 const SETS = {
   반도체: { ids: ['SOXL', 'NVDA', 'TSM', '삼성전자', 'SK하이닉스', 'ASML', 'AVGO', 'NVDL', 'AMD'], t: ['공격력 +20%', '공격력 +50%'] },
@@ -757,6 +764,7 @@ const GEARS = [
   { s: 1, n: '산책', tempo: .66, gun: 1, rate: .62, lvx: 1.95, juice: .25 }, { s: 3, n: '조깅', tempo: .75, gun: 2, rate: .6, lvx: 1.65, juice: .45 }, { s: 6, n: '달리기', tempo: .84, gun: 2, rate: .76, lvx: 1.42, juice: .6 },
   { s: 9, n: '질주', tempo: .93, gun: 3, rate: .78, lvx: 1.24, juice: .75 }, { s: 13, n: '폭주', tempo: 1, gun: 3, rate: 1, lvx: 1.08, juice: .92 }, { s: 18, n: '떡상', tempo: 1.07, gun: 4, rate: 1, lvx: 1, juice: 1.05 }];
 const gearAt = s => { let i = 0; GEARS.forEach((q, k) => { if (s >= q.s) i = k; }); return i; }; let GR = GEARS[0];
+let capK = 1; const bigS = s => clamp((s - 4) / 18, 0, 1);   // 스테이지 4부터 22까지 점점 큰 전투
 const crowd = s => clamp(.17 + .06 * (s - 1), .17, 1), ease = s => clamp(.62 + .042 * (s - 1), .62, 1);
 /* 오늘의 장세: 신호 페이지의 공포·탐욕 지수로 정해진다(게임 효과일 뿐 투자 의견이 아니다) */
 const MOODS = { fear: { n: '공포장', t: '몬스터 체력 +12% · 골드 +25%', hp: 1.12, gold: .25, ev: 1 }, calm: { n: '횡보장', t: '공격속도 +6%', hp: 1, gold: 0, rate: .06, ev: 1 }, greed: { n: '탐욕장', t: '돌발 이벤트 자주 · 경험치 +15%', hp: 1, gold: 0, xp: .15, ev: .6 } }, moodOf = () => MOODS[host.mood ? host.mood() : 'calm'] || MOODS.calm;
@@ -764,13 +772,15 @@ let M = { atk: 1, hp: 1, rate: 0, crit: 0, critd: 0, spd: 0, mag: 0, gold: 0, xp
 function restat() {
   const m = 1 + .025 * Math.max(0, G.level - 1);
   ST = {
-    dmg: 10 * M.atk * m * (1 + at('VOO', [.35, .75, 1.3]) + sv('반도체', [.2, .5]) + sv('미래산업', [.15, .4])), kb: 1 + .5 * lv('VOO'),
-    rate: (G.demo ? .75 : GR.rate) + M.rate + at('QLD', [.3, .65, 1.1]) + at('GLD', [.15, .3, .5]) + sv('나스닥', [.2, .45]),
-    n: (G.demo ? 2 : GR.gun) + at('QQQ', [2, 4, 6]), pierce: 1 + at('QQQ', [0, 1, 4]), crit: .09 + M.crit + at('UPRO', [.15, .28, .42]) + sv('지수', [.12, .25]), critM: 2 + M.critd + at('UPRO', [.4, 1, 2]),
-    spd: 122 * (1 + M.spd + at('TSLA', [.25, .45, .7]) + at('TSLL', [.15, .3, .45])), mag: (at('GLD', [170, 260, 900]) || 88) * (1 + M.mag),
-    xpm: 1 + M.xp + (moodOf().xp || 0) + at('JEPQ', [.25, .5, 1]), maxhp: (100 + at('TLT', [60, 130, 220])) * M.hp, regen: (1.2 + at('TLT', [3, 6, 12]) + at('LLY', [1, 2, 4]) + sv('소비재', [3, 8])) * M.hp + M.regen * M.hp,
-    arm: (1 - at('SPY', [.1, .25, .4])) * (1 - sv('안전자산', [.2, .4])) * (1 - M.arm), shield: at('SGOV', [2, 4, 7]), cd: (1 - M.cd) * (1 - sv('빅테크', [.15, .3]))
+    dmg: 10 * M.atk * m * (1 + at('VOO', [.35, .75, 1.3, 1.75, 2.2]) + sv('반도체', [.2, .5]) + sv('미래산업', [.15, .4])), kb: 1 + .5 * lv('VOO'),
+    rate: (G.demo ? .75 : GR.rate) + M.rate + at('QLD', [.3, .65, 1.1, 1.45, 1.8]) + at('GLD', [.15, .3, .5, .68, .86]) + sv('나스닥', [.2, .45]),
+    n: (G.demo ? 2 : GR.gun) + at('QQQ', [2, 4, 6, 7, 8]), pierce: 1 + at('QQQ', [0, 1, 4, 5, 6]), crit: .09 + M.crit + at('UPRO', [.15, .28, .42, .5, .58]) + sv('지수', [.12, .25]), critM: 2 + M.critd + at('UPRO', [.4, 1, 2, 2.7, 3.4]),
+    spd: 122 * (1 + M.spd + at('TSLA', [.25, .45, .7, .78, .86]) + at('TSLL', [.15, .3, .45, .5, .55])), mag: (at('GLD', [170, 260, 900]) || 88) * (1 + M.mag),
+    xpm: 1 + M.xp + (moodOf().xp || 0) + at('JEPQ', [.25, .5, 1, 1.3, 1.6]), maxhp: (100 + at('TLT', [60, 130, 220, 300, 380])) * M.hp, regen: (1.2 + at('TLT', [3, 6, 12, 16, 20]) + at('LLY', [1, 2, 4, 5, 6]) + sv('소비재', [3, 8])) * M.hp + M.regen * M.hp,
+    arm: (1 - at('SPY', [.1, .25, .4, .46, .52])) * (1 - sv('안전자산', [.2, .4])) * (1 - M.arm), shield: at('SGOV', [2, 4, 7, 9, 11]), cd: (1 - M.cd) * (1 - sv('빅테크', [.15, .3]))
   };
+  BUFF = [['VOO', at('VOO', [.35, .75, 1.3, 1.75, 2.2])], ['QLD', at('QLD', [.3, .65, 1.1, 1.45, 1.8])], ['GLD', at('GLD', [.15, .3, .5, .68, .86])], ['UPRO', at('UPRO', [.2, .45, .8, 1.05, 1.3])]].filter(b => b[1]);
+  REGEN = [['TLT', at('TLT', [3, 6, 12, 16, 20]) * M.hp], ['LLY', at('LLY', [1, 2, 4, 5, 6]) * M.hp]].filter(b => b[1]);
 }
 
 /* 풀: 재사용 객체로 GC 최소화 */
@@ -778,12 +788,12 @@ const mk = max => ({ a: [], f: [], max });
 const add = p => { if (p.a.length >= p.max) return null; const o = p.f.pop() || {}; p.a.push(o); return o; };
 const del = (p, i) => { const o = p.a[i], l = p.a.pop(); if (o !== l) p.a[i] = l; p.f.push(o); };
 const wipe = p => { while (p.a.length) p.f.push(p.a.pop()); };
-const EN = mk(270), BU = mk(300), EB = mk(130), GE = mk(280), PA = mk(420), NU = mk(64), ZO = mk(30), TR = mk(90), BO = mk(46), BE = mk(14), RI = mk(26), DL = mk(60), BM = mk(30), CF = mk(150), OB = mk(22), PK = mk(10), BL = mk(16), CN = mk(26);
+const EN = mk(420), BU = mk(300), EB = mk(130), GE = mk(280), PA = mk(420), NU = mk(64), ZO = mk(30), TR = mk(90), BO = mk(46), BE = mk(14), RI = mk(26), DL = mk(60), BM = mk(30), CF = mk(150), OB = mk(22), PK = mk(10), BL = mk(16), CN = mk(26);
 const ALLP = [EN, BU, EB, GE, PA, NU, ZO, TR, BO, BE, RI, DL, BM, CF, OB, PK, BL, CN];
 let allies = [], clouds = [];
 
 /* 공간 해시 */
-const heads = new Int32Array(4096).fill(-1), nxt = new Int32Array(400), CS = 52;
+const heads = new Int32Array(4096).fill(-1), nxt = new Int32Array(512), CS = 52;
 function buildGrid() {
   heads.fill(-1); const a = EN.a;
   for (let i = 0; i < a.length; i++) { const e = a[i]; if (e.dead) continue; const k = ((Math.floor(e.x / CS) & 63) << 6) | (Math.floor(e.y / CS) & 63); nxt[i] = heads[k]; heads[k] = i; }
@@ -812,7 +822,7 @@ function bolt(x0, y0, x1, y1, w) {
   const o = add(BO); if (!o) return; const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, (d / 20) | 0); o.p = o.p || []; o.p.length = 0; const nx = -(y1 - y0) / (d || 1), ny = (x1 - x0) / (d || 1);
   for (let i = 0; i <= n; i++) { const k = i / n, j = i && i < n ? rnd(-10, 10) : 0; o.p.push(x0 + (x1 - x0) * k + nx * j, y0 + (y1 - y0) * k + ny * j); } o.l = o.m = .17; o.w = w || 4;
 }
-function num(x, y, v, st) { const o = add(NU); if (!o) return; o.x = x + rnd(-8, 8); o.y = y - 14; if (st === 3) { o.x = clamp(o.x, camX - VW / 2 + 80, camX + VW / 2 - 80); o.y = Math.max(o.y, camY - VH / 2 + 235); } o.v = v; o.st = st; o.l = o.m = st === 3 ? .75 : st ? .6 : .42; }
+function num(x, y, v, st) { if (G.demo && mode === 'prep') return; const o = add(NU); if (!o) return; o.x = x + rnd(-8, 8); o.y = y - 14; if (st === 3) { o.x = clamp(o.x, camX - VW / 2 + 80, camX + VW / 2 - 80); o.y = Math.max(o.y, camY - VH / 2 + 235); } o.v = v; o.st = st; o.l = o.m = st === 3 ? .75 : st ? .6 : .42; }
 const juice = () => mode === 'battle' ? GR.juice : .4; const shake = v => { { v *= juice(); G.shake = Math.max(G.shake, S.set.calm ? v * .25 : v); }; };
 const flash = (o, c) => { const f = $('flash'); f.style.background = c || '#FFFCF4'; o *= Math.min(1, .25 + juice() * .75); f.animate([{ opacity: S.set.calm ? o * .3 : o }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }); };
 function toast(a, b, ms) { const t = $('toast'); t.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; t.appendChild(s); } t.getAnimations().forEach(q => q.cancel()); t.animate([{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'scale(1)', offset: .14 }, { opacity: 1, offset: .78 }, { opacity: 0, transform: 'translateY(-24px)' }], { duration: ms || 1100, easing: 'ease-out' }); }
@@ -820,13 +830,20 @@ function confetti(n) { const cs = ['#F28537', '#F4C553', '#28766A', '#E8523F', '
 
 /* ───────────────────────── 11. 피해·처치 ───────────────────────── */
 let numBudget = 0;
+/* 기여도: 모든 피해·회복·막음에 '누가 했나'(SRC)를 붙여 적는다.
+   'me' 나, 카드 id 기술, 'c:종목' 동료, 'p:펫' 펫, 'etc' 떡상·폭발통·황소 떼 */
+const OVERP = 1.45; let SRC = 'me', LG = Object.create(null), BUFF = [], REGEN = [];
+const led = s => LG[s] || (LG[s] = { d: 0, h: 0, g: 0, k: 0 }), wp = id => { const l = lv(id); if (l) SRC = id; return l; }, as = (s, f) => { const q = SRC; SRC = s; try { return f(); } finally { SRC = q; } };
+const overMul = s => { const n = G.up[s] | 0; return n > 3 ? OVERP ** (n - 3) : 1; };
+function creditDmg(d) { if (G.demo || !(d > 0)) return; if (SRC === 'me' && BUFF.length) { let s = 1; for (const b of BUFF) s += b[1]; for (const b of BUFF) led(b[0]).d += d * b[1] / s; led('me').d += d / s; } else led(SRC).d += d; }   // 힘을 보태는 카드(VOO 등)는 내 공격에서 보탠 만큼 나눠 적는다
+function mend(n, s) { const a = Math.min(ST.maxhp - P.hp, n); if (a > 0) { P.hp += a; if (!G.demo) led(s || SRC).h += a; } }
 function hurt(e, d, kx, ky, opt) { // opt: 1 확정 치명타, 2 조용한 지속피해
   if (e.dead || e.in > 0) return;
   const cr = opt === 1 || (opt !== 2 && R() < ST.crit);
-  if (cr) d *= ST.critM; d *= rnd(.88, 1.12); if (G.ultT > 0) d *= 2;
+  if (cr) d *= ST.critM; d *= rnd(.88, 1.12) * overMul(SRC); if (G.ultT > 0) d *= 2;
   if (e.boss) d *= (at('AAPL', [1.1, 1.18, 1.3]) || 1) * (1 + M.boss) * (G.raid ? 1 : bossPace(e));
   if (e.pig && R() < .3) gem(e.x, e.y, 9, 200);
-  e.hp -= d; G.dmgSum += Math.min(d, e.hp + d); if (!e.boss) { e.fl = .075; e.sq = 1; } else if (!(e.fc > G.t)) { e.fl = .06; e.sq = 1; e.fc = G.t + .24; }
+  e.hp -= d; { const q = Math.max(0, Math.min(d, e.hp + d)); G.dmgSum += q; creditDmg(q); } if (!e.boss) { e.fl = .075; e.sq = 1; } else if (!(e.fc > G.t)) { e.fl = .06; e.sq = 1; e.fc = G.t + .24; }
   if (kx || ky) { const m = e.boss ? .03 : e.el >= 0 ? .3 : 1; e.kx += kx * m * ST.kb; e.ky += ky * m * ST.kb; }
   if (cr && G.critCd <= 0 && (e.el >= 0 || e.boss || d > 4.5 * ST.dmg)) { G.critCd = e.boss ? 1.5 : 1.15; num(e.x, e.y - e.r, d, 3); G.stop = Math.max(G.stop, .04); shake(7); AU.crit(); ring(e.x, e.y, 10, e.r + 46, .22, '#F4C553', 7); puff(e.x, e.y, '#F4C553', 10, 260); }
   else if (numBudget > 0) { numBudget--; num(e.x, e.y - e.r * .5, d, cr ? 1 : 0); }
@@ -837,7 +854,7 @@ let sparking = false;
 // 보스전 길이 보정: 목표 시간보다 많이 밀리면 피해를 조금 늘리고, 너무 빠르면 조금 줄인다
 function bossPace(b) { const goal = 1 - clamp((G.t - b.t0) / (b.mid ? 8 : 14), 0, 1); return clamp(1 + (b.hp / b.mh - goal) * 2.2, .6, 1.9); }
 function kill(e) {
-  if (e.dead) return; e.dead = true;
+  if (e.dead) return; e.dead = true; if (!G.demo) led(SRC).k++;
   if (e.boss) return bossDown(e);
   G.kills++; G.combo++; G.comboT = 1.5; if (G.combo > G.maxCombo) G.maxCombo = G.combo;
   tally('kill', 1); if (!G.demo) stat('kills', 1); const mult = Math.min(4, 1 + G.combo / 100) * (G.combo >= 100 ? 1.5 : 1) * ST.xpm;
@@ -847,7 +864,7 @@ function kill(e) {
   if (e.el >= 0) { boomFx(e.x, e.y, 62); shake(8); AU.boom(1); for (let i = 0; i < 12; i++) gem(e.x, e.y, 2, 220); for (let i = 0; i < 5; i++) gem(e.x, e.y, 9, 240); if (R() < .45) dropPick(e.x, e.y); }
   else { boomFx(e.x, e.y, 23); const q = R(), gr = G.ev && G.ev.k === 'boom' ? .5 : .13; if (q < gr) gem(e.x, e.y, 9, 130); else if (q < .66) gem(e.x, e.y, R() < .16 ? 2 : 1, 120); }
   if (e.af) { boomFx(e.x, e.y, 50); shake(5); for (let i = 0; i < 6; i++) gem(e.x, e.y, 2, 190); const n = e.af === 5 ? 22 : 4; for (let i = 0; i < n; i++) gem(e.x, e.y, 9, 260); if (e.af === 3) for (let i = 0; i < 4; i++) { const q = spawn(e.mi, e.x + rnd(-26, 26), e.y + rnd(-26, 26)); if (q) { q.sz = .8; q.af = 0; } } if (e.af === 4) zone(e.x, e.y, 62, .7); if (R() < .3) dropPick(e.x, e.y); }
-  const av = at('AVGO', [.2, .35, .5]) + M.blast; if (av && R() < av) delay(.07, e.x, e.y, at('AVGO', [46, 52, 72]) || 46, ST.dmg * 1.6, 2);
+  const av = at('AVGO', [.2, .35, .5]) + M.blast; if (av && R() < av) as(raw('AVGO') ? 'AVGO' : 'me', () => delay(.07, e.x, e.y, at('AVGO', [46, 52, 72]) || 46, ST.dmg * 1.6, 2));
   if (G.combo === 100 || (G.combo > 100 && G.combo % 200 === 0)) comboPop();
 }
 function comboPop() { if (G.demo) return; if (G.combo >= 100) { toast(G.combo === 100 ? '100 FEVER!' : G.combo + ' FEVER!', G.combo === 100 ? '공격속도 상승 · 점수 1.5배' : '', 1000); flash(.45, '#FFE79B'); shake(6); AU.level(); } }
@@ -857,7 +874,7 @@ function gem(x, y, k, sp) {
 }
 function explode(x, y, r, d, quiet) { boomFx(x, y, r); ring(x, y, r * .3, r * 1.15, .2, '#F28537', 5); if (!quiet) { AU.boom(.7); shake(3.5); } puff(x, y, '#F28537', 5, 210); hitObj(x, y, r); for (const e of near(x, y, r)) { const a = Math.atan2(e.y - y, e.x - x); hurt(e, d, Math.cos(a) * 210, Math.sin(a) * 210); } }
 // 지연 타격: 0 유성 1 HBM 2 연쇄폭발 3 번개폭격
-function delay(t, x, y, r, d, k) { const o = add(DL); if (o) { o.t = o.m = t; o.x = x; o.y = y; o.r = r; o.d = d; o.k = k; } }
+function delay(t, x, y, r, d, k) { const o = add(DL); if (o) { o.t = o.m = t; o.x = x; o.y = y; o.r = r; o.d = d; o.k = k; o.src = SRC; } }
 
 function bossDown(b) {
   G.bossKilled++; G.kills++; G.combo++; G.comboT = 3; G.maxCombo = Math.max(G.maxCombo, G.combo); tally('boss', 1); if (!G.demo) stat('boss', 1);
@@ -873,8 +890,8 @@ function bossDown(b) {
 }
 function harm(d) {
   if (P.inv > 0 || G.ending || G.demo || G.ultT > 0) return; if (M.dodge && R() < M.dodge) { P.inv = .3; ring(P.x, P.y, 12, 44, .2, '#8FE3FF', 5); return; }
-  if (P.shield >= 1) { P.shield--; P.shT = 4; P.inv = .5; ring(P.x, P.y, 20, 74, .25, '#A9B6C8', 8); AU.boom(.4); if (lv('SGOV') > 2) explode(P.x, P.y, 100, ST.dmg * 4); return; }
-  P.hp -= d * ST.arm * G.DM * (G.over ? Math.pow(1.02, G.t - G.T) : 1); P.inv = .38; AU.hurt(); G.combo = Math.floor(G.combo * .9); $('vRed').animate([{ opacity: .75 }, { opacity: 0 }], { duration: 260 });
+  if (P.shield >= 1) { led(raw('SGOV') ? 'SGOV' : 'me').g += d * G.DM; P.shield--; P.shT = 4; P.inv = .5; ring(P.x, P.y, 20, 74, .25, '#A9B6C8', 8); AU.boom(.4); if (lv('SGOV') > 2) as('SGOV', () => explode(P.x, P.y, 100, ST.dmg * 4)); return; }
+  { const q = d * G.DM * (G.over ? Math.pow(1.02, G.t - G.T) : 1), cut = q * (1 - ST.arm), a = at('SPY', [.1, .25, .4, .46, .52]), z = a / Math.max(.001, a + sv('안전자산', [.2, .4]) + M.arm); if (a) led('SPY').g += cut * z; led('me').g += cut * (1 - (a ? z : 0)); G.taken += q * ST.arm; P.hp -= q * ST.arm; } P.inv = .38; AU.hurt(); G.combo = Math.floor(G.combo * .9); $('vRed').animate([{ opacity: .75 }, { opacity: 0 }], { duration: 260 });
   if (P.hp > 0) return;
   if (G.rev <= 0) { P.hp = 0; G.dead = true; puff(P.x, P.y, '#C56F33', 40, 380, 2); shake(16); G.slow = 1; AU.mega(); G.ending = { t: 1.5, win: false }; toast('쓰러졌다!', '', 1300); return; }
   G.rev--; P.hp = ST.maxhp * .7; P.inv = 2; G.combo = 0; P.ko++; toast('물타기 부활!', '한 판에 한 번뿐', 1100); shake(14); AU.boom(1.4); ring(P.x, P.y, 20, 240, .35, '#F28537', 16); for (const e of near(P.x, P.y, 210)) hurt(e, ST.dmg * 8, (e.x - P.x) * 3, (e.y - P.y) * 3);
@@ -889,11 +906,11 @@ function champ(e, k) { e.af = k; e.sz = 1.42; e.r = 24; e.hp = e.mh = e.mh * (k 
 function spawn(mi, x, y, eli) {
   const e = add(EN); if (!e) return null; const el_ = eli == null ? -1 : eli, m = el_ >= 0 ? null : MOBS[mi];
   e.x = x; e.y = y; e.mi = mi; e.el = el_; e.boss = 0; e.dead = false; e.in = 0; e.kx = e.ky = 0; e.fl = 0; e.sq = 0; e.ph = R() * TAU; e.id = uid++; e.slow = 0; e.tk = 0; e.tk2 = 0; e.ab = rnd(1.2, 2.2); e.ch = 0; e.cx = e.cy = 0;
-  if (el_ >= 0) { e.r = 29; e.hp = e.mh = 190 * hard() * G.EASE; e.sp = 58; e.mv = 0; } else { e.r = 17; e.hp = e.mh = 9.5 * m.hp * hard() * G.EASE; e.sp = rnd(88, 110) * m.sp * (1 + Math.min(.4, G.t * .005) + (G.ev && G.ev.k === 'crash' ? .35 : 0)); e.mv = m.mv; }
+  if (el_ >= 0) { e.r = 29; e.hp = e.mh = 190 * hard() * G.EASE; e.sp = 58; e.mv = 0; } else { e.r = 17; e.hp = e.mh = 9.5 * m.hp * hard() * G.EASE * (1 - .06 * G.big); e.sp = rnd(88, 110) * m.sp * (1 + Math.min(.4, G.t * .005) + (G.ev && G.ev.k === 'crash' ? .35 : 0)); e.mv = m.mv; }
   e.sz = el_ >= 0 ? 1 : rnd(.86, 1.02); e.pig = 0; e.af = 0; if (el_ < 0 && !G.demo && G.running && G.stage > 3 && R() < Math.min(.022, .008 + G.stage * .0007)) champ(e, ri(1, 6)); return e;
 }
 function wave() {
-  const mi = G.order[G.wave % G.order.length], t = G.t, pt = G.wave % 5, n = Math.max(5, Math.round(Math.min(66, 20 + ((t * .5 + Math.min(14, G.stage * .8)) | 0)) * G.DEN)); G.wave++;
+  const mi = G.order[G.wave % G.order.length], t = G.t, pt = G.wave % 5, n = Math.max(5, Math.round(Math.min(66 + 30 * G.big, 20 + ((t * (.5 + .4 * G.big) + Math.min(14, G.stage * .8)) | 0)) * G.DEN)); G.wave++;
   if (pt === 0) for (let i = 0; i < n; i++) { const u = (i / n) * 4; spawn(mi, ...edge(u | 0, u % 1)); }
   else if (pt === 1) { const s = ri(0, 3); for (let i = 0; i < n; i++) { const p = edge(s, (i % 9 + .5) / 9), q = ((i / 9) | 0) * 34; spawn(mi, p[0] + (s === 1 ? q : s === 3 ? -q : 0), p[1] + (s === 2 ? q : s === 0 ? -q : 0)); } }
   else if (pt === 2) for (let i = 0; i < n; i++) { const p = edge(i & 1 ? 1 : 3, R()); spawn(mi, p[0] + rnd(-20, 20), p[1]); }
@@ -914,56 +931,56 @@ function bossWarn() {
 /* ───────────────────────── 13. 무기 ───────────────────────── */
 const CDS = {};
 const tick = (k, dt, cd) => { if (k !== 'gun') cd *= ST.cd; CDS[k] = (CDS[k] == null ? cd * .3 : CDS[k]) - dt; if (CDS[k] <= 0) { CDS[k] += cd; if (CDS[k] < -cd) CDS[k] = 0; return true; } return false; };
-function shot(x, y, a, v, d, k, o) { const b = add(BU); if (!b) return; b.x = x; b.y = y; b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.a = a; b.d = d; b.k = k; b.p = o && o.p || 0; b.r = o && o.r || 7; b.l = o && o.l || .52 / Math.max(.72, zm); b.ex = o && o.ex || 0; b.sl = o && o.sl || 0; b.tg = 0; b.h = b.h || []; b.h.length = 0; }
+function shot(x, y, a, v, d, k, o) { const b = add(BU); if (!b) return; b.x = x; b.y = y; b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.a = a; b.d = d; b.k = k; b.p = o && o.p || 0; b.r = o && o.r || 7; b.l = o && o.l || .52 / Math.max(.72, zm); b.ex = o && o.ex || 0; b.sl = o && o.sl || 0; b.tg = 0; b.h = b.h || []; b.h.length = 0; b.src = SRC; }
 function strike(x, y, r, d) { bolt(x + rnd(-30, 30), y - 260, x, y, 6); ring(x, y, 6, r, .2, '#F4C553', 5); boomFx(x, y, r * .8); for (const e of near(x, y, r)) hurt(e, d, (e.x - x) * 2, (e.y - y) * 2); }
 function dense(r) { // 적이 뭉친 곳 찾기
   let b = null, bn = -1; for (let i = 0; i < 7; i++) { const e = EN.a[(R() * EN.a.length) | 0]; if (!e || e.dead || e.in > 0 || Math.abs(e.x - P.x) > VW / 2 || Math.abs(e.y - P.y) > VH / 2) continue; const n = near(e.x, e.y, r).length + (e.boss ? 6 : 0); if (n > bn) { bn = n; b = e; } } return b; }
 function weapons(dt) {
   const D = ST.dmg, hot = G.combo >= 100 ? 1.25 : 1, B = G.boss, bd = B && B.in <= 0 ? Math.hypot(B.x - P.x, B.y - P.y) - B.r : 1e9; let T = nearest(P.x, P.y, 235 / Math.max(.72, zm));
   if (bd < 250 && !(T && T !== B && Math.hypot(T.x - P.x, T.y - P.y) < 62)) T = B;
-  if (T) P.aim = Math.atan2(T.y - P.y, T.x - P.x);
+  SRC = 'me'; if (T) P.aim = Math.atan2(T.y - P.y, T.x - P.x);
   if (T && tick('gun', dt, .19 / (ST.rate * hot))) {
-    const n = ST.n, sp = Math.min(.16, 1.5 / n); for (let i = 0; i < n; i++) shot(P.x, P.y - 4, P.aim + (i - (n - 1) / 2) * sp + rnd(-.03, .03), 560, D, 0, { p: ST.pierce });
-    const q = at('SQQQ', [2, 4, 6]); for (let i = 0; i < q; i++) shot(P.x, P.y, P.aim + 3.1416 + (i - (q - 1) / 2) * (q > 5 ? .42 : .2), 520, D, 6, { p: 1 }); AU.pew();
+    const n = ST.n, sp = Math.min(.16, 1.5 / n); for (let i = 0; i < n; i++) { SRC = i < GR.gun || !raw('QQQ') ? 'me' : 'QQQ'; shot(P.x, P.y - 4, P.aim + (i - (n - 1) / 2) * sp + rnd(-.03, .03), 560, D, 0, { p: ST.pierce }); }
+    const q = at('SQQQ', [2, 4, 6]); if (q) SRC = 'SQQQ'; for (let i = 0; i < q; i++) shot(P.x, P.y, P.aim + 3.1416 + (i - (q - 1) / 2) * (q > 5 ? .42 : .2), 520, D, 6, { p: 1 }); AU.pew();
   }
-  const kl = lv('KORU');
+  SRC = 'me'; const kl = wp('KORU');
   if (T && tick('slash', dt, kl ? [.7, .55, .4][kl - 1] : .8) && Math.hypot(T.x - P.x, T.y - P.y) < (kl ? 150 : 78)) {
     const r = kl ? [92, 120, 150][kl - 1] : 58, w = kl === 3 ? 3.15 : kl ? 1.5 : 1.1, o = add(BE); if (o) { o.k = 1; o.x = P.x; o.y = P.y; o.a = P.aim; o.w = w; o.r = r; o.l = o.m = .16; o.c = kl ? 1 : 0; } AU.slash();
     hitObj(P.x, P.y, r); for (const e of near(P.x, P.y, r)) { let q = Math.atan2(e.y - P.y, e.x - P.x) - P.aim; q = Math.abs(Math.atan2(Math.sin(q), Math.cos(q))); if (q < w) hurt(e, D * (kl ? 1.6 + kl * .7 : 1.2), Math.cos(P.aim) * 260, Math.sin(P.aim) * 260); }
   }
   let l;
-  if ((l = lv('SOXL')) && T && tick('SOXL', dt, [.8, .62, .46][l - 1])) {
+  if ((l = wp('SOXL')) && T && tick('SOXL', dt, [.8, .62, .46][l - 1])) {
     AU.zap(); for (let b = 0; b < l; b++) { let x = P.x, y = P.y - 8, last = null; const seen = new Set(); for (let j = 0; j < [6, 9, 14][l - 1]; j++) { let n = null, bd = (j ? 125 : 300) ** 2; const c = j ? near(x, y, 125) : EN.a; for (const e of c) { if (e.dead || e.in > 0 || seen.has(e.id)) continue; const d = ((e.x - x) ** 2 + (e.y - y) ** 2) * (j ? rnd(.6, 1.4) : rnd(.4, 1.6)); if (d < bd) { bd = d; n = e; } } if (!n) break; seen.add(n.id); bolt(x, y, n.x, n.y, 4 + l * .7); x = n.x; y = n.y; hurt(n, D * (1.5 + .3 * l), 0, 0); if (n.boss && !n.dead) { hurt(n, D * (1 + l), 0, 0); break; } } }
   }
-  if ((l = lv('TQQQ')) && T && tick('TQQQ', dt, [1.9, 1.5, 1.2][l - 1])) {
+  if ((l = wp('TQQQ')) && T && tick('TQQQ', dt, [1.9, 1.5, 1.2][l - 1])) {
     const c = dense(80) || T, a = Math.atan2(c.y - P.y, c.x - P.x), w = [30, 42, 54][l - 1]; AU.beam(); shake(7); for (const q of l === 3 ? [a, a + 3.1416] : [a]) { const o = add(BE); if (o) { o.k = 0; o.x = P.x; o.y = P.y - 4; o.a = q; o.w = w; o.r = 620; o.l = o.m = .3; o.col = 0; } const dx = Math.cos(q), dy = Math.sin(q); for (const e of EN.a.slice()) { if (e.dead || e.in > 0) continue; const ex = e.x - P.x, ey_ = e.y - P.y, al = ex * dx + ey_ * dy, pe = Math.abs(ex * dy - ey_ * dx); if (al > -10 && al < 620 && pe < w + e.r * .8) hurt(e, D * (4 + 1.5 * l), dx * 330, dy * 330); } }
   }
-  if ((l = lv('SPY')) && tick('SPY', dt, [1.7, 1.35, 1][l - 1])) { const r = [105, 140, 185][l - 1]; ring(P.x, P.y, 24, r, .3, '#3C79C4', 12); ring(P.x, P.y, 10, r * .8, .26, '#FFFCF4', 6); AU.boom(.5); for (const e of near(P.x, P.y, r)) { const a = Math.atan2(e.y - P.y, e.x - P.x); hurt(e, D * (1.9 + .8 * l), Math.cos(a) * 380, Math.sin(a) * 380); } }
-  if ((l = lv('NVDA')) && tick('NVDA', dt, [1.05, .85, .68][l - 1])) { AU.zap(); for (let i = 0; i < [3, 5, 9][l - 1]; i++) { const c = dense(50); if (c) delay(i * .045 + .01, c.x + rnd(-14, 14), c.y + rnd(-14, 14), 46 + l * 5, D * (1.7 + .35 * l), 3); } }
-  if ((l = lv('DIA')) && tick('DIA', dt, [1.5, 1.3, 1.1][l - 1])) { const n = [12, 20, 30][l - 1], o = R(); for (let i = 0; i < n; i++) shot(P.x, P.y, o + i * TAU / n, 400, D * 1.3, 3, { p: l === 3 ? 3 : 1, l: .85, r: 9 }); AU.pew(); }
-  if ((l = lv('IWM')) && T && tick('IWM', dt, [1, .9, .8][l - 1])) { const n = [5, 9, 16][l - 1]; for (let i = 0; i < n; i++) shot(P.x, P.y, R() * TAU, 330, D * 1.7, 2, { l: 1.7, r: 9 }); AU.pew(); }
-  if ((l = lv('NVDL')) && T && tick('NVDL', dt, [1.05, .9, .62][l - 1])) { for (let i = 0; i < l; i++) shot(P.x, P.y, P.aim + (i - (l - 1) / 2) * .3, 640, D * 3.2, 1, { p: 99, r: 17, l: .8 }); AU.slash(); }
-  if ((l = lv('TMF')) && tick('TMF', dt, [1.3, 1.15, 1][l - 1])) for (let i = 0; i < [2, 4, 7][l - 1]; i++) { const c = dense(60); if (c) delay(.34 + i * .07, c.x + rnd(-26, 26), c.y + rnd(-26, 26), 58, D * (3 + .4 * l), 0); }
-  if ((l = lv('AAPL')) && tick('AAPL', dt, [.95, .7, .6][l - 1])) { const seen = new Set(); for (let i = 0; i < (l === 3 ? 3 : 1); i++) { let t = null; for (const e of EN.a) if (!e.dead && e.in <= 0 && !seen.has(e.id) && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2 && (!t || e.hp > t.hp)) t = e; if (!t) break; seen.add(t.id); const o = add(BE); if (o) { o.k = 2; o.x = P.x; o.y = P.y - 6; o.a = Math.atan2(t.y - P.y, t.x - P.x); o.r = Math.hypot(t.x - P.x, t.y - P.y); o.w = 4; o.l = o.m = .16; } hurt(t, D * [5, 7, 7][l - 1], 0, 0, 1); } AU.slash(); }
-  if ((l = lv('SCHD'))) { P.orb = (P.orb || 0) + dt * [4, 5, 5.6][l - 1]; orbit(l, (x, y) => { for (const e of near(x, y, 18)) if (e.tk <= 0) { e.tk = .2; hurt(e, D * 1.7, (e.x - P.x) * 2.6, (e.y - P.y) * 2.6); } }); }
-  if ((l = lv('ASML'))) { P.ls = (P.ls || 0) + dt * 2.7; const n = [1, 2, 4][l - 1], r = [165, 185, 230][l - 1]; for (const e of near(P.x, P.y, r)) { if (e.tk2 > 0) continue; const dx = e.x - P.x, dy = e.y - P.y; for (let i = 0; i < n; i++) { const a = P.ls + i * TAU / n, c = Math.cos(a), s = Math.sin(a); if (dx * c + dy * s > -e.r && Math.abs(dx * s - dy * c) < e.r * .8 + 9) { e.tk2 = .13; hurt(e, D * .95, c * 40, s * 40, 2); break; } } } }
-  if ((l = lv('JEPI'))) { const r = [92, 122, 165][l - 1], go = tick('JEPI', dt, .25); for (const e of near(P.x, P.y, r)) { e.slow = .3; e.sl = [.62, .5, .36][l - 1]; if (go) hurt(e, D * (.45 + .2 * l), 0, 0, 2); } }
-  if ((l = lv('TSLA')) && (Math.abs(P.vx) + Math.abs(P.vy) > 20) && tick('TSLA', dt, .06)) { const o = add(TR); if (o) { o.x = P.x; o.y = P.y + 8; o.l = o.m = [1, 1.4, 1.9][l - 1]; o.r = 15 + l * 5; o.d = D * (.7 + .35 * l); } }
-  if ((l = lv('TSLL')) && tick('TSLL', dt, .16)) { let n = 0; for (const e of near(P.x, P.y, 20 + l * 3)) { hurt(e, D * (1 + l), (e.x - P.x) * 14, (e.y - P.y) * 14); n++; } if (n && l === 3 && tick('ram', .16, .5)) explode(P.x, P.y, 80, D * 2.2); }
-  for (let i = TR.a.length - 1; i >= 0; i--) { const o = TR.a[i]; o.l -= dt; if (o.l <= 0) { del(TR, i); continue; } if ((uid + i + G.fr) % 5 === 0) for (const e of near(o.x, o.y, o.r)) if (e.tk2 <= 0) { e.tk2 = .16; hurt(e, o.d, 0, 0, 2); } }
-  if ((l = lv('SGOV')) && P.shield < ST.shield) { P.shT -= dt; if (P.shT <= 0) { P.shield++; P.shT = 3; } }
-  if ((l = lv('PLTR')) && tick('PLTR', dt, [1.4, 1.2, .9][l - 1])) { const c = EN.a.filter(e => !e.dead && e.in <= 0 && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2).sort((a, b) => b.hp - a.hp).slice(0, [3, 5, 8][l - 1]); for (const e of c) { ring(e.x, e.y, e.r + 22, e.r + 4, .3, '#8FE3FF', 4); shot(P.x, P.y, Math.atan2(e.y - P.y, e.x - P.x) + rnd(-.5, .5), 380, D * (2.4 + .5 * l), 2, { l: 1.7, r: 10, ex: l > 2 ? 40 : 0 }); } if (c.length) AU.pew(); }
-  if ((l = lv('GOOGL')) && T && tick('GOOGL', dt, [.8, .7, .6][l - 1])) { let k = [3, 5, 9][l - 1]; for (const e of near(P.x, P.y, 250)) { if (e.dead || e.in > 0) continue; const o = add(BE); if (o) { o.k = 2; o.x = P.x; o.y = P.y - 8; o.a = Math.atan2(e.y - P.y, e.x - P.x); o.r = Math.hypot(e.x - P.x, e.y - P.y); o.w = 3.4; o.l = o.m = .15; } hurt(e, D * (1.9 + .4 * l), 0, 0); if (--k <= 0) break; } AU.zap(); }
-  if ((l = lv('AMD')) && T && tick('AMD', dt, [1.05, .85, .62][l - 1])) { const r = [88, 112, 138][l - 1], n = l === 3 ? 4 : 2; for (let i = 0; i < n; i++) { const o = add(BE); if (o) { o.k = 1; o.x = P.x; o.y = P.y; o.a = P.aim + i * TAU / n; o.w = .95; o.r = r; o.l = o.m = .17; o.c = 1; } } for (const e of near(P.x, P.y, r)) { let q = Math.atan2(e.y - P.y, e.x - P.x) - P.aim, ok = false; for (let i = 0; i < n; i++) { const w = q - i * TAU / n; if (Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) < .95) ok = true; } if (ok) hurt(e, D * (1.9 + .5 * l), (e.x - P.x) * 3, (e.y - P.y) * 3); } AU.slash(); }
-  if ((l = lv('COIN')) && tick('COIN', dt, [1.7, 1.5, 1.3][l - 1])) { const n = [8, 14, 22][l - 1], o = R() * 6; for (let i = 0; i < n; i++) shot(P.x, P.y, o + i * TAU / n, 330, D * 1.4, 8, { p: 1, l: .9, r: 10 }); for (let i = 0; i < l; i++) gem(P.x + rnd(-90, 90), P.y + rnd(-90, 90), 9, 60); AU.coin(); }
-  if ((l = lv('MSTR'))) { P.ball = (P.ball || 0) + dt * 3; for (let i = 0; i < l; i++) { const a = P.ball + i * TAU / l, r = 86 + l * 10, bx = P.x + Math.cos(a) * r, by = P.y + Math.sin(a) * r; for (const e of near(bx, by, 30)) if (e.tk2 <= 0) { e.tk2 = .24; hurt(e, D * (2.4 + .4 * l), (e.x - P.x) * 3.4, (e.y - P.y) * 3.4); } } }
-  if ((l = lv('NFLX')) && tick('NFLX', dt, [1.9, 1.7, 1.5][l - 1])) { for (let i = 0; i < l; i++) ring(P.x, P.y, 14, 118 + i * 34, .34 + i * .1, '#E8523F', 9); for (const e of near(P.x, P.y, 112 + l * 26)) { const a = Math.atan2(e.y - P.y, e.x - P.x); hurt(e, D * (1.7 + .8 * l), Math.cos(a) * 300, Math.sin(a) * 300); } AU.boom(.5); }
-  if ((l = lv('IONQ')) && tick('IONQ', dt, [1.5, 1.35, 1.2][l - 1])) for (let i = 0; i < [2, 4, 7][l - 1]; i++) { const c = dense(50) || { x: P.x + rnd(-120, 120), y: P.y + rnd(-120, 120) }; ring(c.x, c.y, 60, 12, .24, '#D3A6FF', 6); delay(.2 + i * .06, c.x, c.y, 54, D * (2.4 + .4 * l), 1); }
-  if ((l = lv('RKLB')) && tick('RKLB', dt, [2.6, 2.4, 2.2][l - 1])) for (let i = 0; i < l; i++) { const c = dense(90); if (c) delay(.5 + i * .14, c.x, c.y, 84 + l * 12, D * (6 + l), 0); }
-  if ((l = lv('LLY')) && tick('LLY', dt, 5)) { P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp * [.06, .1, .16][l - 1]); puff(P.x, P.y, '#F27FA0', 14, 200, 1.3); explode(P.x, P.y, 96 + l * 22, D * (2.4 + l), true); ring(P.x, P.y, 12, 110 + l * 20, .35, '#A9D9A0', 8); }
-  if ((l = lv('COST')) && tick('COST', dt, [1.7, 1.5, 1.25][l - 1])) for (let i = 0; i < [3, 5, 8][l - 1]; i++) { const c = dense(56); if (c) delay(.25 + i * .06, c.x + rnd(-34, 34), c.y + rnd(-34, 34), 46, D * (2.2 + .3 * l), 6); }
-  if ((l = lv('BTC')) && T && tick('BTC', dt, [1.3, 1.1, .9][l - 1])) { const c = dense(80) || T, a = Math.atan2(c.y - P.y, c.x - P.x), r = [170, 215, 260][l - 1], w = [.5, .62, .7][l - 1]; for (const q of l === 3 ? [a, a + 3.1416] : [a]) { for (let i = 0; i < 12; i++) { const b = q + rnd(-w, w), p = add(PA); if (p) { p.x = P.x + Math.cos(b) * 24; p.y = P.y + Math.sin(b) * 24; p.vx = Math.cos(b) * r * 2.8; p.vy = Math.sin(b) * r * 2.8; p.l = p.m = rnd(.24, .4); p.c = i % 3 ? '#FFB02E' : '#FFF1B8'; p.s = rnd(9, 17); p.k = 1; p.r = 0; } } for (const e of near(P.x, P.y, r)) { let z = Math.atan2(e.y - P.y, e.x - P.x) - q; z = Math.abs(Math.atan2(Math.sin(z), Math.cos(z))); if (z < w) hurt(e, D * (2.8 + .6 * l), Math.cos(q) * 190, Math.sin(q) * 190); } } AU.beam(); }
-  jobAct(dt, D, T); allyStep(dt); cloudStep(dt);
+  if ((l = wp('SPY')) && tick('SPY', dt, [1.7, 1.35, 1][l - 1])) { const r = [105, 140, 185][l - 1]; ring(P.x, P.y, 24, r, .3, '#3C79C4', 12); ring(P.x, P.y, 10, r * .8, .26, '#FFFCF4', 6); AU.boom(.5); for (const e of near(P.x, P.y, r)) { const a = Math.atan2(e.y - P.y, e.x - P.x); hurt(e, D * (1.9 + .8 * l), Math.cos(a) * 380, Math.sin(a) * 380); } }
+  if ((l = wp('NVDA')) && tick('NVDA', dt, [1.05, .85, .68][l - 1])) { AU.zap(); for (let i = 0; i < [3, 5, 9][l - 1]; i++) { const c = dense(50); if (c) delay(i * .045 + .01, c.x + rnd(-14, 14), c.y + rnd(-14, 14), 46 + l * 5, D * (1.7 + .35 * l), 3); } }
+  if ((l = wp('DIA')) && tick('DIA', dt, [1.5, 1.3, 1.1][l - 1])) { const n = [12, 20, 30][l - 1], o = R(); for (let i = 0; i < n; i++) shot(P.x, P.y, o + i * TAU / n, 400, D * 1.3, 3, { p: l === 3 ? 3 : 1, l: .85, r: 9 }); AU.pew(); }
+  if ((l = wp('IWM')) && T && tick('IWM', dt, [1, .9, .8][l - 1])) { const n = [5, 9, 16][l - 1]; for (let i = 0; i < n; i++) shot(P.x, P.y, R() * TAU, 330, D * 1.7, 2, { l: 1.7, r: 9 }); AU.pew(); }
+  if ((l = wp('NVDL')) && T && tick('NVDL', dt, [1.05, .9, .62][l - 1])) { for (let i = 0; i < l; i++) shot(P.x, P.y, P.aim + (i - (l - 1) / 2) * .3, 640, D * 3.2, 1, { p: 99, r: 17, l: .8 }); AU.slash(); }
+  if ((l = wp('TMF')) && tick('TMF', dt, [1.3, 1.15, 1][l - 1])) for (let i = 0; i < [2, 4, 7][l - 1]; i++) { const c = dense(60); if (c) delay(.34 + i * .07, c.x + rnd(-26, 26), c.y + rnd(-26, 26), 58, D * (3 + .4 * l), 0); }
+  if ((l = wp('AAPL')) && tick('AAPL', dt, [.95, .7, .6][l - 1])) { const seen = new Set(); for (let i = 0; i < (l === 3 ? 3 : 1); i++) { let t = null; for (const e of EN.a) if (!e.dead && e.in <= 0 && !seen.has(e.id) && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2 && (!t || e.hp > t.hp)) t = e; if (!t) break; seen.add(t.id); const o = add(BE); if (o) { o.k = 2; o.x = P.x; o.y = P.y - 6; o.a = Math.atan2(t.y - P.y, t.x - P.x); o.r = Math.hypot(t.x - P.x, t.y - P.y); o.w = 4; o.l = o.m = .16; } hurt(t, D * [5, 7, 7][l - 1], 0, 0, 1); } AU.slash(); }
+  if ((l = wp('SCHD'))) { P.orb = (P.orb || 0) + dt * [4, 5, 5.6][l - 1]; orbit(l, (x, y) => { for (const e of near(x, y, 18)) if (e.tk <= 0) { e.tk = .2; hurt(e, D * 1.7, (e.x - P.x) * 2.6, (e.y - P.y) * 2.6); } }); }
+  if ((l = wp('ASML'))) { P.ls = (P.ls || 0) + dt * 2.7; const n = [1, 2, 4][l - 1], r = [165, 185, 230][l - 1]; for (const e of near(P.x, P.y, r)) { if (e.tk2 > 0) continue; const dx = e.x - P.x, dy = e.y - P.y; for (let i = 0; i < n; i++) { const a = P.ls + i * TAU / n, c = Math.cos(a), s = Math.sin(a); if (dx * c + dy * s > -e.r && Math.abs(dx * s - dy * c) < e.r * .8 + 9) { e.tk2 = .13; hurt(e, D * .95, c * 40, s * 40, 2); break; } } } }
+  if ((l = wp('JEPI'))) { const r = [92, 122, 165][l - 1], go = tick('JEPI', dt, .25); for (const e of near(P.x, P.y, r)) { e.slow = .3; e.sl = [.62, .5, .36][l - 1]; if (go) hurt(e, D * (.45 + .2 * l), 0, 0, 2); } }
+  if ((l = wp('TSLA')) && (Math.abs(P.vx) + Math.abs(P.vy) > 20) && tick('TSLA', dt, .06)) { const o = add(TR); if (o) { o.x = P.x; o.y = P.y + 8; o.l = o.m = [1, 1.4, 1.9][l - 1]; o.r = 15 + l * 5; o.d = D * (.7 + .35 * l); } }
+  if ((l = wp('TSLL')) && tick('TSLL', dt, .16)) { let n = 0; for (const e of near(P.x, P.y, 20 + l * 3)) { hurt(e, D * (1 + l), (e.x - P.x) * 14, (e.y - P.y) * 14); n++; } if (n && l === 3 && tick('ram', .16, .5)) explode(P.x, P.y, 80, D * 2.2); }
+  SRC = 'TSLA'; for (let i = TR.a.length - 1; i >= 0; i--) { const o = TR.a[i]; o.l -= dt; if (o.l <= 0) { del(TR, i); continue; } if ((uid + i + G.fr) % 5 === 0) for (const e of near(o.x, o.y, o.r)) if (e.tk2 <= 0) { e.tk2 = .16; hurt(e, o.d, 0, 0, 2); } }
+  if ((l = wp('SGOV')) && P.shield < ST.shield) { P.shT -= dt; if (P.shT <= 0) { P.shield++; P.shT = 3; } }
+  if ((l = wp('PLTR')) && tick('PLTR', dt, [1.4, 1.2, .9][l - 1])) { const c = EN.a.filter(e => !e.dead && e.in <= 0 && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2).sort((a, b) => b.hp - a.hp).slice(0, [3, 5, 8][l - 1]); for (const e of c) { ring(e.x, e.y, e.r + 22, e.r + 4, .3, '#8FE3FF', 4); shot(P.x, P.y, Math.atan2(e.y - P.y, e.x - P.x) + rnd(-.5, .5), 380, D * (2.4 + .5 * l), 2, { l: 1.7, r: 10, ex: l > 2 ? 40 : 0 }); } if (c.length) AU.pew(); }
+  if ((l = wp('GOOGL')) && T && tick('GOOGL', dt, [.8, .7, .6][l - 1])) { let k = [3, 5, 9][l - 1]; for (const e of near(P.x, P.y, 250)) { if (e.dead || e.in > 0) continue; const o = add(BE); if (o) { o.k = 2; o.x = P.x; o.y = P.y - 8; o.a = Math.atan2(e.y - P.y, e.x - P.x); o.r = Math.hypot(e.x - P.x, e.y - P.y); o.w = 3.4; o.l = o.m = .15; } hurt(e, D * (1.9 + .4 * l), 0, 0); if (--k <= 0) break; } AU.zap(); }
+  if ((l = wp('AMD')) && T && tick('AMD', dt, [1.05, .85, .62][l - 1])) { const r = [88, 112, 138][l - 1], n = l === 3 ? 4 : 2; for (let i = 0; i < n; i++) { const o = add(BE); if (o) { o.k = 1; o.x = P.x; o.y = P.y; o.a = P.aim + i * TAU / n; o.w = .95; o.r = r; o.l = o.m = .17; o.c = 1; } } for (const e of near(P.x, P.y, r)) { let q = Math.atan2(e.y - P.y, e.x - P.x) - P.aim, ok = false; for (let i = 0; i < n; i++) { const w = q - i * TAU / n; if (Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) < .95) ok = true; } if (ok) hurt(e, D * (1.9 + .5 * l), (e.x - P.x) * 3, (e.y - P.y) * 3); } AU.slash(); }
+  if ((l = wp('COIN')) && tick('COIN', dt, [1.7, 1.5, 1.3][l - 1])) { const n = [8, 14, 22][l - 1], o = R() * 6; for (let i = 0; i < n; i++) shot(P.x, P.y, o + i * TAU / n, 330, D * 1.4, 8, { p: 1, l: .9, r: 10 }); for (let i = 0; i < l; i++) gem(P.x + rnd(-90, 90), P.y + rnd(-90, 90), 9, 60); AU.coin(); }
+  if ((l = wp('MSTR'))) { P.ball = (P.ball || 0) + dt * 3; for (let i = 0; i < l; i++) { const a = P.ball + i * TAU / l, r = 86 + l * 10, bx = P.x + Math.cos(a) * r, by = P.y + Math.sin(a) * r; for (const e of near(bx, by, 30)) if (e.tk2 <= 0) { e.tk2 = .24; hurt(e, D * (2.4 + .4 * l), (e.x - P.x) * 3.4, (e.y - P.y) * 3.4); } } }
+  if ((l = wp('NFLX')) && tick('NFLX', dt, [1.9, 1.7, 1.5][l - 1])) { for (let i = 0; i < l; i++) ring(P.x, P.y, 14, 118 + i * 34, .34 + i * .1, '#E8523F', 9); for (const e of near(P.x, P.y, 112 + l * 26)) { const a = Math.atan2(e.y - P.y, e.x - P.x); hurt(e, D * (1.7 + .8 * l), Math.cos(a) * 300, Math.sin(a) * 300); } AU.boom(.5); }
+  if ((l = wp('IONQ')) && tick('IONQ', dt, [1.5, 1.35, 1.2][l - 1])) for (let i = 0; i < [2, 4, 7][l - 1]; i++) { const c = dense(50) || { x: P.x + rnd(-120, 120), y: P.y + rnd(-120, 120) }; ring(c.x, c.y, 60, 12, .24, '#D3A6FF', 6); delay(.2 + i * .06, c.x, c.y, 54, D * (2.4 + .4 * l), 1); }
+  if ((l = wp('RKLB')) && tick('RKLB', dt, [2.6, 2.4, 2.2][l - 1])) for (let i = 0; i < l; i++) { const c = dense(90); if (c) delay(.5 + i * .14, c.x, c.y, 84 + l * 12, D * (6 + l), 0); }
+  if ((l = wp('LLY')) && tick('LLY', dt, 5)) { mend(ST.maxhp * [.06, .1, .16][l - 1] * Math.min(1.5, overMul('LLY'))); puff(P.x, P.y, '#F27FA0', 14, 200, 1.3); explode(P.x, P.y, 96 + l * 22, D * (2.4 + l), true); ring(P.x, P.y, 12, 110 + l * 20, .35, '#A9D9A0', 8); }
+  if ((l = wp('COST')) && tick('COST', dt, [1.7, 1.5, 1.25][l - 1])) for (let i = 0; i < [3, 5, 8][l - 1]; i++) { const c = dense(56); if (c) delay(.25 + i * .06, c.x + rnd(-34, 34), c.y + rnd(-34, 34), 46, D * (2.2 + .3 * l), 6); }
+  if ((l = wp('BTC')) && T && tick('BTC', dt, [1.3, 1.1, .9][l - 1])) { const c = dense(80) || T, a = Math.atan2(c.y - P.y, c.x - P.x), r = [170, 215, 260][l - 1], w = [.5, .62, .7][l - 1]; for (const q of l === 3 ? [a, a + 3.1416] : [a]) { for (let i = 0; i < 12; i++) { const b = q + rnd(-w, w), p = add(PA); if (p) { p.x = P.x + Math.cos(b) * 24; p.y = P.y + Math.sin(b) * 24; p.vx = Math.cos(b) * r * 2.8; p.vy = Math.sin(b) * r * 2.8; p.l = p.m = rnd(.24, .4); p.c = i % 3 ? '#FFB02E' : '#FFF1B8'; p.s = rnd(9, 17); p.k = 1; p.r = 0; } } for (const e of near(P.x, P.y, r)) { let z = Math.atan2(e.y - P.y, e.x - P.x) - q; z = Math.abs(Math.atan2(Math.sin(z), Math.cos(z))); if (z < w) hurt(e, D * (2.8 + .6 * l), Math.cos(q) * 190, Math.sin(q) * 190); } } AU.beam(); }
+  SRC = 'me'; jobAct(dt, D, T); allyStep(dt); SRC = 'MSFT'; cloudStep(dt);
 }
 // 전직 기술: 저절로 나간다. 각성(스테이지 15)하면 더 커진다
 function jobAct(dt, D, T) {
@@ -971,19 +988,19 @@ function jobAct(dt, D, T) {
   if (j === 'value' && T && tick('job', dt, 3)) { const r = 150 + aw * 50, o = add(BE); if (o) { o.k = 1; o.x = P.x; o.y = P.y; o.a = P.aim; o.w = aw ? 3.15 : 1.9; o.r = r; o.l = o.m = .24; o.c = 1; } hitObj(P.x, P.y, r); for (const e of near(P.x, P.y, r)) { let w = Math.atan2(e.y - P.y, e.x - P.x) - P.aim; w = Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); if (w < (aw ? 3.2 : 1.9)) hurt(e, q * 1.5, (e.x - P.x) * 4, (e.y - P.y) * 4); } AU.slash(); shake(6); }
   else if (j === 'chart' && tick('job', dt, 3.4)) for (let i = 0; i < 4 + aw * 3; i++) { const c = dense(60); if (c) candle(c.x + rnd(-34, 34), c.y + rnd(-34, 34), q * .75); }
   else if (j === 'scalp' && T && tick('job', dt, 2.4)) { for (let i = 0; i < 14 + aw * 8; i++) shot(P.x, P.y, P.aim + rnd(-.5, .5), rnd(480, 700), q * .34, 1, { p: 3, r: 8, l: .6 }); AU.pew(); }
-  else if (j === 'divi' && tick('job', dt, 6)) { P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp * (.07 + l * .01 + aw * .05)); ring(P.x, P.y, 14, 150, .4, '#A9E08A', 9); puff(P.x, P.y, '#A9E08A', 16, 200, 1.3); for (let i = 0; i < 4 + aw * 4; i++) gem(P.x, P.y, 9, 170); for (const e of near(P.x, P.y, 150)) hurt(e, q, (e.x - P.x) * 3, (e.y - P.y) * 3); }
+  else if (j === 'divi' && tick('job', dt, 6)) { mend(ST.maxhp * (.07 + l * .01 + aw * .05)); ring(P.x, P.y, 14, 150, .4, '#A9E08A', 9); puff(P.x, P.y, '#A9E08A', 16, 200, 1.3); for (let i = 0; i < 4 + aw * 4; i++) gem(P.x, P.y, 9, 170); for (const e of near(P.x, P.y, 150)) hurt(e, q, (e.x - P.x) * 3, (e.y - P.y) * 3); }
   else if (j === 'lever' && T && tick('job', dt, 4)) { const c = dense(90) || T; ray({ x: P.x, y: P.y }, c, 46 + aw * 18, q * 1.9, 0); }
 }
 function orbit(l, fn) { const n = [3, 5, 6][l - 1], r = [62, 74, 66][l - 1]; for (let i = 0; i < n; i++) { const a = P.orb + i * TAU / n; fn(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, a); } if (l === 3) for (let i = 0; i < 4; i++) { const a = -P.orb * .8 + i * TAU / 4; fn(P.x + Math.cos(a) * 112, P.y + Math.sin(a) * 112, a); } }
 function syncAllies() {
-  const w = []; for (const c of CARDS) if (c.ally && lv(c.id)) w.push(c.id); const n = at('AMZN', [2, 4, 7]); for (let i = 0; i < n; i++) w.push('AMZN'); for (let i = 0; i < at('META', [2, 4, 6]) - at('META', [1, 1, 1]); i++) w.push('META'); if (!G.demo) for (const q of S.duo) if (CH[q]) w.push('c:' + q); for (const q of battlePets()) w.push('p:' + q);
+  const w = []; for (const c of CARDS) if (c.ally && lv(c.id)) w.push(c.id); const n = at('AMZN', [2, 4, 7]); for (let i = 0; i < n; i++) w.push('AMZN'); for (let i = 0; i < at('META', [2, 4, 6]) - at('META', [1, 1, 1]); i++) w.push('META'); if (!G.demo) for (const q of S.duo.slice(0, X.duoMax(S.stage))) if (CH[q]) w.push('c:' + q); for (const q of battlePets()) w.push('p:' + q);
   allies = w.map((id, i) => allies[i] && allies[i].id === id ? allies[i] : { id, x: P.x, y: P.y, cd: R() * .4, ph: i * 1.7, a: 0, face: 1 }); const m = at('MSFT', [1, 2, 3]); while (clouds.length < m) clouds.push({ x: P.x, y: P.y - 60, cd: 0, tg: null, t: 0 }); clouds.length = m;
 }
 // 동료 종목 개미의 싸움 방식(무기 그림에 맞춘 8가지)
 const ROLE = { sword: 'cut', scythe: 'cut', fan: 'cut', hammer: 'boom', drill: 'boom', cannon: 'boom', barrel: 'boom', rocket: 'boom', box: 'boom', ship: 'boom', slab: 'boom', bolt: 'zap', battery: 'zap', chip: 'zap', orb: 'zap', staff: 'zap', cloud: 'zap', coin: 'coin', safe: 'coin', basket: 'coin', flask: 'heal', dna: 'heal', umbrella: 'heal', lantern: 'heal', shield: 'heal', ice: 'ice', disc: 'ice', lance: 'spear', bow: 'spear', trident: 'spear', anchor: 'spear', arrow2: 'spear', car: 'spear' }, ROLET = { cut: '가까운 적을 크게 베요', boom: '폭발탄을 쏴요', zap: '번개가 적 사이를 튀어요', coin: '동전을 던져 골드를 더 벌어요', heal: '체력을 채워 줘요', ice: '얼음탄으로 느리게 해요', spear: '줄줄이 꿰뚫는 창을 던져요', gun: '빠르게 연사해요' };
 const roleOf = id => ROLE[CH[id].a.pr] || 'gun', crewPow = id => (.7 + cg(id) * .32) * (1 + .3 * chStar(id));
 function crewAct(a, id, D) {
-  const t = nearest(a.x, a.y, 300), r = roleOf(id), p = D * crewPow(id) * (1 + M.pet); if (r === 'heal') { a.cd = 3.6; if (P.hp < ST.maxhp) { P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp * (.02 + .006 * cg(id))); puff(P.x, P.y, '#A9D9A0', 6, 120); } if (t) shot(a.x, a.y, Math.atan2(t.y - a.y, t.x - a.x), 480, p * 1.6, 3, { r: 9 }); a.kick = 1; return; }
+  const t = nearest(a.x, a.y, 300), r = roleOf(id), p = D * crewPow(id) * (1 + M.pet); if (r === 'heal') { a.cd = 3.6; if (P.hp < ST.maxhp) { mend(ST.maxhp * (.02 + .006 * cg(id))); puff(P.x, P.y, '#A9D9A0', 6, 120); } if (t) shot(a.x, a.y, Math.atan2(t.y - a.y, t.x - a.x), 480, p * 1.6, 3, { r: 9 }); a.kick = 1; return; }
   if (!t) { a.cd = .15; return; } a.a = Math.atan2(t.y - a.y, t.x - a.x); a.face = t.x < a.x ? -1 : 1; a.kick = 1;
   if (r === 'cut') { a.cd = .8; const o = add(BE); if (o) { o.k = 1; o.x = a.x; o.y = a.y; o.a = a.a; o.w = 1.3; o.r = 84; o.l = o.m = .16; o.c = 1; } for (const e of near(a.x, a.y, 84)) hurt(e, p * 2, Math.cos(a.a) * 200, Math.sin(a.a) * 200); }
   else if (r === 'boom') { a.cd = 1.1; shot(a.x, a.y - 6, a.a, 420, p * 2.2, 7, { ex: 50, r: 10, l: .9 }); }
@@ -996,7 +1013,7 @@ function crewAct(a, id, D) {
 function allyStep(dt) {
   const n = allies.length, D = ST.dmg; if (G.freeze > 0 && !n) return;
   allies.forEach((a, i) => {
-    const dr = a.id === 'AMZN', an = G.t * (dr ? 1.5 : .7) + i * TAU / n, r = dr ? 62 : 48, tx_ = P.x + Math.cos(an) * r, ty = P.y + Math.sin(an) * r * .8 - (dr ? 14 : 0); a.x += (tx_ - a.x) * Math.min(1, dt * 7); a.y += (ty - a.y) * Math.min(1, dt * 7); a.cd -= dt; a.kick = Math.max(0, (a.kick || 0) - dt * 6);
+    const dr = a.id === 'AMZN', out = n > 6 && i % 2, an = G.t * (dr ? 1.5 : out ? -.5 : .7) + i * TAU / n, r = dr ? 62 : out ? 78 : n > 6 ? 46 : 48; SRC = a.id; const tx_ = P.x + Math.cos(an) * r, ty = P.y + Math.sin(an) * r * .8 - (dr ? 14 : 0); a.x += (tx_ - a.x) * Math.min(1, dt * 7); a.y += (ty - a.y) * Math.min(1, dt * 7); a.cd -= dt; a.kick = Math.max(0, (a.kick || 0) - dt * 6);
     if (a.cd > 0) return; if (a.id[0] === 'c' && a.id[1] === ':') return crewAct(a, a.id.slice(2), D); if (a.id[1] === ':') return petAct(a, PET[a.id.slice(2)], D); const l = lv(a.id), t = nearest(a.x, a.y, 300); if (!t) { a.cd = .1; return; } a.a = Math.atan2(t.y - a.y, t.x - a.x); a.face = t.x < a.x ? -1 : 1;
     if (dr) { a.cd = .36; shot(a.x, a.y, a.a, 520, D * .9, 4, { r: 6 }); a.kick = 1; }
     else if (a.id === 'META') { a.cd = [.5, .46, .36][l - 1]; shot(a.x, a.y - 6, a.a, 540, D * 1.1, 6, { r: 7, p: 1 }); a.kick = 1; }
@@ -1033,8 +1050,9 @@ function step(dt) {
   /* 진행 */
   if (G.dun) dunStep(dt);
   if (!end && G.dun) { const b_ = G.boss ? 'fever' : 'play'; if (G.phase !== b_) G.phase = b_; } else if (!end) {
-    const base = G.demo ? 'title' : G.over ? 'overtime' : G.boss ? 'fever' : 'play'; if (G.phase !== base) G.phase = base; const cap = G.demo ? 90 : Math.min(245, 95 + G.t * 1.35 + G.stage * 3) * (quality < 1 ? .75 : 1) * G.DEN;
-    G.waveT -= dt * (G.ev && G.ev.k === 'crash' ? 1.7 : 1); const alive = EN.a.length; if ((G.waveT <= 0 || (alive < 20 * G.DEN && G.waveT < 1)) && alive < cap) { wave(); G.waveT = (G.boss ? 2.6 : 1.6) * (1.5 - .5 * G.DEN); }
+    const base = G.demo ? 'title' : G.over ? 'overtime' : G.boss ? 'fever' : 'play'; if (G.phase !== base) G.phase = base; const cap = G.demo ? 90 : (Math.min(245 + 100 * G.big, 95 + G.t * (1.35 + 1.5 * G.big) + G.stage * 3) + (G.war ? 30 : 0)) * (quality < 1 ? .75 : 1) * G.DEN * (G.demo ? 1 : capK);
+    G.waveT -= dt * (G.ev && G.ev.k === 'crash' ? 1.7 : 1); const alive = EN.a.length; if ((G.waveT <= 0 || (alive < 20 * G.DEN && G.waveT < 1)) && alive < cap) { wave(); G.waveT = (G.boss ? 2.6 : G.war ? 1.15 : 1.6) * (1.5 - .5 * G.DEN); }
+    if (!G.war && G.stage >= 6 && !G.dun && !G.raid && !G.demo && G.t > G.T * .62 && !G.boss) { G.war = 1; toast('총공세!', '사방에서 몰려온다', 1300); flash(.35, '#A4372B'); shake(9); AU.warn(); }
     G.trickle -= dt; if (G.trickle <= 0 && alive < cap) { G.trickle = Math.max(.05, .11 - G.t * .0006) / G.DEN; spawn(G.order[(G.wave + 7) % G.order.length], ...edge(ri(0, 3), R())); }
     if (G.t >= G.nextElite && !G.boss && !G.raid) { spawnElite(); G.nextElite = G.t + Math.max(4, 8 - G.stage * .25); }
     if (!G.demo && !G.boss && G.bt.length && G.t >= G.bt[0]) { G.bt.shift(); bossWarn(); } if (G.raid && G.t >= G.T) { G.win = true; G.ending = { t: 1.4, win: true }; toast('시간 종료!', G.raid.lv + '겹 격파', 1200); }
@@ -1047,23 +1065,23 @@ function step(dt) {
   if (joy.on && !G.demo) { mx = joy.dx; my = joy.dy; } else if ((kb || kv) && !G.demo) { const q = Math.hypot(kb, kv); mx = kb / q; my = kv / q; } else if (G.auto || G.demo) { P.thinkT -= dt; if (P.thinkT <= 0) { P.thinkT = .085; think(); } mx = P.ax; my = P.ay; }
   if (P.dash > 0) { P.dash -= dt; const q = Math.hypot(P.vx, P.vy) || 1; P.vx = P.vx / q * 470; P.vy = P.vy / q * 470; mx = P.vx / ST.spd; my = P.vy / ST.spd; P.inv = Math.max(P.inv, .1); if (G.fr % 3 === 0) { explode(P.x, P.y, 46, ST.dmg * 2.5, true); } }
   if (G.dead) mx = my = 0; const k = Math.min(1, dt * 13); const sp = ST.spd * P.bog * (G.ultT > 0 ? 1.35 : 1); P.vx += (mx * sp - P.vx) * k; P.vy += (my * sp - P.vy) * k; P.x += P.vx * dt; P.y += P.vy * dt; const mv = Math.hypot(P.vx, P.vy); P.st += mv * dt * .12; if (Math.abs(P.vx) > 14) P.face = P.vx < 0 ? -1 : 1;
-  P.inv -= dt; if (!G.dead) P.hp = Math.min(ST.maxhp, P.hp + ST.regen * dt);
-  buildGrid(); if (!G.dead) weapons(dt);
+  P.inv -= dt; SRC = 'me'; if (!G.dead && P.hp < ST.maxhp) { let q = ST.regen; for (const b of REGEN) { mend(b[1] * dt, b[0]); q -= b[1]; } mend(q * dt, 'me'); }
+  buildGrid(); if (!G.dead) weapons(dt); SRC = 'me';
   /* 지연 타격 */
-  for (let i = DL.a.length - 1; i >= 0; i--) { const o = DL.a[i]; o.t -= dt; if (o.t > 0) continue; const { x, y, r, d, k: kd } = o; del(DL, i); if (kd === 3) strike(x, y, r, d); else if (kd === 5) { explode(x, y, r, d); shake(9); } else if (kd === 4) { boomFx(x, y, r); puff(x, y, '#F28537', 8, 300, 1.6); } else explode(x, y, r, d, kd === 1); if (kd === 1) { AU.boom(.35); shake(2); } }
+  for (let i = DL.a.length - 1; i >= 0; i--) { const o = DL.a[i]; o.t -= dt; if (o.t > 0) continue; const { x, y, r, d, k: kd } = o; SRC = o.src || 'me'; del(DL, i); if (kd === 3) strike(x, y, r, d); else if (kd === 5) { explode(x, y, r, d); shake(9); } else if (kd === 4) { boomFx(x, y, r); puff(x, y, '#F28537', 8, 300, 1.6); } else explode(x, y, r, d, kd === 1); if (kd === 1) { AU.boom(.35); shake(2); } }
   /* 탄 */
   for (let i = BU.a.length - 1; i >= 0; i--) {
-    const b = BU.a[i]; b.l -= dt; if (b.k === 2) { if (!b.tg || b.tg.dead || (b.n = (b.n || 0) - dt) <= 0) { b.tg = nearest(b.x, b.y, 280); b.n = .15; } if (b.tg && b.l < 1.55) { const w = Math.atan2(b.tg.y - b.y, b.tg.x - b.x); let q = w - b.a; q = Math.atan2(Math.sin(q), Math.cos(q)); b.a += clamp(q, -11 * dt, 11 * dt); b.vx = Math.cos(b.a) * 410; b.vy = Math.sin(b.a) * 410; } }
+    const b = BU.a[i]; b.l -= dt; SRC = b.src || 'me'; if (b.k === 2) { if (!b.tg || b.tg.dead || (b.n = (b.n || 0) - dt) <= 0) { b.tg = nearest(b.x, b.y, 280); b.n = .15; } if (b.tg && b.l < 1.55) { const w = Math.atan2(b.tg.y - b.y, b.tg.x - b.x); let q = w - b.a; q = Math.atan2(Math.sin(q), Math.cos(q)); b.a += clamp(q, -11 * dt, 11 * dt); b.vx = Math.cos(b.a) * 410; b.vy = Math.sin(b.a) * 410; } }
     b.x += b.vx * dt; b.y += b.vy * dt; if (b.l <= 0) { del(BU, i); continue; }
     let gone = false; if (OB.a.length && (G.fr + i) % 2 === 0) hitObj(b.x, b.y, 8); for (const e of near(b.x, b.y, b.r)) { if (b.h.includes(e.id)) continue; if (b.ex) { explode(b.x, b.y, b.ex, b.d); gone = true; break; } b.h.push(e.id); const v = b.k === 1 ? .5 : .24; if (b.sl) { e.slow = 1.3; e.sl = .5; } hurt(e, b.d, b.vx * v, b.vy * v); if (b.p-- <= 0) { gone = true; break; } } if (gone) del(BU, i);
   }
-  enemyStep(dt); bossStep(dt);
+  SRC = 'etc'; enemyStep(dt); bossStep(dt); SRC = 'me';
   /* 적 탄·장판 */
   for (let i = EB.a.length - 1; i >= 0; i--) { const b = EB.a[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt; if (b.l <= 0) { del(EB, i); continue; } if ((b.x - P.x) ** 2 + (b.y - P.y) ** 2 < 260) { harm(13); del(EB, i); } }
   for (let i = ZO.a.length - 1; i >= 0; i--) { const z = ZO.a[i]; z.t -= dt; if (z.t <= 0) { boomFx(z.x, z.y, z.r); ring(z.x, z.y, z.r * .4, z.r * 1.1, .22, '#A4372B', 7); shake(5); AU.boom(.8); if (Math.hypot(P.x - z.x, P.y - z.y) < z.r + 6) harm(20); del(ZO, i); } }
   gemStep(dt); fxStep(dt);
   for (let i = EN.a.length - 1; i >= 0; i--) if (EN.a[i].dead) del(EN, i);
-  { const tz = G.demo ? .95 : clamp(1.02 - Math.min(1, G.t / G.T) * .26 - EN.a.length / 250 * .2 - (G.boss ? .05 : 0), .6, 1.02); zm += (tz - zm) * Math.min(1, dt * .9); setView(); }
+  { const tz = G.demo ? .95 : clamp(1.02 - Math.min(1, G.t / G.T) * (.2 + .1 * G.big) - EN.a.length / 250 * (.2 + .12 * G.big) - (G.boss ? .05 : 0), .6 - .17 * G.big, 1.02); zm += (tz - zm) * Math.min(1, dt * .9); setView(); }
   const c = Math.min(1, dt * 7); const bb = G.boss, bw = bb && bb.in <= 0 ? .3 : 0, bx = bb ? clamp(bb.x - P.x, -230, 230) * bw : 0, by = bb ? clamp(bb.y - P.y, -300, 300) * bw : 0; camX += (P.x + bx + P.vx * .16 - camX) * c; camY += (P.y + by - (bb ? 24 : 0) + P.vy * .12 - camY) * c;
 }
 function enemyStep(dt) {
@@ -1222,12 +1240,15 @@ function drawHero() {
   if (!G.demo) { const k = clamp(P.hp / ST.maxhp, 0, 1), q = 1 / Math.sqrt(zm), w = 46 * q, y = P.y + 31 + (u - 1) * 14; cx.fillStyle = O; cx.fillRect(P.x - w / 2, y, w, 8.6 * q); cx.fillStyle = '#FFFCF4'; cx.fillRect(P.x - w / 2 + 2, y + 2, w - 4, 4.6 * q); cx.fillStyle = k > .35 ? '#28766A' : '#E4482E'; cx.fillRect(P.x - w / 2 + 2, y + 2, (w - 4) * k, 4.6 * q); }
 }
 let LOOK = HERO; const ULTLOOK = { sk: '#F4C553', su: '#FFFCF4', tie: '#E8523F', cape: '#E8523F', hat: 'crown', pr: 'arrow2', pc: '#E8523F' };
+const tagOn = () => !host.tag || host.tag(), tagW = {};
+/** 머리 위 짧은 이름표(티커만) */
+function nameTag(a, id) { if (G.demo || !tagOn()) return; const t = sname(id), w = tagW[t] || (tagW[t] = t.length * 12 + 14), s = spr('tg' + t, w, 17, 1, () => tx(t, 0, 1, 10.5, '#FFFCF4', 3.6)), z = Math.min(1.35, Math.pow(zm, -.55)); cx.drawImage(s.c, a.x - s.w / 2 * z, a.y - 35 - s.h / 2 * z, s.w * z, s.h * z); }
 const petSpr = id => spr('pt' + id, 84, 84, PET[id].g > 4 ? 1.15 : .92, PET[id].d);
 function drawAlly(a) {
-  if (a.id[0] === 'c' && a.id[1] === ':') { const s = antSpr('c' + a.id, CH[a.id.slice(2)].a, .92), k = a.kick || 0, y = a.y + Math.sin(G.t * 6 + a.ph) * 2.4; at_(a.x, y, 0, a.face * (1 + k * .14), 1 - k * .1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); return; }
+  if (a.id[0] === 'c' && a.id[1] === ':') { const s = antSpr('c' + a.id, CH[a.id.slice(2)].a, .92), k = a.kick || 0, y = a.y + Math.sin(G.t * 6 + a.ph) * 2.4; at_(a.x, y, 0, a.face * (1 + k * .14), 1 - k * .1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); nameTag(a, a.id.slice(2)); return; }
   if (a.id[1] === ':') { const p = a.id.slice(2), s = petSpr(p), k = a.kick || 0, y = a.y + Math.sin(G.t * 7 + a.ph) * 3 - (a.hop > 0 ? Math.sin(a.hop * 7.85) * 50 : 0); at_(a.x, y, 0, a.face * (p === 'tur' || p === 'dra' ? a.face : 1) * (1 + k * .16), 1 - k * .1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); return; }
   const c = CARD[a.id], dr = a.id === 'AMZN', z = dr ? .52 : a.id === 'META' ? .66 : c.big ? 1.12 : .86, s = antSpr(a.id, c.a, z), k = a.kick || 0, y = a.y + Math.sin(G.t * 6 + a.ph) * 3; at_(a.x, y, 0, a.face * (1 + k * .14), 1 - k * .1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h);
-  if (dr) { const w = Math.cos(G.t * 60 + a.ph) * 12; cx.lineWidth = 3; cx.strokeStyle = O; cx.beginPath(); cx.moveTo(-w, -23); cx.lineTo(w, -23); cx.stroke(); } world();
+  if (dr) { const w = Math.cos(G.t * 60 + a.ph) * 12; cx.lineWidth = 3; cx.strokeStyle = O; cx.beginPath(); cx.moveTo(-w, -23); cx.lineTo(w, -23); cx.stroke(); } world(); if (!dr && (a.id !== 'META' || allies.find(q => q.id === 'META') === a)) nameTag(a, a.id);
 }
 
 /* ───────────────────────── 16. 전장: 장애물·아이템·이벤트·떡상 모드·펫 기술 ───────────────────────── */
@@ -1239,18 +1260,18 @@ function hitObj(x, y, r) { // 드럼통·상자는 아군 공격에 부서진다
 }
 function breakObj(o) {
   if (o.gone) return; o.gone = true;
-  if (o.k === 'barrel') { delay(.09, o.x, o.y, 118, ST.dmg * 9, 5); ring(o.x, o.y, 20, 118, .25, '#E8523F', 8); }
+  if (o.k === 'barrel') { as('etc', () => delay(.09, o.x, o.y, 118, ST.dmg * 9, 5)); ring(o.x, o.y, 20, 118, .25, '#E8523F', 8); }
   else { puff(o.x, o.y, '#D9A868', 14, 240, 1.5); AU.boom(.5); if (R() < .62) dropPick(o.x, o.y); else for (let i = 0; i < 7; i++) gem(o.x, o.y, 9, 190); }
 }
 function dropPick(x, y, k) { const o = add(PK); if (!o) return; if (!k) { const w = [['mag', 2], ['bomb', 2.4], ['stop', 1.7], ['heal', P.hp < ST.maxhp * .5 ? 5 : .8], ['bell', 2], ['shield', 1.5], ['ult', 1.5]]; let q = R() * w.reduce((a, b) => a + b[1], 0); for (const e of w) if ((q -= e[1]) <= 0) { k = e[0]; break; } } o.k = PICKS.findIndex(p => p.k === (k || 'mag')); o.x = x; o.y = y; o.t = 0; }
 function take(k) {
   const p = PICKS[k]; toast(p.n + '!', { mag: '보석을 전부 끌어온다', bomb: '화면 전체 폭발', stop: '모든 적 정지', heal: '체력 회복', bell: '황소 떼가 몰려온다', shield: '4초 무적', ult: '떡상 게이지 급등' }[p.k], 900); ring(P.x, P.y, 16, 130, .3, '#F4C553', 9); AU.level();
-  if (p.k === 'mag') G.vac = 1.2; else if (p.k === 'heal') { P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp * .4); puff(P.x, P.y, '#7DB65A', 24, 260, 1.4); }
+  if (p.k === 'mag') G.vac = 1.2; else if (p.k === 'heal') { mend(ST.maxhp * .4, 'etc'); puff(P.x, P.y, '#7DB65A', 24, 260, 1.4); }
   else if (p.k === 'bomb') { flash(.7, '#FFE79B'); shake(18); AU.mega(); ring(P.x, P.y, 30, 420, .45, '#F28537', 20); for (const e of EN.a.slice()) if (!e.dead && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2) hurt(e, ST.dmg * (e.boss ? 14 : 18), (e.x - P.x) * 1.4, (e.y - P.y) * 1.4); }
   else if (p.k === 'stop') { G.freeze = 3.6; flash(.5, '#8FE3FF'); AU.warn(); } else if (p.k === 'bell') stampede(); else if (p.k === 'shield') { P.inv = 4; P.guard = 4; } else G.ult = Math.min(100, G.ult + 60);
 }
-function stampede() { AU.bull(); shake(12); const s = R() < .5 ? -1 : 1; for (let i = 0; i < 10; i++) bull(P.x - s * (VW / 2 + 60 + R() * 170), P.y + (i - 4.5) * VH * .092, s * rnd(430, 540), rnd(-14, 14), ST.dmg * 9, 1.35); }
-function bull(x, y, vx, vy, d, z) { const b = add(BL); if (!b) return; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.d = d; b.z = z; b.l = 2.6; b.h = new Set(); b.ph = R() * 6; }
+function stampede() { SRC = 'etc'; AU.bull(); shake(12); const s = R() < .5 ? -1 : 1; for (let i = 0; i < 10; i++) bull(P.x - s * (VW / 2 + 60 + R() * 170), P.y + (i - 4.5) * VH * .092, s * rnd(430, 540), rnd(-14, 14), ST.dmg * 9, 1.35); }
+function bull(x, y, vx, vy, d, z) { const b = add(BL); if (!b) return; b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.d = d; b.z = z; b.l = 2.6; b.h = new Set(); b.ph = R() * 6; b.src = SRC; }
 /* 돌발 이벤트 */
 const EVS = { boom: ['급등장', '골드가 쏟아진다'], crash: ['급락장', '버티면 골드 보상'], pig: ['황금 저금통', '도망가기 전에 잡아라'], expiry: ['옵션 만기일', '폭발통을 터뜨려라'], rush: ['황소장', '황소 떼 돌진'] };
 function startEvent(k) {
@@ -1259,15 +1280,17 @@ function startEvent(k) {
 }
 function pigDown(e) { G.sugar += 12; for (let i = 0; i < 26; i++) gem(e.x, e.y, 9, 380); boomFx(e.x, e.y, 80); shake(12); AU.mega(); toast('저금통 대박!', '각설탕 +12', 1200); if (G.ev && G.ev.k === 'pig') G.ev.t = 0; }
 function fieldStep(dt) {
+  SRC = 'etc';
   G.objT -= dt; if (G.objT <= 0) { G.objT = 1; if (OB.a.length < (G.stage < 3 ? 5 : 13)) { const p = edge(ri(0, 3), R()), q = rnd(1.06, 1.25); spawnObj(pickObj(), P.x + (p[0] - P.x) * q, P.y + (p[1] - P.y) * q); } }
   if (!G.ev && !G.boss) { G.evT -= dt; if (G.evT <= 0) { const ks = Object.keys(EVS); startEvent(G.evO[G.evN++ % ks.length]); } }
   const v = G.ev; if (!v) return; v.t -= dt; v.c -= dt;
   if (v.k === 'boom' && v.c <= 0) { v.c = .16; gem(P.x + rnd(-150, 150) / zm, P.y + rnd(-210, 210) / zm, 9, 30); } if (v.k === 'crash' && v.c <= 0) { v.c = .62; zone(P.x + rnd(-150, 150), P.y + rnd(-170, 170), 40, .95); } if (v.k === 'rush' && v.c <= 0) { v.c = 2.9; stampede(); }
   if (v.t <= 0) { if (v.k === 'crash') { toast('급락장 생존!', '골드 보상', 1000); for (let i = 0; i < 24; i++) gem(P.x, P.y - 40, 9, 330); } G.ev = null; G.evT = rnd(9, 12) * (moodOf().ev || 1); $('ev').hidden = true; }
 }
-function fireUlt() { if (G.ult < 100 || G.ultT > 0 || !G.running || G.paused || G.ending || G.dead) return; G.ult = 0; G.ultT = 6; G.ulN = (G.ulN || 0) + 1; tally('ult', 1); AU.ultS(); flash(.95, '#FFE79B'); shake(18); G.stop = .12; G.slow = .35; toast('떡상 모드!!', '6초 무적 · 피해 2배 · 장대양봉', 1500); ring(P.x, P.y, 20, 420, .5, '#E8523F', 22); for (const e of near(P.x, P.y, 230)) hurt(e, ST.dmg * 6, (e.x - P.x) * 5, (e.y - P.y) * 5); }
+function fireUlt() { if (G.ult < 100 || G.ultT > 0 || !G.running || G.paused || G.ending || G.dead) return; SRC = 'etc'; G.ult = 0; G.ultT = 6; G.ulN = (G.ulN || 0) + 1; tally('ult', 1); AU.ultS(); flash(.95, '#FFE79B'); shake(18); G.stop = .12; G.slow = .35; toast('떡상 모드!!', '6초 무적 · 피해 2배 · 장대양봉', 1500); ring(P.x, P.y, 20, 420, .5, '#E8523F', 22); for (const e of near(P.x, P.y, 230)) hurt(e, ST.dmg * 6, (e.x - P.x) * 5, (e.y - P.y) * 5); }
 function candle(x, y, d) { const c = add(CN); if (!c) return; c.x = x; c.y = y; c.l = c.m = .62; c.h = rnd(90, 150); ring(x, y, 8, 62, .25, '#E8523F', 6); hitObj(x, y, 56); for (const e of near(x, y, 58)) hurt(e, d, (e.x - x) * 3, -330); AU.boom(.5); }
 function extraStep(dt) {
+  SRC = 'etc';
   if (G.freeze > 0) G.freeze -= dt; if (P.guard > 0) P.guard -= dt; P.bog = 1; walls.length = 0;
   for (let i = OB.a.length - 1; i >= 0; i--) {
     const o = OB.a[i], dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy); if (o.fl > 0) o.fl -= dt; if (o.cd > 0) o.cd -= dt; if (o.gone || Math.abs(dx) > VW * .95 + 40 || Math.abs(dy) > VH * .85 + 40) { del(OB, i); continue; }
@@ -1278,12 +1301,13 @@ function extraStep(dt) {
     else if (o.k === 'turret') { if (o.t > 0) { o.t -= dt; if (o.cd <= 0) { const t = nearest(o.x, o.y, 280 / zm); if (t) { o.a = Math.atan2(t.y - o.y, t.x - o.x); o.cd = .13; shot(o.x, o.y - 10, o.a, 560, ST.dmg * 1.5, 7, { ex: 34, r: 9, l: .8 }); } } if (o.t <= 0) o.gone = true; } else if (d < 62) { o.cap += dt; if (o.cap > .9) { o.t = 11; toast('포탑 점령!', '11초 자동 포격', 900); AU.level(); ring(o.x, o.y, 20, 90, .3, '#5FB3A3', 9); } } else o.cap = Math.max(0, o.cap - dt); }
   }
   for (let i = PK.a.length - 1; i >= 0; i--) { const o = PK.a[i]; o.t += dt; const d = Math.hypot(P.x - o.x, P.y - o.y); if (d < 34 + (G.ultT > 0 ? 40 : 0) && o.t > .25) { const k = o.k; del(PK, i); take(k); } else if (o.t > 16) del(PK, i); }
-  for (let i = BL.a.length - 1; i >= 0; i--) { const b = BL.a[i]; b.l -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.ph += dt * 16; if (b.l <= 0) { del(BL, i); continue; } hitObj(b.x, b.y, 20); for (const e of near(b.x, b.y, 22 * b.z)) if (!b.h.has(e.id)) { b.h.add(e.id); hurt(e, b.d, b.vx * .9, (e.y - b.y) * 9); } if (G.fr % 5 === 0) puff(b.x - b.vx * .05, b.y + 18, '#E4D3B7', 1, 60); }
+  for (let i = BL.a.length - 1; i >= 0; i--) { const b = BL.a[i]; b.l -= dt; SRC = b.src || 'etc'; b.x += b.vx * dt; b.y += b.vy * dt; b.ph += dt * 16; if (b.l <= 0) { del(BL, i); continue; } hitObj(b.x, b.y, 20); for (const e of near(b.x, b.y, 22 * b.z)) if (!b.h.has(e.id)) { b.h.add(e.id); hurt(e, b.d, b.vx * .9, (e.y - b.y) * 9); } if (G.fr % 5 === 0) puff(b.x - b.vx * .05, b.y + 18, '#E4D3B7', 1, 60); }
   for (let i = CN.a.length - 1; i >= 0; i--) { CN.a[i].l -= dt; if (CN.a[i].l <= 0) del(CN, i); }
   if (G.ultT > 0) { G.ultT -= dt; if (tick('ultc', dt, .12 / ST.cd)) { const c = R() < .7 ? dense(56) : null, a = R() * TAU, r = rnd(50, 170); candle(c ? c.x : P.x + Math.cos(a) * r, c ? c.y : P.y + Math.sin(a) * r, ST.dmg * 3); } if (tick('ultt', dt, .14 / ST.cd)) { shake(3); for (const e of near(P.x, P.y, 62)) hurt(e, ST.dmg * 2.4, (e.x - P.x) * 8, (e.y - P.y) * 8); } if (G.ultT <= 0) { explode(P.x, P.y, 210, ST.dmg * 7); AU.mega(); P.inv = 1; } }
   else if (G.ult >= 100 && G.auto && !G.demo && !joy.on && (G.boss ? G.boss.in <= 0 : EN.a.length > 50)) fireUlt();
   if (G.chest > 0 && !G.demo) { G.chest -= dt; if (G.chest <= 0) { G.chest = 0; G.wantChest = true; } }
-  for (const a of allies) if (a.hop > 0) { a.hop -= dt; if (a.tx != null) { a.x += (a.tx - a.x) * Math.min(1, dt * 14); a.y += (a.ty - a.y) * Math.min(1, dt * 14); if (a.hop <= 0) { explode(a.tx, a.ty, a.hr, a.hd, true); AU.boom(.5); a.tx = null; } } }
+  for (const a of allies) if (a.hop > 0) { SRC = a.id; a.hop -= dt; if (a.tx != null) { a.x += (a.tx - a.x) * Math.min(1, dt * 14); a.y += (a.ty - a.y) * Math.min(1, dt * 14); if (a.hop <= 0) { explode(a.tx, a.ty, a.hr, a.hd, true); AU.boom(.5); a.tx = null; } } }
+  SRC = 'me';
 }
 /* 펫 기술 */
 function petAct(a, p, D) {
@@ -1294,7 +1318,7 @@ function petAct(a, p, D) {
     case 'guard': T(5.5); if (P.shield < 3) P.shield++; ring(P.x, P.y, 12, 60, .3, '#5FB37A', 7); for (const e of near(P.x, P.y, 90)) hurt(e, d * 3, (e.x - P.x) * 5, (e.y - P.y) * 5); break;
     case 'spike': T(1.1); { const o = R(); for (let i = 0; i < 16; i++) shot(a.x, a.y, o + i * TAU / 16, 430, d * 1.5, 3, { p: 2, r: 9 }); } break;
     case 'bounce': T(.85); { const c = dense(56) || t; a.tx = c.x; a.ty = c.y; a.hop = .4; a.hr = 62; a.hd = d * 3.6; } break;
-    case 'heal': T(4); P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp * (.06 + .015 * petStar(p.id))); puff(P.x, P.y, '#E8776B', 9, 150, 1.2); ring(P.x, P.y, 14, 70, .35, '#7DB65A', 6); shot(a.x, a.y, a.a, 500, d * 3, 3, { p: 3, r: 10 }); break;
+    case 'heal': T(4); mend(ST.maxhp * (.06 + .015 * petStar(p.id))); puff(P.x, P.y, '#E8776B', 9, 150, 1.2); ring(P.x, P.y, 14, 70, .35, '#7DB65A', 6); shot(a.x, a.y, a.a, 500, d * 3, 3, { p: 3, r: 10 }); break;
     case 'dive': T(1.15); { let b = t; for (const e of EN.a) if (!e.dead && e.in <= 0 && e.hp > b.hp && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2) b = e; const o = add(BE); if (o) { o.k = 2; o.x = a.x; o.y = a.y; o.a = Math.atan2(b.y - a.y, b.x - a.x); o.r = Math.hypot(b.x - a.x, b.y - a.y); o.w = 7; o.l = o.m = .2; } a.x = b.x; a.y = b.y - 20; hurt(b, d * 6, 0, 0, 1); boomFx(b.x, b.y, 34); AU.slash(); } break;
     case 'claw': T(.95); for (let i = -1; i < 2; i++) { const o = add(BE); if (o) { o.k = 1; o.x = a.x; o.y = a.y; o.a = a.a + i * .16; o.w = 1.1; o.r = 104 + i * 15; o.l = o.m = .2; o.c = 1; } } AU.slash(); for (const e of near(a.x, a.y, 112)) hurt(e, d * 2.6, (e.x - a.x) * 4, (e.y - a.y) * 4); break;
     case 'charge': T(1.7); { const c = dense(70) || t, q = Math.atan2(c.y - a.y, c.x - a.x); for (let i = -1; i < 2; i++) bull(a.x, a.y, Math.cos(q + i * .3) * 520, Math.sin(q + i * .3) * 520, d * 3, 1); AU.boom(.6); } break;
@@ -1367,7 +1391,7 @@ function tally(k, n) { if (G.demo && k !== 'pull' && k !== 'up' && k !== 'hi') r
 /* 뽑기 확률표(%): 화면에 보여 주는 값과 실제 추첨이 같은 표를 쓴다 */
 const RATEG = [46, 30, 15, 6.5, 2, .45, .05], RATEP = [0, 0, 55, 31.5, 10, 3, .5], RATEC = [24, 30, 24, 14, 6, 1.7, .3], PITY = 40;
 const CPOOL = [[], [], [], [], [], [], []]; for (const c of CHARS) if (!c.sea || new Date().getMonth() === 11) CPOOL[cg(c.id)].push(c.id);
-function gainCh(id) { const b = chStar(id), had = S.ch[id]; S.ch[id] = (had || 0) + 1; const s = chStar(id); if (S.duo.length < 2 && !S.duo.includes(id) && id !== S.lead) S.duo.push(id); return { g: cg(id), ic: 'ant:' + id, n: label(id), x: !had ? 'NEW' : s > b ? '★' + (s + 1) + ' 성장' : '' }; }
+function gainCh(id) { const b = chStar(id), had = S.ch[id]; S.ch[id] = (had || 0) + 1; const s = chStar(id); if (S.duo.length < X.duoMax(S.stage) && !S.duo.includes(id) && id !== S.lead) S.duo.push(id); return { g: cg(id), ic: 'ant:' + id, n: label(id), x: !had ? 'NEW' : s > b ? '★' + (s + 1) + ' 성장' : '' }; }
 const rollRate = (rt, min) => { let t = 0; for (let i = min; i < 7; i++) t += rt[i]; let q = R() * t; for (let i = min; i < 7; i++) { q -= rt[i]; if (q < 0) return i; } for (let i = 6; i >= 0; i--) if (rt[i]) return i; };
 function addGear(gr, i) { const it = { id: S.nid++, i: i == null ? ri(0, GEAR.length - 1) : i, g: gr }; S.gear.push(it); if (S.gear.length > 150) melt(S.gear.filter(q => q !== it && !S.eq.includes(q.id) && !(q.p || q.o || q.l)).sort((a, b) => a.g - b.g).slice(0, 10)); return it; }
 const MELT = [1, 2, 4, 9, 22, 60, 150];
@@ -1394,44 +1418,46 @@ const petBest = () => { S.peq = Object.keys(S.pets).sort((a, b) => PET[b].p * (1
 function face(c, px) { const k = 2, q = document.createElement('canvas'); q.width = q.height = px * k; const p = g; g = q.getContext('2d'); g.lineJoin = g.lineCap = 'round'; const s = px * k / 68; g.scale(s, s); g.translate(32, 41); LW = 2.8; FL = false; if (c.pk != null) { g.translate(2, -7); g.scale(1.5, 1.5); PICKS[c.pk].d(); } else ant(c.a, .6); g = p; return q; }
 const FILL = [{ id: '현금', gr: '일반', nm: '배당 수령', ch: '모든 기술 완성 보너스', fx: ['골드 한 움큼'], pk: 4, fill: () => { for (let i = 0; i < 30; i++) gem(P.x, P.y, 9, 320); } }, { id: '커피', gr: '고급', nm: '숨 고르기', ch: '모든 기술 완성 보너스', fx: ['체력 전부 회복'], pk: 3, fill: () => { P.hp = ST.maxhp; } }, { id: '떡상', gr: '레전드', nm: '게이지 충전', ch: '모든 기술 완성 보너스', fx: ['떡상 게이지 100%'], pk: 6, fill: () => { G.ult = 100; } }];
 const FIRST = ['QQQ', 'SOXL', 'SCHD', 'TQQQ', 'NVDA', 'DIA', 'IWM', 'AMZN', 'KORU', 'ASML', 'TMF', 'NVDL', '삼성전자', 'GOOGL', 'AMD', 'COIN', 'MSTR', 'NFLX', 'BTC', 'META'];
-const ACTIVE = new Set([...FIRST, 'SPY', 'SK하이닉스', 'TSM', 'MSFT', 'JEPI', 'AVGO', 'AAPL', 'TSLA', 'TSLL', 'PLTR', 'IONQ', 'RKLB', 'LLY', 'COST']), SLOTN = 6;
+const ACTIVE = new Set([...FIRST, 'SPY', 'SK하이닉스', 'TSM', 'MSFT', 'JEPI', 'AVGO', 'AAPL', 'TSLA', 'TSLL', 'PLTR', 'IONQ', 'RKLB', 'LLY', 'COST']);
 const owned = () => Object.keys(G.up).length;
-function deal() { // 기술은 최대 6종: 진화 기회와 세트 완성 카드가 섞여 나온다
-  const full = owned() >= SLOTN, own = shuffle(CARDS.filter(c => lv(c.id) && lv(c.id) < 3)), fr = full ? [] : shuffle(CARDS.filter(c => !lv(c.id))), out = []; if (own.length && R() < .88) out.push(own.pop()); if (own.length && R() < .4) out.push(own.pop());
+function deal() { // 기술은 최대 7종: 진화 기회와 세트 완성 카드가 섞여 나온다
+  const full = owned() >= SLOTN, own = shuffle(CARDS.filter(c => lv(c.id) && raw(c.id) < MAXL)), fr = full ? [] : shuffle(CARDS.filter(c => !lv(c.id))), out = []; if (own.length && R() < .88) out.push(own.pop()); if (own.length && R() < .4) out.push(own.pop());
   const syn = fr.filter(c => { const n = setN(SETOF[c.id]); return n === 1 || n === 2; }); if (syn.length && R() < .6) out.push(syn[0]); const act = fr.filter(c => G.nLv < 2 ? FIRST.includes(c.id) : ACTIVE.has(c.id)); for (const c of [...act.slice(0, 1), ...fr, ...own, ...FILL]) { if (out.length >= 3) break; if (!out.includes(c)) out.push(c); } return shuffle(out.slice(0, 3));
 }
 const PICKW = { SOXL: 9, QQQ: 8, NVDA: 8, TQQQ: 7, '삼성전자': 7, TSM: 7, VOO: 7, QLD: 6, MSFT: 6, ASML: 6, AMZN: 5, SPY: 6, KORU: 5, 'SK하이닉스': 6, SCHD: 5, AAPL: 5, GOOGL: 7, META: 7, BTC: 7, MSTR: 6, AMD: 6, PLTR: 6, RKLB: 5, IONQ: 5 };
-const worth = c => { if (c.fill) return c.id === '커피' && P.hp < ST.maxhp * .5 ? 9 : 1; const l = lv(c.id), n = setN(SETOF[c.id]); return (PICKW[c.id] || 4) + (l === 2 ? 20 : l === 1 ? 13 : 0) + (!l && (n === 1 || n === 2) ? 5 : 0) + (P.hp < ST.maxhp * .4 && ['TLT', 'SPY', 'SGOV'].includes(c.id) ? 8 : 0); };
+const worth = c => { if (c.fill) return c.id === '커피' && P.hp < ST.maxhp * .5 ? 9 : 1; const l = lv(c.id), n = setN(SETOF[c.id]); return (PICKW[c.id] || 4) + (raw(c.id) > 2 ? 9 : l === 2 ? 20 : l === 1 ? 13 : 0) + (!l && (n === 1 || n === 2) ? 5 : 0) + (P.hp < ST.maxhp * .4 && ['TLT', 'SPY', 'SGOV'].includes(c.id) ? 8 : 0); };
+const fxOf = (c, l) => l <= 3 ? c.fx[l - 1] : ACTIVE.has(c.id) ? '위력 +' + Math.round((OVERP ** (l - 3) - 1) * 100) + '%' : '효과가 한 번 더 커져요', evOf = (c, l) => l > 3 ? '초월 ' + (l - 3) + '단!' : '진화! ' + c.ev[l - 2];
 let offer = [], pickT = 0;
-function autoTxt() { const b = $('autoPick'); b.textContent = '자동 선택 ' + (S.set.pick ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', !!S.set.pick); }
+const PICK_WAIT = 5, bestOffer = () => { let b = offer[0]; for (const c of offer) if (worth(c) > worth(b)) b = c; return b; };
+function autoTxt() { const b = $('autoPick'), on_ = S.set.pick && pickT > 0; b.innerHTML = on_ ? '<b>' + Math.ceil(pickT) + '초</b> 뒤 추천 카드로 자동 선택<small>직접 누르면 그 카드로 해요 · 눌러서 자동 끄기</small><i style="width:' + pickT / PICK_WAIT * 100 + '%"></i>' : '자동 선택 OFF<small>눌러서 켜기</small>'; b.classList.toggle('run', !!on_); for (const c of $('cards').children) c.classList.toggle('best', !!on_ && offer.length && c.dataset.id === bestOffer().id); b.setAttribute('aria-pressed', !!S.set.pick); }
 function openLevel() {
   offer = deal(); G.paused = true; G.phase = 'levelup'; G.level++; G.nLv++; G.xp = G.need; dropJoy(); AU.level(); const box = $('cards'); box.textContent = ''; $('lvT').textContent = G.nLv === 1 ? '첫 카드를 골라요!' : '레벨 업!';
   offer.forEach(c => {
-    const l = lv(c.id) + 1, b = document.createElement('button'), set = SETOF[c.id]; b.type = 'button'; b.className = 'levelup-card' + (l > 1 ? ' evo' : ''); b.dataset.id = c.id; b.dataset.grade = c.gr; b.style.setProperty('--g', GRADE[c.gr]);
-    const add_ = (tag, cl, t) => { const e = document.createElement(tag); if (cl) e.className = cl; e.textContent = t; b.appendChild(e); return e; }; add_('span', 'gr', c.gr); b.appendChild(face(c, 92)); if (l > 1) add_('span', 'lvb', 'Lv' + l); add_('strong', '', c.fill ? c.id : sname(c.id)); if (!c.fill && sname(c.id) !== nameOf(c.id)) add_('span', 'kn', nameOf(c.id)); add_('span', 'nm', c.nm); add_('span', 'fx', c.fx[l - 1]); if (l > 1) add_('span', 'ev', '진화! ' + c.ev[l - 2]);
-    if (set) { const n = setN(set) + (l > 1 ? 0 : 1), hot = l === 1 && (n === 2 || n === 3); add_('span', 'st' + (hot ? ' on' : ''), hot ? set + ' ' + n + '세트! ' + SETS[set].t[n - 2] : set + ' ' + Math.min(3, n) + '/3'); } add_('span', 'ch', c.ch); b.addEventListener('click', () => choose(c)); box.appendChild(b);
+    const l = raw(c.id) + 1, b = document.createElement('button'), set = SETOF[c.id]; b.type = 'button'; b.className = 'levelup-card' + (l > 1 ? ' evo' : '') + (l > 3 ? ' over' : ''); b.dataset.id = c.id; b.dataset.grade = c.gr; b.style.setProperty('--g', GRADE[c.gr]);
+    const add_ = (tag, cl, t) => { const e = document.createElement(tag); if (cl) e.className = cl; e.textContent = t; b.appendChild(e); return e; }; add_('span', 'gr', c.gr); b.appendChild(face(c, 92)); if (l > 1) add_('span', 'lvb', 'Lv' + l); add_('strong', '', c.fill ? c.id : sname(c.id)); if (!c.fill && sname(c.id) !== nameOf(c.id)) add_('span', 'kn', nameOf(c.id)); if (!c.fill && brief(c.id)) add_('span', 'bf', '(' + brief(c.id) + ')'); add_('span', 'nm', c.nm); add_('span', 'fx', fxOf(c, l)); if (l > 1) add_('span', 'ev', evOf(c, l));
+    if (set) { const n = setN(set) + (l > 1 ? 0 : 1), hot = l === 1 && (n === 2 || n === 3); add_('span', 'st' + (hot ? ' on' : ''), hot ? set + ' ' + n + '세트! ' + SETS[set].t[n - 2] : set + ' ' + Math.min(3, n) + '/3'); } b.addEventListener('click', () => choose(c)); box.appendChild(b);
   });
-  pickT = S.set.pick ? .75 : 0; autoTxt(); $('levelup').hidden = false; hud(true);
+  pickT = S.set.pick ? PICK_WAIT : 0; autoTxt(); $('levelup').hidden = false; hud(true);
 }
-function autoPickNow() { let b = offer[0]; for (const c of offer) if (worth(c) > worth(b)) b = c; choose(b); }
-function grant(c) { const st = SETOF[c.id], b = setL(st); G.up[c.id] = Math.min(3, lv(c.id) + 1); const mh = ST.maxhp; restat(); P.hp += Math.max(0, ST.maxhp - mh); syncAllies(); if (c.id === 'SGOV') P.shield = ST.shield; CDS[c.id] = .12; drawSlots(); return setL(st) > b ? st : null; }
+function autoPickNow() { choose(bestOffer()); }
+function grant(c) { const st = SETOF[c.id], b = setL(st); G.up[c.id] = Math.min(MAXL, raw(c.id) + 1); const mh = ST.maxhp; restat(); P.hp += Math.max(0, ST.maxhp - mh); syncAllies(); if (c.id === 'SGOV') P.shield = ST.shield; CDS[c.id] = .12; drawSlots(); return setL(st) > b ? st : null; }
 function resume() { G.paused = false; G.phase = G.over ? 'overtime' : G.boss ? 'fever' : 'play'; last = performance.now(); }
 function choose(c) {
   if (!G.paused || G.phase !== 'levelup') return; $('levelup').hidden = true; resume(); G.xp = 0; G.lvT = G.t; pickT = 0; if (c.fill) { c.fill(); AU.take(false); toast(c.nm, '', 800); return; }
-  const set = grant(c), l = lv(c.id); AU.take(l > 1 || set); if (set) toast(set + ' 세트 ' + (setL(set) + 1) + '!', SETS[set].t[setL(set) - 1], 1500); else if (l > 1) toast('Lv' + l + ' 진화!', c.ev[l - 2], 1300); else toast(sname(c.id) + ' ' + c.nm, '', 800); flash(.5, l > 1 ? '#FFE79B' : '#FFFCF4'); shake(10); G.slow = .12; P.inv = Math.max(P.inv, .8);
+  const set = grant(c), l = raw(c.id); AU.take(l > 1 || set); if (set) toast(set + ' 세트 ' + (setL(set) + 1) + '!', SETS[set].t[setL(set) - 1], 1500); else if (l > 1) toast('Lv' + l + (l > 3 ? ' 초월!' : ' 진화!'), l > 3 ? fxOf(c, l) : c.ev[l - 2], 1300); else toast(sname(c.id) + ' ' + c.nm, '', 800); flash(.5, l > 1 ? '#FFE79B' : '#FFFCF4'); shake(10); G.slow = .12; P.inv = Math.max(P.inv, .8);
   ring(P.x, P.y, 20, 250, .36, GRADE[c.gr], 15); ring(P.x, P.y, 10, 180, .3, '#F4C553', 9); puff(P.x, P.y, '#F4C553', 26, 420, 1.4); buildGrid(); for (const e of near(P.x, P.y, 175)) hurt(e, ST.dmg * (e.boss ? 3 : 5), (e.x - P.x) * 5, (e.y - P.y) * 5);
 }
 function drawSlots() { const s = $('slots'); s.textContent = ''; for (const id in G.up) { const d = document.createElement('div'), n = document.createElement('s'); d.className = 'slot' + (G.up[id] > 2 ? ' m' : ''); d.title = label(id); d.appendChild(face(CARD[id], 32)); n.textContent = G.up[id]; d.appendChild(n); s.appendChild(d); } }
 /* 보물 룰렛: 중간보스 보상. 1개 62% · 3개 30% · 5개 8% */
 let roul = null;
 function openRoul() {
-  G.wantChest = false; const q = R(), n = q < .08 ? 5 : q < .38 ? 3 : 1, res = [], sim = Object.assign({}, G.up); for (let i = 0; i < n; i++) { const cnt = Object.keys(sim).length, a = CARDS.filter(c => sim[c.id] ? sim[c.id] < 3 : cnt < SLOTN), own = a.filter(c => sim[c.id]), c = own.length && R() < .75 ? pick(own) : a.length ? pick(a) : FILL[0]; if (!c.fill) sim[c.id] = (sim[c.id] || 0) + 1; res.push(c); }
+  G.wantChest = false; const q = R(), n = q < .08 ? 5 : q < .38 ? 3 : 1, res = [], sim = Object.assign({}, G.up); for (let i = 0; i < n; i++) { const cnt = Object.keys(sim).length, a = CARDS.filter(c => sim[c.id] ? sim[c.id] < MAXL : cnt < SLOTN), own = a.filter(c => sim[c.id]), c = own.length && R() < .75 ? pick(own) : a.length ? pick(a) : FILL[0]; if (!c.fill) sim[c.id] = (sim[c.id] || 0) + 1; res.push(c); }
   G.paused = true; G.phase = 'roulette'; dropJoy(); const box = $('reels'); box.textContent = ''; box.className = 'n' + n; const faces = shuffle(CARDS.slice()).slice(0, 8).map(c => face(c, 56)), cells = res.map(() => { const d = document.createElement('div'); d.className = 'reel'; const c = document.createElement('canvas'); c.width = c.height = 112; d.appendChild(c); const b = document.createElement('b'); d.appendChild(b); box.appendChild(d); return d; });
   $('roulT').textContent = '보물 룰렛'; $('roulBtn').textContent = '돌아가는 중…'; $('roulBtn').disabled = true; $('roul').hidden = false; AU.level(); roul = { res, cells, faces, t: 0, i: 0, k: 0, n, done: 0 };
 }
 function roulStep(dt) {
   const r = roul; if (!r) return; r.t += dt; r.k -= dt; if (r.i < r.n && r.k <= 0) { r.k = .055; for (let i = r.i; i < r.n; i++) { const x = r.cells[i].firstChild.getContext('2d'); x.clearRect(0, 0, 112, 112); x.drawImage(pick(r.faces), 0, 0); } AU.spin(); }
-  if (r.i < r.n && r.t > .75 + r.i * .32) { const c = r.res[r.i], d = r.cells[r.i], x = d.firstChild.getContext('2d'); x.clearRect(0, 0, 112, 112); x.drawImage(face(c, 56), 0, 0); if (c.fill) d.lastChild.textContent = c.nm; else { grant(c); d.lastChild.textContent = c.id + ' Lv' + lv(c.id); } d.classList.add('hit'); AU.reveal(r.i + (r.n > 1 ? 1 : 0)); r.i++; if (r.i === r.n) { $('roulT').textContent = r.n === 5 ? '대박! 5연속 강화' : r.n === 3 ? '3연속 강화!' : '강화 성공!'; $('roulBtn').textContent = '받기'; $('roulBtn').disabled = false; r.done = S.set.pick ? .8 : 99; if (r.n > 1) { AU.win(); confetti(r.n * 22); } } }
+  if (r.i < r.n && r.t > .75 + r.i * .32) { const c = r.res[r.i], d = r.cells[r.i], x = d.firstChild.getContext('2d'); x.clearRect(0, 0, 112, 112); x.drawImage(face(c, 56), 0, 0); if (c.fill) d.lastChild.textContent = c.nm; else { grant(c); d.lastChild.textContent = sname(c.id) + ' Lv' + raw(c.id); } d.classList.add('hit'); AU.reveal(r.i + (r.n > 1 ? 1 : 0)); r.i++; if (r.i === r.n) { $('roulT').textContent = r.n === 5 ? '대박! 5연속 강화' : r.n === 3 ? '3연속 강화!' : '강화 성공!'; $('roulBtn').textContent = '받기'; $('roulBtn').disabled = false; r.done = S.set.pick ? .8 : 99; if (r.n > 1) { AU.win(); confetti(r.n * 22); } } }
   if (r.i === r.n && (r.done -= dt) <= 0) closeRoul();
 }
 function closeRoul() { if (!roul || roul.i < roul.n) return; const r = roul; roul = null; $('roul').hidden = true; resume(); for (const c of r.res) if (c.fill) c.fill(); flash(.5, '#FFE79B'); shake(10); G.lvT = Math.min(G.t, G.lvT + 1); P.inv = Math.max(P.inv, 1); buildGrid(); explode(P.x, P.y, 190, ST.dmg * 5); }
@@ -1441,7 +1467,7 @@ const H_ = {}; const put = (id, v) => { if (H_[id] !== v) { H_[id] = v; $(id).te
 const short = host.short;
 function hud() {
   if (G.phase === 'hub') return; const d = G.demo, left = Math.max(0, G.T - G.t); put('clock', d ? '60' : G.over ? '+' + Math.floor(G.t - G.T) : !G.raid && G.boss && G.bn >= 3 ? 'BOSS' : String(Math.ceil(left - 1e-6))); const hotc = !d && !G.over && !!G.boss; if (H_.hc !== hotc) { H_.hc = hotc; $('clock').classList.toggle('hot', hotc); }
-  put('lv', 'Lv ' + (d ? 1 : G.level)); put('kills', fmt(d ? 0 : G.kills)); put('score', d ? '0' : short(G.gold)); put('stg', d ? '' : G.over ? '무한 연장' : G.raid ? '레이드 ' + G.raid.lv + '겹' : G.dun ? X.DUNS[G.dun.k].n + ' ' + G.dun.l + '단계' : '스테이지 ' + G.stage); const x = d ? 0 : Math.round(G.xp / G.need * 100) / 100; css('xpFill', 'transform', 'scaleX(' + x + ')'); css('progI', 'transform', 'scaleX(' + (d ? 0 : clamp(G.t / G.T, 0, 1).toFixed(3)) + ')');
+  meter(1 / 60); put('lv', 'Lv ' + (d ? 1 : G.level)); put('kills', fmt(d ? 0 : G.kills)); put('score', d ? '0' : short(G.gold)); put('stg', d ? '' : G.over ? '무한 연장' : G.raid ? '레이드 ' + G.raid.lv + '겹' : G.dun ? X.DUNS[G.dun.k].n + ' ' + G.dun.l + '단계' : '스테이지 ' + G.stage); const x = d ? 0 : Math.round(G.xp / G.need * 100) / 100; css('xpFill', 'transform', 'scaleX(' + x + ')'); css('progI', 'transform', 'scaleX(' + (d ? 0 : clamp(G.t / G.T, 0, 1).toFixed(3)) + ')');
   const c = $('combo'), n = G.combo, now = performance.now(); if (d || n < 5) { if (H_.co !== 0) { H_.co = 0; c.style.opacity = 0; } } else if (H_.co !== n) { const up = n > (H_.co || 0); H_.co = n; c.style.opacity = 1; put('comboN', n); put('comboT', n >= 100 ? 'FEVER!' : 'HIT'); const k = n >= 100 ? 'c3' : n >= 50 ? 'c2' : ''; if (H_.ck !== k) { H_.ck = k; c.className = k; } if (up && now - cAnim > 90) { cAnim = now; c.animate([{ transform: 'scale(1.28) rotate(-3deg)' }, { transform: 'none' }], { duration: 120 }); } }
   const b = G.boss; if (b && b.mh) { const k = clamp(b.hp / b.mh, 0, 1); lagHp += (k - lagHp) * .08; css('bossFill', 'transform', 'scaleX(' + k.toFixed(3) + ')'); css('bossLag', 'transform', 'scaleX(' + Math.max(k, lagHp).toFixed(3) + ')'); }
   const u = d ? 0 : G.ultT > 0 ? Math.round(G.ultT / 6 * 100) : Math.floor(G.ult); if (H_.u !== u) { H_.u = u; $('ultBtn').style.setProperty('--u', u + '%'); $('ultBtn').classList.toggle('full', u >= 100 && G.ultT <= 0); } if (G.ev) put('ev', EVS[G.ev.k][0] + ' ' + Math.ceil(G.ev.t));
@@ -1466,8 +1492,25 @@ function sideResult() {
   dayCheck(); const u = G.dun, win = u ? G.win && !G.dead : true, rw = []; let gold = Math.round(G.gold), sug = G.sugar; if (G.counted) return; G.counted = true; flip = null; $('rFoes').textContent = ''; H_.rBest = null;
   if (u) { const d = X.DUNS[u.k]; if (win) { const first = clearDun(u.k, u.l); give(X.dunReward(u.k, u.l, GBof(G.stage)), rw); flip = { c: X.flipSet(R), got: false }; $('rFoes').className = 'flip'; for (let i = 0; i < 4; i++) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i>?</i>'; b.addEventListener('click', () => flipOpen(i)); $('rFoes').appendChild(b); } flip.h = setTimeout(() => flipOpen(ri(0, 3)), 7000); put('rBest', '카드 한 장을 골라요'); $('rSub').textContent = first ? (u.l + 1) + '단계가 열렸어요' : d.t; } else { $('rSub').textContent = '입장 횟수는 그대로예요'; put('rBest', ''); } $('rTitle').textContent = d.n + ' ' + u.l + '단계 ' + (win ? '클리어!' : '실패'); $('retryBtn').textContent = win ? (dunLeft(u.k) > 0 ? '한 번 더' : '던전 목록') : '다시 도전'; }
   else { S.raid.n++; const b = G.boss, pt = G.raid.lv * 100 + Math.round((b ? 1 - clamp(b.hp / b.mh, 0, 1) : 0) * 99), nb = pt > S.raid.best; S.raid.best = Math.max(S.raid.best, pt); give({ sugar: 10 + G.raid.lv * 4, stone: 4 + G.raid.lv * 3, cube: G.raid.lv / 3 | 0 }, rw); stat('raid', 1); host.raid && host.raid(S.raid.best); $('rTitle').textContent = '레이드 종료! ' + G.raid.lv + '겹 격파'; $('rSub').textContent = BOSSES[raidBoss()].n; put('rBest', nb ? '이번 주 최고 기록!' : '이번 주 최고 ' + (S.raid.best / 100 | 0) + '겹'); $('retryBtn').textContent = S.raid.n < RAID_N ? '한 번 더 (' + (RAID_N - S.raid.n) + ')' : '던전 목록'; }
-  S.gold += gold; S.sugar += sug; if (gold) { const o = rw.findIndex(r => r[0] === 'gold'); if (o >= 0) rw[o][1] = '+' + short(gold + X.dunReward(u.k, u.l, GBof(G.stage)).gold); else rw.push(['gold', '+' + short(gold)]); } $('rKills').textContent = fmt(G.kills); $('rCombo').textContent = fmt(G.maxCombo); $('rDps').textContent = short(G.dmgSum / Math.max(1, G.t)); $('rTime').textContent = Math.floor(G.t) + '초'; $('rRw').innerHTML = rwHtml(rw.slice(0, 6)); icPaint($('rRw')); $('app').classList.add('res'); $('homeBtn').textContent = '나가기'; $('overtimeBtn').hidden = true; $('loopT').hidden = true; nextT = 0; $('homeBtn').classList.remove('go'); $('retryBtn').classList.add('go'); $('endBtn').hidden = true; $('result').hidden = false; if (win) { confetti(100); AU.win(); } else AU.lose(); flushSave(); publish();
+  S.gold += gold; S.sugar += sug; if (gold) { const o = rw.findIndex(r => r[0] === 'gold'); if (o >= 0) rw[o][1] = '+' + short(gold + X.dunReward(u.k, u.l, GBof(G.stage)).gold); else rw.push(['gold', '+' + short(gold)]); } $('rKills').textContent = fmt(G.kills); $('rCombo').textContent = fmt(G.maxCombo); $('rDps').textContent = short(G.dmgSum / Math.max(1, G.t)); $('rTime').textContent = Math.floor(G.t) + '초'; $('rRw').innerHTML = rwHtml(rw.slice(0, 6)); icPaint($('rRw')); $('app').classList.add('res'); $('homeBtn').textContent = '나가기'; $('overtimeBtn').hidden = true; $('loopT').hidden = true; nextT = 0; $('homeBtn').classList.remove('go'); $('retryBtn').classList.add('go'); $('endBtn').hidden = true; mvp(); $('result').hidden = false; if (win) { confetti(100); AU.win(); } else AU.lose(); flushSave(); publish();
 }
+/* 기여도: 전투 중 작은 판과 결과 막대그래프가 같은 장부(LG)를 읽는다 */
+const LCOL = [['d', '피해'], ['h', '회복'], ['g', '막음'], ['k', '처치']], srcName = s => s === 'me' ? '나' : s === 'etc' ? '떡상·폭발물' : s.startsWith('c:') ? sname(s.slice(2)) : s.startsWith('p:') ? PET[s.slice(2)].n : sname(s), srcIc = s => s === 'me' ? (S.lead ? 'ant:' + S.lead : 'job:none') : s === 'etc' ? 'pick:6' : s.startsWith('c:') ? 'ant:' + s.slice(2) : s.startsWith('p:') ? 'pet:' + s.slice(2) : 'ant:' + s, srcKind = s => s === 'me' ? '기본 공격·직업 기술' : s === 'etc' ? '떡상 모드, 폭발통, 황소 떼' : s.startsWith('c:') ? '동료 · ' + brief(s.slice(2)) : s.startsWith('p:') ? '펫' : '기술 카드 · ' + brief(s);
+const ranked = k => { const a = Object.entries(LG).map(([s, v]) => [s, v[k]]).filter(q => q[1] >= .5).sort((x, y) => y[1] - x[1]), t = a.reduce((n, q) => n + q[1], 0); return { a, t }; };
+let mtK = 'd', mtAt = 0, mtRow = {}, rtK = 'd';
+function meterOn(v) { S.set.meter = v ? 1 : 0; $('mt').hidden = !v; $('mtBtn').setAttribute('aria-pressed', String(!!v)); mtAt = 0; meter(0); }
+function meter(dt) {
+  if (!S.set.meter || G.demo || (mtAt -= dt) > 0) return; mtAt = .5; const { a, t } = ranked(mtK), top_ = a.slice(0, 6), box = $('mtL'), keep = new Set(top_.map(q => q[0])); put('mtH', LCOL.find(q => q[0] === mtK)[1] + ' ' + short(Math.round(t))); put('mtT', '받은 피해 ' + short(Math.round(G.taken)));
+  for (const s in mtRow) if (!keep.has(s)) { mtRow[s].remove(); delete mtRow[s]; }
+  top_.forEach(([s, v], i) => { let e = mtRow[s]; if (!e) { e = mtRow[s] = document.createElement('div'); e.innerHTML = '<i></i>' + ic(srcIc(s), 20) + '<b></b><u></u>'; e.children[2].textContent = srcName(s); box.appendChild(e); icPaint(e); } e.style.order = i; e.firstChild.style.width = v / top_[0][1] * 100 + '%'; e.lastChild.textContent = Math.round(v / t * 100) + '%'; });
+  $('mtE').hidden = a.length > 0;
+}
+function chart() {
+  const { a, t } = ranked(rtK); for (const b of $('rtS').children) b.setAttribute('aria-pressed', String(b.dataset.v === rtK));
+  $('rtL').innerHTML = a.length ? a.slice(0, 14).map(([s, v]) => '<div class="rtr">' + ic(srcIc(s), 34) + '<span><b>' + esc(srcName(s)) + '</b><small>' + esc(srcKind(s)) + '</small><i><u style="width:' + v / a[0][1] * 100 + '%"></u></i></span><em>' + short(Math.round(v)) + '<small>' + Math.round(v / t * 100) + '%</small></em></div>').join('') + (rtK === 'd' ? '<p class="hint">VOO처럼 힘을 보태는 카드는 내 공격에서 보탠 만큼 나눠 적어요.</p>' : rtK === 'g' ? '<p class="hint">방패와 피해 감소로 막은 양이에요. 이번 판에 받은 피해는 ' + short(Math.round(G.taken)) + '이에요.</p>' : '') : '<p class="hint">이번 판에는 기록이 없어요.</p>'; icPaint($('rtL')); $('rtL').scrollTop = 0;
+}
+function moreOn(v) { $('rTab').hidden = !v; $('app').classList.toggle('rmore', v); { const q = $('rMore').querySelector('span'); if (q) q.textContent = v ? '접기' : '기여도 보기'; } if (v) { if (nextT) { nextT = 0; $('loopT').hidden = true; } chart(); } }
+function mvp() { const { a, t } = ranked('d'), q = a[0]; moreOn(false); $('rMore').hidden = !q; if (q) { $('rMore').innerHTML = ic(srcIc(q[0]), 30) + '<b>1등 ' + esc(srcName(q[0])) + ' <em>' + Math.round(q[1] / t * 100) + '%</em></b><span>기여도 보기</span>'; icPaint($('rMore')); } }
 function showResult() {
   const win = G.win && !G.dead || G.over; G.ending = null; G.phase = 'result'; G.running = false; for (const i of ['bossBanner', 'ev']) $(i).hidden = true; dropJoy(); const sc = Math.round(G.score); S.rec.best = Math.max(S.rec.best, sc); if (!G.counted) S.rec.runs++; const nk = G.kills > S.rec.kills; S.rec.kills = Math.max(S.rec.kills, G.kills); S.rec.combo = Math.max(S.rec.combo, G.maxCombo);
   $('rFoes').className = ''; $('app').classList.toggle('side', !!(G.dun || G.raid)); if (G.dun || G.raid) return sideResult();
@@ -1480,14 +1523,14 @@ function showResult() {
   $('rRw').innerHTML = rwHtml(rw); icPaint($('rRw'));
   const f = $('rFoes'); f.textContent = ''; Object.entries(G.foes).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([k, n]) => { const d = document.createElement('div'), i = +k.slice(1), q = document.createElement('canvas'), e_ = k[0] === 'e'; q.width = q.height = 92; const p = g; g = q.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.translate(46, 48); const z = e_ ? 1.05 : 1.42; g.scale(z, z); LW = 2.8; (e_ ? ELITES : MOBS)[i].d(); g = p; const b = document.createElement('b'); b.textContent = '×' + n; d.append(q, b, (e_ ? ELITES : MOBS)[i].n); f.appendChild(d); });
   $('app').classList.add('res'); const nx = win && !G.over; $('retryBtn').textContent = nx ? '다음 스테이지' : '바로 다시'; $('homeBtn').textContent = win ? '광장으로' : '강화하러 가기'; $('homeBtn').classList.toggle('go', !nx); $('retryBtn').classList.toggle('go', nx); $('overtimeBtn').hidden = !win || G.dead; nextT = S.set.loop && win && !G.dead ? 3.2 : 0; $('loopT').hidden = !nextT;
-  $('endBtn').hidden = true; $('result').hidden = false; if (win && !G.dead) { confetti(100); AU.win(); } else AU.lose(); flushSave(); publish();
+  $('endBtn').hidden = true; mvp(); $('result').hidden = false; if (win && !G.dead) { confetti(100); AU.win(); } else AU.lose(); flushSave(); publish();
 }
 // 나오는 악재: 처음엔 순한 녀석들, 스테이지마다 새 얼굴이 섞인다
 const EASY = [0, 25, 33, 1, 42, 32, 19, 40, 45], MIX = (() => { const a = [...EASY]; for (let i = 0; a.length < MOBS.length; i++) { const k = (i * 29 + 7) % MOBS.length; if (!a.includes(k)) a.push(k); } return a; })();
 const mobPool = s => { if (!s) return shuffle([...MOBS.keys()]).slice(0, 9); const n = 4 + Math.min(8, s), k = s < 3 ? 0 : (s - 2) * 4; return Array.from({ length: n }, (_, i) => MIX[(k + i) % MIX.length]); };
 function reset() {
-  $('app').classList.remove('res'); for (const p of ALLP) wipe(p); allies = []; clouds = []; roul = null; walls = []; for (const k in CDS) delete CDS[k];
-  Object.assign(G, { t: 0, kills: 0, combo: 0, comboT: 0, maxCombo: 0, level: 1, xp: 0, need: 20, lvT: 0, nLv: 0, score: 0, dmgSum: 0, boss: null, bossKilled: 0, up: {}, ending: null, over: false, bonus: 0, wave: 0, waveT: .9, nextElite: 7, foes: {}, dead: false, stop: 0, slow: 0, shake: 0, critCd: 0, gemN: 0, vac: 0, counted: false, counted0: 0, paused: false, trickle: .4, elN: 0, stage: 1, T: 60, bt: [], bn: 0, gold: 0, sugar: 0, paid: 0, paidS: 0, ult: 0, ultT: 0, freeze: 0, ev: null, evT: 9, evN: 0, objT: 1, rev: 1, HS: 1, DM: 1, GB: 5, chest: 0, wantChest: false, win: false, raid: null, dun: null, DEN: crowd(G.demo ? 4 : S.sel), EASE: 1, BE: 1 });
+  $('app').classList.remove('res'); for (const p of ALLP) wipe(p); allies = []; clouds = []; roul = null; walls = []; LG = Object.create(null); SRC = 'me'; for (const k in CDS) delete CDS[k];
+  Object.assign(G, { t: 0, kills: 0, combo: 0, comboT: 0, maxCombo: 0, level: 1, xp: 0, need: 20, lvT: 0, nLv: 0, score: 0, dmgSum: 0, taken: 0, war: 0, boss: null, bossKilled: 0, up: {}, ending: null, over: false, bonus: 0, wave: 0, waveT: .9, nextElite: 7, foes: {}, dead: false, stop: 0, slow: 0, shake: 0, critCd: 0, gemN: 0, vac: 0, counted: false, counted0: 0, paused: false, trickle: .4, elN: 0, stage: 1, T: 60, bt: [], bn: 0, gold: 0, sugar: 0, paid: 0, paidS: 0, ult: 0, ultT: 0, freeze: 0, ev: null, evT: 9, evN: 0, objT: 1, rev: 1, HS: 1, DM: 1, GB: 5, chest: 0, wantChest: false, win: false, raid: null, dun: null, DEN: crowd(G.demo ? 4 : S.sel), EASE: 1, BE: 1, big: G.demo ? 0 : bigS(S.sel) });
   G.order = shuffle(mobPool(G.demo ? 0 : S.sel)); G.eOrder = shuffle([...ELITES.keys()]); G.evO = shuffle(Object.keys(EVS));
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: 100, inv: .8, orb: 0, ls: 0, shield: 0, shT: 0, thinkT: 0, dir: R() * 6, ko: 0, dash: 0, bog: 1, guard: 0 }); camX = camY = 0; zm = 1.02; setView(); restat();
   const n0 = G.demo ? 12 : 22 * G.DEN | 0; for (let i = 0; i < n0; i++) { const a = i * TAU / n0, r = 165 + (i % 2) * 26; spawn(G.order[0], Math.cos(a) * r, Math.sin(a) * r); } G.wave = 1; buildGrid();
@@ -1514,7 +1557,7 @@ function drawRoom() {
 }
 function startStage(s, opt) {
   const raid = opt && opt.raid, dn = opt && opt.dun; if (dn) s = X.dunStage(dn[1]); else if (raid) s = Math.max(1, S.stage - 1);
-  AU.unlock(); closeSheet(); mode = 'battle'; $('dock').hidden = true; $('hud').hidden = false; host.battle(true); kick(); M = meta(); G.demo = false; GR = GEARS[gearAt(S.stage)]; S.sel = opt ? S.sel : s; reset(); const T = raid ? 60 : dn ? 150 : stageT(s), bt = raid ? [1.2] : dn ? [] : bossTimes(s, T), md = moodOf(); G.DEN = raid ? .35 : crowd(s); G.EASE = ease(s) * md.hp; G.BE = opt ? 1 : [.34, .5, .56, .64, .7, .76, .82, .88, .94][Math.min(8, s - 1)]; M.gold += md.gold; M.rate += md.rate || 0;
+  AU.unlock(); closeSheet(); for (const s in mtRow) mtRow[s].remove(); mtRow = {}; meterOn(S.set.meter); mode = 'battle'; $('dock').hidden = true; $('hud').hidden = false; host.battle(true); kick(); M = meta(); G.demo = false; GR = GEARS[gearAt(S.stage)]; S.sel = opt ? S.sel : s; reset(); const T = raid ? 60 : dn ? 150 : stageT(s), bt = raid ? [1.2] : dn ? [] : bossTimes(s, T), md = moodOf(); G.DEN = raid ? .35 : crowd(s); G.EASE = ease(s) * md.hp; G.big = opt ? 0 : bigS(s); G.BE = opt ? 1 : [.34, .5, .56, .64, .7, .76, .82, .88, .94][Math.min(8, s - 1)]; M.gold += md.gold; M.rate += md.rate || 0;
   Object.assign(G, { stage: s, T, bt, bn: raid ? 2 : 3 - bt.length, HS: HSof(s), DM: DMof(s), GB: GBof(s), raid: raid ? { lv: 0, dmg: 0 } : null, dun: dn ? { k: dn[0], l: dn[1], room: 0, st: 'fight', t: 0 } : null, evT: s < 3 || dn ? 1e9 : 9, nextElite: s === 1 ? 24 : s < 4 ? 14 : 7 }); { const m = root.querySelectorAll('#prog s'); m.forEach((q, i) => { q.hidden = raid || dn ? true : i >= bt.length; if (bt[i]) q.style.left = Math.min(99, bt[i] / T * 100) + '%'; }); } setTheme(dn ? X.DUNS[dn[0]].th : themeOf(s)); LOOK = heroLook(); restat(); P.hp = ST.maxhp; for (const e of EN.a) { e.hp *= G.HS * G.EASE; e.mh = e.hp; }
   for (let i = 0; i < (s < 3 ? 4 : 9); i++) { const a = i * (s < 3 ? 1.57 : .7) + R(), d = rnd(170, 330); spawnObj(i === 0 ? 'barrel' : i === 1 ? 'crate' : pickObj(), Math.cos(a) * d, Math.sin(a) * d * 1.3); } G.running = true; G.phase = 'play'; $('slots').textContent = ''; syncAllies(); $('toast').getAnimations().forEach(q => q.cancel()); flash(.5, '#FFE79B'); shake(8); AU.take(false); ring(0, 0, 10, 190, .4, '#F28537', 14); toast(raid ? '세력 대장 레이드' : '스테이지 ' + s, raid ? '60초 동안 최대한 많이 깎기' : stageName(s), 1100); nextT = 0; if (dn) roomIn(); last = performance.now(); autoUI(); hud(); publish();
 }
@@ -1544,6 +1587,7 @@ function show(m, sh) {
 }
 function wander(o, dt, sp) { const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy); if (d > 4) { const s = Math.min(d, sp * dt); o.x += dx / d * s; o.y += dy / d * s; o.st += s * .13; if (Math.abs(dx) > 2) o.f = dx < 0 ? -1 : 1; return true; } return false; }
 function hubStep(dt) {
+  { const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); if ((kx || ky) && mode === 'plaza') { hub.go = null; hub.tx = clamp(hub.x + kx * 70, 30, 770); hub.ty = clamp(hub.y + ky * 50, GY0, GY1); } else if (hub.kd) { hub.tx = hub.x; hub.ty = hub.y; } hub.kd = !!(kx || ky); }
   hub.t += dt; if (hub.sayT > 0) hub.sayT -= dt; if (hub.emoT > 0) hub.emoT -= dt; if (!wander(hub, dt, 330) && hub.go) { const k = hub.go; hub.go = null; enter(k); }
   hub.pet.forEach((p, i) => { p.st = p.st || 0; p.tx = hub.x - hub.f * (34 + i * 24); p.ty = hub.y + 8 - i * 6; wander(p, dt, 300); });
   let talk = 0; for (const n of hub.npc) { if (n.sayT > 0) { n.sayT -= dt; talk++; } n.hi -= dt; if (!wander(n, dt, 46)) { n.w -= dt; if (n.w <= 0) { n.w = rnd(1.5, 5); { n.tx = clamp(n.x + rnd(-150, 150), 40, 760); n.ty = clamp(n.y + rnd(-60, 60), GY0, GY1); } } } } if (talk < (TS < 1.25 ? 2 : 1) && R() < dt * .5) { const n = pick(hub.npc.slice(0, 5)); n.say = pick(SAY); n.sayT = 3.2; }
@@ -1568,9 +1612,9 @@ function hubRender() {
     const e = k === 2 ? hub.emoT > 0 ? hub.emo : -1 : o.emoT > 0 ? o.emo : -1; at_(o.x, o.y - hop - (e === 1 ? Math.abs(Math.sin(hub.t * 9)) * 20 : 0), e === 3 ? Math.sin(hub.t * 12) * .3 : e === 2 ? .12 : 0, (o.f || 1) * (e === 3 ? Math.cos(hub.t * 6) > 0 ? 1 : -1 : 1), 1); g = cx; LW = 2.8; ant(k === 2 ? LOOK : Object.assign({}, HERO, o.look), o.st * 1.4 + (e === 3 ? hub.t * 12 : 0)); world(); tag(k === 2 ? host.nick() : o.name, o.x, o.y + 36, k === 2 ? '#C4581A' : '#2A62A8'); if (k === 3 && o.title) tag(o.title, o.x, o.y + 48, '#4F7F6B');
   }
   for (const p of PA.a) { const k = p.l / p.m, s = p.s * (.4 + .6 * k); cx.fillStyle = p.c; cx.fillRect(p.x - s, p.y - s * .6, s * 2, s * 1.2); }
-  for (const b of PL) { if (b.n) { cx.save(); cx.translate(b.x, b.y + 52); cx.scale(Math.min(TS, 1.35), Math.min(TS, 1.35)); cx.translate(-b.x, -b.y - 52); cx.font = '900 13px ' + FONT; const w = cx.measureText(b.n).width + 16; g = cx; rr(b.x - w / 2, b.y + 41, w, 21, 8, b.k === 'gate' ? '#F28537' : '#FFFCF4', 2.2); cx.fillStyle = O; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(b.n, b.x, b.y + 52); if (hubDot[b.go]) el(b.x + w / 2, b.y + 42, 6, 6, '#E8523F', 2); cx.restore(); } }
+  for (const b of PL) { if (b.n && !(host.clean && host.clean())) { cx.save(); cx.translate(b.x, b.y + 52); cx.scale(Math.min(TS, 1.35), Math.min(TS, 1.35)); cx.translate(-b.x, -b.y - 52); cx.font = '900 13px ' + FONT; const w = cx.measureText(b.n).width + 16; g = cx; rr(b.x - w / 2, b.y + 41, w, 21, 8, b.k === 'gate' ? '#F28537' : '#FFFCF4', 2.2); cx.fillStyle = O; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(b.n, b.x, b.y + 52); if (hubDot[b.go]) el(b.x + w / 2, b.y + 42, 6, 6, '#E8523F', 2); cx.restore(); } }
   { const t = host.news(); if (t && VW * q > 0) hubBubble(t, 738, 40, '#FFE79B'); }
-  for (const n of npc) if (n.sayT > 0) hubBubble(n.say, n.x, n.y - 36); for (const p of ps) if (p.sayT > 0) hubBubble(p.say, p.x, p.y - 36, '#DCEBFA'); if (hub.sayT > 0) hubBubble(hub.say, hub.x, hub.y - 40, '#FFF3C9');
+  if (!(host.clean && host.clean())) for (const n of npc) if (n.sayT > 0) hubBubble(n.say, n.x, n.y - 36); for (const p of ps) if (p.sayT > 0) hubBubble(p.say, p.x, p.y - 36, '#DCEBFA'); if (hub.sayT > 0) hubBubble(hub.say, hub.x, hub.y - 40, '#FFF3C9');
 }
 function hubTap(px, py) {
   const x = (px * DPR - OX) / KW, y = (py * DPR - OY) / KW, ps = peers(); for (const p of ps) if (Math.hypot(p.x - x, p.y - 6 - y) < 27) { host.openPeer({ uid: p.id, nick: p.name, title: p.title }); return; } for (const n of hub.npc.slice(0, Math.max(3, 8 - ps.length))) if (Math.hypot(n.x - x, n.y - 6 - y) < 27) { greet(n); return; }
@@ -1591,8 +1635,8 @@ const JOBA = { value: { sk: '#C56F33', su: '#A4372B', hat: 'helm', hc: '#B9C7DE'
 const icPaint = r => { for (const c of r.querySelectorAll('canvas[data-ic]')) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(icDraw(c.dataset.ic, c.width), 0, 0); } }, ic = (k, p) => '<canvas data-ic="' + k + '" width="' + p * 2 + '" height="' + p * 2 + '" style="width:' + p + 'px;height:' + p + 'px"></canvas>';
 function hubUI() {
   dayCheck(); host.refresh(); put('hPow', '전투력 ' + short(power())); put('hBest', '최고 스테이지 ' + S.stage); put('goN', '스테이지 ' + S.sel); put('goT', stageName(S.sel)); { const m = moodOf(), q = GEARS[gearAt(S.stage)], nx = GEARS[gearAt(S.stage) + 1]; put('hMood', '오늘은 ' + m.n + ' · ' + m.t); put('hGear', '러시 속도 ' + (gearAt(S.stage) + 1) + '단 ' + q.n + (nx ? ' · 스테이지 ' + nx.s + '에 ' + nx.n : '')); } const need = needPower(S.sel), low = power() < need * .8; put('goP', '추천 전투력 ' + short(need)); $('goP').classList.toggle('low', low); $('goL').disabled = S.sel <= 1; $('goR').disabled = S.sel >= S.stage; $('hLoop').setAttribute('aria-pressed', !!S.set.loop); $('hPick').setAttribute('aria-pressed', !!S.set.pick);
-  const eq = S.eq.map(gById), better = S.gear.some(it => { const b = eq[GEAR[it.i].s]; return !b || gVal(it) > gVal(b); }); const free_ = X.skPoints(S.stage) - X.skUsed(S.sk); hubDot = { dun: S.stage >= 3 && (Object.keys(X.DUNS).some(k => S.stage >= X.DUNS[k].from && dunLeft(k) > 0) || tripDone()), up: (S.stage >= X.JOB_STAGE && (!S.job || (free_ > 0 && [0, 1, 2, 3, 4].some(i => (S.sk[i] | 0) < X.SK_MAX)))) || S.gold >= Math.min(...UPS.slice(0, 2).map(upCost)), gear: better || mergeables() > 0, pull: S.sugar >= 900 || !!(S.free.g || S.free.p || S.free.c), pet: S.duo.length < Math.min(2, Object.keys(S.ch).length) || S.peq.length < Math.min(3, Object.keys(S.pets).length), miss: MISS.some(m => (S.day.n[m.k] || 0) >= m.m && !S.day.got[m.k]) || X.ACHS.some(a => X.achLv(a, achV(a[0])) > (S.ach[a[0]] | 0)) };
-  for (const b of $('tabs').children) { b.classList.toggle('dot', !!hubDot[b.dataset.p]); b.setAttribute('aria-current', sheet === b.dataset.p); b.classList.toggle('lk', b.dataset.p === 'dun' && S.stage < 3); } if (sheet) draw(); host.dot(Object.values(hubDot).some(Boolean));
+  const eq = S.eq.map(gById), better = S.gear.some(it => { const b = eq[GEAR[it.i].s]; return !b || gVal(it) > gVal(b); }); const free_ = X.skPoints(S.stage) - X.skUsed(S.sk); hubDot = { dun: S.stage >= 3 && (Object.keys(X.DUNS).some(k => S.stage >= X.DUNS[k].from && dunLeft(k) > 0) || tripDone()), up: (S.stage >= X.JOB_STAGE && (!S.job || (free_ > 0 && [0, 1, 2, 3, 4].some(i => (S.sk[i] | 0) < X.SK_MAX)))) || S.gold >= 6 * Math.min(...UPS.slice(0, 2).map(upCost)), gear: better || mergeables() > 2, pull: S.sugar >= 900 || !!(S.free.g || S.free.p || S.free.c), pet: S.duo.length < Math.min(X.duoMax(S.stage), Object.keys(S.ch).length) || S.peq.length < Math.min(3, Object.keys(S.pets).length), miss: MISS.some(m => (S.day.n[m.k] || 0) >= m.m && !S.day.got[m.k]) || X.ACHS.some(a => X.achLv(a, achV(a[0])) > (S.ach[a[0]] | 0)) };
+  for (const b of $('tabs').children) { b.classList.toggle('dot', !!hubDot[b.dataset.p]); b.setAttribute('aria-current', sheet === b.dataset.p); b.classList.toggle('lk', b.dataset.p === 'dun' && S.stage < 3); } if (sheet) draw(); host.dot(!!(hubDot.miss || S.free.g || S.free.p || S.free.c));
 }
 function enter(k) { if (k === 'gate') host.go('rush'); else if (k === 'den') host.go('den'); else if (k === 'news') host.openNews(); else openSheet(k); }
 function openSheet(k) { if (k && k.includes(':')) { const [a, b] = k.split(':'); segs[a] = b; k = a; sheet = null; } if (sheet === k) { closeSheet(); return; } if (k === 'dun' && S.stage < 3) { note('스테이지 3에 열려요'); return; } sheet = k; $('sheet').hidden = false; $('dim').hidden = mode !== 'plaza'; host.sheet(true); $('shB').scrollTop = 0; AU.ui(); draw(); hubUI(); }
@@ -1619,11 +1663,17 @@ function forge(it) {
     + (it.g >= X.POT_MIN ? '<div class="pot" style="--p:' + (it.o ? X.PTIER[it.t].c : '#A9B6C8') + '"><b>잠재능력 ' + (it.o ? X.PTIER[it.t].n : '봉인됨') + '</b>' + (it.o ? it.o.map(q => '<span>' + X.potText(q) + '</span>').join('') : '<span>큐브로 숨은 능력 세 줄을 열어요</span>') + '<button type="button" class="buy" data-a="cube"' + (S.cube > 0 ? '' : ' disabled') + '>' + ic('cube', 18) + (it.o ? '다시 뽑기' : '열기') + ' <small>' + S.cube + '</small></button>' + (it.o && it.t < 3 ? '<em>등급이 오를 확률 ' + X.PTIER[it.t].up + '%</em>' : '') + '</div>' : '') + '</div>';
 }
 let showI = null; const showIds = () => { if (!showI) { const h = CHARS.filter(c => host.hot && host.hot(c.id)).slice(0, 1).map(c => c.id); showI = [...h, ...shuffle([...CPOOL[5], ...CPOOL[6]].filter(i => !h.includes(i))).slice(0, 3 - h.length)]; } return showI; };
+let cQ = '';
+/** 도감 목록: 찾는 말이 있으면 분야와 상관없이 전체에서 찾는다 */
+function antList() {
+  const hot = id => host.hot && host.hot(id), w = cQ.trim().toUpperCase(), L = CHARS.filter(q => w ? (label(q.id) + ' ' + brief(q.id) + ' ' + q.sec).toUpperCase().includes(w) : cFil === '보유' ? S.ch[q.id] : cFil === '오늘 신호' ? hot(q.id) : cFil === '한국' ? q.kr : cFil === '미국' ? !q.kr && q.sec !== '신화' && !/ETF|레버리지|배당|원자재|채권|코인/.test(q.sec) : q.sec === cFil).sort((a, b) => !!S.ch[b.id] - !!S.ch[a.id] || cg(b.id) - cg(a.id)), big = L.length > 90 ? L.slice(0, 90) : L;
+  return '<div class="' + (S.set.alist !== 0 ? 'alist' : 'grid cols4 ants') + '">' + (big.map(q => { const h = S.ch[q.id]; if (S.set.alist !== 0) return '<button type="button" class="arow' + (h ? '' : ' lock') + (cSel === q.id ? ' sel' : '') + '" style="--g:' + PG[cg(q.id)].c + '" data-a="csel" data-v="' + esc(q.id) + '">' + ic('ant:' + esc(q.id), 46) + '<span><b>' + esc(label(q.id)) + (hot(q.id) ? ' <mark>신호</mark>' : '') + '</b><small>' + esc(brief(q.id)) + '</small></span><i>' + (h ? '★' + (chStar(q.id) + 1) : PG[cg(q.id)].n) + '</i></button>'; return '<button type="button" class="cell' + (h ? '' : ' lock') + (cSel === q.id ? ' sel' : '') + (cg(q.id) > 4 && h ? ' shiny' : '') + '" style="--g:' + PG[cg(q.id)].c + '" data-a="csel" data-v="' + esc(q.id) + '">' + ic('ant:' + esc(q.id), 58) + (h ? '<s>★' + (chStar(q.id) + 1) + '</s>' : '') + (hot(q.id) ? '<em>신호</em>' : '') + '<i>' + esc(sname(q.id)) + '</i></button>'; }).join('') || '<p class="hint wide">' + (w ? '찾는 개미가 없어요. 다른 말로 찾아 보세요.' : '아직 없어요. 뽑기에서 첫 친구를 만나 보세요.') + '</p>') + '</div>' + (L.length > big.length ? '<p class="hint">분야를 고르면 나머지도 볼 수 있어요.</p>' : '');
+}
 function antView() {
-  const own = Object.keys(S.ch).length, c = CH[cSel], n = c && S.ch[c.id], hot = id => host.hot && host.hot(id), F = ['보유', '오늘 신호', '한국', '미국', '신화', ...Object.keys(SECTORS).filter(k => k !== '신화')], L = CHARS.filter(q => cFil === '보유' ? S.ch[q.id] : cFil === '오늘 신호' ? hot(q.id) : cFil === '한국' ? q.kr : cFil === '미국' ? !q.kr && q.sec !== '신화' && !/ETF|레버리지|배당|원자재|채권|코인/.test(q.sec) : q.sec === cFil).sort((a, b) => !!S.ch[b.id] - !!S.ch[a.id] || cg(b.id) - cg(a.id)), big = L.length > 90 ? L.slice(0, 90) : L;
+  const own = Object.keys(S.ch).length, c = CH[cSel], n = c && S.ch[c.id], hot = id => host.hot && host.hot(id), F = ['보유', '오늘 신호', '한국', '미국', '신화', ...Object.keys(SECTORS).filter(k => k !== '신화')];
   const slot = (id, t) => id && CH[id] ? '<button type="button" class="cell" style="--g:' + PG[cg(id)].c + '" data-a="csel" data-v="' + esc(id) + '">' + ic('ant:' + esc(id), 62) + '<i>' + t + '</i></button>' : '<div class="cell no"><i>' + t + '</i></div>';
-  return '<div class="eq three">' + slot(S.lead, '대표') + slot(S.duo[0], '동료 1') + slot(S.duo[1], '동료 2') + '</div>' + (c ? '<div class="show1" style="--g:' + PG[cg(c.id)].c + '">' + ic('ant:' + esc(c.id), 108) + '<div class="g"><span class="gr">' + PG[cg(c.id)].n + ' · ' + c.sec + (hot(c.id) ? ' <mark>오늘 저점신호</mark>' : '') + '</span><b>' + esc(label(c.id)) + '</b><span>' + c.ch + '</span>' + (n ? '<span class="st">' + '★'.repeat(chStar(c.id) + 1) + '☆'.repeat(4 - chStar(c.id)) + ' ' + n + (chStar(c.id) < 4 ? '/' + STARN[chStar(c.id) + 1] : '') + '장</span>' : '') + '</div><p>동료: ' + ROLET[roleOf(c.id)] + '<br>대표: 공격 +' + Math.round(leadAtk(c.id)) + '%, ' + leadBonus(c.id).t + (CARD[c.id] ? '<br>러시 기술 카드 「' + CARD[c.id].nm + '」' : '') + '</p>' + (n ? '<div class="two"><button type="button" class="btn" data-a="cduo">' + (S.duo.includes(c.id) ? '동료 쉬기' : '동료로') + '</button><button type="button" class="btn go" data-a="clead">' + (S.lead === c.id ? '대표 풀기' : '대표로') + '</button></div>' : '<p class="hint">뽑기나 신화의 신전에서 만날 수 있어요.</p>') + '</div>' : '<p class="hint">대표는 내 모습이 되고, 동료 둘은 함께 싸워요. 같은 개미를 모으면 별이 올라요.</p>')
-    + '<div class="invh"><b>도감 ' + own + ' / ' + CHARS.length + '</b><button type="button" class="tg2" data-a="cbest">추천 편성</button></div><div class="bar"><i style="width:' + own / CHARS.length * 100 + '%"></i><span>모을 때마다 공격력이 조금씩 올라요</span></div><div class="fils">' + F.map(f => '<button type="button" data-a="cfil" data-v="' + f + '" aria-pressed="' + (f === cFil) + '">' + f + '</button>').join('') + '</div><div class="grid cols4 ants">' + (big.map(q => { const h = S.ch[q.id]; return '<button type="button" class="cell' + (h ? '' : ' lock') + (cSel === q.id ? ' sel' : '') + (cg(q.id) > 4 && h ? ' shiny' : '') + '" style="--g:' + PG[cg(q.id)].c + '" data-a="csel" data-v="' + esc(q.id) + '">' + ic('ant:' + esc(q.id), 58) + (h ? '<s>★' + (chStar(q.id) + 1) + '</s>' : '') + (hot(q.id) ? '<em>신호</em>' : '') + '<i>' + esc(sname(q.id)) + '</i></button>'; }).join('') || '<p class="hint wide">아직 없어요. 뽑기에서 첫 친구를 만나 보세요.</p>') + '</div>' + (L.length > big.length ? '<p class="hint">분야를 고르면 나머지도 볼 수 있어요.</p>' : '');
+  return '<div class="eq three n' + (1 + X.duoMax(S.stage)) + '">' + slot(S.lead, '대표') + Array.from({ length: X.duoMax(S.stage) }, (_, i) => slot(S.duo[i], '동료 ' + (i + 1))).join('') + '</div>' + (X.duoNext(S.stage) ? '<p class="hint nx">스테이지 ' + X.duoNext(S.stage) + '에 동료 자리가 하나 더 열려요</p>' : '') + (c ? '<div class="show1" style="--g:' + PG[cg(c.id)].c + '">' + ic('ant:' + esc(c.id), 108) + '<div class="g"><span class="gr">' + PG[cg(c.id)].n + ' · ' + c.sec + (hot(c.id) ? ' <mark>오늘 저점신호</mark>' : '') + '</span><b>' + esc(label(c.id)) + '</b><span class="bf">(' + esc(brief(c.id)) + ')</span><span>' + c.ch + '</span>' + (n ? '<span class="st">' + '★'.repeat(chStar(c.id) + 1) + '☆'.repeat(4 - chStar(c.id)) + ' ' + n + (chStar(c.id) < 4 ? '/' + STARN[chStar(c.id) + 1] : '') + '장</span>' : '') + '</div><div class="fact"><b>' + (c.sec === '신화' ? '무슨 뜻이에요?' : '어떤 종목이에요?') + '</b>' + detailOf(c.id, c.sec).map(q => '<p>' + esc(q) + '</p>').join('') + '<small>공부용 설명이에요. 투자 권유가 아니에요.</small></div><p>동료: ' + ROLET[roleOf(c.id)] + '<br>대표: 공격 +' + Math.round(leadAtk(c.id)) + '%, ' + leadBonus(c.id).t + (CARD[c.id] ? '<br>러시 기술 카드 「' + CARD[c.id].nm + '」' : '') + '</p>' + (n ? '<div class="two"><button type="button" class="btn" data-a="cduo">' + (S.duo.includes(c.id) ? '동료 쉬기' : '동료로') + '</button><button type="button" class="btn go" data-a="clead">' + (S.lead === c.id ? '대표 풀기' : '대표로') + '</button></div>' : '<p class="hint">뽑기나 신화의 신전에서 만날 수 있어요.</p>') + '</div>' : own < 6 ? '<p class="hint">대표는 내 모습이 되고, 동료 둘은 함께 싸워요. 같은 개미를 모으면 별이 올라요.</p>' : '')
+    + '<div class="invh"><b>도감 ' + own + ' / ' + CHARS.length + '</b><button type="button" class="tg2" data-a="clist" aria-pressed="' + (S.set.alist !== 0) + '">' + (S.set.alist !== 0 ? '그림만' : '설명 보기') + '</button><button type="button" class="tg2" data-a="cbest">추천 편성</button></div><label class="cqb"><input id="cq" type="search" enterkeyhint="search" autocomplete="off" maxlength="20" placeholder="티커·이름·설명으로 찾기 (예: 배당)" value="' + esc(cQ) + '" aria-label="개미 찾기"></label><div class="fils">' + F.map(f => '<button type="button" data-a="cfil" data-v="' + f + '" aria-pressed="' + (f === cFil) + '">' + f + '</button>').join('') + '</div><div id="antL">' + antList() + '</div>';
 }
 function jobView() {
   if (S.stage < X.JOB_STAGE) return '<div class="lockv">' + ic('job:none', 120) + '<b>스테이지 ' + X.JOB_STAGE + '에 전직할 수 있어요</b><span>검성, 마도사, 도적, 성직자, 광전사 가운데 하나를 골라요.</span></div>';
@@ -1652,7 +1702,7 @@ const ACT = {
   plus: () => { const it = gById(gSel), ok = plusOnce(it); if (ok == null) return; LOOK = heroLook(); redraw(); pop(ok); if (ok) { AU.level(); note('강화 성공! +' + it.p); if (X.plusTier(it.p) > X.plusTier(it.p - 1)) { confetti(80); flash(.6, '#FFE79B'); } } else { AU.hurt(); note('실패 · 장인의 기운 ' + it.h + '%'); } },
   plusto: () => { const it = gById(gSel); let n = 0, ok = null; for (; n < 200; n++) { ok = plusOnce(it); if (ok !== false) break; } if (ok) n++; LOOK = heroLook(); redraw(); pop(!!ok); if (ok) { AU.level(); note(n + '번 만에 +' + it.p + ' 성공!'); } else { AU.hurt(); note(n + '번 두드렸지만 재료가 떨어졌어요'); } },
   cube: () => { const it = gById(gSel); if (!it || S.cube < 1 || it.g < X.POT_MIN) return; S.cube--; const b = it.o ? it.t : -1; X.cube(it, R); redraw(); pop(true); AU.reveal(it.t + 2); if (b >= 0 && it.t > b) { confetti(90); note('잠재 등급 상승! ' + X.PTIER[it.t].n); } },
-  csel: v => { cSel = v; AU.ui(); draw(); }, cfil: v => { cFil = v; AU.ui(); draw(); }, clead: () => { S.lead = S.lead === cSel ? '' : cSel; S.duo = S.duo.filter(q => q !== S.lead); LOOK = heroLook(); AU.take(true); redraw(); }, cduo: () => { if (S.duo.includes(cSel)) S.duo = S.duo.filter(q => q !== cSel); else { if (busyCh().includes(cSel)) { note('원정 중이에요'); return; } if (S.duo.length > 1) S.duo.pop(); S.duo.unshift(cSel); } AU.take(false); redraw(); }, cbest: () => { const b = busyCh(), l = Object.keys(S.ch).filter(i => !b.includes(i)).sort((a, c) => crewPow(c) - crewPow(a)); if (!l.length) return; S.lead = l.slice().sort((a, c) => leadAtk(c) - leadAtk(a))[0]; S.duo = l.filter(i => i !== S.lead).slice(0, 2); LOOK = heroLook(); AU.take(true); redraw(); },
+  csel: v => { cSel = v; AU.ui(); draw(); const q = $('shB').querySelector('.show1'); if (q) $('shB').scrollTop += q.getBoundingClientRect().top - $('shB').getBoundingClientRect().top - 8; }, clist: () => { S.set.alist = S.set.alist === 0 ? 1 : 0; AU.ui(); draw(); }, cfil: v => { cFil = v; cQ = ''; AU.ui(); draw(); }, clead: () => { S.lead = S.lead === cSel ? '' : cSel; S.duo = S.duo.filter(q => q !== S.lead); LOOK = heroLook(); AU.take(true); redraw(); }, cduo: () => { if (S.duo.includes(cSel)) S.duo = S.duo.filter(q => q !== cSel); else { if (busyCh().includes(cSel)) { note('원정 중이에요'); return; } while (S.duo.length >= X.duoMax(S.stage)) S.duo.pop(); S.duo.unshift(cSel); } AU.take(false); redraw(); }, cbest: () => { const b = busyCh(), l = Object.keys(S.ch).filter(i => !b.includes(i)).sort((a, c) => crewPow(c) - crewPow(a)); if (!l.length) return; S.lead = l.slice().sort((a, c) => leadAtk(c) - leadAtk(a))[0]; S.duo = l.filter(i => i !== S.lead).slice(0, X.duoMax(S.stage)); LOOK = heroLook(); AU.take(true); redraw(); },
   job: v => { if (S.stage < X.JOB_STAGE || S.job) return; S.job = v; S.sk = {}; confetti(120); flash(.8, X.JOBS[v].c); AU.mega(); note(X.JOBS[v].n + '로 전직!'); redraw(); }, sk: v => { if (X.skPoints(S.stage) <= X.skUsed(S.sk) || (S.sk[v] | 0) >= X.SK_MAX) return; S.sk[v] = (S.sk[v] | 0) + 1; AU.gem(6); redraw(); }, skreset: () => { S.sk = {}; AU.ui(); note('점수를 모두 돌려받았어요'); redraw(); }, jobout: () => { if (S.sugar < 200) { note('각설탕이 부족해요'); return; } S.sugar -= 200; S.job = ''; S.sk = {}; AU.ui(); redraw(); },
   dlv: v => { const [k, n] = v.split('|'), mx = dunCap(k); dLv[k] = clamp((dLv[k] || mx) + +n, 1, mx); AU.ui(); draw(); }, dgo: k => { dayCheck(); if (dunLeft(k) < 1 || S.stage < X.DUNS[k].from) return; startStage(1, { dun: [k, clamp(dLv[k] || dunCap(k), 1, dunCap(k))] }); }, dsweep: k => { dayCheck(); const l = Math.min(dLv[k] || dunCap(k), S.dun.best[k] || 0); if (dunLeft(k) < 1 || l < 1) return; clearDun(k, l); const rw = give(X.dunReward(k, l, GBof(X.dunStage(l))), []); AU.coin(); note(X.DUNS[k].n + ' 소탕 · ' + rw.map(r => (RN[r[0]] || (r[0][0] === 'g' ? '장비' : '개미')) + ' ' + r[1]).join(', ')); redraw(); }, rgo: () => { dayCheck(); if (S.raid.n < RAID_N) startStage(1, { raid: 1 }); },
   tgo: v => { const f = freeCh().slice(0, 3); if (f.length < 3 || S.ex.length >= X.tripSlots(host.room('camp'))) return; S.ex.push({ k: +v, ids: f, t0: Date.now() }); AU.take(true); note(X.TRIPS[v].n + '로 출발!'); redraw(); }, tback: v => { const e = S.ex[v]; if (!e || Date.now() - e.t0 < X.TRIPS[e.k].h * 36e5) return; S.ex.splice(v, 1); const rw = give(tripPay(e.k, e.ids, host.room('camp')), []); stat('trip', 1); AU.coin(); confetti(40); note('원정 보상 · ' + rw.map(r => RN[r[0]] + ' ' + r[1]).join(', ')); redraw(); },
@@ -1694,7 +1744,7 @@ function hello(uid) { const p = hub.peer[uid]; if (p) { hub.tx = clamp(p.x + (hu
 function dropJoy() { joy.on = false; joy.dx = joy.dy = 0; joy.id = -1; }
 const muteUI = () => { const m = !(host.sfx() || host.bgm()); $('muteBtn').textContent = m ? '🔇' : '🔊'; $('muteBtn').setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기'); };
 const on = (id, f) => $(id).addEventListener('click', f);
-for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, () => { if (mode !== 'off') AU.unlock(); }, true);
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (mode !== 'off') AU.unlock(); }, true);
 let RX = 0, RY = 0;
 cvs.addEventListener('pointerdown', e => { const q = cvs.getBoundingClientRect(); RX = q.left; RY = q.top; if (mode === 'prep') { closeSheet(); return; } if (G.phase === 'hub') { if (sheet) closeSheet(); else hubTap(e.clientX - RX, e.clientY - RY); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; } if (joy.on || G.demo || G.paused || !G.running) return; e.preventDefault(); joy.on = true; joy.id = e.pointerId; joy.sx = joy.x = e.clientX - RX; joy.sy = joy.y = e.clientY - RY; joy.dx = joy.dy = 0; try { cvs.setPointerCapture(e.pointerId); } catch (_) {} });
 addEventListener('pointermove', e => { if (!joy.on || e.pointerId !== joy.id) return; let dx = e.clientX - RX - joy.sx, dy = e.clientY - RY - joy.sy; const d = Math.hypot(dx, dy), m = 46; if (d > m) { const over = d - m; joy.sx += dx / d * over; joy.sy += dy / d * over; dx = dx / d * m; dy = dy / d * m; } const k = Math.hypot(dx, dy) / m; if (k < .1) { joy.dx = joy.dy = 0; } else { const s = Math.min(1, k * 1.25) / k / m; joy.dx = dx * s; joy.dy = dy * s; } });
@@ -1702,21 +1752,23 @@ let holdH = 0, held = false; const holdEnd = () => { clearInterval(holdH); clear
 $('sheet').addEventListener('pointerdown', e => { const b = e.target.closest('[data-a=up]'); held = false; if (!b || b.disabled) return; const k = b.dataset.v; holdH = setTimeout(() => { held = true; holdH = setInterval(() => { if (!buyUp(k)) holdEnd(); }, 75); }, 330); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId === joy.id) dropJoy(); holdEnd(); });
 $('sheet').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'up' && held) { held = false; return; } ACT[b.dataset.a](b.dataset.v); });
-addEventListener('keydown', e => { if (mode === 'off' || e.target.tagName === 'INPUT') return; if (mode !== 'battle') { if (e.key === 'Escape' && sheet) closeSheet(); return; } keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; if (G.phase === 'levelup' && '123'.includes(e.key) && offer[+e.key - 1]) choose(offer[+e.key - 1]); if (e.key === ' ' && G.running) { e.preventDefault(); fireUlt(); } if (e.key === 'Escape') { if (sheet) closeSheet(); else togglePause(G.phase !== 'paused'); } }); addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; dropJoy(); holdEnd(); });
+const keyOf = e => ({ KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' })[e.code] || (e.key.length === 1 ? e.key.toLowerCase() : e.key), typing = e => { const q = e.composedPath ? e.composedPath()[0] : e.target; return /^(INPUT|TEXTAREA|SELECT)$/.test(q.tagName || ''); };
+addEventListener('keydown', e => { if (mode === 'off' || typing(e)) return; if (mode === 'plaza' && !sheet && !e.ctrlKey && !e.metaKey && /^(w|a|s|d|Arrow)/.test(keyOf(e))) { keys[keyOf(e)] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); return; } if (mode !== 'battle') { if (e.key === 'Escape' && sheet) closeSheet(); return; } keys[keyOf(e)] = true; if (G.phase === 'levelup' && '123'.includes(e.key) && offer[+e.key - 1]) choose(offer[+e.key - 1]); if (e.key === ' ' && G.running) { e.preventDefault(); fireUlt(); } if (e.key === 'Escape') { if (sheet) closeSheet(); else togglePause(G.phase !== 'paused'); } }); addEventListener('keyup', e => { keys[keyOf(e)] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; dropJoy(); holdEnd(); });
 for (const t of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) $('app').addEventListener(t, e => { if (t === 'touchmove' && e.target.closest && e.target.closest('.scroll')) return; e.preventDefault(); }, { passive: false });
 on('retryBtn', () => { if (flip && !flip.got) flipOpen(ri(0, 3)); if (G.dun) { const u = G.dun; dunLeft(u.k) > 0 ? startStage(1, { dun: [u.k, G.win && !G.dead ? Math.min(u.l + 1, (S.dun.best[u.k] || 0) + 1) : u.l] }) : host.go('rush', 'dun'); return; } if (G.raid) { S.raid.n < RAID_N ? startStage(1, { raid: 1 }) : host.go('rush', 'dun'); return; } startStage(G.win && !G.over ? Math.min(S.stage, G.stage + 1) : G.stage); }); on('homeBtn', () => { if (flip && !flip.got) flipOpen(ri(0, 3)); if (G.dun || G.raid) { host.go('rush', 'dun'); return; } const w = G.win; host.go(w ? 'plaza' : 'rush', w ? undefined : 'up'); }); on('overtimeBtn', overtime); on('endBtn', () => { if (G.over && !G.ending && !G.paused) showResult(); });
 on('autoToggle', () => { G.auto = !G.auto; autoUI(); AU.ui(); }); on('spdBtn', () => { S.set.spd = S.set.spd > 1 ? 1 : 2; autoUI(); AU.ui(); persist(); }); on('muteBtn', () => { host.toggleSound(); muteUI(); AU.ui(); }); on('ultBtn', () => { if (G.ult < 100) AU.ui(); fireUlt(); });
-on('autoPick', () => { S.set.pick = S.set.pick ? 0 : 1; autoTxt(); AU.ui(); persist(); pickT = S.set.pick ? .5 : 0; }); on('roulBtn', closeRoul); on('pauseBtn', () => togglePause(true)); on('pResume', () => togglePause(false)); on('pQuit', () => { S.gold += Math.round(G.gold); S.sugar += G.sugar; $('pause').hidden = true; host.go('rush'); note('모은 골드 ' + short(Math.round(G.gold)) + '을 챙겨 왔어요'); });
+$('shB').addEventListener('input', e => { if (e.target.id === 'cq') { cQ = e.target.value; $('antL').innerHTML = antList(); icPaint($('antL')); } }); $('shB').addEventListener('focusin', e => { if (e.target.id === 'cq') { const b = $('shB'), go = () => { const q = $('cq'); if (q) b.scrollTop += q.getBoundingClientRect().top - b.getBoundingClientRect().top - 6; }; go(); setTimeout(go, 350); } }); on('mtBtn', () => { AU.ui(); meterOn(!S.set.meter); persist(); }); on('mtH', () => { mtK = LCOL[(LCOL.findIndex(q => q[0] === mtK) + 1) % 4][0]; for (const s in mtRow) mtRow[s].remove(); mtRow = {}; mtAt = 0; AU.ui(); meter(0); }); on('rMore', () => { AU.ui(); moreOn($('rTab').hidden); }); $('rtS').innerHTML = LCOL.map(q => '<button type="button" data-v="' + q[0] + '">' + q[1] + '</button>').join(''); for (const b of $('rtS').children) b.addEventListener('click', () => { rtK = b.dataset.v; AU.ui(); chart(); }); on('powB', () => { const m = $('moodB'); m.hidden = !m.hidden; $('powB').setAttribute('aria-expanded', String(!m.hidden)); AU.ui(); }); on('autoPick', () => { S.set.pick = S.set.pick ? 0 : 1; pickT = S.set.pick ? PICK_WAIT : 0; autoTxt(); AU.ui(); persist(); }); on('roulBtn', closeRoul); on('pauseBtn', () => togglePause(true)); on('pResume', () => togglePause(false)); on('pQuit', () => { S.gold += Math.round(G.gold); S.sugar += G.sugar; $('pause').hidden = true; host.go('rush'); note('모은 골드 ' + short(Math.round(G.gold)) + '을 챙겨 왔어요'); });
 for (const [id, k] of [['pPick', 'pick'], ['pLoop', 'loop'], ['hPick', 'pick'], ['hLoop', 'loop']]) on(id, () => { S.set[k] = S.set[k] ? 0 : 1; $(id).setAttribute('aria-pressed', !!S.set[k]); AU.ui(); persist(); if (id[0] === 'h') note(k === 'pick' ? '카드 자동 선택 ' + (S.set[k] ? 'ON' : 'OFF') : '클리어하면 다음 스테이지로 ' + (S.set[k] ? '자동 출격' : '가지 않기')); });
 on('goBtn', () => startStage(S.sel)); on('goL', () => { S.sel = Math.max(1, S.sel - 1); AU.ui(); hubUI(); }); on('goR', () => { S.sel = Math.min(S.stage, S.sel + 1); AU.ui(); hubUI(); }); on('shX', closeSheet); on('dim', closeSheet); for (const b of $('tabs').children) b.addEventListener('click', () => openSheet(b.dataset.p));
 $('pull').addEventListener('click', e => { if (!e.target.closest('button')) pullSkip(); }); on('pullOk', () => { pullA = null; $('pull').hidden = true; hubUI(); }); on('pullAgain', () => { const n = pullA && pullA.n; if (!n) return; const r = pull(pullKind, n); if (r) { showPull(r, n); syncPets(); hubUI(); } }); $('roul').addEventListener('click', e => { if (e.target.id !== 'roulBtn' && roul && roul.i < roul.n) roul.t += .5; });
-document.addEventListener('visibilitychange', () => { if (AU.c) (document.hidden ? AU.c.suspend() : AU.c.resume()).catch(() => {}); last = performance.now(); if (document.hidden) { flushSave(); if (mode === 'battle') togglePause(true); } });
+document.addEventListener('visibilitychange', () => { if (AU.c) { if (document.hidden) { AU.away = true; AU.c.suspend().catch(() => {}); } else { AU.back = performance.now(); AU.t0 = AU.c.currentTime; AU.c.resume().then(() => { AU.live = 0; AU.nt = 0; }).catch(() => {}); } } last = performance.now(); if (document.hidden) { flushSave(); if (mode === 'battle') togglePause(true); } });
 
 /* ───────────────────────── 23. 메인 루프 ───────────────────────── */
-let last = performance.now(), slowF = 0, okF = 0, warm = 0;
+let last = performance.now(), slowF = 0, okF = 0, warm = 0, fms = .016;
 let live = false; const kick = () => { if (live) return; live = true; last = performance.now(); requestAnimationFrame(frame); };
 function frame(now) {
   if (mode === 'off') { live = false; return; } requestAnimationFrame(frame); const real = clamp((now - last) / 1000, 0, .12); last = now;
+  if (real < .1) { fms += (real - fms) * .03; if (mode === 'battle') capK = clamp(capK + (fms > .026 ? -.12 : fms < .019 ? .06 : 0) * real, .45, 1); }   // 느려지면 적 수를 스스로 줄이고, 여유가 생기면 되돌린다
   if (real > .024) slowF++; else okF++; if (slowF + okF > 90) { if (quality === 1 && slowF > 50) { quality = .6; resize(); } slowF = okF = 0; } // 느린 기기면 해상도·적 수를 한 단계 낮춘다
   if (G.phase === 'hub') { hubStep(real); hubRender(); }
   else {
@@ -1724,7 +1776,7 @@ function frame(now) {
       let d = real * (G.running ? S.set.spd * GR.tempo * (.9 + .16 * Math.min(1, G.t / G.T)) : .7); if (G.stop > 0) { G.stop -= real; d = 0; } else if (G.slow > 0) { G.slow -= real; d *= .2; }
       if (d > 0) { const n = Math.ceil(d / .0225); for (let i = 0; i < n && !G.paused; i++) step(d / n); } if (G.wantChest && !G.ending) openRoul(); levelCheck(); if (G.ending) { G.ending.t -= real; if (G.ending.t <= 0) showResult(); }
     } else if (G.phase === 'result') { fxStep(real); if (CF.a.length < 40 && G.win && !G.dead) confetti(2); if (nextT > 0) { nextT -= real; put('loopT', Math.ceil(nextT) + '초 뒤 자동 출격 · 누르면 취소'); if (nextT <= 0) $('retryBtn').click(); } }
-    else if (G.phase === 'levelup' && pickT > 0) { pickT -= real * S.set.spd; if (pickT <= 0) autoPickNow(); } else if (roul) roulStep(real);
+    else if (G.phase === 'levelup' && pickT > 0) { const q = Math.ceil(pickT); pickT -= real; if (pickT <= 0) autoPickNow(); else { const i = $('autoPick').lastChild; if (i && i.style) i.style.width = pickT / PICK_WAIT * 100 + '%'; if (Math.ceil(pickT) !== q) $('autoPick').firstChild.textContent = Math.ceil(pickT) + '초'; } } else if (roul) roulStep(real);
     if (!frame.skip) render(); hud();
   }
   G.shake = G.shake > .3 ? G.shake * Math.exp(-real * 11) : 0; for (let i = CF.a.length - 1; i >= 0; i--) { const o = CF.a[i]; o.x += o.vx * real; o.y += o.vy * real; o.r += o.vr * real; if (o.y > H + 20) del(CF, i); } if (G.phase === 'hub') drawConfetti();
@@ -1739,6 +1791,6 @@ const api = {
   chars: CHARS, pets: PETS, label, sname, cg, nameOf, title: () => S.ttl, hero: () => heroLook(), kit: { prop: (k, c) => (PROP[k] || PROP.none)(c), with(c, f) { const p = g; g = c; FL = false; LW = 2.8; try { f(); } finally { g = p; } }, ant, el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, MOBS, BOSSES, PET, GEAR, HERO, CH }, icon: (k, p) => icDraw(k, p), dressKey: () => S.lead + S.eq.join() + S.set.wear + tierOf() + S.gear.reduce((a, q) => a + (q.p | 0), 0), openSheet, gainCh: id => gainCh(id), tripDone, stat,
   antArt(k) { const id = 'art' + k + '_' + (k ? 0 : api.dressKey()); let q = icons.get(id); if (!q) { q = document.createElement('canvas'); q.width = q.height = 264; const p = g; g = q.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.scale(3, 3); g.translate(42, 50); FL = false; LW = 2.8; ant(k ? Object.assign({}, HERO, k === 1 ? { cape: '#D86BB0', hc: '#D86BB0', hat: 'cap' } : GUEST) : heroLook(), .6); g = p; icons.set(id, q); } return q; }, save: flushSave, mode: () => mode, battling: () => mode === 'battle', stage: () => S.stage, data: S, calm: v => { if (v != null) { S.set.calm = v; persist(); } return S.set.calm; }
 };
-if (host.dev) api.dev = { S: () => S, X, CHARS, GEAR, MOBS, ELITES, BOSSES, PETS, heroLook, mobPool, roomIn, flipOpen, plusOnce, gainCh, addGear, segs, icDraw, pull, mergeAll, power, meta, startStage, openLevel, openRoul, bestGear, petBest, G, P, ACT, startEvent, take, frame, buyUp, hub, openSheet, showResult, AU, H_, $ };
+if (host.dev) api.dev = { S: () => S, X, CHARS, GEAR, MOBS, ELITES, BOSSES, PETS, heroLook, mobPool, roomIn, flipOpen, plusOnce, gainCh, addGear, segs, icDraw, pull, mergeAll, power, meta, startStage, openLevel, openRoul, bestGear, petBest, G, P, ACT, startEvent, take, frame, buyUp, hub, openSheet, showResult, AU, H_, $, LG: () => LG };
 return api;
 }

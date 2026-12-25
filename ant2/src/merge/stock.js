@@ -7,6 +7,7 @@ import * as O from '../../shared/orders.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import * as AB from '../../shared/absence.js?v=p2-9';
 import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../../shared/market.js?v=p2-9';
+import { brief, detailOf } from './facts.js?v=m2-2';
 import { WATCH } from '../../shared/themes.js?v=p2-9';
 
 const usd = mu => '$' + PF.fmtMu(mu);
@@ -71,10 +72,10 @@ export function createStock(ctx) {
     const x3 = live ? S3.state3x(b).p : {};
     const rows = WATCH.map((w, i) => {
       const q = src()[w.sym], pos = b.pos[w.sym], pend = pendOf(w.sym), lk = O.lockedQ(b, w.sym);
-      if (!(w.name.toUpperCase() + w.sym).includes(term) || (filter === 1 && !pos && !pend.length)) return '';
+      if (!(w.name.toUpperCase() + w.sym + brief(w.sym, w.name).toUpperCase()).includes(term) || (filter === 1 && !pos && !pend.length)) return '';
       const H_ = holding(w.sym), chg = q?.chg != null ? '<small class="' + cc(q.chg) + '">' + pc(q.chg) + '</small>' : '<small>가격 대기</small>';
       const tag = pend.map(o => '<small class="pend res">예약 ' + (o.side === 'BUY' ? '사기' : '팔기') + ' ' + qs(o.qty) + '</small>').join('') + (pending && pending.sym === w.sym ? '<small class="pend">' + (pending.side === 'BUY' ? '사는' : '파는') + ' 중 ' + Math.max(0, Math.ceil((pending.acceptedAt + ORDER_TTL - now()) / 1000)) + '초</small>' : '');
-      return '<div class="quote"><button class="qleft" data-d="' + i + '"><span class="qi">' + face(w.sym) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : w.sym) + '</small>' + tag + '</span><span class="qmid"><b>' + (q ? '$' + q.p.toFixed(2) : '—') + '</b>' + chg + '</span></button><button class="qbuy" data-b="' + i + '" aria-label="' + w.name + ' 사기">사기</button></div>';
+      return '<div class="quote"><button class="qleft" data-d="' + i + '"><span class="qi">' + face(w.sym) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : w.sym) + '</small>' + (brief(w.sym, w.name) ? '<small class="bf">' + brief(w.sym, w.name) + '</small>' : '') + tag + '</span><span class="qmid"><b>' + (q ? '$' + q.p.toFixed(2) : '—') + '</b>' + chg + '</span></button><button class="qbuy" data-b="' + i + '" aria-label="' + w.name + ' 사기">사기</button></div>';
     }).join('');
     $('#quotes').innerHTML = (rows || '<p class="mid">' + (filter === 1 ? '아직 산 종목이 없어요.' : '찾는 종목이 없어요.') + '</p>') + '<p class="warning">게임 모의투자 · 전 종목 ×3 일별 정산(3배 ETF는 자체 등락률 ×3) · 실제 주문·환전·결제 없음 · 투자 권유 아님</p>';
     $$('[data-d]').forEach(x => x.onclick = () => detail(WATCH[x.dataset.d])); $$('[data-b]').forEach(x => x.onclick = () => order(WATCH[x.dataset.b], true));
@@ -117,7 +118,7 @@ export function createStock(ctx) {
     const hasPos = isLive() ? !!x : !!book().pos[w.sym];
     const aptAvg = isLive() ? (x ? x.a : null) : null;
     const q = src()[w.sym], H_ = holding(w.sym);
-    modal(w.name + ' <small class="tk">' + w.sym + '</small>', '<div class="qhead">' + '<span class="qi big">' + face(w.sym) + '</span><div><strong>' + (q ? '$' + q.p.toFixed(2) : '—') + '</strong>' + (q?.chg != null ? '<em class="' + cc(q.chg) + '">오늘 ' + pc(q.chg) + '</em>' : '<em>가격을 기다리는 중</em>') + '<small>' + w.theme + (q ? ' · ' + (q.src === '예시' && !sim ? '예시 가격' : ago(q.ts)) : '') + '</small></div></div>'
+    modal(w.name + ' <small class="tk">' + w.sym + '</small>', '<div class="qhead">' + '<span class="qi big">' + face(w.sym) + '</span><div><strong>' + (q ? '$' + q.p.toFixed(2) : '—') + '</strong>' + (q?.chg != null ? '<em class="' + cc(q.chg) + '">오늘 ' + pc(q.chg) + '</em>' : '<em>가격을 기다리는 중</em>') + '<small>' + w.theme + (q ? ' · ' + (q.src === '예시' && !sim ? '예시 가격' : ago(q.ts)) : '') + '</small></div></div>' + (detailOf(w.sym).length ? '<p class="bfd">' + detailOf(w.sym)[0] + '</p>' : '')
       + (H_ ? '<div class="mine3"><div><small>가진 수량</small><b>' + qs(H_.q) + '</b></div><div><small>지금 가치</small><b>' + usd(H_.v) + '</b></div><div><small>손익</small><b class="' + cc(H_.r) + '">' + pc(H_.r) + '</b></div></div>' : '')
       + '<div class="row bs"><button id="ds" class="sell" ' + (hasPos ? '' : 'disabled') + '>팔기</button><button id="db" class="buyb">사기</button></div>'
       + '<details class="more"><summary>평단·정산 자세히</summary>' + position(w) + (city && city.isLoaded() && apt ? apt.html(w.sym, aptAvg) : '') + '</details>'
