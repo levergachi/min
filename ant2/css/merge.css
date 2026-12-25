@@ -103,3 +103,6 @@ html,body{font-size:16px}small,.who small,.pill span,.sys,.msg b,.when,.when.whe
 #stock .qn :is(b,small){white-space:normal;overflow:visible;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}@media(max-width:374px){.who b{font-size:14px}}
 /* ── m2-6 */
 .rules{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:8px}.rules li{background:#fff3d4;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4}.whys{display:grid;gap:8px;margin-top:8px}.whys .sub{text-align:left;min-height:48px}
+
+/* 지갑: 받은 것이 날아가고 숫자가 올라간다 */
+.fly{position:fixed;left:0;top:0;z-index:99;pointer-events:none;width:22px;height:22px}.fly svg{width:22px;height:22px}#top .chip.rise b{color:#1f7a50}

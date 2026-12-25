@@ -1,0 +1,6 @@
+/* 이야기 한 줄과 출격 화면의 '이번 판'. rush.js 가 러시 화면(그림자 뿌리) 안에 붙인다 */
+#tale{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sb));max-width:calc(100% - 24px);width:max-content;padding:4px 14px;border-radius:14px;background:rgba(50,27,21,.78);color:#FFFCF4;font-size:15px;font-weight:800;line-height:1.4;text-align:center;word-break:keep-all;pointer-events:none;z-index:4;animation:taleIn .3s ease-out}
+#tale[hidden]{display:none}#app.quest #tale,#app.res #tale{display:none}
+@keyframes taleIn{from{opacity:0;transform:translate(-50%,8px)}}
+#qPrev span{font-size:14px;font-weight:700;line-height:1.3;color:#5A3A22;word-break:keep-all}#qPrev{gap:0;min-height:48px;padding:4px 10px}#qPrev b{font-size:17px;line-height:1.35}#qPrev b i{font-style:normal;font-size:14px;color:#A4372B}#qPrev .ms{margin-top:2px;padding-top:3px;border-top:1.5px dashed rgba(50,27,21,.25);font-size:14px;line-height:1.3;word-break:keep-all}
+@media(prefers-reduced-motion:reduce){#tale{animation:none}}
