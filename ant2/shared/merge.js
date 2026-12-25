@@ -73,12 +73,14 @@ export const GUEST_SUGAR = 30, guestGold = (den, stage) => Math.floor(perMin(den
 export function claimGuest(acc, rush, sym, dayKey) { const g = D.guestDay(acc.den, dayKey); if (g.done.includes(sym) || g.done.length >= D.GUEST_MAX) return 0; g.done.push(sym); const n = D.gain(acc, guestGold(acc.den, rush.stage), 'guest'); rush.sugar += GUEST_SUGAR; return n; }
 
 // ── 러시 저장
+export const STAGE_MAX = 9999;
 export const freshRush = now => ({ v: 3, sugar: 1000, up: {}, stage: 1, sel: 1, gear: [], eq: [0, 0, 0, 0, 0, 0, 0, 0], ch: {}, lead: '', duo: [], pc: 0, stone: 20, cube: 3, job: '', sk: {}, dun: { d: '', n: {}, best: {} }, raid: { w: 0, d: '', n: 0, best: 0 }, ex: [], ach: {}, stat: {}, ttl: '', bk: [], nid: 1, pets: {}, peq: [], pg: 0, pp: 0, free: { d: '', g: 0, p: 0, c: 0 }, day: { d: '', n: {}, got: {} }, rec: { kills: 0, combo: 0, runs: 0, best: 0 }, set: { pick: 1, loop: 0, spd: 1, calm: 0, wear: 1 } });
 /** 저장값 보정: 모르는 값은 버리지 않고, 깨진 값만 안전하게 */
 export function fixRush(o, now = 0) {
   const f = freshRush(now); if (!o || typeof o !== 'object') return f;
   for (const k in f) if (o[k] != null && typeof o[k] === typeof f[k] && Array.isArray(o[k]) === Array.isArray(f[k])) f[k] = typeof f[k] === 'object' && !Array.isArray(f[k]) ? { ...f[k], ...o[k] } : o[k];
-  f.v = 3; f.stage = int(f.stage, 1, 9999); f.sel = int(f.sel, 1, f.stage); f.sugar = int(f.sugar, 0, 1e9);
+  if (o.v === 3) for (const k in o) if (!(k in f) && k !== '__proto__') f[k] = o[k];   // 더 새 판이 적은 모르는 칸은 그대로 둔다
+  f.v = 3; f.stage = int(f.stage, 1, STAGE_MAX); f.sel = int(f.sel, 1, f.stage); f.sugar = int(f.sugar, 0, 1e9);
   const seen = new Set(); f.gear = f.gear.filter(x => x && x.id > 0 && !seen.has(x.id) && seen.add(x.id) && x.i >= 0 && x.i < 41 && x.g >= 0 && x.g < 7).map(x => ({ id: int(x.id, 1, 1e9), i: int(x.i, 0, 40), g: int(x.g, 0, 6), ...X.fixGearX(x) }));
   f.nid = Math.max(int(f.nid, 1, 1e9), ...f.gear.map(x => x.id + 1)); f.eq = [0, 1, 2, 3, 4, 5, 6, 7].map(i => f.gear.some(x => x.id === f.eq[i]) ? f.eq[i] : 0);
   for (const k in f.up) f.up[k] = int(f.up[k], 0, 9999); for (const k in f.pets) f.pets[k] = int(f.pets[k], 0, 1e6); f.peq = f.peq.filter(x => f.pets[x] > 0).slice(0, 3);
@@ -89,7 +91,7 @@ export function fixRush(o, now = 0) {
 }
 /** 서버용 짧은 모양: 장비 하나 = 두 글자(종류×7+등급, 36진수). 장착은 순번으로 */
 export function packRush(r) { const { gear, eq, nid, ch, ...o } = r; return JSON.stringify({ ...o, cx: X.packCount(ch, ORDER), gx: X.packGearX(gear), g: gear.map(x => (x.i * 7 + x.g).toString(36).padStart(2, '0')).join(''), e: eq.map(id => gear.findIndex(x => x.id === id)) }); }
-export function unpackRush(s) { const o = JSON.parse(s), gear = (String(o.g || '').match(/../g) || []).map((c, k) => { const n = parseInt(c, 36); return { id: k + 1, i: n / 7 | 0, g: n % 7 }; }); X.unpackGearX(o.gx, gear); return fixRush({ ...o, ch: X.unpackCount(o.cx, ORDER), gear, nid: gear.length + 1, eq: (o.e || []).map(k => k >= 0 ? k + 1 : 0) }); }
+export function unpackRush(s) { const o = JSON.parse(s), gear = (String(o.g || '').match(/../g) || []).map((c, k) => { const n = parseInt(c, 36); return { id: k + 1, i: n / 7 | 0, g: n % 7 }; }); X.unpackGearX(o.gx, gear); const { cx, gx, g: g_, e: e_, ...rest } = o; return fixRush({ ...rest, ch: X.unpackCount(o.cx, ORDER), gear, nid: gear.length + 1, eq: (o.e || []).map(k => k >= 0 ? k + 1 : 0) }); }
 
 /** 합친 판에 필요한 칸 채우기(여러 번 불러도 같다) */
 export function ensure(acc) {
