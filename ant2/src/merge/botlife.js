@@ -5,20 +5,20 @@ const h32 = (s, k = 2166136261) => { for (let i = 0; i < s.length; i++) { k ^= s
 const K = 9 * 36e5, DAY = 864e5, MIN = 6e4; export const dayNo = now => Math.floor((now + K) / DAY);
 /** hr = 깨어 있는 시간(한국 시각, 24를 넘으면 다음 날 새벽) */
 export const BOTS = [
-  { id: 'jonber', n: '존버할배', t: '30년째 보유 중', hr: [6, 21], a: { sk: '#A8683A', su: '#5A4632', hat: 'grad', hc: '#3C2A20', pr: 'staff', pc: '#F4C553', fc: 'beard' } },
-  { id: 'danta', n: '단타요정', t: '손이 제일 빨라요', hr: [8, 24], a: { sk: '#F2B8C8', su: '#C9507E', hat: 'flower', hc: '#F4A6C4', pr: 'bolt', pc: '#FFE04A', bk: 'fly', bc: '#FFC9DE' } },
-  { id: 'divi', n: '배당집사', t: '매달 월급 두 번', hr: [7, 22], a: { sk: '#C98A4A', su: '#1E2A4A', tie: '#F4C553', hat: 'top', hc: '#1E2A4A', pr: 'coin', pc: '#F4C553', fc: 'mono' } },
-  { id: 'chart', n: '차트도사', t: '선만 보면 행복', hr: [9, 23], a: { sk: '#8A7BE0', su: '#5E4384', hat: 'wiz', hc: '#5E4384', pr: 'orb', pc: '#8FE3FF' } },
-  { id: 'news', n: '뉴스까치', t: '소식은 내가 먼저', hr: [7, 22], a: { sk: '#4B5A86', su: '#FFFCF4', hat: 'cap', hc: '#E8523F', pr: 'mic', pc: '#E8523F', bk: 'angel', bc: '#C9D3E0' } },
-  { id: 'risk', n: '리스크부엉이', t: '현금도 종목이다', hr: [17, 25], a: { sk: '#6B4A7A', su: '#39424E', hat: 'halo', hc: '#F4C553', pr: 'shield', pc: '#4F7FD0', fc: 'shade' } },
-  { id: 'penguin', n: '서학펭귄', t: '밤에 더 쌩쌩', hr: [18, 26], a: { sk: '#3C4A78', su: '#FFFCF4', hat: 'phones', hc: '#8FD3F5', pr: 'phone', pc: '#8FD3F5' } },
-  { id: 'bee', n: '초보꿀벌', t: '주식 2주차', hr: [8, 22], a: { sk: '#F4C553', su: '#321B15', hat: 'cap', hc: '#FFE04A', pr: 'book', pc: '#E8523F', bk: 'fly', bc: '#CFEFFF' } },
-  { id: 'meme', n: '짤장인너구리', t: '웃기면 이긴 거', hr: [11, 25], a: { sk: '#8A7A6A', su: '#28766A', hat: 'band', hc: '#E8523F', pr: 'fan', pc: '#F4C553', fc: 'shade' } },
-  { id: 'guide', n: '던전안내곰', t: '공략은 나에게', hr: [9, 23], a: { sk: '#8A5A34', su: '#A4372B', hat: 'viking', hc: '#B9C7DE', pr: 'hammer', pc: '#F4C553', fc: 'beard' } },
-  { id: 'cook', n: '버섯요리사', t: '굴에서 밥 짓는 중', hr: [6, 21], a: { sk: '#D9A066', su: '#FFFCF4', hat: 'chef', hc: '#FFFCF4', pr: 'flask', pc: '#5FC98D' } },
-  { id: 'build', n: '성벽장인비버', t: '뚝딱뚝딱 40년', hr: [7, 20], a: { sk: '#8A5A34', su: '#E0A21B', hat: 'helm', hc: '#F4C553', pr: 'hammer', pc: '#8FA0B4' } },
-  { id: 'snail', n: '낮잠달팽이', t: '천천히 가는 중', hr: [13, 23], a: { sk: '#B9C98A', su: '#8A5BC7', hat: 'cap', hc: '#C9B0E8', pr: 'umbrella', pc: '#C9B0E8' } },
-  { id: 'parrot', n: '퀴즈앵무', t: '딩동댕!', hr: [9, 22], a: { sk: '#3FA06A', su: '#F4C553', hat: 'flower', hc: '#E8523F', pr: 'mic', pc: '#4F7FD0', bk: 'angel', bc: '#8FE3B0' } }
+  { id: 'jonber', n: '존버할배', t: '30년째 보유 중', hr: [6, 21], a: { sp: 'hermit', c1: '#8A5A34', c2: '#F0D9B5', c3: '#F4C553', v: 2, t: 2, pr: 'staff', pc: '#F4C553' } },
+  { id: 'danta', n: '단타요정', t: '손이 제일 빨라요', hr: [8, 24], a: { sp: 'fairy', c1: '#C9507E', c2: '#FFDCE8', c3: '#F4C553', v: 5, t: 2, pr: 'bolt', pc: '#FFE04A' } },
+  { id: 'divi', n: '배당집사', t: '매달 월급 두 번', hr: [7, 22], a: { sp: 'cat', c1: '#1E2A4A', c2: '#FFFCF4', c3: '#F4C553', v: 1, t: 2, tie: '#F4C553', hat: 'top', hc: '#1E2A4A', pr: 'coin', pc: '#F4C553' } },
+  { id: 'chart', n: '차트도사', t: '선만 보면 행복', hr: [9, 23], a: { sp: 'mage', c1: '#7C5BB0', c2: '#E8DFFF', c3: '#F4A6C4', v: 3, t: 2, pr: 'orb', pc: '#8FE3FF' } },
+  { id: 'news', n: '뉴스까치', t: '소식은 내가 먼저', hr: [7, 22], a: { sp: 'eagle', c1: '#39303E', c2: '#FFFCF4', c3: '#E8523F', v: 0, t: 2, pr: 'mic', pc: '#E8523F' } },
+  { id: 'risk', n: '리스크부엉이', t: '현금도 종목이다', hr: [17, 25], a: { sp: 'owl', c1: '#6B4A7A', c2: '#E8DFFF', c3: '#F4C553', v: 2, t: 2, pr: 'shield', pc: '#4F7FD0' } },
+  { id: 'penguin', n: '서학펭귄', t: '밤에 더 쌩쌩', hr: [18, 26], a: { sp: 'penguin', c1: '#3C4A78', c2: '#FFFCF4', c3: '#8FD3F5', v: 0, t: 2, hat: 'phones', hc: '#8FD3F5', pr: 'phone', pc: '#8FD3F5' } },
+  { id: 'bee', n: '초보꿀벌', t: '주식 2주차', hr: [8, 22], a: { sp: 'bee', c1: '#F4C553', c2: '#321B15', c3: '#FFE04A', v: 0, t: 2, hat: 'cap', hc: '#FFE04A', pr: 'book', pc: '#E8523F' } },
+  { id: 'meme', n: '짤장인너구리', t: '웃기면 이긴 거', hr: [11, 25], a: { sp: 'wolf', c1: '#8A6334', c2: '#F6DFC0', c3: '#F28537', v: 2, t: 2, hat: 'band', hc: '#E8523F', pr: 'fan', pc: '#F4C553' } },
+  { id: 'guide', n: '던전안내곰', t: '공략은 나에게', hr: [9, 23], a: { sp: 'bear', c1: '#8A5A34', c2: '#F0D9B5', c3: '#5FB37A', v: 1, t: 2, hat: 'viking', hc: '#B9C7DE', pr: 'hammer', pc: '#F4C553' } },
+  { id: 'cook', n: '버섯요리사', t: '굴에서 밥 짓는 중', hr: [6, 21], a: { sp: 'treant', c1: '#E8523F', c2: '#F0D9B5', c3: '#FFFCF4', v: 1, t: 2, hat: 'chef', hc: '#FFFCF4', pr: 'flask', pc: '#5FC98D' } },
+  { id: 'build', n: '성벽장인비버', t: '뚝딱뚝딱 40년', hr: [7, 20], a: { sp: 'bear', c1: '#A85A2A', c2: '#FBD9B0', c3: '#F4C553', v: 4, t: 2, hat: 'helm', hc: '#F4C553', pr: 'hammer', pc: '#8FA0B4' } },
+  { id: 'snail', n: '낮잠달팽이', t: '천천히 가는 중', hr: [13, 23], a: { sp: 'slime', c1: '#B9A4E8', c2: '#FAF5FF', c3: '#3FA35A', v: 2, t: 2, hat: 'cap', hc: '#C9B0E8', pr: 'umbrella', pc: '#C9B0E8' } },
+  { id: 'parrot', n: '퀴즈앵무', t: '딩동댕!', hr: [9, 22], a: { sp: 'eagle', c1: '#3FA35A', c2: '#F6FBD8', c3: '#F4C553', v: 2, t: 2, hat: 'flower', hc: '#E8523F', pr: 'mic', pc: '#4F7FD0' } }
 ];
 const NOTE = ' (봇이 지어낸 모의 연습이에요)';
 // ── 낱말

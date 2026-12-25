@@ -94,6 +94,121 @@ const KR = {
 };
 // 시장의 전설: 종목이 아니라 투자 이야기에서 나온 신화 개미
 const MYTH = '복리의 신 6,배당 여신 6,세력 대왕 5,공매도 사신 5,존버 대선사 6,황소 군주 6,곰 황제 5,캔들 용왕 6,이동평균 신선 5,거래량 해일신 5,골든크로스 천사 6,데드크로스 마왕 5,따따블 불사조 6,손절의 현자 5,물타기 수룡 4,상한가 뇌신 6,하한가 빙신 5,우상향 산신령 6,분할매수 수호령 5,떡상 천마 6';
+// 2차 모집(2026-12): 종목 찾기에 있는 나머지 종목. 이 목록의 순서도 저장 번호다. 고치거나 끼워 넣지 말고 새 묶음은 맨 뒤에 덧붙인다
+const EXTRA = `
+@반도체,0
+ONTO 온투이노베이션 2|ASX ASE테크놀로지 0|MXL 맥스리니어 1|RMBS 램버스 2|STX 씨게이트 3|WDC 웨스턴디지털 4|AAOI 어플라이드옵토 1|POET 포엣테크놀로지스 2|SWKS 스카이웍스 1|QRVO 코보 0|GFS 글로벌파운드리스 1|STM ST마이크로 0
+@에너지,0
+PBR-A 페트로브라스(우선주) 2|FANG 다이아몬드백 3|TTE 토탈에너지스 0|TPL 텍사스퍼시픽랜드 2|VNOM 바이퍼에너지 0|NXT 넥스트랙커 0|DVN 데본에너지 2|LNG 셰니어 2|OKE 원오크 2|BKR 베이커휴즈 4|TRGP 타르가리소시스 2|E 에니(Eni) 1|EQT EQT 2|WMB 윌리엄스 0|APA APA 4|EXE 익스팬드에너지 2|ATO 애트모스에너지 2|AWK 아메리칸워터웍스 1|NI 나이소스 3|BP BP 0|SHEL 셸 0|BWXT BWX테크놀로지스 0
+@원전전력,0
+TLN 탈렌에너지 3|D 도미니언에너지 3|AEP 아메리칸일렉트릭파워 3|AES AES 1|AEE 아메렌 1|CNP 센터포인트에너지 1|CMS CMS에너지 3|ED 콘솔리데이티드에디슨 3|DTE DTE에너지 3|EIX 에디슨인터내셔널 4|ES 에버소스에너지 2|ETR 엔터지 4|EVRG 에버지 3|EXC 엑셀론 5|FE 퍼스트에너지 4|LNT 얼라이언트에너지 3|PCG PG&E 1|PNW 피너클웨스트 1|PEG PSEG 1|PPL PPL 3|SRE 셈프라 0|WEC WEC에너지 4|XEL 엑셀에너지 4
+@배터리,0
+ENS 에너시스 0
+@신기술,0
+NTAP 넷앱 1|P 에버퓨어 1|SANM 산미나 0|APH 암페놀 2|KEYS 키사이트 0|TTMI TTM테크놀로지스 3|JBL 자빌 1|CLS 셀레스티카 0|FLEX 플렉스 3|GLW 코닝 2|CSCO 시스코 6|ENVX 에노빅스 0|HPQ HP 0|ZBRA 지브라 2|TDY 텔레다인 1|LOGI 로지텍 3
+@소프트웨어,0
+CDNS 케이던스 4|SNPS 시놉시스 1|TYL 타일러 1|ADSK 오토데스크 1|TRI 톰슨로이터 0|SAP SAP 3|INOD 이노데이터 0|ACN 액센츄어 0|FISV 파이서브 1|FROG 제이프로그 1|ROP 로퍼 5|APLD 어플라이드디지털 1|HUBS 허브스팟 3|FIG 피그마 0|FICO 페어아이작 1|GDDY 고대디 1|VRSN 베리사인 0|CTSH 코그니전트 3|EPAM EPAM 1|IT 가트너 2|PTC PTC 2|TRMB 트림블 0|CDW CDW 4|LDOS 레이도스 3|BR 브로드리지 2|JKHY 잭헨리 3
+@의료,0
+ENSG 엔사인그룹 0|EXEL 엑셀리시스 0|CNC 센틴 2|MOH 몰리나헬스케어 2|HCA HCA 2|GMED 글로버스메디컬 2|CRVL 코르벨 1|EYE 내셔널비전 2|A 애질런트 1|ALGN 얼라인 2|BAX 박스터 0|COO 쿠퍼 0|DVA 다비타 3|DGX 퀘스트다이아그노스틱스 1|EW 에드워즈 2|GEHC GE헬스케어 2|HSIC 헨리샤인 0|HUM 휴매나 2|IDXX 아이덱스 4|IQV 아이큐비아 1|LH 랩코프 4|MTD 메틀러토레도 1|PODD 인슐렛 1|RMD 레즈메드 1|RVTY 레비티 2|STE 스테리스 4|UHS 유니버설헬스 4|WAT 워터스 1|ZBH 짐머바이오메트 2
+@바이오,0
+TEVA 테바 1|NTRA 나테라 2|RVMD 레볼루션메디신 1|MCK 매케슨 5|BDX 벡턴디킨슨 0|CAH 카디널헬스 0|COR 센코라 1|CRL 찰스리버 2|INCY 인사이트 0|TECH 바이오테크네 0|VTRS 비아트리스 1|WST 웨스트파마슈티컬 3|ZTS 조에티스 1|SNY 사노피 3|GSK GSK 1
+@결제,0
+SEZL 세즐 1|COF 캐피털원 4|CPAY 코페이 2|GPN 글로벌페이먼츠 1|SYF 싱크로니 4
+@금융,0
+PGY 파가야 1|ARES 아레스매니지먼트 1|AMP 아메리프라이즈 4|AON AON(에이온 보험중개) 1|IBKR 인터랙티브브로커스 3|AJG 아서갤러거 0|ACGL 아치캐피털 2|CBOE CBOE글로벌마켓 0|MET 메트라이프 1|MSCI MSCI 1|NDAQ 나스닥(거래소) 1|ALL 올스테이트 2|MRSH 마시 0|TRIN 트리니티캐피탈 2|AFL 애플랙 0|RJF 레이먼드제임스 0|NTRS 노던트러스트 1|HIG 하트퍼드 1|TRV 트래블러스 6|BNY BNY멜론 1|HBAN 헌팅턴뱅크셰어스 0|WTW 윌리스타워스왓슨 1|CB 처브 5|PRU 프루덴셜파이낸셜 1|APO 아폴로글로벌 1|BAC-PQ BofA 우선주 Q 2|FITB 피프스서드 1|TFC 트루이스트 0|MAIN 메인스트리트캐피탈 0|MTB M&T뱅크 1|STT 스테이트스트리트 3|CM CIBC 1|AIZ 어슈어런트 3|BEN 프랭클린템플턴 2|BRO 브라운앤브라운 0|CFG 시티즌스파이낸셜 0|CINF 신시내티파이낸셜 2|EG 에베레스트그룹 3|ERIE 이리인뎀니티 1|FDS 팩트셋 5|FIS FIS 0|GL 글로브라이프 0|IVZ 인베스코 0|KEY 키코프 0|L 로우스코퍼레이션 3|PFG 프린시펄 2|RF 리전스파이낸셜 2|TROW T로프라이스 0|WRB WR버클리 1|EFX 에퀴팩스 0|HSBC HSBC 1
+@산업,0
+NVT 엔벤트일렉트릭 2|FIX 컴포트시스템즈 1|AAON 에이온 0|PAYX 페이첵스 2|MYRG MYR그룹 3|ROK 로크웰오토메이션 1|HWM 하우멧에어로 1|CGNX 코그넥스 0|JCI 존슨콘트롤즈 1|TDG 트랜스다임 0|GWW 그레인저 1|AME 아메텍 1|FAST 패스널 1|CTAS 신타스 1|OTIS 오티스 1|URI 유나이티드렌탈 3|ADP ADP 5|MTZ 마스텍 1|MOD 모딘 3|TT 트레인테크놀로지 1|CMI 커민스 3|ITW 일리노이툴웍스 1|WAB 웨스팅하우스에어브레이크 2|RSG 리퍼블릭서비스 1|CARR 캐리어글로벌 2|CHRW CH로빈슨 4|ODFL 올드도미니언 3|NSC 노퍽서던 3|CNI 캐나디안내셔널레일 3|DHI D.R.호튼 4|EXPD 익스피다이터스 3|JBHT JB헌트 0|AOS AO스미스 2|ALLE 알레지온 3|DOV 도버 0|GNRC 제너락 1|HUBB 허벨 2|IEX 아이덱스코퍼레이션 1|J 제이콥스 2|LII 레녹스 4|NDSN 노드슨 3|PNR 펜테어 1|ROL 롤린스 3|SNA 스냅온 1|SWK 스탠리블랙앤데커 1|TXT 텍스트론 1|VLTO 베랄토 2|XYL 자일럼 1|FTV 포티브 1|VRSK 버리스크 2|CPRT 코파트 1|EME 엠코 0|LEN 레나 2|NVR NVR 1|PHM 펄티그룹 0
+@우주방산,0
+ESLT 엘빗 3|CW 커티스라이트 0|MSI 모토로라솔루션스 2|HII 헌팅턴잉걸스 1|PL 플래닛랩스 4
+@레버리지,0
+METU 메타 2배 디렉시온 1|PTIR 팔란티어 2배 1|TEMT 템퍼스 2배 3|TECL 기술 3배 1|AIBU AI빅데이터 2배 0|ORCX 오라클 2배 1|APLX 어플라이드디지털 2배 3|MRNX 모더나 2배 1|LLYX 릴리 2배 4|RXL 헬스케어 2배 1|UNHG 유나이티드헬스 2배 1|NVOX 노보 2배 2|SSO S&P 2배 2|UWM 러셀2000 2배 1|MVLL 마벨 2배 0|LITX 루멘텀 2배 3|ARMG ARM 2배 4|WDCX 웨스턴디지털 2배 3|MUU 마이크론 2배 2|SNXX 샌디스크 2배 1|CRDU 크레도 2배 1|UTSL 유틸리티 3배 0|OKLL 오클로 2배 1|BEX 블룸에너지 2배 2|ANEL 아리스타 2배 2|DLLL 델 2배 1|SMCX 슈퍼마이크로 2배 1|VRTL 버티브 2배 3|BMNU 비트마인 2배 1|SPXU S&P500 인버스 3배 3|SH S&P500 인버스 5|TMV 장기국채 인버스 3배 2|KOLD 천연가스 인버스 2배 3|UCO 원유 2배 2|AGQ 은 2배 3|NVDX 엔비디아 2배 티렉스 5|TSLQ 테슬라 인버스 2배 5|DFEN 방산 3배 3
+@통신,0
+CIEN 시에나 2|TIGO 밀리콤 3|VISN 비스탄스네트웍스 2
+@전기차,0
+ORLY 오릴리 2|AZO 오토존 0|PCAR 팩카 4|APTV 앱티브 3|GPC 제뉴인파츠 1|STLA 스텔란티스 2|MBLY 모빌아이 0|HOG 할리데이비슨 2
+@식음료,0
+EAT 브링커 0|CASY 케이시스 2|STZ 콘스텔레이션브랜즈 1|PM 필립모리스 2|MO 알트리아 1|QSR 레스토랑브랜즈 1|UVV 유니버설 1|CTVA 코르테바 3|ADM ADM 2|BF-B 브라운포맨 3|BG 벙기 2|CAG 콘아그라 3|CPB 캠벨 2|DRI 다든 2|HRL 호멜 4|KDP 큐리그닥터페퍼 1|LW 램웨스턴 0|MKC 맥코믹 0|SJM 스머커 1|SYY 시스코푸드 2|TAP 몰슨쿠어스 2|TSN 타이슨푸드 1|SHAK 쉐이크쉑 2|DEO 디아지오 0|BTI 브리티시아메리칸토바코 2
+@인터넷,0
+TTD 트레이드데스크 1|SKYD 파라마운트스카이댄스 0|FOXA 폭스 5|CHTR 차터 3|MTCH 매치그룹 2|NWSA 뉴스코프 3|OMC 옴니콤 3|ZG 질로우 0
+@여행,0
+AER 에어캡 1|NCLH 노르웨지안크루즈 1|WYNN 윈리조트 1|MGM MGM리조트 0|TCOM 트립닷컴 2
+@소재,0
+STLD 스틸다이내믹스 1|CRH CRH 2|FERG 퍼거슨 2|APD 에어프로덕츠 1|MLM 마틴마리에타 1|ECL 에코랩 4|VMC 벌칸머티리얼즈 0|AMCR 암코 4|AVY 에이버리데니슨 4|BALL 볼 0|CF CF인더스트리스 2|IFF IFF 2|IP 인터내셔널페이퍼 1|LYB 라이온델바젤 4|MOS 모자이크 2|PKG 패키징코프 1|PPG PPG 2|SW 스머핏웨스트록 2|BLDR 빌더스퍼스트소스 3|MAS 마스코 0|B 배릭마이닝 0|RIO 리오틴토 0|BHP BHP 1
+@지수ETF,0
+IBB 바이오 ETF 3|BATT 2차전지·리튬 ETF 1|XLU 유틸리티 ETF 2|ICLN 친환경 ETF 0|AIQ AI ETF 2|IGV 소프트웨어 ETF 2|PDP 모멘텀 ETF 0|FFTY IBD50 성장주 ETF 3|QUAL 퀄리티 ETF 4|TSIC 미국 아이콘 ETF 1|VEA 선진국 ETF 0|ROBO 로봇·자동화 ETF 3|PAVE 미국인프라 ETF 1|MEME 밈주식 ETF 3|XOVR 스페이스X 간접 ETF 2|VFH 뱅가드 금융 ETF 0|REMX 희토류 ETF 1|VNQ 미국리츠 ETF 1|VDC 뱅가드 필수소비 ETF 1|MOO 농업 ETF 0|XLP 필수소비 ETF 0|IVV 아이셰어즈 S&P500 ETF 2|QQQM 나스닥100 미니 ETF 2|VUG 미국 성장주 ETF 0|VTV 미국 가치주 ETF 0|SCHG 슈왑 성장주 ETF 2|VXUS 미국 밖 전세계 ETF 2|VWO 뱅가드 신흥국 ETF 1|KWEB 중국 인터넷 ETF 0|EWT 대만 ETF 1|EWZ 브라질 ETF 2|USMV 저변동 ETF 0|CIBR 사이버보안 ETF 1|XBI 바이오 소형 ETF 0|KRE 지역은행 ETF 0|NLR 원자력 ETF 1|TAN 태양광 ETF 0|XLI 산업재 ETF 3|ARKX 우주 탐험 ETF 2|XLC 통신·미디어 ETF 0|XLB 소재 ETF 3|ITB 주택건설 ETF 1|XLY 임의소비 ETF 2|JETS 항공사 ETF 2|XLRE 부동산 ETF 0
+@소비재,0
+OLLI 올리스 2|POOL 풀 2|ROST 로스 4|TSCO 트랙터서플라이 3|WSM 윌리엄스소노마 2|PSMT 프라이스스마트 2|DDS 딜라즈 4|CHD 처치앤드와이트 3|CLX 클로락스 2|KVUE 켄뷰 3|DKS 딕스스포팅굿즈 2|LEVI 리바이스 3|UL 유니레버 1
+@리츠,0
+VTR 벤타스 4|IRM 아이언마운틴 0|CBRE CBRE 0|EXR 엑스트라스페이스 2|CCI 크라운캐슬 1|PSA 퍼블릭스토리지 0|WELL 웰타워 1|VMRK 비브마크레지덴셜 1|ARE 알렉산드리아 3|BXP BXP 1|CPT 캠던프로퍼티 2|CSGP 코스타그룹 1|DOC 헬스피크 2|ESS 에섹스 2|FRT 페더럴리얼티 5|HST 호스트호텔 1|INVH 인비테이션홈즈 3|KIM 킴코 1|MAA 미드아메리카아파트먼트 1|REG 리전시센터스 1|SBAC SBA커뮤니케이션스 2|UDR UDR 3|WY 와이어하우저 1
+@엔터게임,0
+TKO TKO그룹 0|HAS 해즈브로 0|MAT 마텔 0|NTES 넷이즈 0
+@지수ETF,1
+1Q 미국메디컬AI 2|RISE 미국AI테크액티브 1|ACE 미국빅테크TOP7 Plus 0|TIGER 미국테크TOP10 INDXX 3|KODEX 코스닥150 0|KODEX 미국AI전력핵심인프라 1|KODEX 2차전지산업 0|TIGER 2차전지테마 1|KODEX AI전력핵심설비 2|SOL 조선TOP3플러스 1|TIGER 미국방산TOP10 1|TIGER 미국AI데이터센터TOP4Plus 0|TIGER 차이나전기차SOLACTIVE 2|KODEX 200 1|TIGER 200 0|TIGER 미국S&P500 3|KODEX 미국S&P500 0|TIGER 미국나스닥100 1|KODEX 미국나스닥100 0|TIGER 일본니케이225 2|KODEX 반도체 1|TIGER 반도체TOP10 2|TIGER 미국필라델피아반도체나스닥 2|PLUS K방산 0|KODEX 은행 0|KODEX 증권 3|KODEX 자동차 0|KODEX 바이오 1|TIGER 리츠부동산인프라 2
+@배당,0
+PFFD 미국우선주 ETF 0|IDV 국제배당 ETF 4
+@채권,0
+SPHY 하이일드채 ETF 2|ALLW 올웨더 ETF 1|AOK 보수적자산배분 ETF 2|EMLC 신흥국현지통화채 ETF 0|VUSB 초단기채 ETF 1|BIL 초단기국채 3개월 ETF 3|AGG 미국 종합채권 ETF 0|UUP 달러 ETF 2
+@코인,0
+BITO 비트코인선물 ETF 1|IBIT 비트코인 현물 ETF 2|ETHA 이더리움 현물 ETF 4
+@원자재,0
+GLDM 금 ETF 0
+@채권,1
+ACE 미국30년국채액티브 3|RISE 미국30년국채액티브 3|SOL 초단기채권액티브 2|ACE 미국30년국채액티브(H) 0|KODEX 단기채권 1|TIGER 미국채10년선물 0|KODEX 미국달러선물 2
+@레버리지,1
+ACE 미국빅테크TOP7 Plus레버리지 2|TIGER 미국필라델피아반도체레버리지 1|KODEX 코스닥150레버리지 5|KODEX 레버리지 1|KODEX 200선물인버스2X 2|KODEX 인버스 3|KODEX 코스닥150선물인버스 1|TIGER 미국나스닥100레버리지 1
+@배당,1
+SOL 금융지주플러스고배당 1|TIGER 미국배당다우존스 3|SOL 미국배당다우존스 3|PLUS 고배당주 2|KODEX 고배당 3
+@보안,0
+AKAM 아카마이 2|FFIV F5 2|GEN 젠디지털 4|RBRK 루브릭 0
+@패션뷰티,0
+GAP 갭 1|BIRK 버켄스탁 1
+@반도체,1
+유진테크 1|피에스케이 0|고영 3|하나마이크론 1|LX세미콘 3|삼성전자우 3
+@신기술,1
+LG디스플레이 0|비에이치 0|한화비전 1|서울반도체 1|에스원 3
+@소프트웨어,1
+LG씨엔에스 2|포스코DX 4
+@보안,1
+안랩 1
+@인터넷,1
+제일기획 4|SBS 1|NHN 2
+@엔터게임,1
+더블유게임즈 1|네오위즈 2|컴투스 1|CJ CGV 1
+@전기차,1
+현대차우 0|금호타이어 1|KG모빌리티 2|DN오토모티브 1
+@배터리,1
+에코프로머티 1|SK아이이테크놀로지 2|SKC 1|코스모신소재 3|피엔티 0|두산퓨얼셀 1|비츠로셀 2
+@원전전력,1
+산일전기 2|제룡전기 2|LS에코에너지 1
+@바이오,1
+셀트리온제약 2|에스티팜 3|HK이노엔 1|올릭스 1|오스코텍 3|코오롱티슈진 0|신라젠 1|한미사이언스 2|한올바이오파마 1|SK케미칼 2|광동제약 2|JW중외제약 3
+@의료,1
+차바이오텍 2|동국제약 2|보령 1|에스디바이오센서 2
+@결제,1
+삼성카드 4|NHN KCP 1|코나아이 0
+@금융,1
+대신증권 3
+@패션뷰티,1
+아모레퍼시픽홀딩스 3|브이티 0|코스메카코리아 2
+@소비재,1
+한섬 2|한샘 1|쿠쿠홈시스 3|쿠쿠홀딩스 0
+@식음료,1
+대상 0|하림 2|동서 1|더본코리아 2|삼양사 2|크라운제과 1
+@여행,1
+진에어 1|아시아나항공 2|한진칼 0|GKL 0
+@산업,1
+한진 1|HD건설기계 2|CJ 3|롯데지주 3|효성 4|포스코인터내셔널 2|LX인터내셔널 4|에스에프에이 2|SNT다이내믹스 3|골프존 0|대동 1|HDC현대산업개발 2
+@조선해운,1
+HD현대마린엔진 2|대한조선 2|HD현대 4
+@통신,1
+RFHIC 3
+@우주방산,1
+이노스페이스 1
+@소재,1
+한일시멘트 1|코오롱인더 1|한솔케미칼 1|HS효성첨단소재 2|롯데정밀화학 3|대한유화 1|영풍 2|세아제강지주 1|TKG휴켐스 3|태광산업 4|LX하우시스 3|KCC글라스 3|한국카본 2
+@원자재,1
+KODEX 골드선물(H) 2|ACE KRX금현물 4
+`;
 const FIX = { NVDA: '엔비디아', TSLA: '테슬라', AAPL: '애플', MSFT: '마이크로소프트', AMZN: '아마존', AVGO: '브로드컴', TSM: 'TSMC', ASML: 'ASML', QQQ: '나스닥100', SOXL: '반도체3배', SCHD: '배당다우존스', TQQQ: '나스닥3배', GLD: '금', SPY: 'S&P500', TLT: '장기국채', JEPQ: '나스닥프리미엄', VOO: 'S&P500 저비용', DIA: '다우존스', IWM: '러셀2000', QLD: '나스닥2배', UPRO: 'S&P3배', KORU: '한국3배', TSLL: '테슬라2배', NVDL: '엔비디아2배', SQQQ: '나스닥인버스3배', JEPI: 'S&P프리미엄', SGOV: '초단기국채', TMF: '장기국채3배', PLTR: '팔란티어', META: '메타', GOOGL: '알파벳', AMD: 'AMD', COIN: '코인베이스', MSTR: '스트래티지', NFLX: '넷플릭스', IONQ: '아이온큐', RKLB: '로켓랩', LLY: '일라이릴리', COST: '코스트코', BTC: '비트코인', KO: '코카콜라', JNJ: '존슨앤드존슨', JPM: 'JP모건', V: '비자', WMT: '월마트', XOM: '엑슨모빌', NKE: '나이키', MCD: '맥도날드', SBUX: '스타벅스', BA: '보잉', UNH: '유나이티드헬스', BRKB: '버크셔', SMH: '반도체ETF', ARKK: '혁신ETF', SLV: '은', USO: '원유', ETH: '이더리움', UVXY: '공포지수', XMAS: '산타 랠리' };
 export const NAMES = { ...FIX };
 const GR = ['일반', '고급', '정예', '영웅', '유니크', '레전드', '신화'];
@@ -115,6 +230,7 @@ export function buildRoster(taken) {
   for (const sec in US) for (const s of US[sec].split(',')) { const m = s.match(/^(\S+) (.+) (\d)$/); put(m[1], m[2], +m[3], sec, 0); }
   for (const sec in KR) for (const s of KR[sec].split(',')) { const m = s.match(/^(.+) (\d)$/); put(m[1], m[1], +m[2], sec, 1); }
   for (const s of MYTH.split(',')) { const m = s.match(/^(.+) (\d)$/); put(m[1], m[1], +m[2], '신화', 0); }
+  { let k = ['', 0]; for (const l of EXTRA.trim().split('\n')) { if (l[0] === '@') { k = l.slice(1).split(','); continue; } for (const e of l.split('|')) { const j = e.lastIndexOf(' '), b = e.slice(0, j), i = b.indexOf(' '); if (+k[1]) put(b, b, +e.slice(j + 1), k[0], 1); else put(b.slice(0, i), b.slice(i + 1), +e.slice(j + 1), k[0], 0); } } }
   return out;
 }
 export const nameOf = id => NAMES[id] || id;

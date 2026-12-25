@@ -3,10 +3,10 @@
 export const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /** 떠났다 온 뒤 이 엔진을 버려야 하나 */
 export const deadAudio = (ac, t0, ms, ios = IOS) => !!ac && (ios || ac.state !== 'running' || (ms > 400 && ac.currentTime - t0 < .02));
-// 소리: 파일 없이 브라우저에서 바로 만드는 효과음과 배경음악(직접 만든 가락). 첫 터치 뒤에 켜진다.
-export function createSound(opt) {                       // opt() → {sfx, bgm}
-  let ac = null, sfx, bus, music, noise, timer = 0, next = 0, step = 0, mood = 'den', fever = false, boss = false, live = 0, away = false, back = 0, t0 = 0, tryAt = 0; let last = {};
-  const drop = () => { const o = ac; ac = null; clearInterval(timer); timer = 0; next = 0; live = 0; last = {}; o.onstatechange = null; o.close().catch(() => {}); };
+// 소리: 파일 없이 브라우저에서 바로 만드는 효과음. 첫 터치 뒤에 켜진다.
+export function createSound(opt) {                       // opt() → {sfx, vol, music}
+  let ac = null, sfx, bus, noise, live = 0, away = false, back = 0, t0 = 0, tryAt = 0; let last = {};
+  const drop = () => { const o = ac; ac = null; live = 0; last = {}; opt().music?.detach(); o.onstatechange = null; o.close().catch(() => {}); };
   function unlock() {
     if (away && !document.hidden) { away = false; live = 0; last = {}; if (deadAudio(ac, t0, performance.now() - back)) drop(); }
     if (ac && ac.state === 'running') { tryAt = 0; return; }
@@ -15,15 +15,15 @@ export function createSound(opt) {                       // opt() → {sfx, bgm}
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)(); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6; comp.connect(ac.destination);
-        bus = ac.createGain(); bus.gain.value = 1.7; bus.connect(comp); sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(bus); music = ac.createGain(); music.gain.value = 0; music.connect(bus);
-        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        bus = ac.createGain(); bus.gain.value = 1.7; bus.connect(comp); sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(bus);
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; opt().music?.attach(ac);
       }
       ac.resume().then(sync).catch(() => {}); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, ac.sampleRate); b.connect(ac.destination); b.start(); sync();
     } catch { ac = null; }
   }
   for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, unlock, { passive: true, capture: true });
-  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { away = true; clearInterval(timer); timer = 0; ac.suspend().catch(() => {}); } else home(); });
-  function home() { if (!ac || document.hidden) return; back = performance.now(); t0 = ac.currentTime; ac.resume().then(() => { live = 0; next = 0; sync(); }).catch(() => {}); }
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { away = true; ac.suspend().catch(() => {}); } else home(); });
+  function home() { if (!ac || document.hidden) return; back = performance.now(); t0 = ac.currentTime; ac.resume().then(() => { live = 0; sync(); }).catch(() => {}); }
   addEventListener('pageshow', e => { if (e.persisted) { away = true; home(); } });
   const ok = () => ac && ac.state === 'running';
   function tone(f0, f1, t, len, type = 'sine', vol = .2, out = sfx) {
@@ -61,24 +61,8 @@ export function createSound(opt) {                       // opt() → {sfx, bgm}
   Object.assign(FX, { jack: FX.level, stop: FX.tap, lever: FX.tap });
   function play(k, n) { if (!ok() || !opt().sfx || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -9) < FX[k][0] || live > 60) return; last[k] = t; try { FX[k][1](t + .005, n); } catch { /* 소리 실패는 게임에 영향 없음 */ } }
 
-  // ── 배경음악: 8분음표 32칸 반복. 피버면 빨라지고, 보스면 단조로 바뀐다
-  const N = m => 440 * 2 ** ((m - 69) / 12);
-  const MAJ = [[48, 64, 67, 72], [45, 60, 64, 69], [41, 60, 65, 69], [43, 62, 67, 71]], MIN = [[45, 60, 64, 69], [41, 60, 65, 68], [38, 62, 65, 69], [40, 59, 64, 68]];
-  const LEAD = [76, 0, 79, 76, 74, 0, 72, 0, 72, 74, 76, 0, 69, 0, 0, 0, 77, 0, 76, 74, 72, 0, 69, 0, 71, 0, 74, 79, 74, 0, 71, 0];
-  function bar() {
-    if (!ok()) return; const calm = mood !== 'den', bpm = calm ? 96 : fever ? 176 : boss ? 156 : 140, len = 30 / bpm;
-    if (next < ac.currentTime) next = ac.currentTime + .05;
-    while (next < ac.currentTime + .35) {
-      const i = step % 32, ch = (boss && !calm ? MIN : MAJ)[i >> 3], up = fever && !calm ? 2 : 0;
-      if (i % 2 === 0) tone(N(ch[0] - 0 + up), N(ch[0] + up), next, len * 1.6, 'triangle', calm ? .16 : .26, music);
-      tone(N(ch[1 + (i * (calm ? 1 : 2) + (i >> 2)) % 3] + 12 + up), N(ch[1 + (i * (calm ? 1 : 2) + (i >> 2)) % 3] + 12 + up), next, len * .9, 'square', calm ? .022 : .038, music);
-      if (!calm) {
-        const m = LEAD[i]; if (m && !boss) tone(N(m + up), N(m + up), next, len * 1.5, 'square', .05, music);
-        if (i % 4 === 0) tone(130, 42, next, .13, 'sine', .42, music); if (i % 4 === 2) hiss(next, .1, 1900, 900, .15, .8, 'bandpass', music); hiss(next, .03, 9000, 7000, .055, 1, 'highpass', music);
-      }
-      next += len; step++;
-    }
-  }
-  function sync() { if (!ac) return; const on = opt().bgm && !document.hidden; music.gain.cancelScheduledValues(ac.currentTime); music.gain.setTargetAtTime(on ? (mood === 'den' ? .3 : .22) : 0, ac.currentTime, .12); clearInterval(timer); timer = 0; if (on) { timer = setInterval(bar, 100); bar(); } }
-  return { play, sync, unlock, mood(m) { if (m !== mood) { mood = m; sync(); } }, fever(v) { fever = v; }, boss(v) { boss = v; }, state: () => ({ ctx: ac ? ac.state : 'none', live, bgm: !!timer, step, names: Object.keys(FX) }) };
+  // ── 배경음악은 bgm.js 가 맡는다. 여기서는 엔진을 넘겨주고 크기만 맞춘다
+  const vol = () => { const o = opt(); return o.vol ?? 1; };
+  function sync() { if (!ac) return; sfx.gain.setTargetAtTime(.55 * vol(), ac.currentTime, .02); opt().music?.sync(); }
+  return { play, sync, unlock, state: () => ({ ctx: ac ? ac.state : 'none', live, sfx: ac ? +sfx.gain.value.toFixed(3) : 0, bgm: !!opt().music?.state().on, step: opt().music?.state().step || 0, names: Object.keys(FX) }) };
 }

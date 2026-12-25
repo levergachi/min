@@ -1,12 +1,12 @@
 // 친구: 코드·게시판·광장에서 친구를 맺고, 하루 한 번 응원하고, 도움 개미를 부르고, 한 주 동안 함께 파도를 막는다.
 // 규칙은 shared/pals.js. 서버에는 이름·단계·성 파도·대표 개미만 올리고, 친구를 쓰기로 한 사람만 올린다.
-import * as P from '../../shared/pals.js?v=m2-7';
-import { BOTS, fill } from './botlife.js?v=m2-7';
+import * as P from '../../shared/pals.js?v=m2-8';
+import { BOTS, fill } from './botlife.js?v=m2-8';
 export const FIRST = ['bee', 'guide', 'divi'], EVERY = 10 * 6e4;
 
 export function createPals(h) {
   const { $, $$, esc, modal, closeSheet, say, play, net } = h; let p = null, req = {}, busy = false, syncAt = 0, putKey = '', putAt = 0, open = '', tried = false;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/pals.css?v=m2-7'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/pals.css?v=m2-8'; document.head.appendChild(css);
   const on = () => net.st.status === 'online', botOf = id => BOTS.find(b => b.id === id), num = n => Number(n).toLocaleString('ko-KR'), save = () => h.save(p);
   const isNew = !h.load(); p = P.ensure(h.load(), h.blocked()); if (isNew) for (const id of FIRST) P.add(p, { u: 'bot:' + id, n: botOf(id).n, bot: 1 }, Date.now());
   /** 일주일 가운데 얼마나 지났나(한국 시각 월요일 0시부터) */
