@@ -1,0 +1,28 @@
+name: ant2-data
+# 개미시티 2D 시험판의 거래량 순위·커뮤니티·종가 자료를 한 시간에 한 번 모은다. 바뀐 것이 있을 때만 커밋한다.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ant2-data
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q yfinance
+      - run: python tools/ant2_fetch.py
+      - name: 바뀐 자료만 커밋
+        run: |
+          git config user.name "ant2-data-bot"
+          git config user.email "ant2-data-bot@users.noreply.github.com"
+          git add ant2/data
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -m "ant2 자료 갱신" && git pull --rebase && git push; fi
