@@ -1,55 +1,43 @@
-import { brief, detailOf } from './facts.js?v=m2-3';
-// 합친 판용(src/signals.js 에서 옮김): 종목 한 줄 설명을 붙였다.
-// 신호 화면: 신호 웹페이지(levergachi.github.io)가 쓰는 /data.json 을 그대로 읽어 보여 준다. 점수를 다시 계산하지 않는다.
+// 합친 판용: 시장 기록 화면. 신호 웹페이지가 쓰는 /data.json 을 읽지만, 여기서는 기준 거래일·시장 분위기·용어 풀이만 보여 준다.
+// 선별된 종목 목록과 등급·점수는 화면에 내지 않는다(자료는 지우지 않으며, 굴 손님이 누구인지 정하는 데만 쓴다).
+const TERMS = [
+  ['종가', '정규장이 끝날 때 마지막으로 거래된 가격이에요. 모의투자에서 사고파는 기준이 돼요.'],
+  ['등락률', '어제 종가와 비교해 오늘 가격이 얼마나 움직였는지 나타내요. 100달러가 102달러가 되면 +2%예요.'],
+  ['정규장', '거래소가 정해 둔 거래 시간이에요. 미국은 한국 시각으로 겨울 밤 11시 30분, 여름 밤 10시 30분에 열려요.'],
+  ['거래량', '하루 동안 사고판 주식 수예요. 많다고 꼭 오르거나 내리는 것은 아니에요.'],
+  ['변동성', '가격이 흔들리는 크기예요. 변동성이 크면 오르는 폭도 내리는 폭도 커요.'],
+  ['지수', '여러 종목을 묶어 시장이 어떻게 움직였는지 보여 주는 숫자예요. S&P 500과 나스닥 100이 대표적이에요.'],
+  ['ETF', '여러 종목을 한 바구니에 담아 주식처럼 거래하는 상품이에요.'],
+  ['레버리지 상품', '따라가는 지수의 하루 움직임을 2배나 3배로 따라가도록 만든 상품이에요. 여러 날을 두면 지수의 2배, 3배와 달라질 수 있어요.'],
+  ['배당', '회사가 번 돈의 일부를 주주에게 나눠 주는 것이에요. 줄거나 없어질 수도 있어요.'],
+  ['평균 단가', '여러 번 나눠 샀을 때 한 주를 평균 얼마에 샀는지 나타내요.'],
+  ['분산', '한 곳에 몰지 않고 나눠 담는 것이에요. 손실이 없어지지는 않아요.'],
+  ['공포·탐욕 지수', '시장의 여러 움직임을 0부터 100까지 한 숫자로 모은 거예요. 0에 가까우면 불안이, 100에 가까우면 기대가 크다는 뜻이고 앞날을 알려 주지는 않아요.'],
+];
 export function createSignals(ctx) {
-  const { $, $$, esc, modal, say, ui, saveUi, badge, home, url, watch, invest, chat } = ctx;
-  let data = null, err = false, busy = false, all = false, at = 0;
-  const nm = s => String(s.n || s.t).replace(/\([^)]*\)\s*$/, '').trim() || s.t;
-  const num = v => Number.isFinite(+v) ? +v : null;
-  const price = s => { const kr = /\.K[SQ]$|^\d{6}$/.test(s.t), p = num(s.p); return p == null ? '' : kr ? Math.round(p).toLocaleString('ko-KR') + '원' : '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  const cls = g => /^S/.test(g) ? 'gs' : /^A/.test(g) ? 'ga' : 'gb';
-  const md = d => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(d || ''); return m ? +m[1] + '월 ' + +m[2] + '일' : ''; };
-
+  const { $, esc, modal, ui, url } = ctx; let data = null, err = false, busy = false, at = 0, q = '';
+  const num = v => Number.isFinite(+v) ? +v : null, ymd = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? +m[1] + '년 ' + +m[2] + '월 ' + +m[3] + '일' : '확인 못 함'; };
+  const late = d => { const t = Date.parse((d || '') + 'T21:00:00Z'), n = Math.floor((Date.now() - t) / 864e5); return !Number.isFinite(t) ? '' : n >= 4 ? '새 자료를 기다리는 중이에요. ' + n + '일 전 기록이에요.' : '실시간이 아니라 장이 끝난 뒤 모은 기록이에요.'; };
   async function load() {
     if (busy) return; busy = true;
-    try {
-      const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw 0; const j = await r.json();
-      if (!Array.isArray(j.signals)) throw 0;
-      data = j; err = false; at = Date.now();
-    } catch { err = !data; } finally { busy = false; }
-    if (data && !err) ctx.onData?.(data); badge(); if (ui.tab === 'signal') { render(); seen(); }
+    try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw 0; const j = await r.json(); if (!Array.isArray(j.signals)) throw 0; data = j; err = false; at = Date.now(); } catch { err = !data; } finally { busy = false; }
+    if (data && !err) ctx.onData?.(data); if (ui.tab === 'signal') render();
   }
-  const fresh = () => !!data && data.scan_id !== ui.seenScan && data.signals.some(s => !(ui.seenN || []).includes(s.t));
-  function seen() { if (!data) return; ui.seenScan = data.scan_id; ui.seenN = data.signals.map(s => s.t).slice(0, 80); saveUi(); badge(); }
-
+  const terms = () => { const L = TERMS.filter(t => (t[0] + t[1]).toUpperCase().includes(q.trim().toUpperCase())); return L.length ? L.map(t => '<details class="term"><summary>' + t[0] + '</summary><p>' + t[1] + '</p></details>').join('') : '<p class="mid">찾는 말이 아직 없어요.</p>'; };
+  function basis() {
+    modal('기록 기준', '<div class="box"><div class="pair"><span>기준 거래일</span><b>' + esc(ymd(data?.market_date)) + '</b></div><div class="pair"><span>모은 시각</span><b>' + esc(data?.updated || '확인 못 함') + '</b></div><div class="pair"><span>시장</span><b>미국 정규장 종가</b></div></div><p>장이 끝난 뒤 모은 기록이라 지금 시장과 다를 수 있어요. 빠지거나 늦은 자료가 있을 수 있어요.</p><p>시장 화면을 보지 않아도 게임 보상은 똑같아요.</p>');
+  }
+  function mood() {
+    const c = data?.market?.comps || {}; modal('시장 분위기는 이런 뜻이에요', '<p>' + TERMS[TERMS.length - 1][1] + '</p>' + (Object.keys(c).length ? '<div class="box">' + Object.entries(c).map(([k, v]) => '<div class="pair"><span>' + esc(k) + '</span><b>' + Math.round(+v) + '</b></div>').join('') + '</div>' : '') + '<p class="tiny">게임에서는 이 숫자로 오늘의 장세(공포장·횡보장·탐욕장)만 정해요.</p>');
+  }
   function render() {
-    const el = $('#siglist'); if (!el) return;
-    if (!data) { el.innerHTML = '<p class="mid">' + (err ? '신호를 불러오지 못했어요.' : '오늘의 신호를 불러오는 중…') + '</p>' + (err ? '<button class="sub wide" id="sigre">다시 불러오기</button>' : ''); if ($('#sigre')) $('#sigre').onclick = load; return; }
-    const m = data.market || {}, L = data.signals, show = all ? L : L.slice(0, 8), old = (ui.seenScan && ui.seenScan !== data.scan_id) ? ui.seenN || [] : null;
-    const fg = num(m.fg), lev = watch.reduce((o, w) => (o[w.sym] = 1, o), {});
-    el.innerHTML = '<div class="mood">' + (fg == null ? '' : '<div class="gauge"><i style="left:' + Math.max(2, Math.min(98, fg)) + '%"></i></div><p><b>시장 분위기 ' + Math.round(fg) + ' · ' + esc(m.label || '') + '</b><small>0에 가까울수록 공포, 100에 가까울수록 탐욕</small></p>') + '</div>'
-      + '<h3 class="sh">저점신호 ' + L.length + '개 <small>' + md(data.market_date) + ' 미국 종가 기준</small></h3>'
-      + (L.length ? '' : '<p class="mid">오늘은 조건을 모두 채운 종목이 없어요. 기다리는 것도 방법이에요.</p>')
-      + show.map((s, i) => '<button class="sig" data-i="' + i + '"><i class="gr ' + cls(s.g) + '">' + esc(s.g) + '</i><span class="sn"><b>' + esc(nm(s)) + (old && !old.includes(s.t) ? ' <em>새로</em>' : '') + '</b>' + (brief(s.t, s.n) ? '<small class="bf">' + esc(brief(s.t, s.n)) + '</small>' : '') + '<small>' + esc(s.t) + (num(s.dd) != null ? ' · 고점보다 ' + Math.abs(Math.round(s.dd)) + '% 낮음' : ' · ' + esc(s.k || '')) + '</small></span><span class="sp"><b>' + price(s) + '</b><small>' + Math.round(+s.s) + '점</small></span></button>').join('')
-      + (L.length > 8 && !all ? '<button class="sub wide" id="more">나머지 ' + (L.length - 8) + '개 보기</button>' : '')
-      + '<a class="go wide" href="' + home + '" target="_blank" rel="noopener">신호 페이지에서 전체 보기</a>' + perf()
-      + '<p class="tiny">' + esc(data.disclaimer || '참고 정보예요. 매수·매도 권유가 아니에요.') + '</p>';
-    $$('.sig').forEach(b => b.onclick = () => detail(L[+b.dataset.i], lev));
-    if ($('#more')) $('#more').onclick = () => { all = true; render(); };
+    const el = $('#siglist'); if (!el) return; const m = data?.market || {}, fg = num(m.fg);
+    el.innerHTML = (data ? '<div class="mkd"><div><b>기준 거래일 ' + esc(ymd(data.market_date)) + '</b><small>' + late(data.market_date) + '</small></div><button class="sub" id="mkb">기록 기준</button></div>'
+      + '<div class="mkd"><div><b>시장 분위기 ' + (fg == null ? '확인 못 함' : Math.round(fg) + ' · ' + esc(m.label || '')) + '</b>' + (fg == null ? '' : '<div class="gauge"><i style="left:' + Math.max(2, Math.min(98, fg)) + '%"></i></div>') + '<small>0은 불안, 100은 기대 쪽이에요</small></div><button class="sub" id="mkm">뜻 보기</button></div>'
+      : '<p class="mid">' + (err ? '시장 기록을 불러오지 못했어요.' : '시장 기록을 불러오는 중…') + '</p>' + (err ? '<button class="sub wide" id="sigre">다시 불러오기</button>' : ''))
+      + '<h3 class="sh">용어 풀이</h3><input id="termq" type="search" placeholder="용어 찾기" aria-label="용어 찾기" autocomplete="off" maxlength="20" value="' + esc(q) + '"><div id="terms">' + terms() + '</div><p class="tiny">공부용 설명이에요. 종목을 고르거나 사고팔라는 뜻이 아니에요. 자료를 읽어도 게임 보상은 같아요.</p>';
+    if ($('#sigre')) $('#sigre').onclick = load; if ($('#mkb')) $('#mkb').onclick = basis; if ($('#mkm')) $('#mkm').onclick = mood; $('#termq').oninput = e => { q = e.target.value; $('#terms').innerHTML = terms(); };
   }
-  function perf() {
-    const p = data.perf || {}; if (!p.n || num(p.avg) == null) return '';
-    const f = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
-    return '<p class="tiny">지난 신호 ' + p.n + '건의 현재 평균은 ' + f(+p.avg) + (num(p.spy_avg) != null ? '예요. 같은 기간 S&amp;P500 ETF는 ' + f(+p.spy_avg) : '') + '예요.</p>';
-  }
-  function detail(s, lev, g) {
-    const rows = (s.it || []).map(([n, why, v, max, need]) => '<div class="bar"><span><b>' + esc(n) + '</b><small>' + esc(why || '') + '</small></span><i><i style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%"></i><u style="left:' + Math.max(0, Math.min(100, need / max * 100)) + '%"></u></i><em>' + Math.round(v) + '/' + Math.round(max) + '</em></div>').join('');
-    modal(esc(nm(s)) + ' <small>' + esc(s.t) + '</small>', (detailOf(s.t).length || brief(s.t, s.n) ? '<p class="bfd">' + esc(detailOf(s.t)[0] || brief(s.t, s.n)) + '</p>' : '') + (g ? '<p class="gsay">"오늘 저점신호에 뜬 ' + esc(nm(s)) + '예요. 왜 떴는지 들려 드릴게요!"</p>' : '') + '<div class="sigtop"><i class="gr big ' + cls(s.g) + '">' + esc(s.g) + '</i><p><b>' + price(s) + '</b>' + esc(s.x || s.v || '') + '</p></div>' + rows
-      + '<p class="tiny">세로 줄을 넘으면 조건을 채운 거예요. 참고 정보이고 매수 권유가 아니에요.</p>' + (g ? '<button class="go wide" id="gok">잘 들었어요 · ' + g.gold + '</button>' : '') + '<div class="row"><button class="sub" id="schat">광장에서 얘기하기</button>' + (lev[s.t] ? '<button class="go" id="sbuy">모의로 사 보기</button>' : '<a class="go" href="' + home + '" target="_blank" rel="noopener">신호 페이지</a>') + '</div>');
-    if (g) $('#gok').onclick = () => { ctx.closeSheet(); g.done(); };
-    $('#schat').onclick = () => chat(s.t); if ($('#sbuy')) $('#sbuy').onclick = () => { ctx.closeSheet(); invest(s.t); };
-  }
-  function open() { render(); if (data) seen(); if (!data || Date.now() - at > 600000) load(); }
-  const levs = () => watch.reduce((o, w) => (o[w.sym] = 1, o), {});
-  return { load, open, fresh, stale: ms => Date.now() - at > ms, list: () => data && data.signals, guest: (s, gold, done) => detail(s, levs(), { gold, done }), state: () => ({ n: data ? data.signals.length : -1, err, scan: data?.scan_id }) };
+  function open() { render(); if (!data || Date.now() - at > 600000) load(); }
+  return { load, open, stale: ms => Date.now() - at > ms, list: () => data && data.signals, state: () => ({ n: data ? data.signals.length : -1, err, scan: data?.scan_id }) };
 }

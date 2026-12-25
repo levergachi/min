@@ -23,7 +23,8 @@ const STATUS = { pending: '대기 중', filled: '체결', cancelled: '취소', r
 
 export function createStock(ctx) {
   const { $, $$, modal, closeSheet, say, play, getAcc, save, quotes, net, onTrade, sim, city, apt } = ctx;
-  let filter = 0, pending = null;
+  let filter = 0, pending = null, seedMsg = 0;
+  const NOTICE = '<p class="mno">게임 모의투자 · 투자 권유 아님</p>', SIDE = b => b ? '모의 매수' : '모의 매도';
   const face = s => (ctx.icon ? ctx.icon(s) : ''), pc = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v).toFixed(2) + '%', cc = v => v > 0 ? 'up-c' : v < 0 ? 'dn' : '';
   /** 보유 한 종목의 지금 값과 손익(실전은 ×3 정산 반영 예상) */
   function holding(sym) { const q = src()[sym], b = book(); if (isLive()) { const x = S3.state3x(b).p[sym]; if (!x) return null; const v = q && Number.isFinite(q.chg) ? BigInt(S3.valueOf3x(x, q.chg, S3.tradeDayOf(q.ts || now(), sym))) : BigInt(x.v), c = BigInt(x.b); return { q: x.q, v, c, avg: p4s(x.a), r: c ? Number((v - c) * 10000n / c) / 100 : 0 }; } const p = b.pos[sym]; if (!p) return null; const n = BigInt(p.q), c = BigInt(p.costMu), v = q?.p4 ? PF.notional(q.p4, PF.USD_F, n) : c; return { q: n, v, c, avg: usd(n ? c * 100n / n : 0n), r: c ? Number((v - c) * 10000n / c) / 100 : 0 }; }
@@ -41,9 +42,15 @@ export function createStock(ctx) {
   const ago = ms => { const s = Math.max(0, Math.round((now() - ms) / 1000)); return s < 90 ? s + '초 전' : s < 5400 ? Math.round(s / 60) + '분 전' : kst(ms); };
   const cloneNow = b => AB.cloneBook(b, src());
 
+  /** 새 주문을 잠그는 까닭. 가진 종목과 예약 확인·취소는 잠그지 않는다 */
+  function lockWhy(q) {
+    if (!online()) return '서버에 연결되면 주문할 수 있어요'; if (!q?.p4) return '가격을 기다리는 중이에요'; if (!(q.ts > 0)) return '가격 시각을 확인하지 못했어요';
+    const s = sess(now()), lc = lastClose(now()); return (s.open ? now() - q.ts > 20 * 60000 : lc && q.ts < lc - 15 * 60000) ? '가격이 늦어서 새 주문을 잠시 잠갔어요' : '';
+  }
+  const whenOf = q => !q?.ts ? '시각 확인 못 함' : q.src === '종가' || !sess(now()).open ? dayText(q.ts) + ' 종가' : ago(q.ts);
   function sessionLine() {
-        const s = sess(now()); if (s.open) return '<b class="on">미국장 열림</b> 주문하면 다음 거래 가격으로 사고팔아요'; if (s.state === 'UNKNOWN') return '거래소 달력을 확인하지 못했어요. 예약 주문만 할 수 있어요';
-    return '<b>장 닫힘</b> ' + (s.openAt ? kst(s.openAt) + '에 열려요. ' : '') + '지금 사면 마지막 종가로 바로 사져요';
+        const s = sess(now()); if (s.open) return '<b class="on">미국장 열림</b> 모의 주문은 접수한 뒤 첫 거래 가격으로 체결돼요'; if (s.state === 'UNKNOWN') return '거래소 달력을 확인하지 못했어요. 예약 주문만 할 수 있어요';
+    return '<b>장 닫힘</b> ' + (s.openAt ? kst(s.openAt) + '에 열려요. ' : '') + '마지막 종가로 연습하거나 다음 개장에 예약할 수 있어요';
   }
 
   function floorLine(w, avgP4) {
@@ -56,29 +63,30 @@ export function createStock(ctx) {
   }
 
   function x3Sheet() {
-    const ex = ['NVDA', 'QLD', 'SOXL'].map(s => WATCH.find(w => w.sym === s)).map(w => { const q = src()[w.sym]; return '<div class="x3r"><span class="qi">' + face(w.sym) + '</span><div><b>' + w.name + '</b><small>' + x3Text(w.sym, w.name) + '</small>' + (q && Number.isFinite(q.chg) ? '<em>최근: 실제 ' + pctText(q.chg) + ' → 게임 ' + pctText(gameChg(q.chg)) + '</em>' : '') + '</div></div>'; }).join('');
-    modal('게임 속 주식은 3배로 움직여요', '<p>사고파는 가격은 실제 종가예요. 산 다음부터는 하루 등락이 실제의 3배로 반영돼요. 그래서 더 빨리 벌고 더 빨리 잃을 수 있어요.</p>' + ex + '<p class="tiny">하루에 실제로 33.4% 넘게 내리면 그 종목은 0달러가 되고, 다른 종목과 현금은 그대로예요. 게임 모의투자이고 투자 권유가 아니에요.</p>');
+    modal('3배 설명', NOTICE + '<p class="bfd x3"><b>해당 보유분은 0이 될 수 있어요.</b> 실제로 하루에 약 3분의 1 이상 떨어지면 이 종목의 게임 속 보유액이 0이 될 수 있어요. 다른 종목과 현금은 그대로예요.</p><p>연습을 시작한 가격은 실제 종가예요. 그다음부터는 그 종목의 하루 등락을 3배로 한 번만 반영해요.</p>'
+      + '<div class="box"><h3>하루 예시</h3>' + pair('실제 +2%', '게임 +6%') + pair('실제 −2%', '게임 −6%') + '</div><div class="box"><h3>이틀 예시 · 100달러</h3>' + pair('첫날 실제 +2%', '106달러') + pair('이튿날 실제 −2%', '99.64달러') + '</div><p>같은 폭으로 오르내려도 제자리로 돌아오지 않아요. 2배나 3배 상품도 그 상품 가격의 움직임에 3배를 한 번만 적용해요.</p><p class="tiny">계산 방법을 보여 주는 예시이고 앞날을 뜻하지 않아요.</p><button class="go wide" id="x3ok">알겠어요</button>', { full: true });
+    $('#x3ok').onclick = closeSheet;
   }
   function render() {
     const el = $('#stock'); if (!el || el.hidden) return;
     const sm = summary(), live = isLive(), b = book(), on = online(), eff = live ? 'live' : 'practice';
-    $('#seg').innerHTML = '<button id="x3b"><b>실제 주가의 3배로 움직여요</b><small>실제 +1% → 게임 +3%</small><i>ⓘ</i></button>'; $('#x3b').onclick = x3Sheet;
+    seedMsg = seedMsg || ctx.seedNote?.() || 0; $('#seg').innerHTML = '<button id="x3b"><b>하루 등락을 3배로 반영해요</b><small>3배 설명</small></button>'; $('#x3b').onclick = x3Sheet;
     const resv = BigInt(b.reservedMu || 0);
     { const eq = BigInt(sm.equity), cash = BigInt(sm.cash), inv = eq > cash ? eq - cash : 0n, w_ = eq > 0n ? Number(inv * 1000n / eq) / 10 : 0, hs = WATCH.map(w => holding(w.sym)).filter(Boolean), g = hs.reduce((a, q) => a + q.v - q.c, 0n), gc = hs.reduce((a, q) => a + q.c, 0n), r = gc ? Number(g * 10000n / gc) / 100 : 0;
-    $('#book').innerHTML = '<small>' + (live ? '내 모의 자산' : '연습 자산') + '</small><strong>' + usd(eq) + '</strong>' + (gc ? '<em class="' + cc(r) + '">투자 손익 ' + (g < 0n ? '−' : '+') + usd(g < 0n ? -g : g) + ' (' + pc(r) + ')</em>' : '<em>아직 산 종목이 없어요. 아래에서 골라 보세요</em>') + '<i class="alloc"><i style="width:' + w_ + '%"></i></i><span><b>투자 중</b> ' + usdShort(inv) + '</span><span><b>쓸 수 있는 돈</b> ' + usdShort(resv > 0n && live ? O.availCash(b) : cash) + '</span>'; }
-    $('#session').innerHTML = sessionLine(); $('#session').className = 'note';
+    $('#book').innerHTML = '<small>' + (live ? '내 모의 자산' : '연습 자산') + '</small><strong>' + usd(eq) + '</strong>' + (gc ? '<em class="' + cc(r) + '">투자 손익 ' + (g < 0n ? '−' : '+') + usd(g < 0n ? -g : g) + ' (' + pc(r) + ')</em>' : '<em>아직 연습 중인 종목이 없어요</em>') + '<i class="alloc"><i style="width:' + w_ + '%"></i></i><span><b>투자 중</b> ' + usdShort(inv) + '</span><span><b>쓸 수 있는 돈</b> ' + usdShort(resv > 0n && live ? O.availCash(b) : cash) + '</span>'; }
+    $('#session').innerHTML = (seedMsg ? '<p><b>시작 자금 $' + seedMsg.toLocaleString('en-US') + '를 받았어요.</b> 게임 안에서만 쓰는 연습용 달러예요.</p>' : '') + (on ? sessionLine() : '<b>연결 안 됨</b> 새 주문은 잠시 멈췄어요. 가진 종목과 기록은 볼 수 있어요.'); $('#session').className = 'note';
     const np = (b.orders || []).filter(o => o.status === 'pending').length;
-    $('#histbtn').textContent = np ? '주문 내역 ' + np : '주문 내역';
+    $('#histbtn').textContent = np ? '기록 ' + np : '기록'; $('#histbtn').setAttribute('aria-label', '주문 기록' + (np ? ' 대기 ' + np + '건' : ''));
     const term = $('#search').value.trim().toUpperCase();
     const x3 = live ? S3.state3x(b).p : {};
     const rows = WATCH.map((w, i) => {
       const q = src()[w.sym], pos = b.pos[w.sym], pend = pendOf(w.sym), lk = O.lockedQ(b, w.sym);
       if (!(w.name.toUpperCase() + w.sym + brief(w.sym, w.name).toUpperCase()).includes(term) || (filter === 1 && !pos && !pend.length)) return '';
-      const H_ = holding(w.sym), chg = q?.chg != null ? '<small class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + '</small><small class="real">실제 ' + pctText(q.chg) + '</small>' : '<small>가격 대기</small>';
-      const tag = pend.map(o => '<small class="pend res">예약 ' + (o.side === 'BUY' ? '사기' : '팔기') + ' ' + qs(o.qty) + '</small>').join('') + (pending && pending.sym === w.sym ? '<small class="pend">' + (pending.side === 'BUY' ? '사는' : '파는') + ' 중 ' + Math.max(0, Math.ceil((pending.acceptedAt + ORDER_TTL - now()) / 1000)) + '초</small>' : '');
-      return '<div class="quote"><button class="qleft" data-d="' + i + '"><span class="qi">' + face(w.sym) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : w.sym) + '</small>' + (brief(w.sym, w.name) ? '<small class="bf">' + brief(w.sym, w.name) + '</small>' : '') + tag + '</span><span class="qmid"><b>' + (q ? '$' + q.p.toFixed(2) : '—') + '</b>' + chg + '</span></button><button class="qbuy" data-b="' + i + '" aria-label="' + w.name + ' 사기">사기</button></div>';
+      const H_ = holding(w.sym), chg = q?.chg != null ? '<small class="real">실제 ' + pctText(q.chg) + '</small><small class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + '</small>' : '<small>가격 대기</small>';
+      const tag = pend.map(o => '<small class="pend res">' + (o.cxl ? '취소 확인 중 ' : '예약 ' + (o.side === 'BUY' ? '매수 ' : '매도 ')) + qs(o.qty) + '</small>').join('') + (pending && pending.sym === w.sym ? '<small class="pend">' + (pending.side === 'BUY' ? '매수' : '매도') + ' 확인 중 ' + Math.max(0, Math.ceil((pending.acceptedAt + ORDER_TTL - now()) / 1000)) + '초</small>' : '');
+      return '<div class="quote"><button class="qleft" data-d="' + i + '"><span class="qi">' + face(w.sym) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : w.sym) + '</small>' + tag + '<small class="when">' + (q ? whenOf(q) : '') + '</small>' + '</span><span class="qmid"><b>' + (q ? '$' + q.p.toFixed(2) : '—') + '</b>' + chg + '</span></button><button class="qbuy" data-b="' + i + '" aria-label="' + w.name + ' 모의 연습">모의 연습</button></div>';
     }).join('');
-    $('#quotes').innerHTML = (rows || '<p class="mid">' + (filter === 1 ? '아직 산 종목이 없어요.' : '찾는 종목이 없어요.') + '</p>') + '<p class="warning">게임 모의투자 · 전 종목 ×3 일별 정산(3배 ETF는 자체 등락률 ×3) · 실제 주문·환전·결제 없음 · 투자 권유 아님</p>';
+    $('#quotes').innerHTML = (rows || '<p class="mid">' + (filter === 1 ? '아직 연습 중인 종목이 없어요.' : '찾는 종목이 없어요.') + '</p>') + '<p class="warning">종목마다 하루 등락의 3배로 정산해요. 실제 주문·환전·결제는 없어요.</p>';
     $$('[data-d]').forEach(x => x.onclick = () => detail(WATCH[x.dataset.d])); $$('[data-b]').forEach(x => x.onclick = () => order(WATCH[x.dataset.b], true));
   }
 
@@ -108,24 +116,33 @@ export function createStock(ctx) {
   const disclaim = w => '<p class="small">게임 모의투자 · 실제 주문·환전·결제 없음 · 투자 권유 아님.' + (w.lev ? ' 일간 3배 ETF는 장기 수익률이 지수의 3배와 다를 수 있어요.' : '') + '</p>';
   function orderRows(list) {
     if (!list.length) return '<p class="small">내역이 없어요.</p>';
-    return list.map(o => '<div class="ord ' + o.status + '"><div><b>' + o.sym + ' ' + (o.side === 'BUY' ? '매수' : '매도') + ' ' + qs(o.qty) + '</b><small>' + KIND[o.kind] + ' · ' + STATUS[o.status] + (o.fillP4 ? ' · ' + p4s(o.fillP4) + (o.basis === 'ext' ? '(장외가 적용)' : o.basis === 'close' ? '(종가)' : '') : '') + (o.reason && o.status !== 'filled' ? ' · ' + ({ user: '직접 취소', range: '기준가 ±10% 밖', cash: '시드 부족', qty: '수량 부족' }[o.reason] || o.reason) : '') + '</small><small>' + (o.status === 'pending' ? '접수 ' + kst(o.placedAt) + ' · 기준가 ' + p4s(o.refP4) + ' · 개장 ' + kst(o.targetOpen) : kst(o.endedAt || o.placedAt)) + '</small></div>' + (o.status === 'pending' ? '<button class="outline cx" data-cx="' + o.id + '">취소</button>' : '') + '</div>').join('');
+    return list.map(o => '<div class="ord ' + o.status + '"><div><b>' + o.sym + ' ' + (o.side === 'BUY' ? '매수' : '매도') + ' ' + qs(o.qty) + '</b><small>' + KIND[o.kind] + ' · ' + (o.cxl && o.status === 'pending' ? '취소 확인 중' : STATUS[o.status]) + (o.fillP4 ? ' · ' + p4s(o.fillP4) + (o.basis === 'ext' ? '(장외가 적용)' : o.basis === 'close' ? '(종가)' : '') : '') + (o.reason && o.status !== 'filled' ? ' · ' + ({ user: '직접 취소', range: '기준가 ±10% 밖', cash: '달러 부족', qty: '수량 부족' }[o.reason] || o.reason) : '') + '</small><small>' + (o.status === 'pending' ? '접수 ' + kst(o.placedAt) + ' · 기준가 ' + p4s(o.refP4) + ' · 개장 ' + kst(o.targetOpen) : kst(o.endedAt || o.placedAt)) + '</small></div>' + (o.status === 'pending' ? '<button class="outline cx" data-cx="' + o.id + '"' + (o.cxl ? ' disabled' : '') + '>' + (o.cxl ? '취소 확인 중' : '취소') + '</button>' : '') + '</div>').join('');
   }
+  let cxBack = null;
   function bindCancel(after) {
-    $$('[data-cx]').forEach(x => x.onclick = () => { const r = O.cancelReserve(book(), x.dataset.cx, now(), 'user'); if (r.ok) { save(); say('예약 주문을 취소했어요 · 묶인 ' + (r.order.side === 'BUY' ? '시드' : '수량') + ' 해제'); render(); after(); } });
+    $$('[data-cx]').forEach(x => x.onclick = () => { const o = (book().orders || []).find(q => q.id === x.dataset.cx && q.status === 'pending'); if (!o || o.cxl || ctx.readonly?.()) return; o.cxl = now(); save(); cxBack = after; after(); say('취소를 요청했어요. 확인되면 알려 드릴게요'); processCancels(); });
   }
+  /** 취소 요청을 서버에 적은 뒤에만 취소를 확정한다. 연결이 없으면 '취소 확인 중'으로 남는다 */
+  let busyCx = false;
+  async function processCancels() {
+    const L = (book().orders || []).filter(o => o.status === 'pending' && o.cxl); if (!L.length || busyCx || !online() || ctx.readonly?.()) return; busyCx = true;
+    try { if (!sim && !await ctx.cloud?.()) return; for (const o of L) { const q = O.cancelReserve(book(), o.id, now(), 'user'); if (q.ok) { delete q.order.cxl; say('예약을 취소했어요. 묶여 있던 ' + (q.order.side === 'BUY' ? '달러' : '수량') + '도 풀렸어요'); } } save(); render(); if ($('#sheet [data-cx]') && cxBack) cxBack(); } finally { busyCx = false; }
+  }
+  const sheetOpen = () => !$('#shade').hidden;
   function detail(w) {
+    const why = lockWhy(src()[w.sym]);
     const list = (book().orders || []).filter(o => o.sym === w.sym);
     const x = isLive() ? S3.state3x(book()).p[w.sym] : null;
     const hasPos = isLive() ? !!x : !!book().pos[w.sym];
     const aptAvg = isLive() ? (x ? x.a : null) : null;
     const q = src()[w.sym], H_ = holding(w.sym);
-    modal(w.name + ' <small class="tk">' + w.sym + '</small>', '<div class="qhead">' + '<span class="qi big">' + face(w.sym) + '</span><div><strong>' + (q ? '$' + q.p.toFixed(2) : '—') + '</strong>' + (q?.chg != null ? '<em class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + ' <small>실제 ' + pctText(q.chg) + '</small></em>' : '<em>가격을 기다리는 중</em>') + '<small>' + w.theme + (q ? ' · ' + (q.src === '종가' ? dayText(q.ts) + ' 종가' : ago(q.ts)) : '') + '</small></div></div>' + '<p class="bfd x3"><b>3배로 움직여요</b> ' + x3Text(w.sym, w.name) + '</p>' + (detailOf(w.sym).length ? '<p class="bfd">' + detailOf(w.sym)[0] + '</p>' : '')
+    modal(w.name + ' <small class="tk">' + w.sym + '</small>', NOTICE + '<div class="qhead">' + '<span class="qi big">' + face(w.sym) + '</span><div><strong>' + (q ? '$' + q.p.toFixed(2) : '—') + '</strong>' + (q?.chg != null ? '<em>실제 ' + pctText(q.chg) + '</em><em class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + '</em>' : '<em>가격을 기다리는 중</em>') + '<small>' + w.theme + (q ? ' · ' + whenOf(q) : '') + '</small></div></div>' + '<p class="bfd x3"><b>해당 보유분은 0이 될 수 있어요.</b> ' + x3Text(w.sym, w.name) + '</p>' + (detailOf(w.sym).length ? '<p class="bfd">' + detailOf(w.sym)[0] + '</p>' : '')
       + (H_ ? '<div class="mine3"><div><small>가진 수량</small><b>' + qs(H_.q) + '</b></div><div><small>지금 가치</small><b>' + usd(H_.v) + '</b></div><div><small>손익</small><b class="' + cc(H_.r) + '">' + pc(H_.r) + '</b></div></div>' : '')
-      + '<div class="row bs"><button id="ds" class="sell" ' + (hasPos ? '' : 'disabled') + '>팔기</button><button id="db" class="buyb">사기</button></div>'
+      + (why ? '<p class="mid">' + why + '</p>' : '') + '<div class="row bs"><button id="ds" class="sub" ' + (hasPos && !why ? '' : 'disabled') + '>모의 매도</button><button id="db" class="go" ' + (why ? 'disabled' : '') + '>모의 매수</button></div>'
       + '<details class="more"><summary>평단·정산 자세히</summary>' + position(w) + (city && city.isLoaded() && apt ? apt.html(w.sym, aptAvg) : '') + '</details>'
-      + (isLive() && list.length ? '<details class="more"><summary>이 종목 주문 내역 ' + list.length + '</summary>' + orderRows(list.slice(0, 6)) + '</details>' : '')
-      + '<div class="row"><button id="dchat" class="sub">광장에서 이야기하기</button><button id="dhist" class="sub">전체 주문 내역</button></div>' + disclaim(w));
-    $('#db').onclick = () => order(w, true); $('#ds').onclick = () => order(w, false);
+      + (isLive() && list.length ? '<details class="more"><summary>이 종목 주문 기록 ' + list.length + '</summary>' + orderRows(list.slice(0, 6)) + '</details>' : '')
+      + '<div class="row"><button id="dchat" class="sub">광장에서 이야기하기</button><button id="dhist" class="sub">전체 주문 기록</button></div>' + disclaim(w));
+    $('#db').onclick = () => order(w, true, { back: () => detail(w) }); $('#ds').onclick = () => order(w, false, { back: () => detail(w) });
     $('#dchat').onclick = () => { closeSheet(); city.chatTicker(w.sym); };
     $('#dhist').onclick = history;
     bindCancel(() => detail(w));
@@ -135,18 +152,19 @@ export function createStock(ctx) {
   }
   function history() {
     const b = book(), list = b.orders || [];
-    modal('주문 내역', '<div class="box">' + pair('대기 중 예약', list.filter(o => o.status === 'pending').length + '건 / 최대 ' + O.MAX_PENDING) + pair('묶인 시드', usd(b.reservedMu || 0)) + '</div>'
-      + '<p class="small">예약 주문은 체결 전까지 언제도 취소할 수 있어요. 취소하면 묶인 시드(매수)나 수량(매도)이 바로 풀려요. 종가 체결·정규장 체결은 즉시 끝나서 취소가 없어요.</p>'
+    modal('모의 주문 기록', NOTICE + '<div class="box">' + pair('대기 중 예약', list.filter(o => o.status === 'pending').length + '건 / 최대 ' + O.MAX_PENDING) + pair('묶인 달러', usd(b.reservedMu || 0)) + pair('게임에서 받은 달러', usd(getAcc().invest.issuedMu || 0)) + '</div>'
+      + '<p class="small">예약은 체결되기 전까지 취소를 요청할 수 있어요. 서버에서 확인되면 묶인 달러나 수량이 풀려요. 이미 체결된 주문은 취소할 수 없어요.</p>'
       + orderRows(list));
     bindCancel(history);
   }
 
   // ── 주문 창 ──
-  function order(w, buy) {
+  /** opt: {qty, how, back} 검토에서 돌아올 때 고른 값을 그대로 쓴다 */
+  function order(w, buy, opt = {}) {
     if (ctx.readonly?.()) { say('다른 탭에서 플레이 중이에요 · 이 탭은 보기 전용'); return; }
     if (pending) { say('대기 중인 주문이 있어요 · ' + pending.sym); return; }
     const live = isLive(), ah = after();
-    let how = 'close';
+    let how = opt.how || 'close'; const lockNow = lockWhy(src()[w.sym]); if (!sim && online() && lockNow) quotes.finnhub(w.sym).then(f => { if (f) { quotes.ingest(w.sym, f, Date.now()); if ($('#qty') && !$('#review')?.dataset.done) preview(); } }).catch(() => {});
     // 수수료 0.15%와 허용 범위(정규장 ±1% · 예약 ±10%)까지 넣고도 남는 현금 안에서 최대 0.01주 수량
     const curBand = () => (!live ? 0 : !ah ? 100 : how === 'close' ? 0 : O.RESERVE_BAND_BP);
     const cashNow = () => (live ? O.availCash(book()) : BigInt(book().cashMu));
@@ -163,22 +181,21 @@ export function createStock(ctx) {
     }
     function maxSellQty() { const h = haveNow(); return h > PF.Q_MAX ? PF.Q_MAX : h > 0n ? h : 0n; }
     const fmtQ = q => (Number(q) / 100).toFixed(2);
-    const defMax = buy ? maxBuyQty() : maxSellQty();
-    const defQ = defMax >= 100n ? 100n : defMax >= 1n ? defMax : 1n;   // 기본값: 1주, 1주를 못 채우면 최대(=전량) 수량
+    const defQ = opt.qty ?? 0n;   // 기본 수량은 0. 스스로 정해야 검토로 넘어간다
     // 주문 시트 배치: [방식 선택] → 수량 입력·빠른 수량 → 예상 금액 → 주문 버튼 → 보유 요약 → 안내 상세
-    const howSeg = () => (live && ah ? '<div class="seg how" role="group" aria-label="언제 ' + (buy ? '살까요' : '팔까요') + '"><button id="hClose" class="' + (how === 'close' ? 'on' : '') + '">지금 바로<small>직전 종가로</small></button><button id="hRes" class="' + (how === 'reserve' ? 'on' : '') + '">예약하기<small>다음 개장 때</small></button></div>' : '');
+    const howSeg = () => (live && ah ? '<div class="seg how" role="group" aria-label="체결 방식"><button id="hClose" class="' + (how === 'close' ? 'on' : '') + '">바로 체결<small>직전 종가로</small></button><button id="hRes" class="' + (how === 'reserve' ? 'on' : '') + '">다음 개장 예약<small>첫 유효 가격으로</small></button></div>' : '');
     const howNote = () => (!live ? '<p>연습 지갑이라 예시 가격으로 바로 체결돼요.</p>'
       : !ah ? '<p>접수한 뒤 첫 거래 가격(30초 이내)에 체결돼요. 표시 가격에서 1% 넘게 벗어나거나 45초 안에 거래가 없으면 취소돼요. 종가에 하루 등락률의 3배로 정산해요.</p>' : '');
     const guideBox = () => (live && ah ? '<div class="box guide" id="guide"></div>' : '');
     const q0 = src()[w.sym], H_ = holding(w.sym);
-    modal(w.name + ' ' + (buy ? '사기' : '팔기'), '<div class="seg bsseg"><button id="toB" class="' + (buy ? 'on b' : '') + '">사기</button><button id="toS" class="' + (buy ? '' : 'on s') + '" ' + (H_ ? '' : 'disabled') + '>팔기</button></div>'
-      + '<div class="onow"><span class="qi">' + face(w.sym) + '</span><b>1주 ' + (q0 ? '$' + q0.p.toFixed(2) : '—') + '</b>' + (q0?.chg != null ? '<em class="' + cc(q0.chg) + '">게임 ' + pc(gameChg(q0.chg)) + '</em>' : '') + '</div>' + howSeg()
+    modal(w.name + ' 모의 주문', NOTICE + '<div class="seg bsseg"><button id="toB" class="' + (buy ? 'on' : '') + '">모의 매수</button><button id="toS" class="' + (buy ? '' : 'on') + '" ' + (H_ ? '' : 'disabled') + '>모의 매도</button></div>'
+      + '<div class="onow"><span class="qi">' + face(w.sym) + '</span><b>1주 ' + (q0 ? '$' + q0.p.toFixed(2) : '—') + '</b>' + '<small>' + whenOf(q0) + (q0?.chg != null ? '<br>실제 ' + pctText(q0.chg) + ' · 게임 ' + pc(gameChg(q0.chg)) : '') + '</small></div>' + howSeg()
       + '<div class="amt"><button id="sub1" class="rnd" aria-label="1주 줄이기">−</button><label><input id="qty" inputmode="decimal" aria-label="주문 수량(주)" value="' + fmtQ(defQ) + '"><span>주</span></label><button id="qp1" class="rnd" aria-label="1주 더하기">+</button></div>'
-      + '<div class="qpick" role="group" aria-label="빠른 수량">' + [10, 25, 50, 100].map(p => '<button type="button" class="pct" data-pct="' + p + '" aria-label="' + (buy ? '쓸 수 있는 돈의 ' : '가진 수량의 ') + p + '%">' + (p === 100 ? (buy ? '최대' : '전부') : p + '%') + '</button>').join('') + '</div><p class="qmsg" id="qmsg" aria-live="polite"></p>'
-      + '<div id="calc"></div><button class="' + (buy ? 'buyb' : 'sell') + ' wide" id="confirm"></button>'
-      + '<details class="more"><summary>체결 방식·내 보유 자세히</summary>' + howNote() + '<div class="row fine"><button id="sub" class="sub" aria-label="0.01주 줄이기">−0.01주</button><button id="q1" class="sub">1주로</button><button id="add" class="sub" aria-label="0.01주 늘리기">+0.01주</button></div>' + guideBox() + '<div id="calc2"></div>' + position(w) + '</details><div class="qclaim">' + disclaim(w) + '</div>');
-    $('#toB').onclick = () => { if (!buy) order(w, true); }; $('#toS').onclick = () => { if (buy) order(w, false); };
-    $('#sub1').onclick = () => { const v = read() || 100n; setQty(v > 100n ? v - 100n : v > 10n ? 10n : 1n); };
+      + '<div class="qpick" role="group" aria-label="빠른 수량">' + (buy ? [10, 25, 50] : [25, 50, 100]).map(p => '<button type="button" class="pct" data-pct="' + p + '" aria-label="' + (buy ? '쓸 수 있는 돈의 ' : '가진 수량의 ') + p + '%">' + (p === 100 ? '전부' : p + '%') + '</button>').join('') + '</div><p class="qmsg" id="qmsg" aria-live="polite"></p>'
+      + '<div id="calc"></div><button class="go wide main" id="confirm"></button><p class="mid">해당 보유분은 0이 될 수 있어요.</p>'
+      + '<details class="more"><summary>체결 방식·내 보유 자세히</summary>' + howNote() + '<div class="row fine"><button id="sub" class="sub" aria-label="0.01주 줄이기">−0.01주</button><button id="q1" class="sub">1주로</button><button id="add" class="sub" aria-label="0.01주 늘리기">+0.01주</button></div>' + guideBox() + '<div id="calc2"></div>' + position(w) + '</details><div class="qclaim">' + disclaim(w) + '</div>', { full: true, back: opt.back });
+    $('#toB').onclick = () => { if (!buy) order(w, true, { back: opt.back }); }; $('#toS').onclick = () => { if (buy) order(w, false, { back: opt.back }); };
+    $('#sub1').onclick = () => { const v = read() || 0n; setQty(v > 100n ? v - 100n : 0n); };
     const lc = lastClose(now()), s = sess(now());
     function setGuide() {
       if (!ah) return;
@@ -192,8 +209,7 @@ export function createStock(ctx) {
     function preview() {
       const q = src()[w.sym], qty = read(), b = book();
       let reason = '';
-      if (!q?.p4) reason = '가격을 기다리는 중';
-      else if (!qty) reason = '수량을 넣어 주세요';
+      reason = lockWhy(q); if (!reason && !qty) reason = '수량을 정해 주세요';
       const ref = q?.p4 || 0n, n = q?.p4 && qty ? PF.notional(ref, PF.USD_F, qty) : 0n, fe = PF.fee(n);
       const band = !live ? 0 : !ah ? 100 : how === 'close' ? 0 : O.RESERVE_BAND_BP;
       const maxN = qty ? PF.notional(ref * BigInt(10000 + band) / 10000n, PF.USD_F, qty) : 0n, maxTotal = maxN + PF.fee(maxN);
@@ -203,13 +219,13 @@ export function createStock(ctx) {
       if (!reason && !buy && qty > have) reason = '가진 수량보다 많아요';
       if (!reason && live && ah && how === 'reserve' && (b.orders || []).filter(o => o.status === 'pending').length >= O.MAX_PENDING) reason = '예약은 최대 ' + O.MAX_PENDING + '건까지예요';
       if (!reason && live && ah && how === 'reserve' && !s.openAt) reason = '다음 개장 시각 확인 불가';
-      $('#calc').innerHTML = '<div class="sum2"><span>' + (buy ? '낼 돈' : '받을 돈') + '</span><strong>' + usd(buy ? n + fe : n - fe) + '</strong><small>' + (buy ? '쓸 수 있는 돈 ' + usd(cash) : '팔 수 있는 수량 ' + qs(have)) + ' · 수수료 ' + usd(fe) + '</small></div>'; $('#calc2').innerHTML = '<div class="box calc">' + pair('쓸 수 있는 현금', usd(cash)) + pair('명목(현재 기준) · 수수료 0.15%', usd(n) + ' · $' + PF.fmtMu(fe, 4)) + pair(buy ? '출금 예상' : '입금 예상', usd(buy ? n + fe : n - fe)) + (band ? pair(how === 'reserve' && ah ? '묶이는 시드(최대)' : '허용 범위', buy ? (ah ? usd(maxTotal) : '표시가 +1% 이내 · 최대 ' + usd(maxTotal)) : (ah ? qs(qty || 0n) + ' 묶임' : '표시가 −1% 이상')) : '') + (live ? pair('정산', '매수 원금부터 일별 ×3 · −100%면 그 포지션만 $0 종료') : '') + '</div>';
-      $('#confirm').textContent = reason || qs(qty) + ' ' + (live && ah && how === 'reserve' ? (buy ? '사기 예약' : '팔기 예약') : buy ? '모의로 사기' : '모의로 팔기');
-      $('#confirm').disabled = !!reason; return reason ? null : { qty, q };
+      $('#calc').innerHTML = '<div class="sum2"><span>' + (buy ? '예상 금액' : '예상 받을 금액') + '</span><strong>' + usd(buy ? n + fe : n - fe) + '</strong><small>' + (buy ? '쓸 수 있는 돈 ' + usd(cash) : '팔 수 있는 수량 ' + qs(have)) + ' · 수수료 ' + usd(fe) + '</small></div>'; $('#calc2').innerHTML = '<div class="box calc">' + pair('쓸 수 있는 현금', usd(cash)) + pair('명목(현재 기준) · 수수료 0.15%', usd(n) + ' · $' + PF.fmtMu(fe, 4)) + pair(buy ? '출금 예상' : '입금 예상', usd(buy ? n + fe : n - fe)) + (band ? pair(how === 'reserve' && ah ? '묶이는 달러(최대)' : '허용 범위', buy ? (ah ? usd(maxTotal) : '표시가 +1% 이내 · 최대 ' + usd(maxTotal)) : (ah ? qs(qty || 0n) + ' 묶임' : '표시가 −1% 이상')) : '') + (live ? pair('정산', '매수 원금부터 일별 ×3 · −100%면 그 포지션만 $0 종료') : '') + '</div>';
+      $('#confirm').textContent = reason || '모의 주문 검토';
+      $('#confirm').disabled = !!reason; return reason ? null : { qty, q, cash, have, n, fe };
     }
     if (ah) { $('#hClose').onclick = () => { how = 'close'; setGuide(); }; $('#hRes').onclick = () => { how = 'reserve'; setGuide(); }; }
     $('#qty').oninput = preview;
-    for (const id of ['sub', 'add']) $('#' + id).onclick = () => { const v = read() || 1n, nv = v + (id === 'add' ? 1n : -1n); $('#qty').value = fmtQ(nv > 0n ? nv : 1n); preview(); };
+    for (const id of ['sub', 'add']) $('#' + id).onclick = () => { const v = read() || 1n, nv = v + (id === 'add' ? 1n : -1n); $('#qty').value = fmtQ(nv > 0n ? nv : 0n); preview(); };
     // ── 빠른 수량: 1주 · +1주 · 10% · 20% · 50% · 100% (입력값·예상 금액은 즉시 갱신) ──
     const setQty = (q, msg) => {
       $('#qty').value = fmtQ(q); preview();
@@ -219,7 +235,7 @@ export function createStock(ctx) {
       const pct = BigInt(b.dataset.pct);
       if (buy) {
         const maxQ = maxBuyQty();
-        if (maxQ <= 0n) { $('#qmsg').textContent = '쓸 수 있는 시드가 부족해요'; return; }
+        if (maxQ <= 0n) { $('#qmsg').textContent = '쓸 수 있는 달러가 부족해요'; return; }
         let q = pct >= 100n ? maxQ : maxQ * pct / 100n;
         if (q < 1n) q = 1n;
         setQty(q);
@@ -233,18 +249,26 @@ export function createStock(ctx) {
     });
     $('#q1').onclick = () => setQty(100n);
     $('#qp1').onclick = () => { const cur = read() ?? 0n, nv = cur + 100n > PF.Q_MAX ? PF.Q_MAX : cur + 100n; setQty(nv); };
-    $('#confirm').onclick = async () => {
-      const p = preview(); if (!p) return;
-      $('#confirm').disabled = true;
-      if (live && ah && how === 'reserve') {
-        const r = O.placeReserve(book(), { id: 'R' + now().toString(36) + Math.random().toString(36).slice(2, 6), side: buy ? 'BUY' : 'SELL', sym: w.sym, qty: p.qty, refP4: p.q.p4, placedAt: now(), targetOpen: s.openAt });
-        if (!r.ok) { say('예약 실패 · ' + r.why); $('#confirm').disabled = false; return; }
-        save(); closeSheet(); play('ok'); say('예약 접수 · ' + w.sym + ' ' + qs(p.qty) + ' ' + (buy ? '매수' : '매도') + ' · 개장 ' + kst(s.openAt) + ' 이후 체결'); render(); return;
-      }
-      if (live && ah) { await closeFill(w, buy, p.qty); return; }
-      pending = { id: Math.random().toString(36).slice(2), sym: w.sym, side: buy ? 'BUY' : 'SELL', qty: p.qty, seenP4: p.q.p4, lastTs: p.q.ts, acceptedAt: now(), live };
-      closeSheet(); say((buy ? '매수' : '매도') + ' 접수 · ' + w.sym + ' ' + qs(p.qty) + (live ? ' · 다음 유효 시세를 기다려요' : '')); tick(); render();
-    };
+    $('#confirm').onclick = () => { const p = preview(); if (p) review(p); };
+    // 검토: 읽기 전용 요약을 한 번 더 보여 준다. 여기서 뒤로·닫기를 누르면 주문은 0건이다
+    function review(p) {
+      const resv = live && ah && how === 'reserve', after_ = buy ? p.cash - p.n - p.fe : p.cash + p.n - p.fe, form = () => order(w, buy, { qty: p.qty, how, back: opt.back });
+      modal('모의 주문 검토', NOTICE + '<div class="box">' + pair('종목', w.name + ' ' + w.sym) + pair('주문', SIDE(buy) + ' ' + qs(p.qty)) + pair('기준 가격', '$' + p.q.p.toFixed(2) + ' · ' + whenOf(p.q)) + pair('체결', resv ? '다음 개장 뒤 첫 유효 가격' + (s.openAt ? ' · ' + kst(s.openAt) + ' 이후' : '') : live && ah ? '직전 종가로 바로' : '접수 뒤 첫 거래 가격(30초 안)') + pair('수수료 0.15%', usd(p.fe)) + pair(buy ? '예상 금액' : '예상 받을 금액', usd(buy ? p.n + p.fe : p.n - p.fe)) + pair('주문 뒤 쓸 수 있는 달러', usd(after_)) + '</div><p class="bfd x3"><b>해당 보유분은 0이 될 수 있어요.</b> 체결 가격에 따라 실제 금액은 조금 달라질 수 있어요.</p><button class="go wide main" id="review">' + (resv ? '모의 예약 확정' : '모의 주문 확정') + '</button><button class="sub wide" id="edit">수정</button>', { full: true, back: form });
+      $('#edit').onclick = form;
+      $('#review').onclick = async () => {
+        const btn = $('#review'); if (!btn || btn.dataset.done) return; const q = src()[w.sym], why = lockWhy(q); if (why) { say(why); return; }
+        const diff = Math.abs(Number(BigInt(q.p4) - BigInt(p.q.p4))) / Number(p.q.p4), cash2 = cashNow(), have2 = haveNow(); if (diff > .003 || cash2 !== p.cash || have2 !== p.have) { const n = PF.notional(q.p4, PF.USD_F, p.qty), fe = PF.fee(n); if (buy ? n + fe > cash2 : p.qty > have2) { form(); say('가격이나 잔액이 바뀌었어요. 수량을 다시 확인해 주세요'); return; } review({ qty: p.qty, q, cash: cash2, have: have2, n, fe }); say('가격이나 잔액이 바뀌어 다시 보여 드려요'); return; }
+        btn.dataset.done = 1; btn.disabled = true; $('#edit').disabled = true;
+        if (resv) {
+          const r = O.placeReserve(book(), { id: 'R' + now().toString(36) + Math.random().toString(36).slice(2, 6), side: buy ? 'BUY' : 'SELL', sym: w.sym, qty: p.qty, refP4: q.p4, placedAt: now(), targetOpen: s.openAt });
+          if (!r.ok) { say('예약하지 못했어요 · ' + r.why); form(); return; }
+          save(); closeSheet(); play('ok'); say('모의 예약을 접수했어요 · ' + w.sym + ' ' + qs(p.qty)); render(); return;
+        }
+        if (live && ah) { if (!await closeFill(w, buy, p.qty) && sheetOpen()) form(); return; }
+        pending = { id: Math.random().toString(36).slice(2), sym: w.sym, side: buy ? 'BUY' : 'SELL', qty: p.qty, seenP4: q.p4, lastTs: q.ts, acceptedAt: now(), live };
+        closeSheet(); say(SIDE(buy) + ' 접수 · ' + w.sym + ' ' + qs(p.qty) + ' · 다음 유효 가격을 기다려요'); tick(); render();
+      };
+    }
     setGuide(); preview();
   }
 
@@ -272,17 +296,17 @@ export function createStock(ctx) {
       if (l?.p4 && lc) { if (l.ts > lc + 60000) extP4 = l.p4; else if (!closeP4 && l.ts >= lc - 15 * 60000) closeP4 = l.p4; }
     }
     if (closeP4 == null && extP4 == null && !sim && (!online() || ctx.offlineOk?.())) { const l = quotes.live[w.sym]; if (l?.p4 && now() - l.ts < 7 * 864e5) closeP4 = l.p4; }
-    if (closeP4 == null && extP4 == null) { say('종가를 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요'); $('#confirm').disabled = false; return; }
+    if (closeP4 == null && extP4 == null) { say('종가를 확인하지 못했어요. 잠시 뒤 다시 해 주세요'); return false; }
     const p4 = O.closeFillPrice(buy ? 'BUY' : 'SELL', closeP4, extP4);
     const b = getAcc().invest.book;
     const q = src()[w.sym] || {};
     let out = null;
     const r = run3x(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, p4: BigInt(p4), q: qty, quote: { ts: !sim && q.ts && !online() ? q.ts : now(), chg: q.chg } }, () => O.fillAtClose(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, qty }, closeP4, extP4), rr => { out = rr; });
-    if (!r || r.ok === false) { say('체결 거절 · ' + ({ cash: '쓸 수 있는 시드 부족', qty: '매도 가능 수량 부족', noprice: '가격 없음', 'no-quote': '시세 없음', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음')); $('#confirm').disabled = false; return; }
+    if (!r || r.ok === false) { say('체결 거절 · ' + ({ cash: '쓸 수 있는 달러 부족', qty: '매도 가능 수량 부족', noprice: '가격 없음', 'no-quote': '시세 없음', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음')); return false; }
     O.logFill(b, { id: 'C' + now().toString(36), kind: 'close', side: buy ? 'BUY' : 'SELL', sym: w.sym, qty: String(qty), status: 'filled', fillP4: String(out && out.p4 != null ? out.p4 : p4), basis: (out && out.basis) || 'close', feeMu: String((out && out.fee) || r.fee || 0), placedAt: now(), endedAt: now() });
     if (ctx.onFill) { try { ctx.onFill(buy ? 'BUY' : 'SELL', w.sym, out && out.realized != null ? out.realized : (r && r.realized != null ? r.realized : 0n)); } catch {} }   // 3단계: 손실 직후 상점 금지 가드
     save(); onTrade?.(); closeSheet(); play('ok');
-    say(w.sym + ' ' + qs(qty) + ' 종가 체결 · ' + p4s(out && out.p4 != null ? out.p4 : p4) + (out && out.basis === 'ext' ? '(장외가가 불리해 장외가 적용)' : '(직전 종가)') + (city && city.isLoaded() ? ' · 종가 ×3 정산' : '')); render();
+    say(w.sym + ' ' + qs(qty) + ' 종가 체결 · ' + p4s(out && out.p4 != null ? out.p4 : p4) + (out && out.basis === 'ext' ? '(장외가가 불리해 장외가 적용)' : '(직전 종가)') + (city && city.isLoaded() ? ' · 종가 ×3 정산' : '')); render(); return true;
   }
 
   // 정규장 대기 주문 처리: 3초마다
@@ -300,13 +324,13 @@ export function createStock(ctx) {
     pending = null;
     const b = getAcc().invest.book;
     if (v === 'fill') {
-      if (o.live && (o.side === 'BUY' ? O.availCash(b) < PF.notional(q.p4, PF.USD_F, o.qty) + PF.fee(PF.notional(q.p4, PF.USD_F, o.qty)) : O.availQty(b, o.sym) < o.qty)) { say('체결 거절 · 묶인 시드·수량 제외 부족'); render(); return; }
+      if (o.live && (o.side === 'BUY' ? O.availCash(b) < PF.notional(q.p4, PF.USD_F, o.qty) + PF.fee(PF.notional(q.p4, PF.USD_F, o.qty)) : O.availQty(b, o.sym) < o.qty)) { say('체결 거절 · 묶인 달러·수량 제외 부족'); render(); return; }
       let out = null;
       const r = o.live
         ? run3x(b, { side: o.side, sym: o.sym, p4: BigInt(q.p4), q: o.qty, quote: { ts: q.ts, chg: q.chg ?? (quotes.live[o.sym]?.chg) } }, () => (o.side === 'BUY' ? PF.buy(b, o.sym, q.p4, PF.USD_F, o.qty) : PF.sell(b, o.sym, q.p4, PF.USD_F, o.qty)), rr => { out = rr; })
         : (o.side === 'BUY' ? PF.buy(b, o.sym, q.p4, PF.USD_F, o.qty) : PF.sell(b, o.sym, q.p4, PF.USD_F, o.qty));
       if (r && r.ok) { play('ok'); say(o.sym + ' ' + qs(o.qty) + ' 모의 ' + (o.side === 'BUY' ? '매수' : '매도') + ' 체결 · ' + p4s(out && out.p4 ? out.p4 : q.p4)); if (o.live) { O.logFill(b, { id: 'M' + now().toString(36), kind: 'market', side: o.side, sym: o.sym, qty: String(o.qty), status: 'filled', fillP4: String(q.p4), feeMu: String((out && out.fee) || r.fee), placedAt: o.acceptedAt, endedAt: now() }); save(); onTrade?.(); if (ctx.onFill) { try { ctx.onFill(o.side, o.sym, out && out.realized != null ? out.realized : (r.realized != null ? r.realized : 0n)); } catch {} } } }
-      else say('체결 거절 · ' + ({ cash: '시드 부족', qty: '수량 확인', min: '최소 $1', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중', 'no-quote': '시세 없음' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음'));
+      else say('체결 거절 · ' + ({ cash: '달러 부족', qty: '수량 확인', min: '최소 $1', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중', 'no-quote': '시세 없음' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음'));
     } else say({ range: '가격이 허용 범위(±1%)를 벗어나 취소됐어요', expired: '45초 안에 유효 시세가 없어 취소됐어요', closed: '장이 닫혀 취소됐어요' }[v]);
     render();
   }
@@ -320,7 +344,7 @@ export function createStock(ctx) {
     busyRes = true; let changed = false;
     try {
       for (const o of list) {
-        if (now() < o.targetOpen) continue;
+        if (now() < o.targetOpen || o.cxl) continue;
         let q = null;
         if (sim) { const f = quotes.fx[o.sym]; if (f) q = { p4: sim.price?.[o.sym] ?? f.p4, ts: now() - 500, rt: now(), chg: f.chg }; }
         else { const f = await quotes.finnhub(o.sym); if (f) q = { p4: PF.toP4(f.p.toFixed(4)), ts: f.ts, rt: Date.now() }; }
@@ -337,13 +361,13 @@ export function createStock(ctx) {
     if (changed) { save(); onTrade?.(); render(); }
   }
   setInterval(() => { tick(); processReserves(); if (pending) render(); }, sim ? 1000 : 3000);
-  setInterval(processReserves, 10000);
+  setInterval(() => { processReserves(); processCancels(); }, 10000);
 
   function book_() {
     const s = summary(), b = book(), live = isLive();
-    modal('내 모의 자산', '<div class="box">' + pair('현금', usd(s.cash)) + (live ? pair('· 예약에 묶인 시드', usd(b.reservedMu || 0)) : '') + pair('주식 평가액', usd(s.value)) + pair('순자산', usd(s.equity)) + pair('부채 · 부채비율', '$0 · ' + (s.equity > 0n ? '0%' : '—')) + '</div>'
+    modal('내 모의 자산', NOTICE + '<div class="box">' + pair('현금', usd(s.cash)) + (live ? pair('· 예약에 묶인 달러', usd(b.reservedMu || 0)) : '') + pair('주식 평가액', usd(s.value)) + pair('순자산', usd(s.equity)) + pair('부채 · 부채비율', '$0 · ' + (s.equity > 0n ? '0%' : '—')) + '</div>'
       + pair('누적 실현손익', usd(s.realized)) + pair(live ? '×3 평가손익' : '평가손익', usd(s.unreal)) + pair('누적 매매 수익률', s.returnBp == null ? '—' : sgn(s.returnBp / 100) + '%') + pair('수수료 합계', usd(b.feesMu))
-      + (live ? pair('받은 달러', usd(getAcc().invest.issuedMu)) : '') + '<p>현금과 평가액에 손익이 이미 들어가 있어요. 하루 1회 종가 기준 <b>당일 평가액 = 전일 평가액 × max(0, 1 + 3 × 당일 종가변동률)</b>로 정산해요(3배 ETF는 자체 등락률 ×3 → 실질 9배). −100% 이하가 되면 그 포지션만 $0으로 종료되고 다른 종목·현금은 그대로예요. 수익률은 (실현+평가손익)÷누적 매수원가예요.</p><div class="row"><button class="outline" id="hist2">주문 내역</button><button class="go" id="owned">보유 종목 보기</button></div>');
+      + (live ? pair('받은 달러', usd(getAcc().invest.issuedMu)) : '') + '<p>현금과 평가액에 손익이 이미 들어가 있어요. 하루 1회 종가 기준 <b>당일 평가액 = 전일 평가액 × max(0, 1 + 3 × 당일 종가변동률)</b>로 정산해요(3배 ETF는 자체 등락률 ×3 → 실질 9배). −100% 이하가 되면 그 포지션만 $0으로 종료되고 다른 종목·현금은 그대로예요. 수익률은 (실현+평가손익)÷누적 매수원가예요.</p><div class="row"><button class="outline" id="hist2">주문 기록</button><button class="go" id="owned">보유 종목 보기</button></div>');
     $('#owned').onclick = () => { closeSheet(); filter = 1; $$('.filters button:not(#rankbtn):not(#histbtn)').forEach((x, j) => x.classList.toggle('on', j === 1)); render(); };
     $('#hist2').onclick = history;
   }
@@ -361,7 +385,7 @@ export function createStock(ctx) {
     for (const k of Object.keys(b.pos || {})) if (!out.includes(k)) out.push(k);
     return out;
   };
-  return { render, bind, processReserves, get pending() { return pending; }, buyTest: (sym, q) => { const p = quotes.live[sym], r = run3x(book(), { side: 'BUY', sym, p4: p.p4, q: BigInt(q), quote: { ts: p.ts, chg: p.chg } }, () => PF.buy(book(), sym, p.p4, PF.USD_F, BigInt(q))); save(); render(); return !!(r && r.ok); }, summary: () => S3.mark3x(getAcc().invest.book, src(), PF.USD_F),
+  return { render, bind, processReserves, processCancels, get pending() { return pending; }, buyTest: (sym, q) => { const p = quotes.live[sym], r = run3x(book(), { side: 'BUY', sym, p4: p.p4, q: BigInt(q), quote: { ts: p.ts, chg: p.chg } }, () => PF.buy(book(), sym, p.p4, PF.USD_F, BigInt(q))); save(); render(); return !!(r && r.ok); }, summary: () => S3.mark3x(getAcc().invest.book, src(), PF.USD_F),
     avgOf, heldSyms, detailBySym: sym => { const w = WATCH.find(x => x.sym === sym); if (w) detail(w); },
     defaultAptSym: () => heldSyms()[0] || (city && city.st.items.NVDA ? 'NVDA' : city && city.st.items.SOXL ? 'SOXL' : 'NVDA') };
 }
