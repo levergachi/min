@@ -44,7 +44,7 @@ export function pay(S, r) { for (const k of ['sugar', 'stone', 'cube']) if (r[k]
 
 // ── 1. 오늘 목표: 셋 가운데 둘만 하면 끝. 세 단계 모두 연구 점수는 같다
 export const LEVELS = [{ n: '가볍게', m: 5, x: .5, sugar: 20 }, { n: '보통', m: 10, x: 1, sugar: 40 }, { n: '넉넉히', m: 15, x: 1.7, sugar: 60 }], NEED = 2;
-const GOAL = [['clear', 2], ['kill', 1200], ['boss', 3], ['ult', 3], ['dun', 1], ['up', 4], ['fort', 4], ['quest', 2], ['trip', 1], ['hi', 1]];
+const GOAL = [['clear', 1], ['kill', 1200], ['boss', 3], ['ult', 3], ['dun', 1], ['up', 4], ['fort', 4], ['quest', 2], ['trip', 1], ['hi', 1]];
 export function goals(S, now) { const s = S.sea, d = dayNo(now), st = S.stage || 1, L = GOAL.filter(q => st >= (FROM[q[0]] || 1)).map(q => task(...q)), out = []; for (const i of mix(L.length, d)) { const [k, n] = L[i]; if (out.some(q => q.k === k)) continue; const need = Math.max(1, Math.round(n * LEVELS[s.day.lv].x)), v = s.day.n[k] || 0; out.push({ k, need, v: Math.min(v, need), ok: v >= need }); if (out.length === 3) break; } return out; }
 export const dayDone = (S, now) => goals(S, now).filter(q => q.ok).length >= NEED;
 export function setLevel(S, lv, now) { const s = roll(S, now); if (s.day.got) return false; s.day.lv = int(lv, 0, 2); return true; }
@@ -56,13 +56,13 @@ export const enough = S => S.sea.day.got ? { t: '오늘은 여기까지!', s: '�
 
 // ── 2. 주간 놀이. mod 는 배율(1이 보통). rush: hp 몬스터 체력, n 수, spd 빠르기, gold, xp, dmg 내 공격, rate 내 연사, size 크기, joy 떡상 충전 / fort: hp, dps, brick / dun: hp, rw 보상
 export const THEMES = [
-  { n: '벚꽃 산책', t: '느긋한 몬스터, 넉넉한 경험치', c: '#E88FB0', rush: { spd: .88, xp: 1.15 }, goal: ['clear', 10] }, { n: '소나기 주간', t: '떡상이 빨리 차요', c: '#4F7FD0', rush: { joy: 1.3 }, goal: ['ult', 14] },
+  { n: '벚꽃 산책', t: '느긋한 몬스터, 넉넉한 경험치', c: '#E88FB0', rush: { spd: .88, xp: 1.15 }, goal: ['clear', 6] }, { n: '소나기 주간', t: '떡상이 빨리 차요', c: '#4F7FD0', rush: { joy: 1.3 }, goal: ['ult', 14] },
   { n: '왕왕 곰 대회', t: '튼튼한 몬스터가 적게 와요. 골드는 조금 더', c: '#B5733F', rush: { hp: 1.35, n: .74, gold: 1.1 }, goal: ['boss', 16] }, { n: '개미 대이동', t: '약한 몬스터가 우르르', c: '#8A6334', rush: { hp: .72, n: 1.35 }, goal: ['kill', 7000] },
   { n: '성벽 축제', t: '성 탑이 신나게 쏴요', c: '#C9503E', fort: { dps: 1.15 }, goal: ['fort', 24] }, { n: '광부의 노래', t: '던전 보상이 늘어요', c: '#5B6B86', dun: { rw: 1.15 }, goal: ['dun', 7] },
-  { n: '번개 연습', t: '내 공격이 빨라져요', c: '#E0A21B', rush: { rate: 1.12, hp: 1.06 }, goal: ['clear', 10] }, { n: '달밤 소풍', t: '몬스터가 천천히, 골드는 조금 더', c: '#34406E', rush: { spd: .92, gold: 1.1 }, goal: ['trip', 5] },
+  { n: '번개 연습', t: '내 공격이 빨라져요', c: '#E0A21B', rush: { rate: 1.12, hp: 1.06 }, goal: ['clear', 6] }, { n: '달밤 소풍', t: '몬스터가 천천히, 골드는 조금 더', c: '#34406E', rush: { spd: .92, gold: 1.1 }, goal: ['trip', 5] },
   { n: '길 찾기 주간', t: '러시 미션을 즐겨 보세요', c: '#3FA796', rush: { xp: 1.1 }, goal: ['quest', 10] }, { n: '단단한 주간', t: '모두 튼튼해요. 오래 버텨 봐요', c: '#7A8798', rush: { hp: 1.15, dmg: 1.1 }, fort: { brick: 1.2 }, goal: ['boss', 16] },
   { n: '버섯 잔치', t: '던전 몬스터가 순해져요', c: '#8A5BC7', dun: { hp: .88 }, goal: ['dun', 7] }, { n: '이웃 사촌', t: '서로 인사하는 한 주', c: '#5FC98D', rush: { gold: 1.06 }, goal: ['hi', 6] },
-  { n: '한 방 승부', t: '나도 적도 세져요', c: '#D92F43', rush: { dmg: 1.25, hp: 1.12, spd: 1.08 }, goal: ['kill', 7000] }, { n: '첫눈 오는 날', t: '모두 살금살금', c: '#8FC4E0', rush: { spd: .85, n: 1.12 }, fort: { hp: .94 }, goal: ['clear', 10] },
+  { n: '한 방 승부', t: '나도 적도 세져요', c: '#D92F43', rush: { dmg: 1.25, hp: 1.12, spd: 1.08 }, goal: ['kill', 7000] }, { n: '첫눈 오는 날', t: '모두 살금살금', c: '#8FC4E0', rush: { spd: .85, n: 1.12 }, fort: { hp: .94 }, goal: ['clear', 6] },
   { n: '별똥별 주간', t: '떡상 충전과 경험치가 조금씩', c: '#5E4384', rush: { joy: 1.15, xp: 1.08 }, goal: ['ult', 14] }, { n: '집수리 주간', t: '성 적이 조금 약해요', c: '#A97942', fort: { hp: .9 }, goal: ['fort', 24] }
 ];
 const WEEK_RW = { sugar: 80, stone: 20, rp: 2 };
@@ -86,7 +86,7 @@ export const MAPS = [
   ['단풍 산길', '#C9703E', ['낙엽 산책로', '밤송이 고개', '산장 난로', '다람쥐 은행', '돌탑 길', '출렁다리', '약수터', '억새 들판', '노을 봉우리']], ['호박 장터', '#8A5BC7', ['호박 등불', '사탕 가게', '가면 골목', '마녀 솥', '고양이 지붕', '거울 방', '보름달 마당', '박쥐 우편', '유령 무도회']],
   ['안개 도서관', '#5B6B86', ['회전 계단', '속삭이는 책장', '잉크 연못', '지도 방', '부엉이 창구', '거미줄 다락', '모래시계 홀', '비밀 서가', '마지막 쪽']], ['불빛 시청', '#C9503E', ['트리 광장', '선물 공장', '썰매 언덕', '벽난로 가게', '눈송이 공방', '합창 무대', '코코아 노점', '편지 창고', '불꽃 시계탑']]
 ];
-const STOP = [['clear', 14], ['kill', 9000], ['boss', 26], ['dun', 10], ['ult', 24], ['fort', 45], ['trip', 8], ['quest', 16], ['goal', 9]];
+const STOP = [['clear', 9], ['kill', 12000], ['boss', 18], ['dun', 10], ['ult', 24], ['fort', 45], ['trip', 8], ['quest', 16], ['goal', 9]];
 export function mapOf(S, m) { const q = S.sea.map.m[m] || { n: {}, got: [] }, M = MAPS[m % 12], o = mix(9, m), seen = {}; const stops = M[2].map((n, i) => { let [k, need] = task(...STOP[o[i]]); if (seen[k]) need = Math.round(need * 1.5); seen[k] = 1; const v = q.n[k] || 0; const got = q.got.includes(i); return { i, n, k, need, v: got ? need : Math.min(v, need), ok: got || v >= need, got }; }); const lines = [0, 1, 2].map(r => { const L = stops.slice(r * 3, r * 3 + 3); return { r, ok: L.every(x => x.got), got: q.got.includes(10 + r) }; }); return { m, n: M[0], c: M[1], y: Math.floor(m / 12), mo: m % 12 + 1, stops, lines, full: stops.every(x => x.got), got: q.got.includes(99), done: stops.filter(x => x.got).length }; }
 export const maps = S => Object.keys(S.sea.map.m).map(Number).sort((a, b) => b - a);
 export function openMap(S, m, now) { const s = roll(S, now); if (!s.map.m[m]) return false; s.map.on = m; return true; }
