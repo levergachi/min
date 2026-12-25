@@ -1,4 +1,4 @@
-import { brief, detailOf } from './facts.js?v=m2-2';
+import { brief, detailOf } from './facts.js?v=m2-3';
 // 합친 판용(src/signals.js 에서 옮김): 종목 한 줄 설명을 붙였다.
 // 신호 화면: 신호 웹페이지(levergachi.github.io)가 쓰는 /data.json 을 그대로 읽어 보여 준다. 점수를 다시 계산하지 않는다.
 export function createSignals(ctx) {

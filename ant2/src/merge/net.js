@@ -120,5 +120,25 @@ export function createNet(cfg, h) {
   function watchVotes(topic, cb) { unsub.push(st.D.onValue(R(`rooms/${BOARD}/votes/${topic}`), s => cb(s.val()), () => {})); }
   async function vote(topic, on) { const r = R(`rooms/${BOARD}/votes/${topic}/${st.uid}`); if (on) await st.D.set(r, 'up'); else await st.D.remove(r); }
 
-  return { st, putRaid, readRaid, boardOpen, boardSend, watchVotes, vote, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
+  // 방장·공지·방문 기록: 모두 기존 보안 규칙 안의 자리(hosts, board, visits, reports, grants)를 쓴다
+  let BD = null;
+  function watchBoard(cb) { unsub.push(st.D.onValue(R('board'), s => { BD = s.val() || {}; cb(BD); }, () => {})); }
+  const hostIn = code => st.D.set(R('hosts/' + st.uid), { code }), hostOut = () => st.D.remove(R('hosts/' + st.uid));
+  const cfgPut = o => st.D.set(R('board/cfg/ac2m'), o), banPut = (id, v) => v ? st.D.set(R('board/ban/' + id), v) : st.D.remove(R('board/ban/' + id));
+  const visits = n => st.D.get(st.D.query(R('visits'), st.D.limitToLast(n))).then(s => s.val());
+  const reports = () => st.D.get(st.D.query(R('reports'), st.D.limitToLast(100))).then(s => s.val()), reportDone = id => st.D.remove(R('reports/' + id));
+  const grantPut = (uid, o) => st.D.set(R('grants/' + uid), o);
+  function watchGrant(cb) { unsub.push(st.D.onValue(R('grants/' + st.uid), s => { const v = s.val(); if (v) st.D.remove(R('grants/' + st.uid)).then(() => cb(v)).catch(() => {}); }, () => {})); }
+  let vRef = null, vOn = 0;
+  function visitStart(info) {                                 // 들어온 시각·나간 시각·어디까지 했는지
+    const D = st.D; vRef = D.push(R('visits')); const row = off => ({ u: st.uid, ...info(), on: vOn || D.serverTimestamp(), ...(off ? { off: D.serverTimestamp() } : {}) });
+    unsub.push(D.onValue(R('.info/connected'), async s => { if (s.val() !== true) return; try { await D.onDisconnect(vRef).update({ off: D.serverTimestamp() }); if (!vOn) { await D.set(vRef, row()); vOn = (await D.get(vRef)).val()?.on || 0; } else await D.update(vRef, { off: null }); } catch (e) { h.onError?.('visit', e); } }));
+  }
+  function visitTouch(info) { if (vRef && vOn && st.status === 'online' && !st.offline) st.D.update(vRef, info()).catch(() => {}); }
+  // 투자·러시 기간별 순위: rooms/ac2m-<갈래>-<기간>/users/{uid}
+  async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2m-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+  async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2m-${kind}-${key}/users/${st.uid}`)); }
+  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2m-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, me: uid === st.uid })); }
+
+  return { board: () => BD, watchBoard, hostIn, hostOut, cfgPut, banPut, visits, reports, reportDone, grantPut, watchGrant, visitStart, visitTouch, putBoardRank, dropBoardRank, readBoardRank, st, putRaid, readRaid, boardOpen, boardSend, watchVotes, vote, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
 }
