@@ -1,0 +1,22 @@
+/* 러시 중간 미션·갈림길. rush.js 가 러시 화면(그림자 뿌리) 안에 붙인다 */
+#qbar{position:absolute;left:12px;right:12px;top:calc(104px + var(--st));padding:5px 12px 9px;border-radius:14px;border:2.5px solid var(--ink);background:var(--card);box-shadow:0 3px 0 var(--ink);overflow:hidden;pointer-events:none;z-index:3}
+#qbar[hidden],#qroute[hidden],#qPrev[hidden]{display:none}
+#qbar>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#qbT{font-size:16px;font-weight:900;line-height:1.3;color:var(--ink);min-width:0;word-break:keep-all}
+#qbP{flex:none;font-size:18px;font-weight:900;color:#C4581A;font-variant-numeric:tabular-nums}#qbP:empty{display:none}
+#qbar>u{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(50,27,21,.18)}#qbI{display:block;height:100%;background:var(--teal);transform-origin:0 50%}
+#qbar.lo #qbI{background:var(--red)}
+#app.quest #combo{top:calc(166px + var(--st))}#app.quest #ev,#app.quest #tip{display:none}
+#qroute{position:absolute;inset:0;z-index:6;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(12px + var(--st)) 16px calc(12px + var(--sb));overflow-y:auto;background:rgba(50,27,21,.72)}
+#qroute h2{margin:0 0 4px;font-size:20px;font-weight:900;color:#FFFCF4;text-align:center;word-break:keep-all}
+#qrB{display:grid;gap:10px;width:100%;max-width:440px}
+#qrB button{display:grid;gap:3px;min-height:88px;padding:10px 14px 10px 20px;text-align:left;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(90deg,var(--g) 0 9px,var(--card) 9px);box-shadow:0 4px 0 var(--ink);color:var(--ink);font:inherit;cursor:pointer}
+#qrB button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#qrB b{font-size:18px;font-weight:900}#qrB span{font-size:15px;font-weight:800;line-height:1.35;word-break:keep-all}#qrB .up{color:#1F6156}#qrB .dn{color:#8E3A24}
+#qrL{margin:2px 0 0;font-size:15px;font-weight:800;color:#FFE79B}
+#app:has(#qroute:not([hidden])) #hud{visibility:hidden}
+#qPrev{display:grid;gap:1px;width:100%;min-height:52px;padding:5px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF1C9;color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+#qPrev small{font-size:14px;font-weight:700;color:#6B4A2A}#qPrev small u{text-decoration:none;color:#A4372B;font-weight:900}#qPrev b{font-size:15px;font-weight:900;line-height:1.3;word-break:keep-all}
+.qi{padding:8px 0;border-top:1.5px solid rgba(50,27,21,.16)}.qi:first-child{border-top:0}.qi b{font-size:16px}.qi p{margin:3px 0 0;font-size:15px;line-height:1.45;word-break:keep-all}.qi .gift{color:#1F6156;font-weight:800}
+@media(max-height:560px){#qPrev{min-height:48px;padding:3px 10px}#qrB button{min-height:72px;padding-block:7px}}
+@media(orientation:landscape) and (max-height:520px){#qPrev{position:absolute;left:calc(100% + 10px);bottom:0;width:max-content;max-width:300px}#qbar{left:auto;right:12px;width:min(360px,46vw)}#qrB{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));max-width:760px}}
