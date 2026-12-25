@@ -6,26 +6,31 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="골드가 쌓이는 개미굴과 무쌍 러시, 광장 수다까지. 레버가치 개미시티 2D 시험판">
 <link rel="stylesheet" href="css/den.css?v=n3">
-<link rel="stylesheet" href="css/merge.css?v=m2-7">
-<link rel="stylesheet" href="css/fort.css?v=m2-7">
-<link rel="stylesheet" href="css/season.css?v=m2-7">
+<link rel="stylesheet" href="css/merge.css?v=m2-8">
+<link rel="stylesheet" href="css/fort.css?v=m2-8">
+<link rel="stylesheet" href="css/season.css?v=m2-8">
+<link rel="stylesheet" href="css/home.css?v=m2-8">
+<link rel="stylesheet" href="css/path.css?v=m2-8">
+<link rel="stylesheet" href="css/settings.css?v=m2-8">
 </head><body><main>
 <section id="app" aria-label="개미시티 2D">
  <header id="top">
   <button id="me" class="chip" aria-label="내 개미 정보"><span id="face"></span><span class="who"><b id="nickv"></b><small id="lvv"></small><i class="xp"><i id="xpb"></i></i></span></button>
   <button id="gold" class="chip money" aria-label="골드"></button>
   <button id="sugar" class="chip money" aria-label="각설탕" hidden></button>
+  <span id="stone" class="chip money" hidden></span>
   <button id="seed" class="chip money" aria-label="모의 달러"></button>
  </header>
  <section id="scene">
-  <canvas id="game" tabindex="0" aria-label="내 개미굴 단면. 위아래로 끌어서 둘러보고, 방을 눌러 고르기"></canvas>
-  <canvas id="fort" tabindex="0" hidden aria-label="내 성. 가운데 둥근 성으로 적이 사방에서 와요. 화살표 키로 방향을 고르고, 끌어서 둘러봐요"></canvas>
-  <div id="fview" role="group" aria-label="보기 고르기" hidden><button data-v="fort">성</button><button data-v="nest">굴 속</button></div>
+  <canvas id="game" tabindex="0" aria-label="성 아래 땅속. 위아래로 끌어서 둘러보고, 방을 눌러 골라요"></canvas>
+  <canvas id="fort" tabindex="0" hidden aria-label="내 성. 가운데 둥근 성으로 적이 사방에서 와요. 화살표 키로 방향을 고르고, 아래로 끌면 땅속이 나와요"></canvas>
+  <div id="fview" role="group" aria-label="보기 고르기" hidden><button data-v="fort"><i>▲</i>성</button><button data-v="nest"><i>▼</i>굴 속</button></div>
   <button id="fzoom" hidden>처음 크기로</button>
   <div id="fcmd" role="group" aria-label="명령" hidden></div>
   <div id="wave" class="pill"><b id="wtx"></b><span id="wsub"></span></div>
-  <div id="ctl"><button id="eye"></button><button id="menub" aria-label="메뉴" aria-expanded="false" aria-controls="menu"></button></div>
+  <div id="ctl"><button id="qhelp" aria-label="도움말">?</button><button id="eye"></button><button id="menub" aria-label="메뉴" aria-expanded="false" aria-controls="menu"></button></div>
   <div id="newsig" hidden></div>
+  <div id="tryn" class="pill low" hidden>체험 중 · 내 기록은 그대로예요</div>
   <div id="lockn" class="pill low" hidden>점검 중이에요. 기록은 안전해요</div>
   <div id="whoat" class="pill low" hidden></div>
   <button id="ro" class="ro" hidden>다른 탭에서 하는 중이에요 · 여기서 계속하기</button>
@@ -35,7 +40,7 @@
    <div class="hdl"><button id="grip" aria-controls="dbody" aria-expanded="true"><i></i><b id="gript">방 접기</b></button><div id="ftab" role="group" aria-label="성 꾸리기" hidden></div><button id="auto" role="switch" aria-checked="false"></button><button id="dall">전체</button></div>
    <div id="dbody"><div id="dmid"><div id="rooms" role="group" aria-label="방 고르기"></div>
    <article id="roomcard" class="room" aria-live="polite"></article></div><div id="rlist" hidden></div><div id="fpan" hidden></div></div>
-   <p id="firstl" hidden>개미가 알아서 싸워요. 첫 러시를 시작해 볼까요?</p>
+   <p id="firstl" hidden>쏘는 건 저절로! 나는 움직이기만 해요</p>
    <button id="gob" class="gob"><span><b id="pmv"></b><small id="pms"></small></span><strong id="gos"></strong></button>
   </section>
   <section id="plaza" class="panel" role="tabpanel" aria-labelledby="t-plaza" hidden>
@@ -51,9 +56,10 @@
    <div id="siglist"></div>
    <section id="stock" hidden>
     <p id="stno" class="mno">게임 모의투자 · 투자 권유 아님</p>
-    <div id="stbar"><div id="seg" class="seg" role="group" aria-label="3배 설명"></div><button id="book" class="asset" aria-label="내 모의 자산 자세히"></button></div>
+    <div id="stbar"><button id="book" class="asset" aria-label="내 모의 자산 자세히"></button><div id="seg"></div></div>
     <div id="session" class="note"></div>
-    <div class="filters"><input id="search" aria-label="종목 검색" placeholder="종목 찾기"><button class="on">전체</button><button>보유</button><button id="histbtn" class="histbtn">기록</button><button id="rankbtn" class="histbtn">순위</button></div>
+    <div class="filters"><input id="search" type="search" aria-label="종목 찾기. 이름, 코드, 첫소리" placeholder="이름·코드·ㅅㅅㅈㅈ" autocomplete="off"><button id="histbtn" class="histbtn">기록</button><button id="rankbtn" class="histbtn">순위</button></div>
+    <div id="stfind"><div id="fmk" class="chips" role="group" aria-label="시장"></div><div id="fty" class="chips" role="group" aria-label="유형"></div><div id="fcnt"></div></div>
     <div id="quotes"></div>
    </section>
   </section>
@@ -67,5 +73,5 @@
  <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </section></main>
 <script src="../config.js"></script>
-<script type="module" src="src/merge/main.js?v=m2-7"></script>
+<script type="module" src="src/merge/main.js?v=m2-8"></script>
 </body></html>
