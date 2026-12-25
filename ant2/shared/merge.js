@@ -1,7 +1,7 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 식이다: 스테이지가 오를 때마다 값어치가 1.13배(러시 GBof 와 같은 배율).
 import * as D from './den.js?v=n2';
-import * as X from './rpg.js?v=m2-2';
+import * as X from './rpg.js?v=m2-3';
 import { ORDER } from '../src/merge/roster.js?v=m2';
 
 export const KINDS = D.KINDS;
@@ -14,7 +14,8 @@ const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFi
 export const stageX = s => 1.13 ** (Math.max(1, s) - 1) * (1 + 0.08 * (Math.max(1, s) - 1));
 
 // ── 굴: 시간으로 쌓인다. 창고 단계와 최고 파도는 배율, 러시 최고 스테이지는 단위
-export const perMin = (den, stage) => PER_MIN * stageX(stage) * D.earnOf(den.up.earn) * (1 + 0.1 * Math.sqrt(Math.max(0, den.best - 1)));
+let DENX = 1; export const setDenX = v => { DENX = Number(v) > 0 ? Number(v) : 1; };   // 방장 조절값(굴 골드)
+export const perMin = (den, stage) => DENX * PER_MIN * stageX(stage) * D.earnOf(den.up.earn) * (1 + 0.1 * Math.sqrt(Math.max(0, den.best - 1)));
 /** 예전 단계(den.b0)는 그대로 두고, 값은 합친 뒤 올린 만큼만 비싸진다 */
 export const costOf = (den, k) => Math.round(BASE[k] * GROW ** Math.max(0, den.up[k] - (den.b0?.[k] ?? 1)));
 export function up(acc, k, fromPot = false) {
@@ -104,4 +105,22 @@ export function migrate(accIn, rushIn, rushV1, now) {
   if (!acc.nick && typeof rushIn?.name === 'string') acc.nick = rushIn.name.trim().slice(0, 12);
   acc.merged = { at: now, gold: old, rushGold: rg, extra, thanks }; acc.den.last = 0; acc.den.pot = 0;
   return { acc, rush, note: { gold: acc.gold, old, extra, thanks, rush: !!rushIn } };
+}
+
+// ── 모의투자 달러: 골드와 바꿀 수 없고, 정해진 일에만 받는다(단위 µ$ = 100만분의 1달러)
+export const USD = { welcome: 10000, clear: 100, boss: 20, attend: 300, cap: 3000 };
+const MUSD = 1000000n;
+/** 처음 한 번 넉넉한 시작 자금. 예전에 1달러씩 모은 사람도 한 번 받는다 */
+export function welcomeSeed(inv) { if (inv.w1) return 0; inv.w1 = 1; return giveSeed(inv, USD.welcome); }
+function giveSeed(inv, usd) { const mu = BigInt(Math.max(0, Math.floor(usd * 100))) * (MUSD / 100n); inv.issuedMu = String(BigInt(inv.issuedMu || 0) + mu); inv.book.cashMu = String(BigInt(inv.book.cashMu) + mu); return Number(mu / (MUSD / 100n)) / 100; }
+/** 하루 한도 안에서 달러를 준다. 실제로 준 달러를 돌려준다 */
+export function seedFor(inv, k, d, mul = 1) { const day = inv.u && inv.u.d === d ? inv.u : inv.u = { d, n: 0 }, want = USD[k] * mul, got = Math.max(0, Math.min(want, USD.cap * Math.max(1, mul) - day.n)); day.n += got; return got > 0 ? giveSeed(inv, got) : 0; }
+export const giftSeed = (inv, usd) => giveSeed(inv, Math.min(1e6, usd));
+// 투자 순위: 기간이 시작될 때의 자산에 그 뒤 받은 달러를 더한 것이 기준. 받은 돈이 많아도 유리하지 않다
+export const PERIODS = [['d', '오늘'], ['w', '이번 주'], ['m', '이번 달'], ['a', '누적']];
+export function periodKeys(ms) { const k = new Date(ms + 32400000), day = Math.floor((ms + 32400000) / 864e5), mon = day - (k.getUTCDay() + 6) % 7, f = q => new Date(q * 864e5).toISOString().slice(2, 10).replace(/-/g, ''); return { d: 'd' + f(day), w: 'w' + f(mon), m: 'm' + f(day).slice(0, 4), a: 'all' }; }
+export function rankMarks(inv, equityMu, ms) {
+  const K = periodKeys(ms), rk = inv.rk ||= {}, eq = BigInt(equityMu), is = BigInt(inv.issuedMu || 0), out = {};
+  for (const p in K) { const q = rk[p]; if (!q || q.k !== K[p]) rk[p] = p === 'a' ? { k: K[p], e: '0', i: '0' } : { k: K[p], e: String(eq), i: String(is) }; const r = rk[p], base = BigInt(r.e) + is - BigInt(r.i); out[p] = { key: K[p], bp: base > 0n ? Number((eq - base) * 10000n / base) : 0 }; }
+  return out;
 }
