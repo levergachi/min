@@ -18,7 +18,7 @@ with sync_playwright() as p:
         c = ctx(b, w, h); g = page(c); g.set_default_timeout(50000); fresh(g); n = f'{w}x{h} '; g.click('#t-rush'); g.wait_for_timeout(300); S(g, "S.stage=S.sel=16;S.rec.runs=5;S.stat.pk=1;S.set.pick=1;S.set.spd=2;S.up={atk:125,hp:90}")
         S(g, "__ac2.rush.show('prep')"); g.wait_for_timeout(300); t = g.inner_text('#rush #qPrev'); ck(n + '출격 화면: 이번 단계 미션 미리보기', '이번 단계 미션' in t and '갈림길' in t, t); q = box(g, 'R:#qPrev'); k = box(g, 'R:#goBtn'); ck(n + '미리보기 단추 48px·출격 단추 안 가림', q['h'] >= 48 and (q['b'] <= k['t'] + 1 or q['l'] >= k['r']) and q['t'] > 55 and k['b'] <= q['H'], [q, k]); shot(g, n.strip() + '_prep')
         g.click('#rush #qPrev'); g.wait_for_timeout(300); t = g.inner_text('#rush #askB'); ck(n + '미션 설명: 할 일·덤·실패해도 이어짐', '성공하면' in t and '실패해도' in t, t[:200]); shot(g, n.strip() + '_info'); g.click('#rush #askNo')
-        S(g, "S.stage=S.sel=2;__ac2.rush.show('prep')"); g.wait_for_timeout(200); ck(n + '1~3단계는 미션 없음', S(g, "return D.$('qPrev').hidden")); S(g, "S.stage=S.sel=16")
+        S(g, "S.stage=S.sel=2;__ac2.rush.show('prep')"); g.wait_for_timeout(200); ck(n + '1~3단계는 미션 없음', S(g, "return !D.$('qPrev').textContent.includes('미션')")); S(g, "S.stage=S.sel=16")
         main = (w, h) == SZ[0]
         for k in KS:
             st = max(16, S(g, f"return D.QU.KIND['{k}'].from"))

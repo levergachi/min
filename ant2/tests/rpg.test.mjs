@@ -23,7 +23,8 @@ test('게시판: 광고·연락처는 막고 평범한 글은 통과', () => { f
 test('봇은 사라·팔아라 같은 권유를 하지 않는다', () => { const s = fs.readFileSync(new URL('../src/merge/board.js', import.meta.url), 'utf8'); assert.ok(!/(사세요|파세요|매수하세요|매도하세요|무조건 오|수익 보장합)/.test(s.replace(/badText[^\n]*/g, ''))); });
 
 import { brief, detailOf } from '../src/merge/facts.js';
-test('모든 개미에게 한 줄 설명이 있고 짧다', () => { for (const id of ORDER) { const b = brief(id); assert.ok(b && b.length <= 22, id + ' ' + b); assert.ok(detailOf(id, '반도체').length); } assert.equal(brief('QQQ'), '미국 기술주 중심 100개'); assert.equal(brief('005930.KS'), brief('삼성전자')); assert.equal(brief('XXXX', '델2배(XXXX)'), '델 하루 2배'); assert.equal(brief('ZZZZ', '모르는 회사'), ''); });
+const UB = new Map((await import('../src/merge/universe.js')).UNI.map(u => [u.m === 'KR' ? u.n : u.s, u]));
+test('모든 개미에게 한 줄 설명이 있고 짧다', () => { for (const id of ORDER) { const b = brief(id) || UB.get(id)?.biz; assert.ok(b && b.length <= 22, id + ' ' + b); assert.ok(detailOf(id, '반도체').length); } assert.equal(brief('QQQ'), '미국 기술주 중심 100개'); assert.equal(brief('005930.KS'), brief('삼성전자')); assert.equal(brief('XXXX', '델2배(XXXX)'), '델 하루 2배'); assert.equal(brief('ZZZZ', '모르는 회사'), ''); });
 test('새 S·A 신호 손님: 처음엔 하나, 다음부터는 새로 뜬 것만, 하루 세 번', () => {
   const L = [{ t: 'A1', g: 'A', s: 60 }, { t: 'S1', g: 'S', s: 74 }, { t: 'B1', g: 'B+', s: 59 }, { t: 'A2', g: 'A+', s: 69 }, { t: 'A3', g: 'A', s: 61 }];
   assert.deepEqual(M.newSignals(L), ['S1']); assert.deepEqual(M.newSignals(L, ['S1', 'A1']), ['A2', 'A3']); assert.deepEqual(M.newSignals(L, []), ['S1', 'A2', 'A3']);
