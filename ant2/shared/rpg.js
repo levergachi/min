@@ -74,3 +74,6 @@ export const packGearX = gear => gear.map((x, i) => (x.p || x.o || x.l) ? i.toSt
 export function unpackGearX(s, gear) { for (const q of String(s || '').split(',')) { const m = q.match(/^([0-9a-z]+)\.([0-9a-z])([01])(?:([0-3])((?:[0-9a-z][0-3]){3}))?$/); if (!m) continue; const x = gear[parseInt(m[1], 36)]; if (!x) continue; Object.assign(x, fixGearX({ p: parseInt(m[2], 36), l: +m[3], t: +(m[4] || 0), o: m[5] ? m[5].match(/../g).map(c => [parseInt(c[0], 36), +c[1]]) : null })); } }
 export const packCount = (o, order) => order.map(id => C36(o[id] || 0)).join('').replace(/0+$/, '');
 export function unpackCount(s, order) { const o = {}; [...String(s || '')].forEach((c, i) => { const n = parseInt(c, 36); if (n > 0 && order[i]) o[order[i]] = n; }); return o; }
+
+// 함께 싸우는 동료 자리: 스테이지를 깰수록 늘어난다
+export const DUO_MAX = 5, DUO_AT = [1, 1, 5, 10, 20], duoMax = s => DUO_AT.filter(q => s >= q).length, duoNext = s => DUO_AT.find(q => s < q) || 0;

@@ -1,7 +1,7 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 식이다: 스테이지가 오를 때마다 값어치가 1.13배(러시 GBof 와 같은 배율).
 import * as D from './den.js?v=n2';
-import * as X from './rpg.js?v=m2';
+import * as X from './rpg.js?v=m2-2';
 import { ORDER } from '../src/merge/roster.js?v=m2';
 
 export const KINDS = D.KINDS;
@@ -22,8 +22,14 @@ export function up(acc, k, fromPot = false) {
   acc.gold -= c; acc.ledger.burned += c; acc.ledger.byReason.den = (acc.ledger.byReason.den || 0) - c;
   d.pot = Math.max(0, d.pot - c); d.up[k]++; return c;
 }
-/** 자동 키우기는 굴이 번 골드(pot)만 쓴다. 러시에서 번 골드는 건드리지 않는다 */
+/** 파도에서 밀리면 망루·성벽 먼저, 아니면 가장 싼 방 */
 export const autoPick = den => (den.hold > 0 ? ['atk', 'wall'] : KINDS).map(k => [k, costOf(den, k)]).sort((a, b) => a[1] - b[1])[0][0];
+/** 자동 키우기: 방 여덟 개 가운데 가장 싼 것부터. 한 번에 가진 골드의 10%(굴이 번 골드는 전부)까지만 써서 러시 강화할 돈을 남긴다 */
+export const AUTO_CUT = 0.1;
+export function autoUp(acc, stage) {
+  const d = acc.den, L = (d.hold > 0 ? ['atk', 'wall'] : KINDS).map(k => [k, costOf(d, k)]); if (!(d.hold > 0)) for (const k of X.RX) { const l = d.rx[k] || 0; if (stage >= X.ROOMS[k].from && l < X.ROOM_MAX) L.push([k, X.roomCost(k, l)]); }
+  const [k, c] = L.sort((a, b) => a[1] - b[1])[0]; if (c > Math.max(d.pot || 0, acc.gold * AUTO_CUT)) return ''; return (KINDS.includes(k) ? up(acc, k) : roomUp(acc, k, stage)) ? k : '';
+}
 /** 지난번부터 쌓인 골드를 거둔다. 5분 넘게 비웠으면 0(쉬는 보상이 따로 준다) */
 export function collect(acc, stage, now) {
   const d = acc.den; if (!d.last || now < d.last) { d.last = now; return 0; }
@@ -54,6 +60,14 @@ export const helps = den => { const f = k => Math.min(0.5, den.up[k] * 0.005), r
 // ── 하루 보상: 출석 하나, 손님 하나
 export const attendGold = (den, stage, n) => Math.floor(perMin(den, stage) * (n === 7 ? 60 : 10 + n * 4));
 export function attend(acc, rush, dayKey) { const a = acc.den.att; if (a.d === dayKey) return null; const n = a.n % 7 + 1, gold = attendGold(acc.den, rush.stage, n), sugar = LOGIN[n - 1]; a.d = dayKey; a.n = n; D.gain(acc, gold, 'attend'); rush.sugar += sugar; return { day: n, gold, sugar }; }
+// 새 S·A 등급 저점신호가 뜨면 그 종목 개미가 굴로 찾아온다. 하루 3번, 같은 종목은 하루 한 번.
+export const VISIT_MAX = 3, top = g => /^[SA]/.test(g || '');
+export const visitGift = (grade, den, stage) => { const s = /^S/.test(grade); return { gold: Math.floor(perMin(den, stage) * (s ? 40 : 25)), sugar: s ? 80 : 50, stone: s ? 10 : 5 }; };
+/** 지난번에 알던 목록(known)에 없던 S·A 신호. 처음 온 사람에게는 가장 점수 높은 하나만 보여 준다 */
+export function newSignals(list, known) { const L = (list || []).filter(s => s && s.t && top(s.g)).sort((a, b) => /^S/.test(b.g) - /^S/.test(a.g) || (+b.s || 0) - (+a.s || 0)); return (Array.isArray(known) ? L.filter(s => !known.includes(s.t)) : L.slice(0, 1)).slice(0, VISIT_MAX).map(s => s.t); }
+const visitDay = (den, d) => { if (!den.nv || den.nv.d !== d || !Array.isArray(den.nv.done)) den.nv = { d, done: [] }; return den.nv; };
+export const visitLeft = (den, d) => VISIT_MAX - visitDay(den, d).done.length;
+export function claimVisit(acc, rush, sym, grade, d) { const v = visitDay(acc.den, d); if (!top(grade) || v.done.includes(sym) || v.done.length >= VISIT_MAX) return null; v.done.push(sym); const r = visitGift(grade, acc.den, rush.stage); r.gold = D.gain(acc, r.gold, 'guest'); rush.sugar += r.sugar; rush.stone = (rush.stone || 0) + r.stone; return r; }
 export const GUEST_SUGAR = 30, guestGold = (den, stage) => Math.floor(perMin(den, stage) * 15);
 export function claimGuest(acc, rush, sym, dayKey) { const g = D.guestDay(acc.den, dayKey); if (g.done.includes(sym) || g.done.length >= D.GUEST_MAX) return 0; g.done.push(sym); const n = D.gain(acc, guestGold(acc.den, rush.stage), 'guest'); rush.sugar += GUEST_SUGAR; return n; }
 
@@ -68,7 +82,7 @@ export function fixRush(o, now = 0) {
   f.nid = Math.max(int(f.nid, 1, 1e9), ...f.gear.map(x => x.id + 1)); f.eq = [0, 1, 2, 3, 4, 5, 6, 7].map(i => f.gear.some(x => x.id === f.eq[i]) ? f.eq[i] : 0);
   for (const k in f.up) f.up[k] = int(f.up[k], 0, 9999); for (const k in f.pets) f.pets[k] = int(f.pets[k], 0, 1e6); f.peq = f.peq.filter(x => f.pets[x] > 0).slice(0, 3);
   for (const k of ['kills', 'combo', 'runs', 'best']) f.rec[k] = int(f.rec[k], 0, 1e15);
-  const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, 2);
+  const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, X.DUO_MAX);
   for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_MAX);
   f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, 1e15); f.ttl = String(f.ttl).slice(0, 12); return f;
 }
