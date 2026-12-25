@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="골드가 쌓이는 개미굴과 무쌍 러시, 광장 수다, 오늘의 저점신호까지. 레버가치 개미시티 2D 시험판">
 <link rel="stylesheet" href="css/den.css?v=n3">
-<link rel="stylesheet" href="css/merge.css?v=m2-2">
+<link rel="stylesheet" href="css/merge.css?v=m2-3">
 </head><body><main>
 <section id="app" aria-label="개미시티 2D">
  <header id="top">
@@ -20,6 +20,7 @@
   <div id="wave" class="pill"><b id="wtx"></b><span id="wsub"></span></div>
   <div id="ctl"><button id="eye"></button><button id="menub" aria-label="메뉴" aria-expanded="false" aria-controls="menu"></button></div>
   <div id="newsig" hidden></div>
+  <div id="lockn" class="pill low" hidden>점검 중이에요. 기록은 안전해요</div>
   <div id="whoat" class="pill low" hidden></div>
   <button id="ro" class="ro" hidden>다른 탭에서 하는 중이에요 · 여기서 계속하기</button>
  </section>
@@ -43,9 +44,9 @@
    <button id="guestb" hidden></button>
    <div id="siglist"></div>
    <section id="stock" hidden>
-    <div id="stbar"><div id="seg" class="seg" role="group" aria-label="지갑 선택"></div><button id="book" class="asset" aria-label="내 모의 자산 자세히"></button></div>
+    <div id="stbar"><div id="seg" class="seg" role="group" aria-label="3배 설명"></div><button id="book" class="asset" aria-label="내 모의 자산 자세히"></button></div>
     <div id="session" class="note"></div>
-    <div class="filters"><input id="search" aria-label="종목 검색" placeholder="종목 찾기"><button class="on">전체</button><button>내 주식</button><button id="histbtn" class="histbtn">주문 내역</button></div>
+    <div class="filters"><input id="search" aria-label="종목 검색" placeholder="종목 찾기"><button class="on">전체</button><button>내 주식</button><button id="rankbtn" class="histbtn">순위</button><button id="histbtn" class="histbtn">주문 내역</button></div>
     <div id="quotes"></div>
    </section>
   </section>
@@ -59,5 +60,5 @@
  <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </section></main>
 <script src="../config.js"></script>
-<script type="module" src="src/merge/main.js?v=m2-2"></script>
+<script type="module" src="src/merge/main.js?v=m2-3"></script>
 </body></html>
