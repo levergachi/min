@@ -54,10 +54,10 @@ export function createNet(cfg, h) {
     const q = D.query(R(`rooms/${ROOM}/chat`), D.orderByChild('ts'), D.limitToLast(40));
     unsub.push(D.onChildAdded(q, s => { const v = s.val(); if (v && typeof v.text === 'string') h.onChat?.({ id: s.key, uid: v.uid, nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || 0, mine: v.uid === st.uid }); }));
   }
-  const presRow = () => { const m = myPres(); return { nick: m.nick, x: Math.round(m.x), y: Math.round(m.y), dir: m.dir, mv: !!m.mv, title: m.title.slice(0, 12), pet: m.pet, lk: m.lk, pose: m.pose, ts: st.D.serverTimestamp() }; };
+  const presRow = () => { const m = myPres(); return { nick: m.nick, x: Math.round(m.x), y: Math.round(m.y), dir: m.dir, mv: !!m.mv, title: m.title.slice(0, 12), pet: m.pet, lk: m.lk, pose: m.pose, gr: String(m.gr || '').slice(0, 130), ts: st.D.serverTimestamp() }; };
   function presence() {                                       // 바뀐 경우만, 초당 2회 이하
     if (st.status !== 'online' || !presenceRef || st.offline) return;
-    const r = presRow(), key = [r.nick, r.x, r.y, r.dir, r.mv, r.title, r.pet, r.lk, r.pose].join('|');
+    const r = presRow(), key = [r.nick, r.x, r.y, r.dir, r.mv, r.title, r.pet, r.lk, r.pose, r.gr].join('|');
     if (Date.now() - presTimer < (key === lastPres ? 45000 : 600)) return;
     lastPres = key; presTimer = Date.now(); st.D.set(presenceRef, r).catch(e => h.onError?.('presence', e));
   }
@@ -108,5 +108,17 @@ export function createNet(cfg, h) {
     else if (st.offline) { st.D.goOnline(st.db); st.offline = false; lastPres = ''; }
   });
 
-  return { st, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
+  // 레이드 주간 순위: pts = 겹×100 + 남은 겹의 %
+  const raidRoom = () => 'ac2-mraid-' + weekId(Date.now()).toLowerCase();
+  async function putRaid(row) { await st.D.set(R(`rooms/${raidRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+  async function readRaid() { const s = await st.D.get(st.D.query(R(`rooms/${raidRoom()}/users`), st.D.limitToLast(300))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, me: uid === st.uid })).sort((a, b) => b.pts - a.pts); }
+
+  // 게시판: 글·댓글은 chat(수정·삭제 불가), 좋아요는 votes(본인 칸만). 규칙은 그대로 쓴다
+  const BOARD = 'ac2-board-01';
+  function boardOpen(cb) { const D = st.D, q = D.query(R(`rooms/${BOARD}/chat`), D.orderByChild('ts'), D.limitToLast(200)); unsub.push(D.onChildAdded(q, s => { const v = s.val(), t = (k, n) => typeof v[k] === 'string' ? v[k].slice(0, n) : undefined; if (v && typeof v.text === 'string') cb({ id: s.key, uid: String(v.uid || ''), nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || Date.now(), more: t('more', 400), tag: t('tag', 8), re: t('re', 60), del: t('del', 60), ttl: t('ttl', 12), ch: t('ch', 24), st: +v.st || 0 }); })); }
+  async function boardSend(row) { const D = st.D; await D.set(D.push(R(`rooms/${BOARD}/chat`)), { ...row, uid: st.uid, ts: D.serverTimestamp() }); }
+  function watchVotes(topic, cb) { unsub.push(st.D.onValue(R(`rooms/${BOARD}/votes/${topic}`), s => cb(s.val()), () => {})); }
+  async function vote(topic, on) { const r = R(`rooms/${BOARD}/votes/${topic}/${st.uid}`); if (on) await st.D.set(r, 'up'); else await st.D.remove(r); }
+
+  return { st, putRaid, readRaid, boardOpen, boardSend, watchVotes, vote, connect, joinRoom, presence, sendChat, report, watchQuotes, writeQuote, saveAccount, loadAccount, watchRank, putRank, dropRank, readDen, putDen, readNews };
 }
