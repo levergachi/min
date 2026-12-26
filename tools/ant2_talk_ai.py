@@ -6,7 +6,7 @@
 import datetime as dt, hashlib, json, os, random, re, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ant2_talk as T, ant2_talk_lines as LN
-URL = 'http://127.0.0.1:8080/v1/chat/completions'; KEEP_DAY, KEEP_N, THREADS = 5, 45, 3; MIN = T.MIN
+URL = 'http://127.0.0.1:8080/v1/chat/completions'; KEEP_DAY, KEEP_N, THREADS = 5, 45, 4; MIN = T.MIN
 TONE = {'e': '커뮤니티 음슴체. ~함, ~임, ~듯, ㅋㅋ, ㅠ. 짧고 웃김. 존댓말 금지', 'y': '다정한 해요체. ~했어요, ~인 것 같아요', 'b': '무뚝뚝한 반말. 한 문장. ~다, ~냐', 'd': '차분한 합니다체. 논리적', 'h': '구수한 어르신 말투. ~구먼, ~하네, 허허', 'n': '초보. 해요체에 질문이 많고 ㅠㅠ, 느낌표'}
 KO = {'mup': '크게 오름', 'mdn': '크게 내림', 'vol': '거래량 1위', 'sur': '거래량 급증', 'iup': '지수 상승', 'idn': '지수 하락', 'grh': '공탐지수 탐욕', 'grl': '공탐지수 공포', 'grm': '공탐지수 중간', 'ev': '경제 일정', 'sig': '신호봇 등급표 1위'}
 
@@ -25,13 +25,13 @@ def ok(t, fact, lo=4, hi=150):
     if ko < 3 or en > ko: return ''
     if {n.rstrip('.') for n in nums(t)} - {n.rstrip('.') for n in nums(fact)} - set('12345') - {'10', '100'}: return ''   # 자료에 없는 숫자는 쓰지 못한다
     F = re.sub(r'[\s,]', '', fact); G = re.sub(r'[\s,]', '', t)
-    if any(q[0] not in F for q in re.finditer(r'\d[\d.]*(조|억|만|천|%|퍼센트|배|원|달러|포인트|bp)', G)): return ''
+    if any(q[0] not in F and q[0] not in ('2배', '3배', '100%', '1원') for q in re.finditer(r'\d[\d.]*(조|억|만|천|%|퍼센트|배|원|달러|포인트|bp)', G)): return ''
     return t
 def check(p, C, now):
     """모양·식구·시각·말을 모두 다시 본다. 고칠 수 없으면 None"""
     if not isinstance(p, dict) or p.get('bot') not in C or not re.fullmatch(r'ta-[0-9a-f]{9}', str(p.get('id'))): return None
-    f = str(p.get('fact', '')); t, m = ok(p.get('text'), f, 5, 60), ok(p.get('more'), f, 8, 260); ts = p.get('ts')
-    if not t or not m or not isinstance(ts, int) or abs(ts - now) > 12 * T.HOUR: return None
+    f = str(p.get('fact', '')); t, m = ok(p.get('text'), f, 5, 60), ok(p.get('more'), f, 4, 260); ts = p.get('ts')
+    if not t or not m or not isinstance(ts, int) or abs(ts - now) > 16 * T.HOUR: return None
     com, seen = [], {t}
     for c in p.get('com', [])[:14]:
         if not isinstance(c, dict): continue
@@ -55,13 +55,13 @@ def fact_of(k, o, src):
     return f'{KO.get(k, "")}: ' + ' '.join(str(o[q]) for q in ('n', 'p', 'x') if o.get(q))
 def write(out):
     now = dt.datetime.now(T.KST); ms = int(now.timestamp() * 1000); C = crew(); old = T.local('talk_ai.json') or {}; seen = old.get('seen', {}); R = random.Random(ms)
-    D = {'rank': T.local('rank.json'), 'news': T.fetch('news.json'), 'cal': T.fetch('calendar.json'), 'sig': T.fetch('data.json'), 'names': T.names()}; L = [x for x in T.topics(D, now) if x[2] != 'debate' and 'ai:' + x[1] not in seen]; P = []; t0 = time.time(); kinds = set()
+    D = {'rank': T.local('rank.json'), 'news': T.fetch('news.json'), 'cal': T.fetch('calendar.json'), 'sig': T.fetch('data.json'), 'names': T.names()}; L = [x for x in T.topics(D, now) if x[2] != 'debate' and 'ai:' + x[1] not in seen]; P = []; t0 = time.time(); kinds = set(); base = ms if now.hour >= 7 else int(now.replace(hour=7, minute=20).timestamp() * 1000)   # 새벽에 돌면 아침 글로 미룬다
     for i in range(THREADS + 2):
         if len(P) >= THREADS or time.time() - t0 > 1500: break
         Q = [x for x in L if x[2] not in kinds] or L
         if not Q: break
-        W, key, k, o, src = R.choices(Q, [x[0] ** 2 for x in Q])[0]; L = [x for x in L if x[1] != key]; kinds.add(k); fact = fact_of(k, o, src); ts = ms + len(P) * 70 * MIN + R.randrange(4, 50) * MIN
-        like = T.LIKE.get(k, 'any'); al = [w for w in C if T.awake(w, ts)]; R.shuffle(al); al.sort(key=lambda w: -(like in LN.WHO[w][2].split())); who = al[:3] + R.sample(al[3:], min(4, len(al) - 3)); R.shuffle(who); op = who[0]
+        W, key, k, o, src = R.choices(Q, [x[0] ** 2 for x in Q])[0]; L = [x for x in L if x[1] != key]; kinds.add(k); fact = fact_of(k, o, src); ts = base + len(P) * 70 * MIN + R.randrange(4, 50) * MIN
+        like = T.LIKE.get(k, 'any'); al = [w for w in C if T.awake(w, ts)]; R.shuffle(al); al.sort(key=lambda w: -(like in LN.WHO[w][2].split())); who = al[:3] + R.sample(al[3:], min(4, max(0, len(al) - 3))); R.shuffle(who); op = who[0]
         cast = '\n'.join(f'- {C[w][0]}: {C[w][1]}. {C[w][2]} 말투: {TONE[LN.WHO[w][0]]}. 시장을 {"좋게" if LN.WHO[w][1] > 0 else "조심스럽게" if LN.WHO[w][1] < 0 else "중립으로"} 봄' for w in who); N = {C[w][0]: w for w in who}
         sch = {'type': 'object', 'properties': {'title': {'type': 'string', 'maxLength': 40}, 'body': {'type': 'string', 'maxLength': 160}, 'comments': {'type': 'array', 'minItems': 7, 'maxItems': 10, 'items': {'type': 'object', 'properties': {'who': {'type': 'string', 'enum': list(N)}, 'to': {'type': 'string', 'enum': ['', *N]}, 'text': {'type': 'string', 'maxLength': 90}}, 'required': ['who', 'to', 'text']}}}, 'required': ['title', 'body', 'comments']}
         msg = [{'role': 'user', 'content': f'''한국 주식 커뮤니티 게시판의 글 하나와 댓글을 써 줘. 등장인물은 모두 성격이 다르고, 진짜 커뮤니티처럼 자연스럽게 말해.
@@ -78,7 +78,8 @@ def write(out):
 4. 서로 의견이 갈리게 해. 누군가는 반박하고, 누군가는 농담하고, 초보는 물어보고, 아는 사람이 쉽게 답해.
 5. 댓글은 대부분 한 문장, 가끔 두 문장. 길이를 들쭉날쭉하게. 앞 사람에게 답할 때만 to 에 그 이름을 적고, 글에는 이름을 다시 쓰지 마.
 6. 욕, 정치, 실제 사람 비난은 금지. 이모지는 거의 쓰지 마. 등장인물의 말투를 꼭 지켜.
-7. 뻔한 말("투자는 신중하게", "좋은 정보 감사합니다")은 쓰지 마.'''}]
+7. 글쓴이 본문은 두세 문장으로, 왜 이 이야기를 꺼냈는지 자기 상황을 섞어 써.
+8. 뻔한 말("투자는 신중하게", "좋은 정보 감사합니다")은 쓰지 마.'''}]
         try: J = ask(msg, sch)
         except Exception as e: print('모델 답을 못 읽음', type(e).__name__, str(e)[:120]); continue
         at, com = ts, []

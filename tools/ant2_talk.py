@@ -39,8 +39,8 @@ pct = lambda a, b: f'{(a / b - 1) * 100:+.1f}%'.replace('-', '−')
 h36 = lambda s: int(hashlib.md5(s.encode()).hexdigest()[:10], 16)
 
 # ── 기사: 주식 이야기만, 사건·정치·사람 이야기는 뺀다
-NO = re.compile(r'탄핵|필리버스터|대통령|국회|의원|여당|야당|野|與|총리|장관|대선|총선|사망|숨진|숨져|구속|기소|경찰|검찰|살인|성폭|성추|마약|북한|미사일|전쟁|공습|참사|화재|부고|\[인사|지역화폐|시민|축제|날씨|로또|운세|연예|아이돌|드라마|결혼|이혼|갑질|논란|횡령|배임|사기|해킹|파산|도시|지자체|광주시|도지사|시장\s?후보|군청|구청|대학교|톺아보기|자살|광고|특가|무료|리딩|급등주|추천주|\bVIP\b|카톡')
-KIND = [('nearn', r'실적|영업이익|매출|어닝|가이던스|분기|흑자|적자'), ('nsemi', r'반도체|HBM|메모리|파운드리|D램|낸드|엔비디아|하이닉스|TSMC|마이크론'), ('nrate', r'금리|연준|FOMC|물가|CPI|국채|고용|기준금리|인플레'), ('nfx', r'환율|원화|달러|엔화|외환'),
+NO = re.compile(r'탄핵|필리버스터|대통령|국회|의원|여당|야당|野|與|총리|장관|대선|총선|사망|숨진|숨져|구속|기소|경찰|검찰|살인|성폭|성추|마약|북한|미사일|전쟁|공습|참사|화재|부고|\[인사|지역화폐|시민|축제|날씨|로또|운세|연예|아이돌|드라마|결혼|이혼|갑질|논란|횡령|배임|사기|해킹|파산|도시|지자체|광주시|도지사|시장\s?후보|군청|구청|대학교|톺아보기|집값|아파트값|성과급|자살|광고|특가|무료|리딩|급등주|추천주|\bVIP\b|카톡')
+KIND = [('netc', r'무역|경상수지|수출액'), ('nearn', r'실적|영업이익|매출|어닝|가이던스|분기|흑자|적자'), ('nsemi', r'반도체|HBM|메모리|파운드리|D램|낸드|엔비디아|하이닉스|TSMC|마이크론'), ('nrate', r'금리|연준|FOMC|물가|CPI|국채|고용|기준금리|인플레'), ('nfx', r'환율|원화|달러|엔화|외환'),
         ('netc', r'세금|稅|양도세|절세'), ('ncoin', r'비트코인|이더리움|코인|가상자산|스테이블'), ('nai', r'AI|인공지능|데이터센터|오픈AI|로봇|자율주행'), ('ndiv', r'ETF|배당|연금|퇴직연금|커버드콜|ISA'), ('nkr', r'코스피|코스닥|국장|외국인|기관|개미|공매도|밸류업|자사주'), ('netc', r'증시|주가|주식|상장|IPO|월가|나스닥|S&P|테슬라|애플|투자')]
 def news_kind(t):
     if NO.search(t) or not re.search(r'[가-힣]{4}', t) or len(t) < 10: return ''
@@ -145,7 +145,7 @@ class Maker:
             if not op: return False
             p = {'bot': op, 'tag': '토론', 'text': d['t'], 'more': d['m'], 'com': s.debate(d, op, t)}; s.mark(key, t + 9 * DAY)
         else:
-            q = s.pick([x for x in POST if x['k'] == k and any(WHO[w][0] == x['v'] and awake(w, t) for w in WHO)], lambda x: 'p:' + x['t'][:16])
+            q = s.pick([x for x in POST if x['k'] == k and not (o.get('n') == '코스피200 ETF' and re.search('미장|미국장|새벽|산타', x['t'] + x['m'])) and any(WHO[w][0] == x['v'] and awake(w, t) for w in WHO)], lambda x: 'p:' + x['t'][:16])
             if not q: return False
             op = s.who(q['v'], LIKE[k], t, set())
             if not op: return False
