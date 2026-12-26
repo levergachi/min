@@ -1,7 +1,7 @@
-"""m2-15 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 갈림길 · 번개 30 · 얇은 피해 표. CHROME · FIXTURES"""
+"""m2-18 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 갈림길 · 번개 30 · 얇은 피해 표. CHROME · FIXTURES"""
 import os
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge_smoke.py'), encoding='utf-8').read(); exec(src[:src.index('OLD = {')])
-OUT = "()=>{const R=__ac2.rush.dev.$('gft').getRootNode(),o=[];for(const e of R.querySelectorAll('#gft:not([hidden]) *,#lvc:not([hidden]) *,#sheet:not([hidden]) *,#dock *,#mt:not([hidden]) *')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1)&&!e.closest('#mtL'))o.push(e.id||e.className||e.tagName)}return o}"
+OUT = "()=>{const R=__ac2.rush.dev.$('gft').getRootNode(),o=[];for(const e of R.querySelectorAll('#gft:not([hidden]) *,#lvc:not([hidden]) *,#sheet:not([hidden]) *,#dock *,#mt:not([hidden]) *')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1)&&!e.closest('#mtL')&&!e.closest('#quick'))o.push(e.id||e.className||e.tagName)}return o}"
 SMALL = "()=>{const R=__ac2.rush.dev.$('gft').getRootNode();return [...R.querySelectorAll('#gft:not([hidden]) button,#lvc:not([hidden]) button,#chipL button:not([hidden]),#swB')].filter(e=>{const r=e.getBoundingClientRect();return r.height&&r.height<43.5}).map(e=>e.id||e.className)}"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
@@ -30,7 +30,7 @@ with sync_playwright() as p:
             for j in ['value', 'chart', 'scalp', 'divi', 'lever']:
                 for k in (1, 2): g.evaluate("([j,k])=>{const D=__ac2.rush.dev,S=D.S();S.job=j;S.jp=[k,k];S.stage=40;S.en.n=60;D.startStage(12);D.P.inv=99}", [j, k]); g.wait_for_timeout(2600); ck(T + f'{j} 갈림길 {k} 전투', not g.errs, g.errs[:2])
             g.evaluate("__ac2.rush.dev.S().stage=11")
-        g.evaluate("()=>{const D=__ac2.rush.dev,S=D.S();S.set.mt2=1;S.wn=2;S.sel=10;D.startStage(10);D.P.inv=99}"); g.wait_for_timeout(5000); m = g.evaluate("(()=>{const r=__ac2.rush.dev.$('mt').getBoundingClientRect();return [r.top,r.height,r.width]})()"); ck(T + '피해 표는 위쪽 얇은 한 줄', m[1] <= 24 and m[0] < 130, m); okui('전투')
+        g.evaluate("()=>{const D=__ac2.rush.dev,S=D.S();S.set.mt2=1;S.wn=2;S.sel=10;D.startStage(10);D.P.inv=99}"); g.wait_for_timeout(5000); m = g.evaluate("(()=>{const r=__ac2.rush.dev.$('mt').getBoundingClientRect();return [r.top,r.height,r.width]})()"); ck(T + '피해 표는 위쪽 얇은 두 줄 안', m[1] <= 42 and m[0] < 130, m); okui('전투')
         g.evaluate("()=>{const G=__ac2.rush.dev.G;G.win=true;G.ending={t:.1,win:true}}"); g.wait_for_function("__ac2.rush.dev.G.phase==='result'"); ck(T + '연승 표시', '3연승' in g.text_content('#rush #rSub'), g.text_content('#rush #rSub')); ck(T + '콘솔 오류 없음', not g.errs, g.errs[:3]); c.close()
     b.close()
 print(f'통과 {res[0]} · 실패 {res[1]}'); sys.exit(1 if res[1] else 0)

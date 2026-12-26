@@ -15,7 +15,7 @@ SZ = [tuple(map(int, x.split('x'))) for x in os.environ.get('QS', '390x740,320x5
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     for w, h in SZ:
-        c = ctx(b, w, h); g = page(c); g.set_default_timeout(50000); fresh(g); n = f'{w}x{h} '; g.click('#t-rush'); g.wait_for_timeout(300); S(g, "S.stage=S.sel=16;S.rec.runs=5;S.stat.pk=1;S.set.pick=1;S.set.spd=2;S.up={atk:125,hp:90}")
+        c = ctx(b, w, h); g = page(c); g.set_default_timeout(50000); fresh(g); n = f'{w}x{h} '; g.click('#t-rush'); g.wait_for_timeout(300); S(g, "S.stage=S.sel=16;S.rec.runs=5;S.stat.pk=1;S.set.pick=1;S.set.spd=2;S.up={atk:200,hp:120,rate:40,crit:40,ult:20};S.ch={NVDA:9,'삼성전자':5,AAPL:3,TSLA:3};S.duo=['삼성전자','AAPL','TSLA'];S.lead='NVDA'")
         S(g, "__ac2.rush.show('prep')"); g.wait_for_timeout(300); t = g.inner_text('#rush #qPrev'); ck(n + '출격 화면: 이번 단계 미션 미리보기', '이번 단계 미션' in t and '갈림길' in t, t); q = box(g, 'R:#qPrev'); k = box(g, 'R:#goBtn'); ck(n + '미리보기 단추 48px·출격 단추 안 가림', q['h'] >= 48 and (q['b'] <= k['t'] + 1 or q['l'] >= k['r']) and q['t'] > 55 and k['b'] <= q['H'], [q, k]); shot(g, n.strip() + '_prep')
         g.click('#rush #qPrev'); g.wait_for_timeout(300); t = g.inner_text('#rush #askB'); ck(n + '미션 설명: 할 일·덤·실패해도 이어짐', '성공하면' in t and '실패해도' in t, t[:200]); shot(g, n.strip() + '_info'); g.click('#rush #askNo')
         S(g, "S.stage=S.sel=2;__ac2.rush.show('prep')"); g.wait_for_timeout(200); ck(n + '1~3단계는 미션 없음', S(g, "return !D.$('qPrev').textContent.includes('미션')")); S(g, "S.stage=S.sel=16")

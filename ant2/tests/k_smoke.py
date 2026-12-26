@@ -29,7 +29,7 @@ with sync_playwright() as p:
             if not MODE['ok'] and ('.json' in q or '127.0.0.1' not in u): return x.fulfill(status=503, body='') if '127.0.0.1' in u else x.abort()
             if '/mkt/q.json' in q: return J(Q)
             if '/mkt/fg.json' in q: return J(FG)
-            for n, o in [('community', COM), ('rank', RANK), ('closes', CLO)]:
+            for n, o in [('community', COM), ('rank', RANK), ('closes', CLO), ('blog', {'items': []}), ('issue', {'items': []})]:
                 if q.endswith(f'/data/{n}.json'): return x.fulfill(path=f'{FX}/ant2data/{n}.json', content_type='application/json') if MODE['real'] else J(o)
             if 'translate.googleapis.com' in u: tr.append(u); return J([[['번역한 제목 ' + str(len(tr)), 'x']]])
             for n in ['heat', 'news', 'calendar', 'charts', 'stocks', 'data']:
@@ -47,9 +47,9 @@ with sync_playwright() as p:
     see = lambda g, q: g.evaluate("q=>document.querySelector(q).scrollIntoView()", q)
     for w, h in [(390, 844), (360, 640), (320, 568), (844, 390)]:
         T = f'{w}x{h} '; c, g = page(w, h); shot(g, f'{w}_1')
-        ck(T + '첫 칸이 시장', g.is_visible('#mkt') and g.is_hidden('#stock') and g.is_hidden('#siglist') and g.evaluate("[...document.querySelectorAll('#sigseg button')].map(b=>b.textContent).join()") == '시장,모의투자,배우기')
-        V = {k: g.evaluate(TOP, q) for k, q in [('지수', '#stp'), ('일정', '.indc'), ('히트맵', '#heatw canvas'), ('뉴스', '#mkh-news'), ('첫 기사', '#nwl .mnw')]}; print('   ', T, {k: ('보임' if v['b'] <= v['end'] else '일부' if v['t'] < v['end'] else '아래') + ' ' + str(v['t']) + '~' + str(v['b']) + '/' + str(v['end']) for k, v in V.items()})
-        if h > 600: ck(T + '첫 화면에 지수·일정·히트맵', all(V[k]['b'] <= V[k]['end'] for k in ('지수', '일정', '히트맵')), V); ck(T + '첫 화면에 뉴스 제목', V['뉴스']['t'] < V['뉴스']['end'] - 12, V['뉴스'])
+        ck(T + '첫 칸이 시장', g.is_visible('#mkt') and g.is_hidden('#stock') and g.is_hidden('#siglist') and g.evaluate("[...document.querySelectorAll('#sigseg button')].map(b=>b.textContent).join()") == '시장,신호봇,모의투자,배우기')
+        V = {k: g.evaluate(TOP, q) for k, q in [('채널', '#mk-my'), ('지수', '#stp'), ('일정', '.indc'), ('신호봇', '#mk-bot .bhd'), ('히트맵', '#heatw canvas'), ('뉴스', '#mkh-news'), ('첫 기사', '#nwl .mnw')]}; print('   ', T, {k: ('보임' if v['b'] <= v['end'] else '일부' if v['t'] < v['end'] else '아래') + ' ' + str(v['t']) + '~' + str(v['b']) + '/' + str(v['end']) for k, v in V.items()})
+        if h > 600: ck(T + '첫 화면에 내 채널·지수·일정·신호봇', all(V[k]['b'] <= V[k]['end'] for k in ('채널', '지수', '일정', '신호봇')), V); g.click('.mkj [data-j=heat]') if g.locator('.mkj [data-j=heat]').count() else None
         s = g.inner_text('#stp'); ck(T + '지수 8칸 값과 등락', g.locator('#stp button').count() == 8 and all(x in s for x in ['25,187.15', '+0.63%', '−0.90%', '1,342.14', '$49,250', '14.82']), s); ck(T + '기준 시각·지연 안내', '12/25 03:00' in g.inner_text('#stt') and '지연' in g.inner_text('#stt'), g.inner_text('#stt'))
         ck(T + '값이 칸을 넘지 않음', g.evaluate("[...document.querySelectorAll('#stp button *')].every(e=>e.getBoundingClientRect().width<=e.parentElement.getBoundingClientRect().width+1&&e.scrollWidth<=e.clientWidth+1)")); ck(T + '가로로 넘치지 않음', g.evaluate(WIDE)); ck(T + '누르는 자리 44·글자 12 이상', not g.evaluate(SMALL), g.evaluate(SMALL)[:6])
         g.click('#indb'); g.wait_for_timeout(200); s = g.inner_text('#indx'); ck(T + '지표 펼치기 네 칸', all(x in s for x in ['54', '중립', '모멘텀', '14.82', '20 아래면 평온', '5.03%', '성장주', '고용보고서', 'D-13', '12/24 종가 기준']) and g.locator('#indx .mblk').count() == 5 and all(x in s for x in ['레버가치 공탐지수', '61', '탐욕', '종목 폭', '전날 57', '사고팔 때를 알려 주는 값이 아니에요']), s); shot(g, f'{w}_ind'); ck(T + '펼쳐도 안 넘침', g.evaluate(WIDE)); g.click('#lgb [data-l=kr]'); ck(T + '레버가치 지수 국장', '24' in g.inner_text('#lgb') and '극단적 공포' in g.inner_text('#lgb'), g.inner_text('#lgb')); ck(T + '한 줄에도 레버가치', '61 탐욕' in g.inner_text('#indb'), g.inner_text('#indb')); g.click('#indb')

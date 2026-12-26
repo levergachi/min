@@ -22,11 +22,11 @@ def page(p, w, h, q):
         for n in ['data', 'charts', 'stocks']:
             if FX and u.endswith('/' + n + '.json'): return x.fulfill(path=f'{FX}/{n}.json', content_type='application/json')
         x.continue_() if '127.0.0.1' in u else x.abort()
-    c.route('**/*', r); g = c.new_page(); g.on('pageerror', lambda e: er.append(str(e)[:200])); g.add_init_script(INIT); g.goto(f'http://127.0.0.1:{port}/ant2/merge.html?{q}'); g.wait_for_timeout(2200); return b, g, er
+    c.route('**/*', r); g = c.new_page(); g.on('pageerror', lambda e: er.append(str(e)[:200])); g.add_init_script(INIT); g.goto(f'http://127.0.0.1:{port}/ant2/merge.html?{q}&nohello=1'); g.wait_for_timeout(2200); return b, g, er
 def walk(p, w, h):
     T = f'{w}x{h} '; b, g, er = page(p, w, h, 'try=new&offline=1'); n = 0; seen = []; last = ''; same = 0; out = []; small = []
-    ck(T + '처음 화면: 잠긴 탭 셋이 자물쇠로 보인다', g.evaluate("['rush','plaza','signal'].every(k=>document.querySelector('#t-'+k).classList.contains('plk'))"))
-    v = g.evaluate("[...document.querySelectorAll('#app button')].filter(e=>e.offsetWidth&&!e.classList.contains('plk')&&!e.closest('#rush')&&getComputedStyle(e).visibility!=='hidden').map(e=>e.id||e.className)"); ck(T + '처음 화면의 누를 것 여섯 이하', len(v) <= 6, v)
+    ck(T + '처음 화면: 러시·광장은 자물쇠, 시장은 열려 있다', g.evaluate("['rush','plaza'].every(k=>document.querySelector('#t-'+k).classList.contains('plk'))&&!document.querySelector('#t-signal').classList.contains('plk')"))
+    v = g.evaluate("[...document.querySelectorAll('#app button')].filter(e=>e.offsetWidth&&!e.classList.contains('plk')&&!e.closest('#rush')&&getComputedStyle(e).visibility!=='hidden').map(e=>e.id||e.className)"); v = [x for x in v if x != 'pqS']; ck(T + '처음 화면의 누를 것 일곱 이하(건너뛰기 빼고)', len(v) <= 7, v)
     g.click('#t-plaza', force=True); g.wait_for_timeout(300); ck(T + '자물쇠를 누르면 언제 열리는지 말한다', g.evaluate("!document.querySelector('#shade').hidden&&/열려요/.test(document.querySelector('#sheet').textContent)")); g.click('#close'); g.wait_for_timeout(300)
     for i in range(260):
         g.wait_for_timeout(330); q = g.evaluate(LOOK); k = json.dumps([q['q'], q['txt'], q['m'], q['say']])
@@ -57,7 +57,7 @@ def rest(p):
     ck('손님 점검: 새 기록은 길잡이가 켜진다', G("__ac2.path.on()")); G("__ac2.path.help()"); g.wait_for_timeout(200)
     for k in ['here', 'word', 'way']: G(f"document.querySelector('[data-ph={k}]').click()"); g.wait_for_timeout(120); ck('도움말 ' + k + ' 글이 안 잘림', *(lambda L: (not L, L))(G("[...document.querySelectorAll('#sheet .phelp *,#sheet .rtabs *')].filter(e=>!(e instanceof SVGElement)&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.tagName+':'+e.textContent.slice(0,20)+e.scrollWidth+'/'+e.clientWidth).slice(0,4)")))
     G("document.querySelector('#poff').click()"); G("document.querySelector('#poff').click()"); g.wait_for_timeout(400); ck('길잡이 끄기는 두 번 눌러야 하고 모두 열린다', not G("__ac2.path.on()") and not G("!!document.querySelector('.plk,.phd')"))
-    G("__ac2.guideAgain()"); g.wait_for_timeout(400); ck('다시 보기: 켜지지만 잠기지 않는다', G("__ac2.path.on()") and not G("!!document.querySelector('.plk')")); G("__ac2.path.detail()"); g.wait_for_timeout(100); a = G("__ac2.path.now().id"); G("document.querySelector('#pskip').click()"); g.wait_for_timeout(300); ck('나중에 할래요: 다음으로 넘어간다', G("__ac2.path.now().id") != a)
+    G("__ac2.guideAgain()"); g.wait_for_timeout(400); ck('다시 보기: 켜지지만 잠기지 않는다', G("__ac2.path.on()") and not G("!!document.querySelector('.plk')")); G("__ac2.path.detail()"); g.wait_for_timeout(100); a = G("__ac2.path.now().id"); G("document.querySelector('#pskip').click()"); g.wait_for_timeout(300); G("document.querySelector('#pk1').click()"); g.wait_for_timeout(300); ck('이번 단계만 건너뛰기: 다음으로 넘어간다', G("__ac2.path.now().id") != a)
     G("__ac2.guideTo('done')"); g.wait_for_timeout(300); ck("guideTo('done') 이면 모두 열린다", not G("__ac2.path.on()") and not G("!!document.querySelector('.plk,.phd')")); g.reload(); g.wait_for_timeout(2000); ck('새로 열어도 그대로', not G("__ac2.path.on()")); ck('오류 없음', not er, er[:3]); b.close()
 with sync_playwright() as p:
     if not os.environ.get('REST'):

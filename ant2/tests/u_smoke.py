@@ -19,7 +19,7 @@ with sync_playwright() as p:
                 if u.endswith(f'/{n}.json'): return x.fulfill(path=f'{FX}/{n}.json', content_type='application/json')
             if u.endswith('/closes.json'): return x.fulfill(body='{}', content_type='application/json')   # 가격 없는 종목 화면을 보기 위해 덧붙는 종가를 비운다(k_smoke 가 채운 경우를 본다)
             x.continue_() if '127.0.0.1' in u else x.abort()
-        c.route('**/*', r); g = c.new_page(); g.errs = er; g.on('pageerror', lambda e: er.append(str(e)[:300])); g.goto(f'http://127.0.0.1:{PORT}/ant2/merge.html{q}'); g.wait_for_function('window.__ac2'); g.wait_for_timeout(600); g.evaluate("__ac2.guideTo('done')")
+        c.route('**/*', r); g = c.new_page(); g.errs = er; g.on('pageerror', lambda e: er.append(str(e)[:300])); g.goto(f'http://127.0.0.1:{PORT}/ant2/merge.html{q}' + ('&' if '?' in q else '?') + 'nohello=1'); g.wait_for_function('window.__ac2'); g.wait_for_timeout(600); g.evaluate("__ac2.guideTo('done')")
         if g.is_visible('#okb'): g.click('#okb')
         g.click('#t-signal'); g.click('#sigseg [data-s=invest]'); g.wait_for_timeout(1500); return c, g
     shot = lambda g, n: SH and g.screenshot(path=f'{SH}/{n}.png'); names = lambda g: g.eval_on_selector_all('#quotes .qn b', 'a=>a.map(x=>x.textContent)'); book = lambda g: g.evaluate("JSON.parse(JSON.stringify(__ac2.invest().book))")

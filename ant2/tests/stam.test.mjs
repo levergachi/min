@@ -9,14 +9,14 @@ test('쓰기·돌려받기·채우기, 첫걸음은 막지 않는다', () => {
   assert.ok(E.drink(e)); assert.ok(!E.drink(e)); e.n = E.CAP; e.p = 5; assert.ok(!E.drink(e)); assert.equal(e.p, 5); assert.equal(E.add(e, 9), 0); e.n = 59; assert.equal(E.add(e, 2), 1);
   assert.equal(E.back('stage', { win: 1, first: 1, stage: 3 }), 0); assert.equal(E.back('stage', { win: 0, stage: 40 }), 2); assert.equal(E.back('dun', { quit: 1 }), 2); assert.equal(E.back('dun', { win: 0 }), 0);
 });
-test('부활: 초보는 처음 한 번 공짜, 그 뒤와 중수는 값이 두 배씩, 한 판에 세 번까지', () => {
-  assert.deepEqual(E.revive(3, 0, 10), { free: 1 }); assert.deepEqual(E.revive(3, 1, 10), { cube: 1, gold: 600 }); assert.deepEqual(E.revive(15, 0, 10), { cube: 1, gold: 600 }); assert.deepEqual(E.revive(15, 2, 10), { cube: 3, gold: 2400 }); assert.equal(E.revive(15, 3, 10), null);
+test('부활: 5단계까지 처음 한 번만 공짜, 그 뒤로는 부적·큐브·골드, 한 판에 세 번까지', () => {
+  assert.deepEqual(E.revive(3, 0, 10), { free: 1 }); assert.deepEqual(E.revive(5, 0, 10), { free: 1 }); assert.deepEqual(E.revive(3, 1, 10), { charm: 1, cube: 2, gold: 6000 }); assert.deepEqual(E.revive(6, 0, 10), { charm: 1, cube: 1, gold: 3000 }); assert.deepEqual(E.revive(15, 2, 10), { charm: 1, cube: 3, gold: 12000 }); assert.equal(E.revive(15, 3, 10), null);
 });
 test('저장: 없던 칸은 가득 차서 시작하고, 깨진 값은 고치고, 서버를 다녀와도 같다', () => {
   assert.deepEqual(M.fixRush({ v: 3, stage: 9 }).en, E.fresh()); assert.deepEqual(M.fixRush({ v: 3, en: { d: 5, n: 1e9, r: -4, p: 'x' } }).en, { d: '5', n: E.CAP, r: 0, p: 0 }); const r = M.freshRush(1); r.en = { d: '2026-12-26', n: 7, r: 1, p: 4 }; assert.deepEqual(M.unpackRush(M.packRush(r)).en, r.en);
 });
-test('빠르기: 새 사람은 ×2, 하던 초보는 한 번만 바꾸고, ×3 은 중수부터', () => {
-  assert.equal(M.freshRush(1).set.spd, 2); const a = M.fixRush({ v: 3, stage: 4, set: { spd: 1 } }); assert.equal(a.set.spd, 2); a.set.spd = 1; assert.equal(M.fixRush(a).set.spd, 1); assert.equal(M.fixRush({ v: 3, stage: 30, set: { spd: 1 } }).set.spd, 1); assert.equal(M.fixRush({ v: 3, stage: 30, set: { spd: 3, sv: 2 } }).set.spd, 3); assert.equal(M.fixRush({ v: 3, stage: 9, set: { spd: 3, sv: 2 } }).set.spd, 2);
+test('빠르기: ×1·×1.5·×2 셋. 새 사람은 ×2, 예전 ×3 은 ×2 로', () => {
+  assert.equal(M.freshRush(1).set.spd, 2); const a = M.fixRush({ v: 3, stage: 4, set: { spd: 1 } }); assert.equal(a.set.spd, 2); a.set.spd = 1; assert.equal(M.fixRush(a).set.spd, 1); assert.equal(M.fixRush({ v: 3, stage: 30, set: { spd: 1 } }).set.spd, 1); assert.equal(M.fixRush({ v: 3, stage: 30, set: { spd: 3, sv: 2 } }).set.spd, 2); assert.equal(M.fixRush({ v: 3, stage: 30, set: { spd: 1.5, sv: 2 } }).set.spd, 1.5); assert.deepEqual([1, 1.5, 2].map(E.nextSpeed), [1.5, 2, 1]); assert.equal(M.fixRush({ v: 3, stage: 9, set: { spd: 3, sv: 2 } }).set.spd, 2);
 });
 test('강화 대성공: 성공했을 때만 8%, 높은 단계에서는 없다', () => { let it = { g: 3, p: 0 }; assert.equal(X.enhance(it, 0, .01), 2); assert.equal(it.p, 2); assert.equal(X.enhance(it, 0, .5), true); assert.equal(it.p, 3); it = { g: 3, p: 12 }; assert.equal(X.enhance(it, .999, .01), false); it = { g: 3, p: 14 }; assert.equal(X.enhance(it, 0, .01), true); assert.equal(it.p, 15); });
 test('초보 선물: 실제로 있는 물건이고 한 번만 들어간다', () => { const s = Y.freshSty(); for (const [st, k, i] of Y.GIFTS) { assert.ok(Y.KINDS[k][1][i], st + k + i); assert.ok(Y.giveSty(s, k, i), st + k + i); assert.equal(Y.giveSty(s, k, i), null); } assert.deepEqual(Y.fixSty(s).o.length, Y.GIFTS.length * 2); });

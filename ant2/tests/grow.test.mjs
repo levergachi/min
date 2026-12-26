@@ -20,7 +20,7 @@ test('갈림길: 직업마다 두 번 두 갈래, 단계가 되어야 열리고,
 });
 test('연승 골드는 30%까지만', () => { assert.equal(G.winMul(0), 1); assert.equal(G.winMul(-3), 1); assert.ok(Math.abs(G.winMul(99) - 1.3) < 1e-9); });
 test('저장: 옛 기록은 빈 칸으로 시작하고, 깨진 값은 고치고, 서버를 다녀와도 같다', () => {
-  const o = M.fixRush({ v: 3, stage: 9, sugar: 77 }); assert.equal(o.sugar, 77); assert.deepEqual(o.tl, G.freshTal()); assert.deepEqual(o.jp, [0, 0]); assert.equal(o.bx, 0);
-  const b = M.fixRush({ v: 3, stage: 12, job: 'value', bx: 'x', wn: -4, jp: [9, 'a'], tl: { n: 2.7, p: { atk: 1e9, zzz: 4 }, o: [1, 2] } }); assert.deepEqual([b.bx, b.wn, b.jp, b.tl], [0, 0, [2, 0], { n: 2, p: { atk: G.TMAX }, o: [] }]);
-  const r = M.freshRush(5e12); Object.assign(r, { stage: 22, sel: 22, job: 'lever', jp: [2, 1], wn: 4, tl: { n: 3, p: { hp: 5 }, o: [['atk', 0], ['hp', 2], ['xp', 1]] } }); const q = M.unpackRush(M.packRush(r)); for (const k of ['jp', 'wn', 'tl', 'bx']) assert.deepEqual(q[k], r[k]);
+  const o = M.fixRush({ v: 3, stage: 9, sugar: 77 }); assert.equal(o.sugar, 77); assert.deepEqual(o.tl, G.freshTal()); assert.deepEqual(o.jp, Array(10).fill(0)); assert.equal(o.bx, 0);
+  const b = M.fixRush({ v: 3, stage: 12, job: 'value', bx: 'x', wn: -4, jp: [9, 'a'], tl: { n: 2.7, p: { atk: 1e9, zzz: 4 }, o: [1, 2] } }); assert.deepEqual([b.bx, b.wn, b.jp, b.tl], [0, 0, [2, ...Array(9).fill(0)], { n: 2, p: { atk: G.TMAX }, o: [] }]);
+  const r = M.freshRush(5e12); Object.assign(r, { stage: 22, sel: 22, job: 'lever', jp: [2, 1, 1, 2, 0, 0, 0, 0, 0, 0], wn: 4, tl: { n: 3, p: { hp: 5 }, o: [['atk', 0], ['hp', 2], ['xp', 1]] } }); const q = M.unpackRush(M.packRush(r)); for (const k of ['jp', 'wn', 'tl', 'bx']) assert.deepEqual(q[k], r[k]);
 });
