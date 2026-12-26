@@ -4,8 +4,9 @@ const lim = (v, a, b) => Math.min(b, Math.max(a, v)), int = v => Math.max(0, Mat
 // ── 장비 강화: 부서지거나 떨어지지 않는다. 실패하면 '장인의 기운'이 쌓여 언젠가 반드시 성공한다
 export const PLUS_MAX = 20, RATE = [100, 100, 100, 95, 90, 80, 70, 60, 50, 42, 35, 28, 22, 18, 15, 12, 10, 8, 6, 5];
 export const plusCost = (g, p) => ({ gold: Math.round(120 * (1 + g * .8) * 1.32 ** p), stone: 1 + Math.floor(p / 2) + Math.floor(p / 5) * 2 });
-/** 강화 1회. heat(0~100)가 다 차면 확정 */
-export function enhance(it, r) { const p = it.p | 0; if (p >= PLUS_MAX) return null; const ok = r * 100 < RATE[p] || (it.h | 0) >= 100; if (ok) { it.p = p + 1; it.h = 0; } else it.h = Math.min(100, (it.h | 0) + Math.max(5, Math.ceil(RATE[p] * .7))); return ok; }
+/** 강화 1회. heat(0~100)가 다 차면 확정. 성공했을 때 r2 가 BIG 안이면 대성공(두 단계). 돌려주는 값: false · true · 2(대성공) */
+export const BIG = .08, BIG_TO = 14;
+export function enhance(it, r, r2 = 1) { const p = it.p | 0; if (p >= PLUS_MAX) return null; const ok = r * 100 < RATE[p] || (it.h | 0) >= 100; if (ok) { const big = r2 < BIG && p < BIG_TO; it.p = p + (big ? 2 : 1); it.h = 0; if (big) return 2; } else it.h = Math.min(100, (it.h | 0) + Math.max(5, Math.ceil(RATE[p] * .7))); return ok; }
 export const plusMain = p => 1 + (p | 0) * .07 + Math.max(0, (p | 0) - 10) * .05;
 export const plusTier = p => p >= 17 ? 4 : p >= 13 ? 3 : p >= 10 ? 2 : p >= 7 ? 1 : 0;       // 빛나는 단계
 // ── 잠재능력: 큐브로 3줄을 새로 뽑는다. 등급은 오르기만 한다

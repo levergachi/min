@@ -132,11 +132,12 @@ export const antPower = a => (1 + .22 * (a.g || 0)) * (1 + .12 * (a.s || 0));
 export const CMD = { focus: { n: '집중 사격', cd: 14, t: '그쪽과 양옆 탑이 5초 동안 두 배로 쏴요' }, bolt: { n: '벼락', cd: 18, t: '그쪽 적 모두에게 큰 피해' }, fix: { n: '긴급 수리', cd: 22, t: '그쪽 성벽을 40% 고쳐요' } };
 export function hot(r) { const q = [0, 0, 0, 0]; for (const m of r.mobs) { const d = Math.hypot(m.x, m.y); q[m.s] += (m.b ? 6 : 1) * (1.6 - Math.min(1.5, d / FIELD)); } for (let s = 0; s < 4; s++) { const W = r.wall.map(a => a[s]); q[s] *= 1 + W.reduce((a, x) => a + (1 - x.hp / x.max), 0); } return q.indexOf(Math.max(...q)); }
 export function command(r, k, side = -1, tap = true) {
+  if (tap && r.teach === k) r.cd[k] = 0;   // 길잡이가 이 명령을 가르치는 중에는 늘 바로 쓸 수 있다
   if (!CMD[k] || r.cd[k] > 0 || r.done || r.rest > 0) return null; const s = side >= 0 ? side : hot(r), ev = [{ type: 'cmd', k, s, tap }];
   if (k === 'focus') r.focus = { s, t: tap ? 5 : 3 };
-  else if (k === 'bolt') { const L = r.mobs.filter(m => m.s === s && !m.under); if (!L.length) return null; for (const m of L.slice()) hurt(r, m, r.atk * (tap ? 5 : 3), 'bolt', ev, 1); }
+  else if (k === 'bolt') { let L = r.mobs.filter(m => m.s === s && !m.under); if (!L.length && tap && r.mobs.length) { ev[0].s = hot(r); L = r.mobs.filter(m => m.s === ev[0].s && !m.under); } if (!L.length && r.teach !== k) return null; for (const m of L.slice()) hurt(r, m, r.atk * (tap ? 5 : 3), 'bolt', ev, 1); }
   else { const L = r.wall.map(a => a[s]).filter(x => x.hp < x.max && x.hp > 0); if (!L.length && r.keep >= KEEP_HP) return null; for (const x of L) x.hp = Math.min(x.max, x.hp + x.max * (tap ? .4 : .25)); r.keep = Math.min(KEEP_HP, r.keep + (tap ? 8 : 4)); }
-  r.cd[k] = CMD[k].cd * (tap ? 1 : 1.35); return ev;
+  r.cd[k] = CMD[k].cd * (tap || k === 'bolt' ? 1 : 1.35); return ev;
 }
 function hurt(r, m, n, by, ev, pierce) {
   if (m.hp <= 0) return; if (m.armor && !pierce) n *= 1 - m.armor; if (m.slow > 0) n *= 1.2; m.hp -= n; const real = Math.max(0, n + Math.min(0, m.hp)); r.by[by] = (r.by[by] || 0) + real; m.hurt = .12;
@@ -179,7 +180,8 @@ export function step(r, rng = Math.random) {
     else one(best, n);
   }
   // 손대지 않아도 부관이 약하게 도와준다
-  if (r.auto && r.mobs.length) { const s = hot(r), W = r.wall[r.ring - 1][s]; let e = null; if (W.hp > 0 && W.hp < W.max * .4) e = command(r, 'fix', s, false); if (!e && r.mobs.filter(m => m.s === s).length > 5) e = command(r, 'bolt', s, false) || command(r, 'focus', s, false); if (e) ev.push(...e); }
+  r.idle = r.cd.bolt > 0 ? 0 : (r.idle || 0) + dt;   // 벼락이 찬 뒤 8초는 사람이 누를 틈을 준다
+  if (r.auto && r.mobs.length) { const s = hot(r), W = r.wall[r.ring - 1][s]; let e = null; if (W.hp > 0 && W.hp < W.max * .4) e = command(r, 'fix', s, false); if (!e && r.mobs.filter(m => m.s === s).length > 5) e = (r.teach !== 'bolt' && r.idle > 8 && command(r, 'bolt', s, false)) || command(r, 'focus', s, false); if (e) ev.push(...e); }
   if (!r.queue.length && !r.mobs.length && !r.rest) { r.win = true; r.rest = 1.2; ev.push({ type: 'win' }); } return ev;
 }
 /** 부품: 처음 막은 파도에서 많이, 연습이나 다시 막기는 조금 */
