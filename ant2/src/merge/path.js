@@ -1,13 +1,13 @@
 // 길잡이 화면: 얇은 퀘스트 줄, 눌러야 할 곳을 가리키는 손가락, 자물쇠, 도움말. 규칙은 shared/path.js.
 // host = { $, load, save, modal, close, say, play, icon, ricon, root:()=>러시 그림자 뿌리, view:()=>상태, cost:()=>값, give(보상), go(자리), tab:()=>탭, dv:()=>'fort'|'nest', battling:()=>bool, deck(n), readonly:()=>bool, reduced, isNew, onOpen() }
-import * as P from '../../shared/path.js?v=m2-11';
+import * as P from '../../shared/path.js?v=m2-12';
 /** 기능 → 잠글 곳. H 는 숨기기만, 나머지는 곧 열릴 때 자물쇠로 보인다. nav 는 늘 자물쇠로 보인다 */
 const LOCK = {
   rush: ['nav:#t-rush'], plaza: ['nav:#t-plaza'], signal: ['nav:#t-signal', 'H:#seed'],
   up: ['R:#quick [data-p=up]', 'R:#tabs [data-p=up]'], gear: ['R:#quick [data-p=gear]', 'R:#tabs [data-p=gear]'], pull: ['R:#moreB', 'R:#tabs [data-p=pull]'], pet: ['R:#tabs [data-p=pet]', '#r-hall', '#l-hall'], dun: ['R:#tabs [data-p=dun]', 'RH:#goL', 'RH:#goR', 'RH:#powB'], miss: ['R:#tabs [data-p=miss]', 'RH:#rMore', 'RH:#rEtc', 'RH:#rNext', 'RH:.bt2.x'],
   job: ['R:#shB [data-v="up|job"]'], rooms: ['H:#den .hdl', 'H:#dbody'], fort: ['H:#fview', 'H:#wave', '#r-atk', '#r-wall', '#l-atk', '#l-wall'], fput: ['H:#app[data-dv=fort] #dbody', 'H:#app[data-dv=fort] .hdl', '#ftab [data-ft=put]'], fcmd: ['H:#fcmd'],
   cal: ['#menu [data-m=cal]', 'H:#newsig'], camp: ['R:#shB [data-v="dun|trip"]', '#r-camp', '#l-camp', ...['mine', 'farm', 'lab', 'smith', 'play', 'queen'].flatMap(k => ['H:#r-' + k, 'H:#l-' + k])], fup: ['#ftab [data-ft=up]', 'H:#auto', 'H:#den #dall'], brick: ['H:#fpan .fbrick'], deco: ['#ftab [data-ft=deco]'],
-  pal: ['#menu [data-m=pal]'], book: ['#menu [data-m=book]'], loop: ['R:#hLoop', 'RH:#hPick', 'RH:#spdBtn', 'RH:#pLoop', 'RH:#pPick'], plus: ['RH:#forge .odds', 'RH:#forge .two', 'RH:#forge .cost', 'RH:#forge .pot', 'RH:#tidyBtn'], invest: ['#sigseg [data-s=invest]'],
+  pal: ['#menu [data-m=pal]'], book: ['#menu [data-m=book]'], loop: ['R:#hLoop', 'RH:#hPick', 'RH:#pLoop', 'RH:#pPick'], plus: ['RH:#forge .odds', 'RH:#forge .two', 'RH:#forge .cost', 'RH:#forge .pot', 'RH:#tidyBtn'], invest: ['#sigseg [data-s=invest]'],
   wk_mine: ['H:#r-ore', 'H:#l-ore'], wk_merc: ['H:#r-hire', 'H:#l-hire'], wk_train: ['H:#r-drill', 'H:#l-drill'], wk_dig: ['H:#r-dig', 'H:#l-dig'],
   all: ['H:#menu [data-m=cup]', 'H:#menu [data-m=tv]', 'H:#menu [data-m=gift]', 'H:#viewb', 'R:#shB [data-v="dun|raid"]', 'RH:#shB [data-v="miss|ach"]', 'RH:#overtimeBtn']
 };
@@ -27,13 +27,13 @@ const HELP = {
   plaza: ['광장', [['plaza', '채팅', '다른 개미와 이야기해요. 봇에는 봇 표시가 있어요', 'plaza'], ['book', '게시판', '글과 댓글을 남겨요', 'plaza'], ['pal', '친구', '하루 한 번 응원하면 둘 다 각설탕을 받아요', 'pal']]],
   signal: ['시장', [['signal', '시장', '지수·히트맵·뉴스를 한눈에 봐요. 칸을 누르면 자세히 나와요', 'signal'], ['book', '배우기', '주식에서 쓰는 말을 쉽게 알려 줘요', 'signal'], ['usd', '모의투자', '가짜 달러로 하는 연습이에요. 투자 권유가 아니에요', 'invest']]]
 };
-const WORDS = [['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '15단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
+const WORDS = [['번개', '출격할 때 써요. 밤 12시가 지나면 가득 차고, 러시 화면의 번개를 누르면 채울 수 있어요'], ['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '15단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
 const RN = { gold: ['coin', '골드'], sugar: ['sugar', '각설탕'], stone: ['R:stone', '강화석'], part: ['smith', '부품'], gear: ['R:gear:7', '장비'], ants: ['R:ant:NVDA', '개미'] };
 
 export function createPath(h) {
   const { $ } = h, esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), app = $('#app');
   let raw = null; try { raw = JSON.parse(h.load() || 'null'); } catch { /* 새로 만든다 */ }
-  let p = P.ensure(raw), root = null, cur = null, curIdx = -1, since = 0, card = null, pend = [], got = {}, deckKey = '', lastSay = '', scr = null, closedAt = 0, bt = 0, busyGo = 0, dead = false;
+  let p = P.ensure(raw), root = null, cur = null, curIdx = -1, since = 0, card = null, pend = [], got = {}, deckKey = '', lastSay = '', scr = null, closedAt = 0, bt = 0, busyGo = 0, dead = false, preD = new Set(), lost = 0;
   if (!p) { p = P.first(h.view(), h.isNew); save(); }
   function save() { if (!h.readonly()) h.save(JSON.stringify(p)); }
   const on = () => !!p.on, can = k => P.isOpen(p, k), pic = (k, z) => k.startsWith('R:') ? h.ricon(k.slice(2), z) : k === 'sugar' ? h.sugar(z) : h.icon(k, z), q$ = sel => sel.startsWith('R:') ? root && root.querySelector(sel.slice(2)) : document.querySelector(sel);
@@ -59,17 +59,18 @@ export function createPath(h) {
   // ── 상태 확인 → 퀘스트 넘기기
   function check() {
     if (!on() || h.readonly()) return; const s = h.view(), L = P.advance(p, s); if (!L.length) { const q = P.now(p); if (q && p.top !== q.id && !h.battling()) { const t = P.topUp(p, s, h.cost()); if (t) { h.give(t); h.say('연습에 쓸 ' + Object.keys(t).map(k => RN[k][1]).join('와 ') + ' 선물이 왔어요', 2600); } save(); } return; }
-    const rw = P.pay(p, L); h.give(rw); for (const k in rw) got[k] = (got[k] || 0) + rw[k]; pend.push(...L); save(); apply(); h.onOpen(); since = 0; closedAt = performance.now();
+    const rw = P.pay(p, L); h.give(rw); for (const k in rw) got[k] = (got[k] || 0) + rw[k]; pend.push(...L); L.pre.forEach(id => preD.add(id)); save(); apply(); h.onOpen(); since = 0; closedAt = performance.now();
     if (L.some(q => q.open.includes('all'))) h.grad();
   }
   function cheer() {
     if (!pend.length || h.battling() || performance.now() - closedAt < 700) return; if (root && ['pull', 'ask', 'roul'].some(i => { const e = root.getElementById(i); return e && !e.hidden; })) return;
-    const L = pend, rw = got, wk = !!h.view().works; pend = []; got = {}; const F = [...new Set(L.flatMap(q => q.open))].filter(f => wk || !P.FEATS[f].wk), nx = P.now(p), end = p.end; h.play(F.length ? 'jack' : 'ok'); $('#toast').hidden = true;
-    h.modal(end ? '졸업을 축하해요!' : L.length > 3 ? '이미 잘하고 있어요' : '잘했어요!', '<p class="pdone">' + (end ? '이제 모든 기능이 열렸어요. 「고수」 칭호도 받았어요.' : L.length > 3 ? '할 줄 아는 ' + L.length + '가지는 지나갔어요.' : L.map(q => '<span>' + PADOK + esc(q.t) + '</span>').join('')) + '</p>' + (Object.keys(rw).length ? '<div class="prw">' + Object.entries(rw).map(([k, v]) => '<span>' + pic(RN[k][0], 24) + '<b>' + RN[k][1] + ' +' + v + '</b></span>').join('') + '</div>' : '') + (F.length && !end ? '<h3>새로 열렸어요</h3>' + F.slice(0, 4).map(f => '<div class="pun"><span>' + pic(P.FEATS[f].ic, 48) + '</span><div><b>' + P.FEATS[f].n + '</b><small>' + P.FEATS[f].t + '</small></div></div>').join('') + (F.length > 4 ? '<p class="tiny">그 밖에 ' + (F.length - 4) + '가지</p>' : '') : '') + '<button class="go wide" id="pgo">' + (nx ? '다음: ' + esc(nx.t) : '좋아요') + '</button>');
-    $('#pgo').onclick = goNow;
+    const L = pend, rw = got, wk = !!h.view().works, pre = q => preD.has(q.id), all = L.every(pre); pend = []; got = {}; const F = [...new Set(L.flatMap(q => q.open))].filter(f => wk || !P.FEATS[f].wk), nx = P.now(p), end = p.end; h.play(F.length ? 'jack' : 'ok'); $('#toast').hidden = true;
+    h.modal(end ? '졸업을 축하해요!' : all ? '벌써 해 두셨네요!' : L.length > 3 ? '이미 잘하고 있어요' : '잘했어요!', '<p class="pdone">' + (end ? '이제 모든 기능이 열렸어요. 「고수」 칭호도 받았어요.' : L.length > 3 ? '할 줄 아는 ' + L.length + '가지는 지나갔어요.' : L.map(q => '<span>' + PADOK + esc(q.t) + (pre(q) ? ' <small>이미 완료</small>' : '') + '</span>').join('')) + '</p>' + (Object.keys(rw).length ? '<div class="prw">' + Object.entries(rw).map(([k, v]) => '<span>' + pic(RN[k][0], 24) + '<b>' + RN[k][1] + ' +' + v + '</b></span>').join('') + '</div>' : '') + (F.length && !end ? '<h3>새로 열렸어요</h3>' + F.slice(0, 4).map(f => '<div class="pun"><span>' + pic(P.FEATS[f].ic, 48) + '</span><div><b>' + P.FEATS[f].n + '</b><small>' + P.FEATS[f].t + '</small></div></div>').join('') + (F.length > 4 ? '<p class="tiny">그 밖에 ' + (F.length - 4) + '가지</p>' : '') : '') + '<button class="go wide" id="pgo">' + (nx ? '다음: ' + esc(nx.t) : '좋아요') + '</button>');
+    L.forEach(q => preD.delete(q.id)); $('#pgo').onclick = goNow;
   }
   /** 다음 할 일로 한 걸음 데려간다. 마지막 단추는 스스로 누르게 남긴다 */
-  const goNow = () => { h.close(); since = 0; if (p.mini && P.now(p)?.id === 'grad') { p.mini = 0; save(); } const t = target(); if (t && !t.last && !h.battling()) t.e.click(); nudge(); };
+  const homeWay = () => { const q = P.now(p); if (!q || h.battling()) return false; h.reset && h.reset(); const w = (q.can && !q.can(h.view()) ? q.alt : q.way)[0], e = q$(w); if (e && !e.classList.contains('plk')) { if (!active(e)) e.click(); return true; } return false; };
+  const goNow = () => { h.close(); since = 0; if (p.mini && P.now(p)?.id === 'grad') { p.mini = 0; save(); } const t = target(); if (!t && P.now(p)) homeWay(); else if (t && !t.last && !h.battling()) t.e.click(); nudge(); };
   const PADOK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1f7a50"/><path d="m7 12 3.500 4L17 8.500" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ── 어디를 눌러야 하나
@@ -108,7 +109,7 @@ export function createPath(h) {
   }
   $('#pqT').onclick = () => { if (p.mini) { p.mini = 0; save(); h.play('tap'); tick(); return; } detail(); }; $('#pqF').onclick = () => { p.mini = 1; save(); h.play('tap'); tick(); };
   const grad = () => { P.ev(p, 'grad'); save(); tick(); };
-  $('#pqG').onclick = () => { if (P.now(p)?.id === 'grad') { h.play('jack'); grad(); return; } const t = target(); h.play('tap'); if (!t) { nudge(); return; } if (t.last || performance.now() - busyGo < 300) { nudge(); return; } busyGo = performance.now(); t.e.click(); };
+  $('#pqG').onclick = () => { if (P.now(p)?.id === 'grad') { h.play('jack'); grad(); return; } check(); if (pend.length) { cheer(); return; } const t = target(); h.play('tap'); if (!t) { homeWay(); nudge(); return; } if (t.last || performance.now() - busyGo < 300) { nudge(); return; } busyGo = performance.now(); t.e.click(); };
   function detail() {
     const q = P.now(p); if (!q) return help(); h.play('tap'); h.modal('지금 할 일', '<div class="pnow"><b>' + esc(q.t) + '</b><p>' + q.why + '</p><p class="phow">' + HAND.replace(/width="40" height="44"/, 'width="22" height="24"') + '<span>' + q.how + '</span></p></div>' + (q.open.length ? '<p class="mid">마치면 <b>' + q.open.map(f => P.FEATS[f].n).join(', ') + '</b> 열려요.</p>' : '') + '<button class="go wide" id="pgo">하러 가기</button><div class="row"><button class="sub" id="pskip">나중에 할래요</button><button class="sub" id="phlp">도움말</button></div>');
     $('#pgo').onclick = goNow; $('#phlp').onclick = () => help(); $('#pskip').onclick = () => { if (h.readonly()) return; P.skip(p); save(); apply(); h.onOpen(); h.close(); h.say('넘어갔어요. 다음 기능은 그대로 열려요'); tick(); };
@@ -138,7 +139,8 @@ export function createPath(h) {
     check(); apply(); cheer(); if (!on()) return; const q = P.now(p), dk = q ? q.id + h.tab() + h.dv() : ''; if (q && dk !== deckKey && h.tab() === 'den') { deckKey = dk; h.deck(q.deck || 0); if (q.dv && q.dv !== h.dv() && !shown($('#fview [data-v=' + q.dv + ']'))) h.look(q.dv); } if (h.tab() !== 'den') deckKey = ''; if (!h.battling() || (seen('result') && line.dataset.k !== 'lose')) line.hidden = true;
     // 성을 실제로 6초는 본 다음에 넘어간다(뒤에서 이긴 파도로 지나가지 않게)
     if (q?.id === 'fort1' && h.tab() === 'den' && h.dv() === 'fort' && $('#shade').hidden) { if (++sees === 30) { P.ev(p, 'see'); save(); } }
-    const t = target(); place(t); paint(t);
+    const t = target(); lost = t || q?.wait || h.battling() || !$('#shade').hidden || !$('#menu').hidden || document.activeElement?.matches('input,textarea') ? 0 : lost + 1; if (lost === 40) { lost = -200; homeWay(); }   // 8초 동안 누를 곳이 안 보이면 첫 자리로 데려간다
+    place(t); paint(t);
   }
   addEventListener('resize', () => requestAnimationFrame(tick)); addEventListener('pointerup', () => setTimeout(tick, 60), true); setInterval(tick, 200);
   return { can, pass, sheet: k => { const f = SHEET[k] || SHEET[String(k).split(':')[0]]; return pass(f); }, on, off, again, help, did: k => { if (on() && !h.readonly()) { P.ev(p, k); save(); tick(); } }, battle, tick, apply, now: () => P.now(p), data: () => p, target, detail, grad, stop: () => { dead = true; } };

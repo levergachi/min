@@ -2,17 +2,20 @@
 // 생각: 한두 마리와 조용히 시작 → 공격을 하나씩 배우고 → 점점 빨라져 난장판. 모든 공격은 먼저 보여 주고(예고) 나서 나간다.
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
 /** 한 단계 길이(초, 보통 빠르기). 중간 미션 시간은 따로 더해진다 */
-export const LEN = s => s === 1 ? 110 : s === 2 ? 160 : s === 3 ? 215 : s < 10 ? 285 : s < 20 ? 300 : 320;
+export const LEN = s => s < 6 ? [95, 125, 155, 185, 210][s - 1] : s < 10 ? 250 : s < 13 ? 270 : s < 20 ? 300 : 320;
+/** 초보 구간의 정도. 1단계 1 → 13단계 0. 처음에는 약한 적이 떼로 나와 시원하게 쓸어 담고, 갈수록 예전의 묵직한 싸움이 된다 */
+export const ROOKIE = 13, early = s => cl((ROOKIE - s) / (ROOKIE - 1), 0, 1);
+export const eHp = s => mix(1, .55, early(s)), eDmg = s => mix(1, .5, early(s)), crowdK = s => mix(1, .62, early(s));
 /** 예전 식이 쓰던 길이. 적이 세지는 정도는 이 시간으로 바꿔 계산해서 판이 길어져도 끝의 세기가 같다 */
 export const OLD = s => s === 1 ? 40 : s < 3 ? 50 : s < 6 ? 62 : s < 10 ? 76 : 90;
-/** 화면에 두는 적 수. u 는 판의 진행(0~1). 처음 6%는 한두 마리 */
-export const crowdAt = (u, top, s) => { const lo = s === 1 ? 2 : 3, k = cl((u - .06) / .94, 0, 1); return u < .05 ? lo - 1 : lo + (top - lo) * k ** 1.95; };
-export const waveGap = u => mix(3.4, 1.35, cl(u * 1.15, 0, 1)), trickle = u => u < .3 ? 9 : mix(1.3, .09, ((u - .3) / .7) ** .7);
+/** 화면에 두는 적 수. u 는 판의 진행(0~1). 초보 구간은 열 마리 넘게 시작해 금세 불어난다 */
+export const crowdAt = (u, top, s) => { const e = early(s), lo = Math.round(mix(3, 14, e)), k = cl((u - mix(.06, .01, e)) / .94, 0, 1); return u < mix(.05, 0, e) ? lo - 1 : lo + (top - lo) * k ** mix(1.95, .8, e); };
+export const waveGap = (u, s) => mix(3.4, 1.35, cl(u * 1.15, 0, 1)) * mix(1, .5, early(s)), trickle = (u, s) => mix(u < .3 ? 9 : mix(1.3, .09, ((u - .3) / .7) ** .7), mix(.5, .09, u), early(s) ** .5);
 /** 처음의 몇 마리는 한 방에 쓰러지지 않는다(천천히 맞붙는 느낌) */
-export const duelHp = u => 1 + 3.4 * (1 - u) ** 4, foeSpd = u => mix(.66, 1.32, u), tempo = u => mix(.84, 1.16, u);
-/** 한 판에 고르는 기술 수(예전과 비슷하게 두어 세기가 달라지지 않게) */
-export const picks = s => s === 1 ? 7 : s === 2 ? 10 : s === 3 ? 13 : 17;
-export const pickGap = (s, n) => n === 0 ? 8 : (LEN(s) - 8) / picks(s) * (n < 3 ? .8 : 1.04);
+export const duelHp = (u, s) => 1 + 3.4 * (1 - u) ** 4 * (1 - early(s)), foeSpd = u => mix(.66, 1.32, u), tempo = u => mix(.84, 1.16, u);
+/** 한 판에 고르는 기술 수. 초보 구간은 자주 골라 빨리 세지고, 13단계부터는 예전과 같다 */
+export const picks = s => s < 6 ? [8, 10, 12, 14, 15][s - 1] : s < 13 ? 17 : s < 18 ? 16 : 17;
+export const pickGap = (s, n) => n === 0 ? s < ROOKIE ? 4.5 : 8 : (LEN(s) - 8) / picks(s) * (n < 3 ? .8 : 1.04);
 export const zoomAt = (u, big, crowd) => cl(.8 - u * (.12 + .08 * big) - crowd * (.12 + .08 * big), .58 - .15 * big, .8);
 
 /** from 처음 배우는 단계 · tele 예고 시간(초) · say 처음 만났을 때 한 줄 */
@@ -49,4 +52,4 @@ export const BOSS_HP = s => s === 1 ? 1.2 : s < 4 ? 1.5 : 1.9;
 // ── 보상. 판이 예전보다 두세 배 길어진 만큼 한 판의 보상도 두 배로 본다(1·2단계는 그대로)
 export const LOOT = s => s < 3 ? 1 : s === 3 ? 1.5 : 2;
 /** 싸우면서 줍는 골드. 길어진 판에서는 적도 더 많이 잡으므로 이 값으로 한 판이 예전의 약 두 배가 된다(모의 진행으로 맞춤) */
-export const PICK = () => 1.2;
+export const PICK = s => mix(1.2, .55, early(s));

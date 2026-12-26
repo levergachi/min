@@ -1,6 +1,6 @@
 // 성(둥근 성 지키기) 화면. 규칙은 shared/fort.js 에만 있고, 여기서는 그리고 · 고르고 · 알려 주기만 한다.
-import { dprOf } from './settings.js?v=m2-11';
-import * as F from '../../shared/fort.js?v=m2-11';
+import { dprOf } from './settings.js?v=m2-12';
+import * as F from '../../shared/fort.js?v=m2-12';
 const O = '#3a2116', TAU = 6.2832, Q = .9, HF = Math.PI / 2, FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const SIDEN = ['북쪽', '동쪽', '남쪽', '서쪽'], POS = [['왼쪽', '오른쪽'], ['위', '아래'], ['오른쪽', '왼쪽'], ['아래', '위']], RINGN = ['안쪽', '둘째', '셋째'], ROLEN = { cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' };
@@ -322,7 +322,7 @@ export function createFort(h) {
   // ── 명령 단추
   const CI = { focus: '<circle cx="18" cy="18" r="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 3v8m0 14v8M3 18h8m14 0h8" stroke="#ffd23e" stroke-width="3.4"/>', bolt: '<path d="M21 3 7 21h9l-2 12 15-18H20z" fill="#ffd23e" stroke="#3a2116" stroke-width="2"/>', fix: '<path d="M22 4a9 9 0 0 0-8 12L4 26l6 6 10-10a9 9 0 0 0 12-9l-6 4-5-5z" fill="#8fe8b0" stroke="#3a2116" stroke-width="2"/>' };
   h.cmd.innerHTML = Object.entries(F.CMD).map(([k, q]) => '<button data-c="' + k + '" title="' + q.t + '"><i></i><svg aria-hidden="true" width="26" height="26" viewBox="0 0 36 36" stroke-linejoin="round" stroke-linecap="round">' + CI[k] + '</svg><small>' + q.n.replace('긴급 ', '').replace('집중 ', '') + '</small></button>').join(''); const CB = [...h.cmd.children];
-  CB.forEach(b => b.onclick = () => { const r = h.fight(), k = b.dataset.c; if (h.readonly()) return; const ev = F.command(r, k, edit() ? side : aim, true); if (!ev) { h.say(r.cd[k] > 0 ? Math.ceil(r.cd[k]) + '초 뒤에 다시 쓸 수 있어요' : k === 'fix' ? '고칠 성벽이 없어요' : r.rest > 0 || r.done ? '다음 파도를 준비하고 있어요' : '그쪽에는 적이 없어요', 1500); return; } h.play(k === 'bolt' ? 'boss' : 'ok'); ev.forEach(act); h.did && k === 'bolt' && h.did('bolt'); });
+  CB.forEach(b => b.onclick = () => { const r = h.fight(), k = b.dataset.c; if (h.readonly()) return; const ev = F.command(r, k, edit() ? side : aim, true); if (!ev && h.teach && h.teach() === k) { h.did(k); h.say('지금은 적이 없어요. 적이 몰려오면 이 단추를 눌러요', 2400); return; } if (!ev) { h.say(r.cd[k] > 0 ? Math.ceil(r.cd[k]) + '초 뒤에 다시 쓸 수 있어요' : k === 'fix' ? '고칠 성벽이 없어요' : r.rest > 0 || r.done ? '다음 파도를 준비하고 있어요' : '그쪽에는 적이 없어요', 1500); return; } h.play(k === 'bolt' ? 'boss' : 'ok'); ev.forEach(act); h.did && k === 'bolt' && h.did('bolt'); });
   function cmds(r) { for (const b of CB) { const k = b.dataset.c, v = r.cd[k] || 0, m = F.CMD[k].cd, p = Math.round(cl(v / m, 0, 1) * 50) * 2; if (b.dataset.p !== String(p)) { b.dataset.p = p; b.style.setProperty('--p', p + '%'); b.classList.toggle('wait', v > 0); b.setAttribute('aria-label', F.CMD[k].n + (v > 0 ? ', ' + Math.ceil(v) + '초 뒤' : ', ' + F.CMD[k].t)); } } }
   return {
     draw, act, paint, reset, yard: () => YARD[deco('yard')[1]] || YARD.grass, get aim() { return aim; }, get cost() { return cost; }, get tab() { return tab; }, set tab(v) { tab = v; paint(); }, get slot() { return slot; }, slotAt: id => { const s = F.slots(ft()).find(q => q.id === id), [x, y] = screen(s.x, s.y - (s.trap ? 0 : (hi(s.s) + 6) / Q)); return { x, y }; }, pick: pickSlot, slots: () => F.slots(ft()), goal, cam: () => ({ ...cam }), sprites: () => sprites.size,
