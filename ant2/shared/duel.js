@@ -1,7 +1,7 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-14';
+import * as F from './fort.js?v=m2-15';
 export const TICK = .1, LANE = 620, HOME = 74, BASE = LANE - 74, KIT = F.KIT, MOBS = F.MOBS, BOSS = F.BOSS, DECO = F.DECO, CMD = {
   focus: { n: '돌격', cd: 16, t: '5초 동안 우리 부대가 빨라지고 세게 때려요' }, bolt: { n: '벼락', cd: 18, t: '나와 있는 적 모두에게 큰 피해를 주고 밀어내요' }, fix: { n: '수리', cd: 22, t: '성을 고치고 부대도 회복해요' }
 };
