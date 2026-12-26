@@ -103,7 +103,7 @@ export function advance(p, s) {
   const L = []; L.pre = []; const at = p.i, was = p.top0 === p.i; while (p.on && p.i < LAST) { const q = QUESTS[p.i]; if (avail(q, s) && !p.dn.includes(q.id)) { if (!q.done(s, p.ev)) { if (p.top0 !== p.i) p.top0 = p.i; break; } if (p.i !== at || !was) L.pre.push(q.id); L.push(q); } p.i++; p.top = ''; } if (p.on && p.i >= LAST) { p.end = 1; p.on = 0; } return L;
 }
 /** 보상 합계. 한 번 받은 퀘스트는 길잡이를 다시 켜도 또 주지 않는다 */
-export function pay(p, L) { const o = {}; let hi = p.paid; for (const q of L) { const i = QUESTS.indexOf(q); if (i < p.paid || p.dn.includes(q.id)) continue; hi = Math.max(hi, i + 1); for (const k in q.rw) o[k] = (o[k] || 0) + q.rw[k]; } p.paid = hi; return o; }
+export function pay(p, L) { const o = {}; let hi = p.paid; for (const q of L) { const i = QUESTS.indexOf(q); if (i < p.paid || p.dn.includes(q.id)) continue; hi = Math.max(hi, i + 1); for (const k in q.rw) o[k] = (o[k] || 0) + q.rw[k]; o.en = (o.en || 0) + 2; } p.paid = hi; return o; }
 /** 나중에 하기: 보상 없이 넘기고 기능은 연다 */
 export function skip(p) { const q = now(p); if (!q) return null; p.skip.push(q.id); p.i++; p.paid = Math.max(p.paid, p.i); p.top = ''; if (p.i >= LAST) { p.end = 1; p.on = 0; } return q; }
 export const off = p => { p.on = 0; return p; };
