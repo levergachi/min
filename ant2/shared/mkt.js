@@ -43,7 +43,7 @@ export const shortEv = n => String(n).replace(/\(.*?\)/g, '').replace(/^미국\s
 // ── 뉴스. 분류와 허용 주소는 루트 news.js 와 같다
 export const NSRC = { fed: ['연준(Fed)', 'off'], sec: ['SEC', 'off'], dart: ['DART 공시', 'off'], stk: ['봇 종목', 'stk', 1], krn: ['봇 종목', 'stk'], usj: ['미국 언론', 'usj', 1], krj: ['국내 언론', 'krj'], rd: ['레딧', 'com', 1], st: ['StockTwits', 'com', 1] };
 export const NFILT = [['stk', '봇 종목'], ['usj', '미국 언론'], ['krj', '국내 언론'], ['com', '종목 커뮤니티'], ['off', '공식·공시'], ['all', '전체']];
-const HOSTS = { fed: /^www\.federalreserve\.gov$/, sec: /^www\.sec\.gov$/, dart: /^dart\.fss\.or\.kr$/, stk: /(^|\.)(yahoo|seekingalpha)\.com$/, st: /(^|\.)stocktwits\.com$/, usj: /(^|\.)(cnbc|marketwatch|wsj|bloomberg|reuters|yahoo)\.com$|^news\.google\.com$/, rd: /(^|\.)reddit\.com$/, pp: /^www\.ppomppu\.co\.kr$/, krj: /(^|\.)(hankyung\.com|mk\.co\.kr|yna\.co\.kr)$|^news\.google\.com$/, krn: /^news\.google\.com$/ };
+const HOSTS = { fed: /^www\.federalreserve\.gov$/, sec: /^www\.sec\.gov$/, dart: /^dart\.fss\.or\.kr$/, stk: /(^|\.)(yahoo|seekingalpha)\.com$/, st: /(^|\.)stocktwits\.com$/, usj: /(^|\.)(cnbc|marketwatch|wsj|bloomberg|reuters|yahoo)\.com$|^news\.google\.com$/, rd: /(^|\.)reddit\.com$/, pp: /^www\.ppomppu\.co\.kr$/, hn: /^news\.ycombinator\.com$/, krj: /(^|\.)(hankyung\.com|mk\.co\.kr|yna\.co\.kr)$|^news\.google\.com$/, krn: /^news\.google\.com$/ };
 const EN_BAD = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick\w*|cock\w*|puss(y|ies)|ass(hole|es)?|porn\w*|nude\w*|sex\w*|rape\w*|retard\w*|fag\w*|nigg\w*|whore\w*|slut\w*|kill (yourself|myself|himself|herself)|suicid\w*|kys)\b/i, AD = /(t\.me|discord|whats ?app|telegram|join (my|our|the) |free signals|link in bio|dm me)/i;
 /** 바깥 사람이 쓴 글: 거친 말·광고·연락처가 있으면 싣지 않는다. chk 는 guard.check */
 export const cleanPost = (t, chk) => { const s = String(t || ''); return s.trim().length > 3 && !EN_BAD.test(s) && !AD.test(s) && !(chk && chk(s)); };
@@ -67,8 +67,13 @@ export function ppomppuOf(com, chk) {
   const seen = new Set(), L = []; for (const i of Array.isArray(com?.kr?.items) ? com.kr.items : []) { const l = https(i?.l, h => HOSTS.pp.test(h)); if (!l || seen.has(l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(l); L.push({ s: 'pp', g: 'com', en: false, t: String(i.t).trim().slice(0, 220), l, d: Date.parse(i.d), tk: '', co: '', pub: String(i.pub || '뽐뿌').slice(0, 24) }); }
   return L;
 }
+/** 해커뉴스 인기글(community.json 의 hn). 추천 많은 순서 그대로 */
+export function hackerOf(com, chk) {
+  const seen = new Set(), L = []; for (const i of Array.isArray(com?.hn?.items) ? com.hn.items : []) { const l = https(i?.l, h => HOSTS.hn.test(h)); if (!l || seen.has(l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(l); L.push({ s: 'hn', g: 'com', en: !/[가-힣]/.test(i.t), t: String(i.t).trim().slice(0, 220), l, d: Date.parse(i.d), tk: '', co: '', pub: '해커뉴스', n: num(i.n) }); }
+  return L;
+}
 /** 자동번역한 제목. 커뮤니티 글은 어디 글인지도 앞에 붙인다: (번역)(스톡트윗) … */
-const FROM = { st: '스톡트윗', rd: '레딧' };
+const FROM = { st: '스톡트윗', rd: '레딧', hn: '해커뉴스' };
 export const koTitle = (i, ko) => '(번역)' + (FROM[i.s] ? '(' + FROM[i.s] + ')' : '') + ' ' + ko;
 /** 번역기에 보내기 전 다듬기: 종목 꼬리표는 살리고 주소와 줄바꿈은 뺀다 */
 export const forKo = t => String(t).replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
