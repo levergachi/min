@@ -1,0 +1,17 @@
+{
+  "appId": "io.levergachi.antcity",
+  "appName": "개미시티",
+  "webDir": "www",
+  "backgroundColor": "#F8F7F3",
+  "server": {
+    "url": "https://levergachi.github.io/min/ant2/merge.html?src=apk",
+    "cleartext": false,
+    "androidScheme": "https",
+    "errorPath": "index.html",
+    "allowNavigation": []
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
