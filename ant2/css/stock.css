@@ -28,7 +28,7 @@
 .qi:has(>.qf){position:relative}.qi>.qf{position:absolute;inset:0;width:auto;height:auto}
 .utag{row-gap:12px}.utag button{position:relative;min-width:44px}.utag button::before{content:"";position:absolute;inset:-9px 0}
 
-/* m2-14: 위쪽을 한 줄씩으로. 자산 줄은 늘 붙어 있고 목록이 빨리 보인다 */
+/* m2-15: 위쪽을 한 줄씩으로. 자산 줄은 늘 붙어 있고 목록이 빨리 보인다 */
 #stock #stbar{position:sticky;top:-10px;z-index:4;margin:0 -4px;padding:4px 4px 3px;background:var(--paper,#fffaf0);gap:5px}#sigseg.seg{margin-bottom:2px}
 #stock #book.asset{display:flex;justify-content:space-between;gap:6px;min-height:44px;padding:3px 10px;border-radius:12px}#stock #book.asset>span{display:grid;line-height:1.2}#stock #book.asset>span:nth-child(2){grid-template-columns:auto auto;column-gap:5px;align-items:baseline}#stock #book.asset>span:nth-child(2) small{grid-column:1/-1}#stock #book.asset small{font-size:12px}#stock #book.asset strong,#stock #book.asset b{font-size:15px}#stock #book.asset i{font-size:12px;font-weight:800}
 #stock #seg,#stock #x3b{width:44px}#stock #x3b{min-height:44px;border-radius:12px}#stock #x3b b{font-size:14px;line-height:1.2}#stock #x3b small{font-size:12px;line-height:1.2}
