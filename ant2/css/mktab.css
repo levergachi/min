@@ -28,7 +28,7 @@
 .bigtx #stt{white-space:normal}
 .bigtx .mbig,.bigtx .htp{flex-wrap:wrap}
 
-/* m2-12: 분야 막대 · 레버가치 공탐지수 · 외국인 */
+/* m2-13: 분야 막대 · 레버가치 공탐지수 · 외국인 */
 .hst{display:block;margin:8px 0 2px;font-size:14px;font-weight:900}.hsr{display:grid;grid-template-columns:84px minmax(20px,1fr) 58px 92px;gap:8px;align-items:center;min-height:26px;font-size:13px}.hsr span{font-weight:800;white-space:nowrap}.hsr i{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--c,#b9a98b) var(--w),#efe5d0 var(--w))}.hsr i[data-t=up]{--c:#d9604f}.hsr i[data-t=dn]{--c:#4a7be0}.hsr b{text-align:right;font-variant-numeric:tabular-nums}.hsr small{font-size:12px;text-align:right;white-space:nowrap;color:var(--dim,#6b5a48)}
 .lgv{display:grid;grid-template-columns:auto auto minmax(60px,1fr);gap:10px;align-items:center}.lgv strong{font-size:30px;font-weight:900;line-height:1.1}.lgv b{font-size:16px}.mcr small{grid-column:1/-1;margin-top:-2px;font-size:12px;color:var(--dim,#6b5a48)}#lgb .mcr{grid-template-columns:88px minmax(0,1fr) 28px}#lgb .mkf.sm{margin-top:-4px}
 .fgo{display:grid;place-items:center;min-height:44px;margin:4px 0;text-decoration:none;font-size:14px;text-align:center}#cmf [hidden]{display:none}
