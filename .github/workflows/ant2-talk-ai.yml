@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 env:
   MODEL: https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/main/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
+  LLAMA: https://github.com/ggml-org/llama.cpp/releases/download/b12939/llama-b12939-bin-ubuntu-x64.tar.gz
 jobs:
   write:
     runs-on: ubuntu-latest
@@ -34,22 +35,21 @@ jobs:
           path: model.gguf
           key: gemma4-12b-qat-q4kxl-1
       - name: 모델과 실행기 받기
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          [ -s model.gguf ] || curl -fL --retry 3 -o model.gguf "$MODEL"
+          set -e
+          [ -s model.gguf ] || curl -fsSL --retry 3 -o model.gguf "$MODEL"
           ls -l model.gguf; sha256sum model.gguf
-          mkdir -p lc && gh release download -R ggml-org/llama.cpp -p '*-bin-ubuntu-x64.tar.gz' -O lc.tgz && tar xzf lc.tgz -C lc
-          find lc -maxdepth 3 | head -60
+          mkdir -p lc; curl -fsSL --retry 3 -o lc.tgz "$LLAMA"; tar xzf lc.tgz -C lc
           nproc; free -g | head -2
       - name: 새 대화 쓰기
         run: |
-          S=$(find lc -name llama-server ! -type d | head -1); A=""
-          if [ -z "$S" ]; then S=$(find lc -name llama ! -type d | head -1); A="serve"; fi   # 새 배포판은 llama 하나에 모여 있다
-          export LD_LIBRARY_PATH="$(cd "$(dirname "$S")" && pwd)"; echo "실행기: $S $A"
-          "$S" $A -m model.gguf -c 6144 -t "$(nproc)" --host 127.0.0.1 --port 8080 --parallel 1 --jinja --reasoning-budget 0 > server.log 2>&1 &
+          S=$(find lc -name llama-server ! -type d | head -1); test -n "$S"; chmod +x "$S"
+          export LD_LIBRARY_PATH="$(cd "$(dirname "$S")" && pwd)"; echo "실행기 $S"
+          "$S" -m model.gguf -c 6144 -t "$(nproc)" --host 127.0.0.1 --port 8080 --parallel 1 --jinja --reasoning-budget 0 > server.log 2>&1 &
           for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
-          python tools/ant2_talk_ai.py write talk_new.json || { tail -40 server.log; exit 1; }
+          curl -sf http://127.0.0.1:8080/health || { tail -60 server.log; exit 1; }
+          python tools/ant2_talk_ai.py write talk_new.json || { tail -60 server.log; exit 1; }
+          grep -E "eval time|tokens per second" server.log | tail -4 || true
       - uses: actions/upload-artifact@v4
         with:
           name: talk
