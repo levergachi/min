@@ -1,13 +1,13 @@
 // 번개와 부활: 하루 한 번 가득 · 모자라면 못 들어감 · 초보는 거의 막히지 않음 · 값은 보여 준 대로
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as E from '../shared/stam.js'; import * as M from '../shared/merge.js'; import * as X from '../shared/rpg.js'; import * as Y from '../src/merge/style.js';
-test('하루가 지나면 가득 차고 남긴 것의 20%가 덤으로 붙는다', () => {
-  const e = E.fresh(); assert.ok(E.day(e, 'a')); assert.equal(e.n, 60); assert.ok(!E.day(e, 'a')); e.n = 30; e.r = 2; E.day(e, 'b'); assert.equal(e.n, 66); assert.equal(e.r, 0); e.n = 0; E.day(e, 'c'); assert.equal(e.n, 60); e.n = 140; E.day(e, 'd'); assert.equal(e.n, 140);
+test('하루가 지나면 30까지 차고 남긴 것의 20%가 덤으로 붙는다', () => {
+  const e = E.fresh(); assert.ok(E.day(e, 'a')); assert.equal(e.n, 30); assert.ok(!E.day(e, 'a')); e.n = 20; e.r = 2; E.day(e, 'b'); assert.equal(e.n, 34); assert.equal(e.r, 0); e.n = 0; E.day(e, 'c'); assert.equal(e.n, 30); e.n = 55; E.day(e, 'd'); assert.equal(e.n, 55);
 });
-test('쓰기·돌려받기·채우기', () => {
-  const e = E.fresh(); E.day(e, 'a'); let n = 0; while (E.spend(e, 'stage')) n++; assert.equal(n, 20); assert.equal(e.n, 0); assert.ok(!E.can(e, 'dun')); assert.equal(E.fill(e, 99), -1); assert.equal(E.fill(e, 100), 100); assert.equal(e.n, 30); assert.equal(E.fill(e, 500), 200); assert.equal(E.fill(e, 500), 300); assert.equal(E.fill(e, 9999), -1); assert.equal(E.price(e), 0);
-  assert.ok(E.drink(e)); assert.ok(!E.drink(e)); e.n = E.CAP; e.p = 5; assert.ok(!E.drink(e)); assert.equal(e.p, 5);
-  assert.equal(E.back('stage', { win: 1, first: 1, stage: 14 }), 3); assert.equal(E.back('stage', { win: 1, first: 1, stage: 15 }), 0); assert.equal(E.back('stage', { win: 1, first: 0, stage: 3 }), 0); assert.equal(E.back('stage', { win: 0, stage: 40 }), 2); assert.equal(E.back('dun', { quit: 1 }), 2); assert.equal(E.back('dun', { win: 0 }), 0);
+test('쓰기·돌려받기·채우기, 첫걸음은 막지 않는다', () => {
+  const e = E.fresh(); E.day(e, 'a'); let n = 0; while (E.spend(e, 'stage')) n++; assert.equal(n, 10); assert.equal(e.n, 0); assert.ok(!E.can(e, 'dun')); assert.ok(E.spend(e, 'stage', 4)); assert.equal(e.n, 0); assert.ok(!E.spend(e, 'stage', 5)); assert.equal(E.fill(e, 99), -1); assert.equal(E.fill(e, 100), 100); assert.equal(e.n, 15); assert.equal(E.fill(e, 500), 200); assert.equal(E.fill(e, 500), 300); assert.equal(E.fill(e, 9999), -1); assert.equal(E.price(e), 0);
+  assert.ok(E.drink(e)); assert.ok(!E.drink(e)); e.n = E.CAP; e.p = 5; assert.ok(!E.drink(e)); assert.equal(e.p, 5); assert.equal(E.add(e, 9), 0); e.n = 59; assert.equal(E.add(e, 2), 1);
+  assert.equal(E.back('stage', { win: 1, first: 1, stage: 3 }), 0); assert.equal(E.back('stage', { win: 0, stage: 40 }), 2); assert.equal(E.back('dun', { quit: 1 }), 2); assert.equal(E.back('dun', { win: 0 }), 0);
 });
 test('부활: 초보는 처음 한 번 공짜, 그 뒤와 중수는 값이 두 배씩, 한 판에 세 번까지', () => {
   assert.deepEqual(E.revive(3, 0, 10), { free: 1 }); assert.deepEqual(E.revive(3, 1, 10), { cube: 1, gold: 600 }); assert.deepEqual(E.revive(15, 0, 10), { cube: 1, gold: 600 }); assert.deepEqual(E.revive(15, 2, 10), { cube: 3, gold: 2400 }); assert.equal(E.revive(15, 3, 10), null);

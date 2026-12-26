@@ -80,7 +80,7 @@ with sync_playwright() as p:
         if 'm9-9' in t: open(q, 'w', encoding='utf-8').write(t.replace('m9-9', REL))
     def broken(name, body=None):
         c = ctx(b); g = page(c, '?offline=1'); done(g); g.evaluate(RICH); g.wait_for_timeout(2300); c.route('**/' + name + '*', (lambda r: r.abort()) if body is None else (lambda r: r.fulfill(body=body, content_type='text/javascript'))); g.reload(); return c, g
-    c, g = broken('merge/fort.js'); g.wait_for_selector('#oops'); shot(g, 'oops'); ck('파일 하나를 못 받으면 복구 화면', '기록은 안전해요' in g.inner_text('#oops') and g.evaluate("JSON.parse(localStorage['ac2:m1:rush']).stage") == 23)
+    c, g = broken('merge/duel.js'); g.wait_for_selector('#oops'); shot(g, 'oops'); ck('파일 하나를 못 받으면 복구 화면', '기록은 안전해요' in g.inner_text('#oops') and g.evaluate("JSON.parse(localStorage['ac2:m1:rush']).stage") == 23)
     with g.expect_download() as d: g.click('#oC')
     ck('복구 화면에서 내보내기', json.loads(open(d.value.path(), encoding='utf-8').read())['app'] == 'antcity-2d'); g.click('#oB'); ck('복구 화면의 백업 목록', g.locator('#oL button').count() >= 1 and '단계' in g.inner_text('#oL'), g.inner_text('#oL')); shot(g, 'oops_backup')
     g.click('#oA'); g.wait_for_timeout(900); g.wait_for_selector('#oops'); ck('다시 실패하면 멈춰 서서 알려 줌(저절로 되풀이하지 않음)', '화면 파일도 새로' in g.inner_text('#oops'), g.inner_text('#oops')); c.unroute_all(); g.click('#oA'); g.wait_for_timeout(700); g.wait_for_function('window.__ac2'); ck('고쳐지면 기록 그대로 열림', snap(g)['rush']['stage'] == 23 and not g.evaluate('__ac2.cloudState().readonly')); c.close()
