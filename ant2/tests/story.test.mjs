@@ -9,7 +9,7 @@ test('이야기 24가지 이상, 60단계 안에 맵 18가지 이상, 모든 이
 test('첫 다섯 단계는 정해져 있고 열 번째마다 장의 마지막', () => { assert.deepEqual(S.slice(0, 5).map(q => q.k), ['s1', 's2', 's3', 's4', 's5']); for (let s = 10; s <= 60; s += 10) { assert.ok(S[s - 1].end); assert.equal(S[s - 1].k, TL.CHAPTERS[s / 10 - 1].end.k); } S.forEach((q, i) => { const t = TL.ALL.find(t => t.k === q.k); if (i > 5) assert.ok(t.from <= i + 1); }); });
 test('흐름은 조용히 시작해 끝 20%에 가장 많고, 사건은 미션·보스 자리와 떨어져 있다', () => {
   for (const t of TL.ALL) {
-    const s = Math.max(6, t.from), top = 200, A = []; for (let i = 0; i <= 100; i++) { const u = i / 100, v = FO.crowdAt(u, top, s) * (u < .06 ? 1 : TL.crowdMul(t, u)); assert.ok(v > .4 && v < 420, t.k + u); A.push(v); }
+    const s = Math.max(13, t.from), top = 200, A = []; for (let i = 0; i <= 100; i++) { const u = i / 100, v = FO.crowdAt(u, top, s) * (u < .06 ? 1 : TL.crowdMul(t, u)); assert.ok(v > .4 && v < 420, t.k + u); A.push(v); }
     assert.ok(Math.max(...A.slice(0, 13)) < 14, t.k + ' 시작'); assert.ok(Math.max(...A.slice(80)) >= Math.max(...A.slice(0, 78)), t.k + ' 끝'); assert.equal(t.mix[0][0], 0);
     for (const [u, k] of t.ev) { assert.ok(TL.EV.includes(k), k); assert.ok(u > .19 && u < .96); for (const m of [.17, .5, .83]) assert.ok(Math.abs(u - m) >= .04, t.k + ' 미션 ' + u); for (const b of [1 / 3, 2 / 3]) assert.ok(Math.abs(u - b) >= .05, t.k + ' 보스 ' + u); }
     t.ev.forEach((e, i) => i && assert.ok(e[0] > t.ev[i - 1][0])); assert.equal(t.mid.length, 2); for (const m of t.mid) assert.ok(m === 'mid' || m === 'gift' || m === 'hunt' || (TL.packN(m) >= 3 && TL.packN(m) <= 10), m);

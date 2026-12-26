@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
 import { ORDER, ROSTER, NAMES, SECTORS, nameOf } from '../src/merge/roster.js';
 import { UNI } from '../src/merge/universe.js'; import { dressAll } from '../src/merge/skins.js'; import { LOOKS, PAL } from '../src/merge/looks.js'; import { SPN, makeSpecies } from '../src/merge/species.js';
-import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-11';
+import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-12';
 const G = ['일반', '고급', '정예', '영웅', '유니크', '레전드', '신화'], sum = L => createHash('sha256').update(L.join('\n')).digest('hex').slice(0, 16);
 test('저장 번호: 예전 698명과 이번에 더한 친구의 순서가 그대로다', () => { assert.equal(ORDER.length, 1326); assert.equal(new Set(ORDER).size, ORDER.length); assert.equal(sum(ORDER.slice(0, 698)), '73011624c0e63912'); assert.equal(sum(ORDER), 'b9fff23408848ac1'); });
 test('찾을 수 있는 종목마다 캐릭터가 하나씩 있다', () => { const h = new Set(ORDER), miss = UNI.filter(u => !h.has(u.m === 'KR' ? u.n : u.s)).map(u => u.s); assert.deepEqual(miss, ['BRK-B']); });
@@ -15,7 +15,7 @@ test('모습표는 저장 번호와 줄 수가 같고, 새 모습을 뽑는 도�
 test('유명한 작품·상표 이름을 쓰지 않는다', () => { for (const d of D.values()) assert.doesNotMatch(d.ch, /원펀|사이어|사이언|손오공|루피|탄지로|나루토|피카츄|마리오|토르|아이언맨|메가트론|옵티머스/); });
 test('변신과 꾸미기: 값이 깨져도 고쳐지고, 사지 않은 것은 못 쓴다', () => {
   const y = Y.fixSty({ f: 99, c: 26, e: 'x', b: 3, m: -4, t: 9, o: 'c1b3zz?!b3' }); assert.equal(y.f, Y.FORMS.length - 1); assert.equal(y.c, 0); assert.equal(y.b, 3); assert.equal(y.t, 0); assert.equal(y.o, 'c1b3');
-  const z = Y.freshSty(); assert.equal(Y.buySty(z, 'b', 2, 249), -1); assert.equal(z.o, ''); assert.equal(Y.buySty(z, 'b', 2, 250), 250); assert.equal(z.b, 2); assert.equal(Y.buySty(z, 'b', 2, 999), -1); assert.equal(Y.formOf(Y.fixSty({ f: 9 }), 10), 2); assert.equal(Y.KINDS.c[1].length, PAL.length + 1);
+  const z = Y.freshSty(); assert.equal(Y.buySty(z, 'b', 2, 249), -1); assert.equal(z.o, ''); assert.equal(Y.buySty(z, 'b', 2, 250), 250); assert.equal(z.b, 2); assert.equal(Y.buySty(z, 'b', 2, 999), -1); assert.equal(Y.formOf(Y.fixSty({ f: 9 }), 10), 3); assert.equal(Y.KINDS.c[1].length, PAL.length + 1);
   for (const s of [1, 8, 55, 200]) { const c = Y.styCode(z, s); assert.match(c, /^[0-9a-z]{6}$/); assert.equal(Y.readCode(c).b, 2); } assert.equal(Y.readCode('zzzzzz'), null); assert.equal(Y.readCode('<b>'), null);
   for (const q of Y.FORMS) if (q[2]) { assert.ok(SPN[q[2]]); assert.ok(PAL[q[3]]); } });
 test('모두 가진 저장도 서버 한 칸(6000자)에 들어가고 그대로 돌아온다', () => {

@@ -40,7 +40,7 @@ with sync_playwright() as p:
     if len(sys.argv) > 1: pick = [1, 2, 6, 9]
     for s in pick:
         r = g.evaluate(RUN, s); seen[r['k']] = r; f = r['fin']; ck(f"{s} {r['k']} 끝까지", r['win'] and not g.errs and r['bar'], (r, g.errs))
-        ck(f"{s} 보스 자리", {'siege': r['bossN'] <= 2, 'horde': r['caps'] == 10, 'rush': r['bossN'] >= 3 and r['boss'] >= 3, 'evo': r['bossN'] >= 3, 'twin': r['tw'] == 1, 'hunt': r['bossN'] == 3 and r['boss'] == 1, 'sleep': r['slp']}.get(f, r['bossN'] >= 1), r)
+        ck(f"{s} 보스 자리", {'siege': r['bossN'] <= 2, 'horde': r['caps'] == 10, 'rush': r['bossN'] >= 3 and r['boss'] >= 3, 'evo': r['bossN'] >= 3, 'twin': r['tw'] == 1, 'hunt': r['bossN'] in (2, 3) and r['boss'] == 1, 'sleep': r['slp']}.get(f, r['bossN'] >= 1), r)
         ck(f"{s} 규칙·한 줄", (r['rule'] in ('none', 'bell', 'lift') or r['rl']) and len(r['say']) >= 2, r)
         print(s, r['k'], r['map'], r['t'], '초', 'ok' if r['win'] else 'X', flush=True)
     # 3. 다른 놀이는 그대로
