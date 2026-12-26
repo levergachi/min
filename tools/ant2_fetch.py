@@ -111,7 +111,7 @@ def ranks(B, uni):
         cnt = {}
         for _, b in L: cnt[b[-1][0]] = cnt.get(b[-1][0], 0) + 1
         day = max(cnt, key=lambda d: (cnt[d] >= len(L) * .3, d)); R = [[s, rnd(b[-1][1]), rnd(b[-2][1]), b[-1][2]] for s, b in L if b[-1][0] == day and b[-1][2] > 0]
-        out[mk] = {'date': day, 'open': is_open(mk), 'n': len(R), 'vol': sorted(R, key=lambda r: -r[3])[:10], 'val': sorted(R, key=lambda r: -r[3] * r[1])[:10]}
+        out[mk] = {'date': day, 'open': is_open(mk) and day == now().astimezone(MK[mk][0]).strftime('%y%m%d'), 'n': len(R), 'vol': sorted(R, key=lambda r: -r[3])[:10], 'val': sorted(R, key=lambda r: -r[3] * r[1])[:10]}
     return out
 
 
