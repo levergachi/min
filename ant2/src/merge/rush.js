@@ -1,24 +1,24 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-9';
-import { CSS, HTML } from './rush_ui.js?v=m2-9';
-import { ROSTER, label, short as sname, nameOf, SECTORS } from './roster.js?v=m2-9';
+import * as FO from './foes.js?v=m2-10';
+import { CSS, HTML } from './rush_ui.js?v=m2-10';
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-10';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-9';
-import { makeSpecies, SPN } from './species.js?v=m2-9';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-9';
-import * as Y from './style.js?v=m2-9';
-import { deadAudio } from './sound.js?v=m2-9';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-9';
+import { UNI } from './universe.js?v=m2-10';
+import { makeSpecies, SPN } from './species.js?v=m2-10';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-10';
+import * as Y from './style.js?v=m2-10';
+import { deadAudio } from './sound.js?v=m2-10';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-10';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-9';
-import { share100 } from './safe.js?v=m2-9';
-import * as QU from './quest.js?v=m2-9';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-9';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-9';    // 맵 그림
+import * as X from '../../shared/rpg.js?v=m2-10';
+import { share100 } from './safe.js?v=m2-10';
+import * as QU from './quest.js?v=m2-10';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-10';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-10';    // 맵 그림
 import * as CB from '../../shared/combo.js?v=m2-3';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-9'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-9'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-10'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-10'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -1076,7 +1076,6 @@ function think() { // 자동 이동: 12방향을 점수로 비교해 위험은 �
     if (qx) s += QU.pull(QS, P.x, P.y, x, y); if (G.rl) s += TL.sense(G.rl, x, y); if (s > best) { best = s; ba = a; }
   }
   P.dir = ba; P.ax = Math.cos(ba); P.ay = Math.sin(ba);
-  if (P.rollC <= 0 && !G.demo && G.stage > 1 && OPT.aroll === 1) { let bad = 0; for (const b of EB.a) if ((b.x + b.vx * .14 - P.x) ** 2 + (b.y + b.vy * .14 - P.y) ** 2 < 700) bad++; for (const z of ZO.a) if (z.t < .22 && Math.hypot(z.x - P.x, z.y - P.y) < z.r) bad++; if (bad && R() < .35) rollGo(P.ax, P.ay); }   // '늘' 구르기는 autoRoll 이 맡는다
 }
 
 function step(dt) {
@@ -1192,8 +1191,29 @@ function rollGo(ax, ay) {
   if (!G.running || G.paused || G.ending || G.demo || G.dead || P.rollC > 0 || G.phase === 'route') return false; let x = ax, y = ay; if (x == null) { x = joy.on ? joy.dx : (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); y = joy.on ? joy.dy : (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); if (!x && !y) { x = P.vx; y = P.vy; } if (Math.hypot(x, y) < .05) { x = P.face || 1; y = 0; } }
   const d = Math.hypot(x, y) || 1; P.rx = x / d; P.ry = y / d; P.roll = .26; P.rollC = 3; P.inv = Math.max(P.inv, .36); G.rolls++; puff(P.x, P.y + 12, '#E9D2A8', 7, 150, 1.1); AU.zip(); coach('roll'); return true;
 }
-/** 설정에서 구르기를 '늘'로 두면 손으로 움직일 때도 위험하면 저절로 구른다 */
-function autoRoll(dt) { if (OPT.aroll !== 2 || P.rollC > 0 || G.demo || G.stage < 2 || (P.arT = (P.arT || 0) - dt) > 0) return; P.arT = .085; let bad = 0; for (const b of EB.a) if ((b.x + b.vx * .14 - P.x) ** 2 + (b.y + b.vy * .14 - P.y) ** 2 < 700) bad++; for (const z of ZO.a) if (z.t < .22 && Math.hypot(z.x - P.x, z.y - P.y) < z.r) bad++; if (bad && Math.random() < .6) rollGo(); }
+/** 곧 맞을 자리인가: 다가오는 총알 · 터지기 직전의 동그라미 · 곧 나가는 레이저 · 몸이 닿기 직전의 적(셋 이상이거나 센 적) */
+function threat() {
+  for (const b of EB.a) if ((b.x + b.vx * .16 - P.x) ** 2 + (b.y + b.vy * .16 - P.y) ** 2 < 800) return true;
+  for (const z of ZO.a) if (z.t < .24 && Math.hypot(z.x - P.x, z.y - P.y) < z.r) return true;
+  for (const z of LZ.a) { if (z.t > .26 || z.hit) continue; const x = P.x - z.x, y = P.y - z.y, al = x * Math.cos(z.a) + y * Math.sin(z.a); if (al > -10 && al < z.len && Math.abs(x * Math.sin(z.a) - y * Math.cos(z.a)) < z.w / 2 + 14) return true; }
+  if (P.inv <= 0) { let n = 0; for (const e of EN.a) if (!e.dead && !(e.in > 0) && Math.hypot(e.x - P.x, e.y - P.y) < e.r + 25 && (e.boss || e.el >= 0 || ++n > 2)) return true; }
+  return false;
+}
+/** 구를 쪽: 여덟 방향 가운데 굴러가 멈출 자리가 가장 안전한 쪽 */
+function rollWay() {
+  let bx = P.face || 1, by = 0, best = -1e9;
+  for (let i = 0; i < 8; i++) {
+    const a = i * TAU / 8, cx_ = Math.cos(a), cy_ = Math.sin(a), x = P.x + cx_ * 112, y = P.y + cy_ * 112; let s = (cx_ * (P.ax || 0) + cy_ * (P.ay || 0)) * .6; if (G.dun && (Math.abs(x) > RW - 20 || Math.abs(y) > RH - 20)) s -= 9;
+    for (const e of EN.a) if (!e.dead) { const d = Math.hypot(e.x - x, e.y - y) - e.r; if (d < 70) s -= (e.boss ? 6 : e.el >= 0 ? 3 : 1) * (1 - Math.max(0, d) / 70); }
+    for (const z of ZO.a) if (Math.hypot(z.x - x, z.y - y) < z.r + 8) s -= 5; for (const b of EB.a) if ((b.x + b.vx * .3 - x) ** 2 + (b.y + b.vy * .3 - y) ** 2 < 1100) s -= 3;
+    for (const z of LZ.a) { const lx = x - z.x, ly = y - z.y, al = lx * Math.cos(z.a) + ly * Math.sin(z.a); if (al > -10 && al < z.len && Math.abs(lx * Math.sin(z.a) - ly * Math.cos(z.a)) < z.w / 2 + 14) s -= 6; }
+    for (const o of OB.a) if (o.k !== 'crate' && Math.hypot(o.x - x, o.y - y) < 46) s -= 2; if (s > best) { best = s; bx = cx_; by = cy_; }
+  }
+  return [bx, by];
+}
+/** 저절로 구르기. 설정 '자동일 때'(처음 값)면 자동 이동 중에만, '늘'이면 손으로 움직일 때도 위험한 순간 구른다. 손으로 움직이는 중에는 가던 쪽으로 */
+function autoRoll(dt) { const hand = joy.on || !G.auto; if (!OPT.aroll || (OPT.aroll === 1 && hand) || P.rollC > 0 || G.demo || G.stage < 2 || (P.arT = (P.arT || 0) - dt) > 0) return; P.arT = .05; if (threat()) { if (hand) rollGo(); else rollGo(...rollWay()); return; }
+  if (hand || G.t < (P.arM || 0) && P.arM - G.t < 9) return; let n = 0; for (const e of EN.a) if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) < e.r + 105 && (e.boss || e.el >= 0 || ++n > 3)) { P.arM = G.t + 5; rollGo(...rollWay()); return; } }   // 둘러싸이기 시작하면 미리 빠져나온다
 const coach = k => { if (host.coachBattle && !G.demo) host.coachBattle(k); };
 function nearMiss() { if (G.dead || G.demo) return; G.near++; if (G.ultT <= 0) G.ult = Math.min(100, G.ult + 1.6); if (G.t - (G.nearT || -9) > .7) { G.nearT = G.t; ring(P.x, P.y, 14, 34, .18, '#8FE3FF', 4); coach('dodge'); } }
 function gemStep(dt) {
@@ -1348,7 +1368,7 @@ function drawHero() {
 let LOOK = HERO; const ULTLOOK = { sk: '#F4C553', su: '#FFFCF4', tie: '#E8523F', cape: '#E8523F', hat: 'crown', pr: 'arrow2', pc: '#E8523F' };
 const tagOn = () => !host.tag || host.tag(), tagW = {};
 /** 머리 위 짧은 이름표(티커만) */
-function nameTag(a, id) { if (G.demo || !tagOn()) return; const t = sname(id), w = tagW[t] || (tagW[t] = t.length * 12 + 14), s = spr('tg' + t, w, 17, 1, () => tx(t, 0, 1, 10.5, '#FFFCF4', 3.6)), z = Math.min(1.35, Math.pow(zm, -.55)); cx.drawImage(s.c, a.x - s.w / 2 * z, a.y - 35 - s.h / 2 * z, s.w * z, s.h * z); }
+function nameTag(a, id) { if (G.demo || !tagOn()) return; const t = tagName(id), w = tagW[t] || (tagW[t] = t.length * 11 + 14), s = spr('tg' + t, w, 17, 1, () => tx(t, 0, 1, 10.5, '#FFFCF4', 3.6)), z = Math.min(1.35, Math.pow(zm, -.55)); cx.drawImage(s.c, a.x - s.w / 2 * z, a.y - 35 - s.h / 2 * z, s.w * z, s.h * z); }
 const petSpr = id => spr('pt' + id, 84, 84, PET[id].g > 4 ? 1.15 : .92, PET[id].d);
 function drawAlly(a) {
   if (a.id[0] === 'c' && a.id[1] === ':') { const s = antSpr('c' + a.id, CH[a.id.slice(2)].a, .8), k = a.kick || 0, y = a.y + Math.sin(G.t * 6 + a.ph) * 2.4; at_(a.x, y, 0, a.face * (1 + k * .14), 1 - k * .1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); nameTag(a, a.id.slice(2)); return; }
@@ -1956,7 +1976,7 @@ function hubRender() {
   for (const [, k, o] of list) {
     if (k === 0) { const s = spr('bl' + o.k, 156, 156, 1, () => { g.translate(0, 22); LW = 3; BLD[o.k](); }); cx.globalAlpha = .16; cx.fillStyle = O; cx.beginPath(); cx.ellipse(o.x, o.y + 40, o.k === 'gate' ? 74 : 54, 13, 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; const bob = o.k === 'gacha' && hubDot.pull ? Math.sin(hub.t * 9) * 1.6 : 0; cx.drawImage(s.c, o.x - s.w * .43 + bob, o.y - s.h * .43 - 16, s.w * .86, s.h * .86); if (o.k === 'gate') { cx.globalAlpha = .3 + .2 * Math.sin(hub.t * 4); cx.fillStyle = '#FFE79B'; cx.beginPath(); cx.ellipse(o.x, o.y + 6, 20, 30, 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; } continue; }
     if (k !== 4) cx.drawImage(S_.c, o.x - S_.w / 2, o.y + 15, S_.w, S_.h); const hop = Math.abs(Math.sin(o.st * 1.3)) * 3; if (k === 4) { const s = petSpr(o.id); at_(o.x, o.y - Math.abs(Math.sin(hub.t * 5 + o.x)) * 3, 0, o.f || 1, 1); cx.drawImage(s.c, -s.w * .38, -s.h * .38, s.w * .76, s.h * .76); world(); continue; }
-    if (k === 1) { const s = antSpr('h' + o.c.id, o.c.a, .92); at_(o.x, o.y - hop, 0, o.f, 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); if (TS < 1.25) tag(o.n, o.x, o.y + 34, '#756052'); continue; }
+    if (k === 1) { const s = antSpr('h' + o.c.id, o.c.a, .92); at_(o.x, o.y - hop, 0, o.f, 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); tag(tagName(o.c.id), o.x, o.y + 34, '#756052'); continue; }
     const e = k === 2 ? hub.emoT > 0 ? hub.emo : -1 : o.emoT > 0 ? o.emo : -1; at_(o.x, o.y - hop - (e === 1 ? Math.abs(Math.sin(hub.t * 9)) * 20 : 0), e === 3 ? Math.sin(hub.t * 12) * .3 : e === 2 ? .12 : 0, (o.f || 1) * (e === 3 ? Math.cos(hub.t * 6) > 0 ? 1 : -1 : 1), 1); g = cx; LW = 2.8; ant(k === 2 ? LOOK : o.look && o.look.sp ? o.look : Object.assign({}, HERO, o.look), o.st * 1.4 + (e === 3 ? hub.t * 12 : 0)); world(); tag(k === 2 ? host.nick() : o.name, o.x, o.y + 36, k === 2 ? '#C4581A' : '#2A62A8'); if (k === 3 && o.title) tag(o.title, o.x, o.y + 48, '#4F7F6B');
   }
   for (const p of PA.a) { const k = p.l / p.m, s = p.s * (.4 + .6 * k); cx.fillStyle = p.c; cx.fillRect(p.x - s, p.y - s * .6, s * 2, s * 1.2); }
@@ -2155,6 +2175,12 @@ function hello(uid) { const p = hub.peer[uid]; if (p) { hub.tx = clamp(p.x + (hu
 function dropJoy() { joy.on = false; joy.dx = joy.dy = 0; joy.id = -1; }
 const muteUI = () => { const m = !(host.sfx() || host.bgm()); $('muteBtn').textContent = m ? '소리 켜기' : '소리 끄기'; $('muteBtn').setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기'); };
 const on = (id, f) => $(id).addEventListener('click', f);
+// 한 손가락으로 움직이는 동안 다른 손가락으로 단추를 누를 수 있게 한다. 브라우저는 두 번째 손가락에는 click 을 만들지 않는다.
+// 구르기·떡상은 닿자마자, 나머지 단추와 기술 카드는 손을 뗄 때. 혹시 진짜 click 이 뒤따라 오면 한 번만 센다
+{ let q = null, last = null, at = 0; const btn = e => e.composedPath().find(n => n.tagName === 'BUTTON' && !n.disabled), go = b => { last = b; at = performance.now(); b.click(); };
+  root.addEventListener('pointerdown', e => { if (e.isPrimary || e.pointerType === 'mouse' || mode !== 'battle') return; const b = btn(e); if (!b) return; e.preventDefault(); if (b.id === 'rollBtn' || b.id === 'ultBtn') go(b); else q = { id: e.pointerId, b, x: e.clientX, y: e.clientY }; }, true);
+  addEventListener('pointerup', e => { if (!q || q.id !== e.pointerId) return; const { b, x, y } = q; q = null; if (b.isConnected && Math.hypot(e.clientX - x, e.clientY - y) < 24) go(b); }, true); addEventListener('pointercancel', e => { if (q && q.id === e.pointerId) q = null; }, true);
+  root.addEventListener('click', e => { if (e.isTrusted && last && performance.now() - at < 500 && e.composedPath().includes(last)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
 for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (mode !== 'off') AU.unlock(); }, true);
 let RX = 0, RY = 0;
 cvs.addEventListener('pointerdown', e => { const q = cvs.getBoundingClientRect(); RX = q.left; RY = q.top; if (mode === 'prep') { closeSheet(); return; } if (G.phase === 'hub') { if (sheet) closeSheet(); else hubTap(e.clientX - RX, e.clientY - RY); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; } if (joy.on || G.demo || G.paused || !G.running) return; e.preventDefault(); joy.on = true; joy.id = e.pointerId; joy.sx = joy.x = e.clientX - RX; joy.sy = joy.y = e.clientY - RY; joy.dx = joy.dy = 0; if (OPT.stick === 'fix') { const h = stickHome(); joy.sx = h[0]; joy.sy = h[1]; joyMove(e); } try { cvs.setPointerCapture(e.pointerId); } catch (_) {} });
@@ -2221,7 +2247,7 @@ const api = {
   layout(b) { const s = $('stage').style; for (const k of ['left', 'top', 'width', 'height']) s[k] = b[k] + 'px'; el0.style.setProperty('--top', b.headH + 'px'); el0.style.setProperty('--nav', b.navH + 'px'); if (mode !== 'off') resize(); },
   pres: () => { const p = mode === 'plaza'; return { x: Math.round(pctX(hub.x)), y: Math.round(pctY(hub.y)), dir: hub.f < 0 ? 'l' : 'r', mv: p && Math.hypot(hub.tx - hub.x, hub.ty - hub.y) > 4, pet: String(S.peq[0] || 'none').slice(0, 8), lk: tierOf(), pose: pose.slice(0, 12), gr: 'm2~' + (leadOn() ? CHARS.indexOf(CH[S.lead]).toString(36) : '') + '~' + (S.set.wear === 0 ? '' : S.eq.map(id => { const it = gById(id); return it ? (it.i * 7 + it.g).toString(36).padStart(2, '0') : '--'; }).join('') + X.plusTier(Math.max(0, ...S.eq.map(id => (gById(id) || {}).p | 0)))) + '~' + Y.styCode(sty(), S.stage) }; },
   duty: id => ({ role: roleOf(id), g: cg(id), s: chStar(id) }),
-  slotN: k => SLOTS[k].n, slotOf: i => GEAR[i].s, chars: CHARS, pets: PETS, label, brief, sname, cg, nameOf, title: () => S.ttl, hero: () => heroLook(), kit: { prop: (k, c) => (PROP[k] || PROP.none)(c), with(c, f) { const p = g; g = c; FL = false; LW = 2.8; try { f(); } finally { g = p; } }, ant, el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, MOBS, BOSSES, PET, GEAR, HERO, CH }, icon: (k, p) => icDraw(k, p), dressKey: () => S.lead + (S.set.me | 0) + S.eq.join() + S.set.wear + Y.styCode(sty(), S.stage) + S.gear.reduce((a, q) => a + (q.p | 0), 0), openSheet, gainCh: id => gainCh(id), tripDone, stat,
+  slotN: k => SLOTS[k].n, slotOf: i => GEAR[i].s, chars: CHARS, pets: PETS, label, tagName, brief, sname, cg, nameOf, title: () => S.ttl, hero: () => heroLook(), kit: { prop: (k, c) => (PROP[k] || PROP.none)(c), with(c, f) { const p = g; g = c; FL = false; LW = 2.8; try { f(); } finally { g = p; } }, ant, el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, MOBS, BOSSES, PET, GEAR, HERO, CH }, icon: (k, p) => icDraw(k, p), dressKey: () => S.lead + (S.set.me | 0) + S.eq.join() + S.set.wear + Y.styCode(sty(), S.stage) + S.gear.reduce((a, q) => a + (q.p | 0), 0), openSheet, gainCh: id => gainCh(id), tripDone, stat,
   antArt(k) { const id = 'art' + k + '_' + (k ? 0 : api.dressKey()); let q = icons.get(id); if (!q) { q = document.createElement('canvas'); q.width = q.height = 264; const p = g; g = q.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.scale(3, 3); g.translate(42, 50); FL = false; LW = 2.8; ant(k ? Object.assign({}, HERO, k === 1 ? { cape: '#D86BB0', hc: '#D86BB0', hat: 'cap' } : GUEST) : heroLook(), .6); g = p; icons.set(id, q); } return q; }, save: flushSave, mode: () => mode, battling: () => mode === 'battle', stage: () => S.stage, data: S, calm: v => { if (v != null) { S.set.calm = v; persist(); } return S.set.calm; }
 };
 api.did = k => tally(k, 1);

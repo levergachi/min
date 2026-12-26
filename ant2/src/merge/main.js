@@ -1,44 +1,45 @@
 // 개미시티 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as M from '../../shared/merge.js?v=m2-9';
-import * as F from '../../shared/fort.js?v=m2-9';
-import { createFort } from './fort.js?v=m2-9';
-import * as X from '../../shared/rpg.js?v=m2-9';
+import * as M from '../../shared/merge.js?v=m2-10';
+import * as F from '../../shared/fort.js?v=m2-10';
+import { createFort } from './fort.js?v=m2-10';
+import * as X from '../../shared/rpg.js?v=m2-10';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-9';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-9';
-import { createMkt } from './mktab.js?v=m2-9';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-9';
-import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-9';
-import * as GD from './guard.js?v=m2-9';
+import * as SV from './safe.js?v=m2-10';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-10';
+import { createMkt } from './mktab.js?v=m2-10';
+import { UNI_BY } from './universe.js?v=m2-10';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-10';
+import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-10';
+import * as GD from './guard.js?v=m2-10';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-9';
-import * as SEA from '../../shared/season.js?v=m2-9';
-import { createNest, LIP } from './nest.js?v=m2-9';
-import { createHome } from './home.js?v=m2-9';
-import { createWorks, WICON } from './works_ui.js?v=m2-9';
-import * as WK from '../../shared/works.js?v=m2-9';
-import { createNet, newCode, weekId } from './net.js?v=m2-9';
-import { createRush } from './rush.js?v=m2-9';
-import { createBoard, BOTS } from './board.js?v=m2-9';
-import { createPals } from './pals.js?v=m2-9';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-9';
+import { createSeason } from './season.js?v=m2-10';
+import * as SEA from '../../shared/season.js?v=m2-10';
+import { createNest, LIP } from './nest.js?v=m2-10';
+import { createHome } from './home.js?v=m2-10';
+import { createWorks, WICON } from './works_ui.js?v=m2-10';
+import * as WK from '../../shared/works.js?v=m2-10';
+import { createNet, newCode, weekId } from './net.js?v=m2-10';
+import { createRush } from './rush.js?v=m2-10';
+import { createBoard, BOTS } from './board.js?v=m2-10';
+import { createPals } from './pals.js?v=m2-10';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-10';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-9';
+import { createStock } from './stock.js?v=m2-10';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound } from './sound.js?v=m2-9';
-import { createBgm } from './bgm.js?v=m2-9';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-9';
-import { createSignals } from './signals.js?v=m2-9';
-import { createPath } from './path.js?v=m2-9';
-import * as IO from './save_io.js?v=m2-9';
-import { createSaveUi } from './save_ui.js?v=m2-9';
+import { createSound } from './sound.js?v=m2-10';
+import { createBgm } from './bgm.js?v=m2-10';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-10';
+import { createSignals } from './signals.js?v=m2-10';
+import { createPath } from './path.js?v=m2-10';
+import * as IO from './save_io.js?v=m2-10';
+import { createSaveUi } from './save_ui.js?v=m2-10';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -194,13 +195,15 @@ let rushReady = false, rsel = 'earn', npcSay = 0; const reducedNow = reduced;
 const roomLv = k => D.KINDS.includes(k) ? acc.den.up[k] : acc.den.rx[k] | 0, roomCost = k => D.KINDS.includes(k) ? M.costOf(acc.den, k) : X.roomCost(k, roomLv(k)), roomOpen = k => unlocked(k), roomFull = k => !D.KINDS.includes(k) && roomLv(k) >= X.ROOM_MAX, canRoom = k => !!X.ROOMS[k] && roomOpen(k) && !roomFull(k) && acc.gold >= roomCost(k);
 const TALK = { any: ['영차영차', '오늘도 출근!', '여왕님 만세', '간식 시간이다', '굴이 넓어졌네', '나도 언젠가 대표로!'], mine: ['설탕이 반짝!', '달다 달아'], farm: ['버섯이 쑥쑥', '물 줬어요'], camp: ['원정 가고 싶다', '모닥불 최고'], lab: ['실험 성공!', '차트 연구 중'], smith: ['깡! 깡!', '뜨거워요'], play: ['미끄럼틀!', '볼풀 최고'], hall: ['나도 저기 서고 싶다'], queen: ['여왕님 안녕하세요'], earn: ['골드 차곡차곡'] };
 const field = createNest($('#game'), {
-  reduced, kit: () => rush.kit, prop: (a, b) => rush.kit.prop(a, b), state: () => ({ lv: { ...acc.den.up, ...acc.den.rx }, open: Object.fromEntries(WK.ORDER.map(k => [k, unlocked(k)])), next: WK.nextLock(rushData.stage, lockGate.f), yard: fort.yard(), ore: acc.den.wk.o.k, dug: acc.den.wk.g.n }), hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[id] || {}).a || rush.kit.HERO, pets: () => rushData.peq,
+  reduced, kit: () => rush.kit, prop: (a, b) => rush.kit.prop(a, b), state: () => ({ lv: { ...acc.den.up, ...acc.den.rx }, open: Object.fromEntries(WK.ORDER.map(k => [k, unlocked(k)])), next: WK.nextLock(rushData.stage, lockGate.f), yard: fort.yard(), ore: acc.den.wk.o.k, dug: acc.den.wk.g.n }), hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[antId(id)] || {}).a || rush.kit.HERO, tag: id => rush.kit.CH[id] ? rush.tagName(id) : '', pets: () => rushData.peq,
   crew: () => { const own = Object.keys(rushData.ch).sort((a, b) => rush.cg(b) - rush.cg(a)).slice(0, 10), base = ['w1', 'w2', 'w3', 'w4']; return own.length >= 6 ? own : [...own, ...base].slice(0, 6); }, best: () => Object.keys(rushData.ch).sort((a, b) => rush.cg(b) - rush.cg(a)).slice(0, 3).map(id => ({ id, a: rush.kit.CH[id].a })),
   say: (id, r) => { const L = [...(TALK[r] || []), ...TALK.any]; return L[Math.floor(Math.random() * L.length)]; }, guest: () => visit,
   move: { start: e => home.move.start(e), to: e => home.move.to(e), end: e => home.move.end(e) },
   tap: id => { if (id === 'guest') visitSheet(); else if (id === 'deep') { const n = WK.nextLock(rushData.stage, lockGate.f); say('아직 흙 속이에요. 스테이지 ' + WK.fromOf(n) + '에 ' + WK.nameOf(n) + '부터 열려요'); } else if (id.startsWith('ant:')) { const c = rush.kit.CH[id.slice(4)]; if (c) say(rush.label(c.id) + (rush.brief(c.id) ? ' (' + rush.brief(c.id) + ')' : '')); play('tap'); } else { pickRoom(id); if (deck.step() === 0) deck.set(1); } },
 });
-const iconHtml = (k, p) => { const [a, b] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]; if (!rushReady) return ''; if (a === 'ant' && !rush.kit.CH[b]) return ''; const key = k + p; if (!iconHtml.c[key]) { const q = document.createElement('canvas'); q.width = q.height = p * 2; rush.kit.with(q.getContext('2d'), () => { const x = q.getContext('2d'), art = a === 'ant' ? rush.kit.CH[b].a : a === 'bot' ? BOTS.find(o => o.id === b).a : a === 'ch' ? (rush.kit.CH[b] || { a: rush.kit.HERO }).a : rush.hero(), z = p * 2 / (art.sp ? 82 : art.bk ? 88 : 68); x.lineCap = x.lineJoin = 'round'; x.translate(p, p); x.scale(z, z); x.translate(-1, 8); rush.kit.ant(art, .6); }); iconHtml.c[key] = q.toDataURL(); } return '<img alt="" width="' + p + '" height="' + p + '" src="' + iconHtml.c[key] + '">'; }; iconHtml.c = {};
+/** 종목 코드 → 캐릭터 이름. 한국 종목은 코드(005930.KS)가 아니라 한글 이름으로 캐릭터를 찾는다 */
+const antId = s => rush.kit.CH[s] ? s : s === 'BRK-B' ? 'BRKB' : UNI_BY.get(s)?.n || s;
+const iconHtml = (k, p) => { if (!rushReady) return ''; const a = k.slice(0, k.indexOf(':')), b0 = k.slice(k.indexOf(':') + 1), b = a === 'ant' ? antId(b0) : b0; k = a + ':' + b; if (a === 'ant' && !rush.kit.CH[b]) return ''; const key = k + p; if (!iconHtml.c[key]) { const q = document.createElement('canvas'); q.width = q.height = p * 2; rush.kit.with(q.getContext('2d'), () => { const x = q.getContext('2d'), art = a === 'ant' ? rush.kit.CH[b].a : a === 'bot' ? BOTS.find(o => o.id === b).a : a === 'ch' ? (rush.kit.CH[b] || { a: rush.kit.HERO }).a : rush.hero(), z = p * 2 / (art.sp ? 82 : art.bk ? 88 : 68); x.lineCap = x.lineJoin = 'round'; x.translate(p, p); x.scale(z, z); x.translate(-1, 8); rush.kit.ant(art, .6); }); iconHtml.c[key] = q.toDataURL(); } return '<img alt="" width="' + p + '" height="' + p + '" src="' + iconHtml.c[key] + '">'; }; iconHtml.c = {};
 // ── 땅속 일터: 자원 갱도 · 용병 여관 · 훈련장 · 보물 굴(규칙 shared/works.js, 화면 works_ui.js)
 let stoneT = 0;
 /** 강화석은 지갑 줄에 없으니 받을 때만 잠깐 나와 눈앞에서 올라간다 */
@@ -367,7 +370,7 @@ $('#auto').onclick = () => { if (readonly) return; acc.den.auto = !acc.den.auto;
 // ── 성 | 굴 속: 첫 안내가 끝나면 성이 먼저 보인다. 고른 쪽을 기억한다
 const fortOn = () => ui.dv !== 'nest' || guideOn('new', 'play', 'won') && canP('fort'), fst = () => $('#app').dataset.deck | 0;
 const fort = createFort({
-  canvas: $('#fort'), panel: $('#fpan'), tabs: $('#ftab'), cmd: $('#fcmd'), ui, saveUi, reduced, esc, short: D.short, say, play, modal, close: closeSheet, ft, ctx: fortCtx, fight: () => fight, own: () => rushReady ? ownAnts() : [], kit: () => rush.kit, hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[id] || {}).a || rush.kit.HERO, label: id => rush.label(id), icon: iconHtml, readonly: () => readonly,
+  canvas: $('#fort'), panel: $('#fpan'), tabs: $('#ftab'), cmd: $('#fcmd'), ui, saveUi, reduced, esc, short: D.short, say, play, modal, close: closeSheet, ft, ctx: fortCtx, fight: () => fight, own: () => rushReady ? ownAnts() : [], kit: () => rush.kit, hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[antId(id)] || {}).a || rush.kit.HERO, label: id => rush.label(id), tag: id => rush.tagName(id), icon: iconHtml, readonly: () => readonly,
   still: () => rush.calm(), save: () => { dirty = true; }, restart: () => { newWave(); fort.clear(); refresh(); }, open: () => canP('fput') ? fst() : 0, taught: () => !!path?.on(), did: k => did(k), expand: () => { if (fst() === 0) deck.set(1); }, zoom: on => { $('#fzoom').hidden = !on; }, room: k => pickRoom(k), move: { start: e => home.move.start(e), to: e => home.move.to(e), end: e => home.move.end(e) }, wheel: n => home.wheel(n), canEdit: () => !guideOn('new', 'play', 'won'),
 });
 // 성과 굴을 한 세상으로 잇는다. 손을 떼어 다른 쪽에 멈추면 아래 판도 그쪽 것으로 바뀐다

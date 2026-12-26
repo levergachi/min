@@ -1,8 +1,8 @@
 // 성 아래 땅속: 풀밭 가장자리부터 여왕의 방까지 이어지는 개미 왕국 단면도. 성 화면(fort.js) 바로 밑에 붙어 한 세상으로 스크롤된다(home.js).
 // 방은 단계에 따라 살림이 늘고, 모은 종목 개미들이 저절로 일하며 돌아다닌다. 싸움은 없다. 규칙은 shared/merge.js · rpg.js · works.js.
-import { dprOf } from './settings.js?v=m2-9';
-import { ROOMS } from '../../shared/rpg.js?v=m2-9';
-import * as WK from '../../shared/works.js?v=m2-9';
+import { dprOf } from './settings.js?v=m2-10';
+import { ROOMS } from '../../shared/rpg.js?v=m2-10';
+import * as WK from '../../shared/works.js?v=m2-10';
 const W = 400, G0 = 18, F0 = 96, LH = 174, SX = 200, O = '#3a2116', TAU = 6.2832;
 export const LIP = 18;   // 맨 위 풀밭 가장자리: 투명해서 성 그림과 겹친다
 const at = (f, right) => ({ f, x: right ? 222 : 14, y: F0 + LH * f, w: 164, h: 138 });
@@ -116,6 +116,7 @@ export function createNest(canvas, h) {
     c.drawImage(bg, 0, 0, W, bg.height / (k * dpr)); if (span() > deep) { c.fillStyle = '#1a0e14'; c.fillRect(-ox - 2, deep - 1, W + ox * 2 + 4, span() - deep + 4); } const top = cam, bot = cam + span(), see = (y, m) => y > top - m && y < bot + m;
     for (const id in SPOT) { const s = SPOT[id]; if (see(s.y + 70, 120) && isOpen(st, id)) live(id, s, st, v); }
     for (const a of ants) { if ((v.off || []).includes(a.id)) continue; walk(a, dt, st); if (!see(a.y, 50)) continue; antAt('c' + a.id, h.art(a.id), a.x, a.y, .5, a.f, a.path.length ? Math.abs(Math.sin(a.st)) * 2.4 : 0); if (a.carry) { if (a.carry === 2) ore(a.x - a.f * 11, a.y - 24, '#fff', .8); else ov(a.x - a.f * 11, a.y - 24, 6, 6, '#ffc53e', 2); } }
+    if (h.tag && v.show.tag !== false) for (const a of ants) if (!(v.off || []).includes(a.id) && see(a.y, 30)) { const t = h.tag(a.id); if (t) te(t, a.x, a.y + 7, 9.5, '#fffcf4', 3); }
     if (v.show.talk) for (const a of ants.filter(q => q.sayT > 0).slice(0, 1)) if (see(a.y, 40)) say(a.say, a.x, a.y - 42);
     // 이름표, 받을 것이 있는 방, 고른 방
     for (const id in SPOT) {

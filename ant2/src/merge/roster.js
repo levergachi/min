@@ -236,6 +236,7 @@ export function buildRoster(taken) {
 export const nameOf = id => NAMES[id] || id;
 /** 이름표: 한국 주식은 한글만, 미국 주식은 티커 + 한글 */
 export const label = id => /^\d/.test(id) || !/^[A-Z.]+$/.test(id) || nameOf(id) === id ? nameOf(id) : id === 'XMAS' ? nameOf(id) : id + ' ' + nameOf(id);
+export const tagName = id => { const n = nameOf(id); return n === id || /^\d/.test(id) || !/^[A-Z][A-Z0-9.-]*$/.test(id) || id === 'XMAS' ? n : n + '(' + id + ')'; };
 export const short = id => /^\d/.test(id) || id === 'XMAS' ? nameOf(id) : id;
 /** 손으로 그린 종목(rush.js 의 CARDS + CREW 순서와 같아야 한다. 테스트가 확인한다) */
 export const HAND = 'QQQ SOXL SCHD TQQQ GLD SPY NVDA TSLA AMZN TLT JEPQ VOO DIA IWM QLD UPRO KORU TSLL NVDL SQQQ JEPI SGOV TMF TSM 삼성전자 SK하이닉스 ASML AAPL AVGO MSFT PLTR META GOOGL AMD COIN MSTR NFLX IONQ RKLB LLY COST BTC KO JNJ JPM V WMT XOM NKE MCD SBUX BA UNH BRKB SMH ARKK SLV USO ETH UVXY 현대차 네이버 카카오 LG에너지솔루션 한화에어로스페이스 한화오션 삼성바이오로직스 KB금융 XMAS'.split(' ');

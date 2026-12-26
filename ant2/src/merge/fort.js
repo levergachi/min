@@ -1,6 +1,6 @@
 // 성(둥근 성 지키기) 화면. 규칙은 shared/fort.js 에만 있고, 여기서는 그리고 · 고르고 · 알려 주기만 한다.
-import { dprOf } from './settings.js?v=m2-9';
-import * as F from '../../shared/fort.js?v=m2-9';
+import { dprOf } from './settings.js?v=m2-10';
+import * as F from '../../shared/fort.js?v=m2-10';
 const O = '#3a2116', TAU = 6.2832, Q = .9, HF = Math.PI / 2, FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const SIDEN = ['북쪽', '동쪽', '남쪽', '서쪽'], POS = [['왼쪽', '오른쪽'], ['위', '아래'], ['오른쪽', '왼쪽'], ['아래', '위']], RINGN = ['안쪽', '둘째', '셋째'], ROLEN = { cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' };
@@ -109,8 +109,9 @@ export function createFort(h) {
   }
   // ── 놓인 것
   const own = () => { const m = own.m, n = performance.now(); if (m && n - own.t < 1500) return m; own.t = n; return own.m = h.own(); }, antOf = id => own().find(a => a.id === id);
+  let names = [];   // 이름표는 모두 그린 뒤 맨 위에 한 번에
   function unit(v, x, y, o = {}) {
-    if (v.startsWith('a:')) { const id = v.slice(2), a = h.art(id), q = spr('a' + id, 104, 100, .56, () => kit().ant(a, .5)), k = kick.get(o.id) || 0; put(q, x, y - 9 - Math.abs(Math.sin(T * 3 + x)) * 1.4 - k * 5, o.f || (x < 0 ? -1 : 1)); return; }
+    if (v.startsWith('a:')) { const id = v.slice(2), a = h.art(id), q = spr('a' + id, 104, 100, .56, () => kit().ant(a, .5)), k = kick.get(o.id) || 0; put(q, x, y - 9 - Math.abs(Math.sin(T * 3 + x)) * 1.4 - k * 5, o.f || (x < 0 ? -1 : 1)); if (h.tag) names.push([h.tag(id), x, y]); return; }
     const k = kick.get(o.id) || 0, q = spr('t' + v, 60, 100, .8, () => { g.translate(0, 18); TOW[v](); }); put(q, x, y - 8, 1, 0, 1 + k * .05, 1 - k * .05);
     if (HEAD[v]) { const a = o.a ?? Math.atan2(y, x), hq = spr('h' + v, 74, 50, .8, HEAD[v]); put(hq, x - Math.cos(a) * k * 5, y - (v === 'bow' ? 16 : 14) - Math.sin(a) * k * 5, 1, a); }
     if (v === 'zap' && !h.reduced) { const s = Math.sin(T * 9 + x); g.globalAlpha = .35 + .25 * s; ov(x, y - 20, 13 + s * 2, 13 + s * 2, '#FFF6A0', 0); g.globalAlpha = 1; } if (v === 'oil' && !h.reduced) for (let i = 0; i < 2; i++) { const u = (T * .8 + i * .5) % 1; g.globalAlpha = .4 * (1 - u); ov(x + Math.sin(T * 3 + i * 3) * 4, y - 18 - u * 18, 3 + u * 5, 3 + u * 5, '#8A8078', 0); g.globalAlpha = 1; }
@@ -184,7 +185,8 @@ export function createFort(h) {
     const off = new Set(r.T.filter(t => t.off).map(t => t.id)), L = []; for (const s of S) if (!s.trap && (f.slot[s.id] || ed || !s.open)) L.push([s.y, 0, s]); for (const q of M) if (!hid(q)) L.push([q[1].y + (q[0].air ? 60 : 0), 1, q]); L.sort((a, b) => a[0] - b[0]);
     for (const [, k, q] of L) { if (k) { mob(q[0], q[1], dt); continue; } const y = q.y * Q - (state(r, q.r, q.s) ? hi(q.s) : 0), v = f.slot[q.id]; if (v && (!v.startsWith('a:') || antOf(v.slice(2)))) { if (off.has(q.id)) g.globalAlpha = .45; unit(v, q.x, y, { id: q.id, a: head.get(q.id) }); g.globalAlpha = 1; if (off.has(q.id)) te('쉬는 중', q.x, y - 34, 11, '#ffd9cc', 3); } else if (ed) { g.globalAlpha = q.open ? .95 : .6; ov(q.x, y, q.open ? 15 : 10, q.open ? 12 : 9, q.open ? '#FFFDF4' : '#D9CBB2', 2.2); if (q.open) te('+', q.x, y + 1, 20, F.troops(f) < F.troopCap(f) ? '#1f7a50' : '#a89880'); else { bx(q.x - 5, y - 2, 10, 8, 2, '#6b5844', 0); g.beginPath(); g.arc(q.x, y - 2, 3.4, Math.PI, 0); g.lineWidth = 2; g.strokeStyle = '#6b5844'; g.stroke(); } g.globalAlpha = 1; } }
     if (ed) for (const s of S) { if (s.trap && s.open && !f.slot[s.id]) { ov(s.x, s.y * Q, 26, 13, '#FFFDF4aa', 2.2); te('덫 +', s.x, s.y * Q + 1, 13, F.trapsOn(f) < F.trapCap(f) ? '#1f7a50' : '#a89880'); } if (s.id === slot) { const y = s.y * Q - (s.trap ? 0 : hi(s.s)), p = 26 + Math.sin(T * 5) * 2; g.beginPath(); g.ellipse(s.x, y - (s.trap ? 0 : 8), s.trap ? 58 : p, s.trap ? 30 : p, 0, 0, TAU); g.lineWidth = 4; g.strokeStyle = arm ? '#2a62d8' : '#ff7a2a'; g.stroke(); } }
-    for (const id of HELP) { const G = r.T.find(t => t.id === id), a = G && kit().CH[G.v.slice(2)]; if (a) { const y = G.y * Q; put(spr('g' + G.v, 104, 100, .46, () => kit().ant(a.a, .5)), G.x, y - 22 - (kick.get(id) || 0) * 4, G.x < 0 ? -1 : 1); if (cam.k > .9 || r.t < 4) te(String(G.nick).slice(0, 8), G.x, y + 8 + 5 / cam.k, 14 / cam.k, '#d9f7e6', 3.6 / cam.k); } }   // 친구가 보낸 도움 개미와 오늘의 용병
+    for (const id of HELP) { const G = r.T.find(t => t.id === id), a = G && kit().CH[G.v.slice(2)]; if (a) { const y = G.y * Q; put(spr('g' + G.v, 104, 100, .46, () => kit().ant(a.a, .5)), G.x, y - 22 - (kick.get(id) || 0) * 4, G.x < 0 ? -1 : 1); if (cam.k > .9 || r.t < 4) te(String(G.nick).slice(0, 8) + (h.tag ? ' · ' + h.tag(G.v.slice(2)) : ''), G.x, y + 8 + 5 / cam.k, 14 / cam.k, '#d9f7e6', 3.6 / cam.k); } }   // 친구가 보낸 도움 개미와 오늘의 용병
+    { const k = Math.max(.75, cam.k), z = 10.5 / k; for (const [t, x, y] of names) te(t, x, y + 13 / k, z, '#FFFCF4', 3.2 / k); names = []; }
     for (const s of shots) { s.t += dt; if (s.t >= s.d) { s.dead = 1; land(s); } else shotDraw(s); } shots = shots.filter(s => !s.dead); fx = fx.filter(q => (q.t += dt) < q.d); for (const q of fx) fxDraw(q);
     hudDraw(r, f); cmds(r); cost = cost * .95 + (performance.now() - t0) * .05;
   }
