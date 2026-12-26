@@ -1,8 +1,10 @@
 // 번개(하루 출격 힘)와 부활 값. 순수 규칙만 둔다. 저장은 rush.en = { d, n, r, p } (날짜, 남은 번개, 오늘 채운 횟수, 번개 물약)
 // 생각: 하루 30개를 다 쓰면 넉넉히 한 시간. 레벨·퀘스트·미션·쉬는 상자에서 조금씩 더 나오고, 30을 넘겨 60까지 모을 수 있다.
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
-/** 이 단계부터 중수: ×3 빠르기가 열리고 부활에 값이 든다 */
+/** 이 단계부터 중수: 부활에 값이 든다 */
 export const PRO = 15;
+/** 고를 수 있는 빠르기 */
+export const SPEEDS = [1, 1.5, 2], nextSpeed = v => SPEEDS[(SPEEDS.indexOf(v) + 1) % SPEEDS.length];
 export const MAX = 30, CAP = 60, COST = { stage: 3, dun: 2, raid: 2 }, CARRY = .2, FILL = 15, PRICE = [100, 200, 300], POT = 10, QUEST = 2, MISS = 1, LOSE_BACK = 2, FREE_TO = 5, LVUP = 2;
 export const fresh = () => ({ d: '', n: MAX, r: 0, p: 1 });
 export const fix = o => ({ d: String(o?.d || '').slice(0, 12), n: int(o?.n ?? MAX, 0, CAP), r: int(o?.r, 0, PRICE.length), p: int(o?.p ?? 1, 0, 999) });
@@ -19,7 +21,7 @@ export const price = en => PRICE[en.r] || 0;
 /** 채우고 쓴 각설탕을 돌려준다. 못 채우면 -1 */
 export function fill(en, sugar) { const c = price(en); if (!c || sugar < c || en.n >= CAP) return -1; en.r++; add(en, FILL); return c; }
 export function drink(en) { if (en.p < 1 || en.n >= CAP) return false; en.p--; add(en, POT); return true; }
-// ── 부활. 한 판에 세 번까지. 초보는 처음 한 번이 공짜다
-export const REV_MAX = 3;
-/** { free } 또는 { cube, gold }. 더 못 하면 null. unit = 그 단계의 골드 단위 */
-export const revive = (stage, n, unit) => n >= REV_MAX ? null : stage < PRO && !n ? { free: 1 } : { cube: stage < PRO ? n : n + 1, gold: Math.round(unit * 60 * 2 ** (stage < PRO ? n - 1 : n)) };
+// ── 부활. 한 판에 세 번까지. 5단계까지는 처음 한 번이 공짜, 그 뒤로는 부활 부적·큐브·골드 가운데 하나를 쓴다
+export const REV_MAX = 3, REV_FREE = 5;   // 무료 부활은 5단계까지만
+/** { free } 또는 { charm, cube, gold } 가운데 하나를 고른다. 더 못 하면 null. unit = 그 단계의 골드 단위 */
+export const revive = (stage, n, unit) => n >= REV_MAX ? null : stage <= REV_FREE && !n ? { free: 1 } : { charm: 1, cube: n + 1, gold: Math.round(unit * 300 * 2 ** n) };

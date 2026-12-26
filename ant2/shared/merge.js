@@ -1,12 +1,13 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { NUM_MAX } from './unit.js?v=m2-16';
-import * as X from './rpg.js?v=m2-16';
-import * as EN from './stam.js?v=m2-16';
-import * as GW from './grow.js?v=m2-16';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-16';
-import { ORDER } from '../src/merge/roster.js?v=m2-16';
+import { W, price, capDen } from './curve.js?v=m2-18';
+import { NUM_MAX } from './unit.js?v=m2-18';
+import * as X from './rpg.js?v=m2-18';
+import * as EN from './stam.js?v=m2-18';
+import * as GW from './grow.js?v=m2-18';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-18';
+import { ORDER } from '../src/merge/roster.js?v=m2-18';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
@@ -15,8 +16,10 @@ export const CARRY = 20000;                   // 예전 굴 골드를 그대로 
 export const LOGIN = [200, 100, 150, 200, 250, 300, 700];
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
 /* 러시 한 판에 보통 버는 골드(모의 진행 900여 판의 가운데 값). 굴 수입은 이 값의 몇 판어치인지로 정한다 */
-const RUN = [[1, 260], [3, 470], [6, 2100], [10, 7500], [16, 30000], [25, 120000], [35, 480000], [47, 2.5e6], [59, 12.5e6]];
-export const runGold = s => { s = Math.max(1, s); const n = RUN.length; let i = RUN.findIndex(q => q[0] >= s); if (i < 0) i = n - 1; if (!i) return RUN[0][1]; const a = RUN[i - 1], b = RUN[i]; return a[1] * (b[1] / a[1]) ** ((s - a[0]) / (b[0] - a[0])); };
+const RUN = [[1, 260], [3, 470], [6, 2100], [10, 7500], [16, 30000], [25, 120000]], AFTER = [[25, 1], [40, 1.36], [61, 1.93], [80, 2.1], [500, 2.2]], unit = s => 1.13 ** (W(s) - 1);
+const pick = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) return T[T.length - 1][1]; if (!i) return T[0][1]; const a = T[i - 1], b = T[i]; return a[1] * (b[1] / a[1]) ** ((s - a[0]) / (b[0] - a[0])); };
+/** 25단계까지는 잰 값, 그 뒤로는 골드 단위(1.13^W)를 따라간다 */
+export const runGold = s => { s = Math.max(1, s); return s <= 25 ? pick(RUN, s) : 120000 * unit(s) / unit(25) * pick(AFTER, s); };
 /* 하루를 꽉 채워 쉬면 처음엔 약 12판, 10단계부터는 약 5판어치. 금고와 최고 파도가 그 단계의 보통값일 때 기준이다 */
 export const REST_RUNS = s => Math.max(5, 13 - 0.8 * Math.max(1, s)), usual = s => (1 + 0.06 * s) * (1 + 0.1 * Math.sqrt(5 * s));
 export const stageX = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s));
@@ -25,9 +28,11 @@ export const stageX = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s
 let DENX = 1; export const setDenX = v => { DENX = Number(v) > 0 ? Number(v) : 1; };   // 방장 조절값(굴 골드)
 export const perMin = (den, stage) => DENX * stageX(stage) * D.earnOf(den.up.earn) * (1 + 0.1 * Math.sqrt(Math.max(0, den.best - 1)));
 /** 예전 단계(den.b0)는 그대로 두고, 값은 합친 뒤 올린 만큼만 비싸진다 */
-export const costOf = (den, k) => Math.round(BASE[k] * GROW ** Math.max(0, den.up[k] - (den.b0?.[k] ?? 1)));
-export function up(acc, k, fromPot = false) {
-  const d = acc.den, c = costOf(d, k); if (acc.gold < c || (fromPot && d.pot < c)) return 0;
+export const costOf = (den, k) => Math.round(BASE[k] * price(GROW, Math.max(0, den.up[k] - (den.b0?.[k] ?? 1))));
+/** 망루·성벽·금고 한도: 스테이지를 올릴수록 열린다 */
+export const denFull = (den, k, stage) => den.up[k] >= capDen(stage);
+export function up(acc, k, fromPot = false, stage = 1e9) {
+  const d = acc.den, c = costOf(d, k); if (denFull(d, k, stage) || acc.gold < c || (fromPot && d.pot < c)) return 0;
   acc.gold -= c; acc.ledger.burned += c; acc.ledger.byReason.den = (acc.ledger.byReason.den || 0) - c;
   d.pot = Math.max(0, d.pot - c); d.up[k]++; return c;
 }
@@ -36,8 +41,8 @@ export const autoPick = den => (den.hold > 0 ? ['atk', 'wall'] : KINDS).map(k =>
 /** 자동 키우기: 방 여덟 개 가운데 가장 싼 것부터. 한 번에 가진 골드의 10%(굴이 번 골드는 전부)까지만 써서 러시 강화할 돈을 남긴다 */
 export const AUTO_CUT = 0.1;
 export function autoUp(acc, stage) {
-  const d = acc.den, L = (d.hold > 0 ? ['atk', 'wall'] : KINDS).map(k => [k, costOf(d, k)]); if (!(d.hold > 0)) for (const k of X.RX) { const l = d.rx[k] || 0; if (stage >= X.ROOMS[k].from && l < X.ROOM_MAX) L.push([k, X.roomCost(k, l)]); }
-  const [k, c] = L.sort((a, b) => a[1] - b[1])[0]; if (c > Math.max(d.pot || 0, acc.gold * AUTO_CUT)) return ''; return (KINDS.includes(k) ? up(acc, k) : roomUp(acc, k, stage)) ? k : '';
+  const d = acc.den, L = (d.hold > 0 ? ['atk', 'wall'] : KINDS).filter(k => !denFull(d, k, stage)).map(k => [k, costOf(d, k)]); if (!(d.hold > 0)) for (const k of X.RX) { const l = d.rx[k] || 0; if (stage >= X.ROOMS[k].from && l < X.roomCap(stage)) L.push([k, X.roomCost(k, l)]); }
+  if (!L.length) return ''; const [k, c] = L.sort((a, b) => a[1] - b[1])[0]; if (c > Math.max(d.pot || 0, acc.gold * AUTO_CUT)) return ''; return (KINDS.includes(k) ? up(acc, k, false, stage) : roomUp(acc, k, stage)) ? k : '';
 }
 /** 지난번부터 쌓인 골드를 거둔다. 5분 넘게 비웠으면 0(쉬는 보상이 따로 준다) */
 export function collect(acc, stage, now) {
@@ -62,9 +67,9 @@ export function settle(acc, r) {
 /** 설탕 광산이 캔 각설탕(소수점은 남겨 둔다) */
 export function takeSugar(den, rush) { const n = Math.floor(den.sfrac || 0); if (n) { den.sfrac -= n; rush.sugar += n; } return n; }
 /** 새 방 짓기·키우기 */
-export function roomUp(acc, k, stage) { const d = acc.den, l = d.rx[k] || 0, c = X.roomCost(k, l); if (!X.RX.includes(k) || stage < X.ROOMS[k].from || l >= X.ROOM_MAX || acc.gold < c) return 0; acc.gold -= c; acc.ledger.burned += c; acc.ledger.byReason.den = (acc.ledger.byReason.den || 0) - c; d.pot = Math.max(0, d.pot - c); d.rx[k] = l + 1; return c; }
+export function roomUp(acc, k, stage) { const d = acc.den, l = d.rx[k] || 0, c = X.roomCost(k, l); if (!X.RX.includes(k) || stage < X.ROOMS[k].from || l >= X.roomCap(stage) || acc.gold < c) return 0; acc.gold -= c; acc.ledger.burned += c; acc.ledger.byReason.den = (acc.ledger.byReason.den || 0) - c; d.pot = Math.max(0, d.pot - c); d.rx[k] = l + 1; return c; }
 /** 굴 단계가 러시에 주는 힘: 한 단계 0.5%(최대 50%) + 새 방의 힘 */
-export const helps = den => { const f = k => Math.min(0.5, den.up[k] * 0.005), r = X.roomHelps(den.rx); return { atk: f('atk') + r.all, hp: f('wall') + r.all, gold: f('earn') + r.all, crit: r.crit, gear: r.gear, pet: r.pet }; };
+export const helps = den => { const f = k => Math.min(1.5, den.up[k] * 0.005), r = X.roomHelps(den.rx); return { atk: f('atk') + r.all, hp: f('wall') + r.all, gold: f('earn') + r.all, crit: r.crit, gear: r.gear, pet: r.pet }; };
 
 // ── 하루 보상: 출석 하나, 손님 하나
 export const attendGold = (den, stage, n) => Math.floor(perMin(den, stage) * (n === 7 ? 60 : 10 + n * 4));
@@ -94,10 +99,10 @@ export function fixRush(o, now = 0) {
   for (const k in f.up) f.up[k] = int(f.up[k], 0, 9999); for (const k in f.pets) f.pets[k] = int(f.pets[k], 0, 1e6); f.peq = f.peq.filter(x => f.pets[x] > 0).slice(0, 3);
   for (const k of ['kills', 'combo', 'runs', 'best']) f.rec[k] = int(f.rec[k], 0, 1e15);
   const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, X.DUO_MAX);
-  for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_MAX);
+  for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (f.rvc != null) f.rvc = int(f.rvc, 0, 999); if (f.gl) f.gl = Array.isArray(f.gl) && f.gl[0] === f.stage ? [f.stage, int(f.gl[1], 0, 99)] : null; if (!f.gl) delete f.gl; if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_TOP);
   f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, NUM_MAX); f.ttl = String(f.ttl).slice(0, 12); f.sty = fixSty(f.sty); f.en = EN.fix(f.en); GW.fix(f);
-  // 빠르기 ×2 를 기본으로(한 번만). 초보 구간에서 ×1 로 두고 있던 사람도 바꾸고, 다시 ×1 로 고르면 그대로 둔다. ×3 은 중수부터
-  if (o.set && o.set.sv !== 2) { f.set.sv = 2; if (f.stage < EN.PRO && f.set.spd === 1) f.set.spd = 2; } f.set.spd = int(f.set.spd, 1, f.stage >= EN.PRO ? 3 : 2); return f;
+  // 빠르기는 ×1 · ×1.5 · ×2 셋. 새로 온 사람은 ×2 로 시작한다. 예전 ×3 은 ×2 로
+  if (o.set && o.set.sv !== 2) { f.set.sv = 2; if (f.stage < EN.PRO && f.set.spd === 1) f.set.spd = 2; } f.set.spd = EN.SPEEDS.includes(+f.set.spd) ? +f.set.spd : +f.set.spd > 2 ? 2 : 1; return f;
 }
 /** 서버용 짧은 모양: 장비 하나 = 두 글자(종류×7+등급, 36진수). 장착은 순번으로 */
 export function packRush(r) { const { gear, eq, nid, ch, ...o } = r; return JSON.stringify({ ...o, cx: X.packCount(ch, ORDER), gx: X.packGearX(gear), g: gear.map(x => (x.i * 7 + x.g).toString(36).padStart(2, '0')).join(''), e: eq.map(id => gear.findIndex(x => x.id === id)) }); }

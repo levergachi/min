@@ -94,7 +94,9 @@ export function first(s, isNew) { if (starts(s, isNew)) return fresh(1, isNew ? 
 export const avail = (q, s) => !q.off && (!q.if || !!q.if(s || {}));
 export const now = p => p.on && p.i < LAST ? QUESTS[p.i] : null;
 /** 이 기능이 열려 있나. 길잡이가 꺼져 있으면 모두 열려 있다 */
-export function isOpen(p, k) { if (!p.on || p.end || p.keep.includes(k)) return true; const i = openerOf(k); return i < 0 ? p.i >= openerOf('all') + 1 : p.i > i; }
+/** 시장(내 채널·신호봇·지수·뉴스)은 게임을 배우기 전에도 누구나 볼 수 있다 */
+const ALWAYS = ['signal'];
+export function isOpen(p, k) { if (!p.on || p.end || ALWAYS.includes(k) || p.keep.includes(k)) return true; const i = openerOf(k); return i < 0 ? p.i >= openerOf('all') + 1 : p.i > i; }
 /** 다음에 열릴 기능 몇 개(자물쇠로 살짝 보여 줄 것) */
 export const nextOpen = (p, n = 2) => { const L = []; for (let i = p.i; i < LAST && L.length < n; i++) for (const k of QUESTS[i].open) if (!isOpen(p, k)) L.push(k); return L.slice(0, n); };
 export const ev = (p, k) => { if (p.on && EVS.includes(k)) p.ev[k] = Math.min(99, (p.ev[k] || 0) + 1); };
