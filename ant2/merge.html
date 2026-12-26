@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<script>/* 아이폰: 입력칸이나 목록을 누를 때 화면이 확대된 채 남지 않게 한다. 글자 크기는 설정에서 키운다 */(function(){if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return;document.querySelector("meta[name=viewport]").content+=",maximum-scale=1";["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})})})()</script>
 <meta name="theme-color" content="#F8F7F3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icons/apple-touch-180.png">
@@ -10,13 +11,13 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="골드가 쌓이는 개미굴과 무쌍 러시, 광장 수다까지. 레버가치 개미시티 2D 시험판">
 <link rel="stylesheet" href="css/den.css?v=n3">
-<link rel="stylesheet" href="css/merge.css?v=m2-12">
-<link rel="stylesheet" href="css/fort.css?v=m2-12">
-<link rel="stylesheet" href="css/season.css?v=m2-12">
-<link rel="stylesheet" href="css/home.css?v=m2-12">
-<link rel="stylesheet" href="css/path.css?v=m2-12">
-<link rel="stylesheet" href="css/settings.css?v=m2-12">
-<link rel="stylesheet" href="css/shell.css?v=m2-12">
+<link rel="stylesheet" href="css/merge.css?v=m2-13">
+<link rel="stylesheet" href="css/fort.css?v=m2-13">
+<link rel="stylesheet" href="css/season.css?v=m2-13">
+<link rel="stylesheet" href="css/home.css?v=m2-13">
+<link rel="stylesheet" href="css/path.css?v=m2-13">
+<link rel="stylesheet" href="css/settings.css?v=m2-13">
+<link rel="stylesheet" href="css/shell.css?v=m2-13">
 <style>#sp{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:12px;background:#F8F7F3;color:#2b2118;text-align:center;transition:opacity .25s}#sp[hidden]{display:none}#sp img{width:128px;height:128px;border-radius:30px}#sp b{font-size:24px;font-weight:900}#sp i{width:168px;height:8px;border-radius:4px;background:#e6dfd0;overflow:hidden}#sp i::after{content:"";display:block;height:100%;width:100%;background:#f28537;transform-origin:0 50%;transform:scaleX(.9);animation:spb 1.1s ease-out}@keyframes spb{from{transform:scaleX(.05)}}#sp.full i::after{transform:none}#sp.out{opacity:0;pointer-events:none}#sp span{min-height:22px;font-size:15px}#sp button{display:none;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#1f7a50;color:#fff;font-size:16px;font-weight:800}#sp.slow button,#sp.bad button{display:block}#sp.bad i{display:none}@media(prefers-reduced-motion:reduce){#sp{transition:none}#sp i::after{animation:none}}</style>
 </head><body>
 <div id="sp"><img src="icons/icon-192.png" alt="" width="128" height="128"><b>개미시티</b><i aria-hidden="true"></i><span id="spt" role="status"></span><button type="button" onclick="location.reload()">다시 시작</button></div>
@@ -41,6 +42,7 @@ w.addEventListener('error',function(e){var x=e.target,o=x&&x.tagName==='SCRIPT'?
   <div id="fcmd" role="group" aria-label="명령" hidden></div>
   <div id="wave" class="pill"><b id="wtx"></b><span id="wsub"></span></div>
   <div id="ctl"><button id="qhelp" aria-label="도움말">?</button><button id="eye"></button><button id="menub" aria-label="메뉴" aria-expanded="false" aria-controls="menu"></button></div>
+  <button id="bxd" hidden></button>
   <div id="newsig" hidden></div>
   <div id="tryn" class="pill low" hidden>체험 중 · 내 기록은 그대로예요</div>
   <div id="lockn" class="pill low" hidden>점검 중이에요. 기록은 안전해요</div>
@@ -85,6 +87,6 @@ w.addEventListener('error',function(e){var x=e.target,o=x&&x.tagName==='SCRIPT'?
  <div id="shade" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 </section></main>
 <script src="../config.js"></script>
-<script type="module" src="src/merge/boot.js?v=m2-12"></script>
-<script type="module" src="src/merge/main.js?v=m2-12"></script>
+<script type="module" src="src/merge/boot.js?v=m2-13"></script>
+<script type="module" src="src/merge/main.js?v=m2-13"></script>
 </body></html>
