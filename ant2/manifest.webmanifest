@@ -1,0 +1,19 @@
+{
+  "id": "./merge.html",
+  "name": "레버가치 개미시티",
+  "short_name": "개미시티",
+  "description": "성을 지키고 러시를 즐기는 개미시티 2D. 모의투자 게임이며 투자 권유가 아니에요.",
+  "lang": "ko",
+  "start_url": "./merge.html?src=app",
+  "scope": "./merge.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F7F3",
+  "theme_color": "#F8F7F3",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
