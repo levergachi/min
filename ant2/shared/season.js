@@ -8,7 +8,7 @@ export const KST = 324e5, DAY = 864e5, dayNo = now => Math.floor((now + KST) / D
 export const mix = (n, seed) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = h32(seed * 131 + i * 7 + 11) % (i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ── 세는 것. 새 놀이(성·미션·친구)는 연결됐을 때만 목표로 나온다
-export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 파도 막기', quest: '러시 미션 성공', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
+export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 대전 이기기', quest: '러시 미션 성공', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
 const wired = new Set(['clear', 'kill', 'boss', 'ult', 'dun', 'up', 'trip', 'goal']), ALT = { fort: ['kill', 220], quest: ['boss', 1], hi: ['clear', 1] };
 export const wire = (...k) => k.forEach(q => KINDS[q] && wired.add(q));
 const task = (k, n) => wired.has(k) ? [k, n] : [ALT[k][0], Math.max(1, Math.round(n * ALT[k][1]))], FROM = { dun: 4, trip: 5, quest: 4, fort: 2 };
@@ -146,7 +146,7 @@ export function challenge(S, now) { const w = weekNo(now), d = DECK[mix(DECK.len
 export const chScore = r => Math.round((r.t || 0) * 10 + (r.kills || 0) + (r.win ? 500 : 0));
 export function chDone(S, r, now) { const s = roll(S, now), n = chScore(r), c = challenge(S, now), up = n > c.best, record = n > c.past && c.past > 0; if (up) s.ch.best = n; const first = !s.ch.got; if (first) { s.ch.got = 1; pay(S, { sugar: 40, rp: 1 }); } return { n, up, record, first }; }
 /** 내 기록장. 어제의 나와만 견준다 */
-export const RECS = { dmg: '한 판 최고 피해', kill: '한 판 최다 처치', fast: '가장 빠른 보스 처치(초)', combo: '최고 연속 처치', wave: '성 최고 파도' };
+export const RECS = { dmg: '한 판 최고 피해', kill: '한 판 최다 처치', fast: '가장 빠른 보스 처치(초)', combo: '최고 연속 처치', wave: '예전 성 최고 파도', duel: '성 대전 최고 단계' };
 export function record(S, k, v) { if (!RECS[k] || !(v > 0)) return false; const o = S.sea.rec[k] || 0, better = !o || (k === 'fast' ? v < o : v > o); if (better) S.sea.rec[k] = Math.round(v); return better && !!o; }
 
 // ── 모습만 바뀌는 것. 능력치 없음
