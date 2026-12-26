@@ -1,0 +1,76 @@
+name: ant2-talk-ai
+# 토론방 AI 식구가 하루 네 번 새 대화를 쓴다. 공개 언어 모델(Gemma 4 12B, Apache 2.0)을 이 작업 안에서 직접 돌리므로 열쇠와 요금이 없다.
+# 모델을 돌리는 작업(write)은 저장소를 읽을 수만 있고, 저장은 결과를 다시 검사하는 다음 작업(save)만 한다.
+on:
+  schedule:
+    - cron: '41 22 * * *'   # 한국 07:41
+    - cron: '41 3 * * *'    # 12:41
+    - cron: '41 8 * * *'    # 17:41
+    - cron: '41 12 * * *'   # 21:41
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ant2-talk-ai
+  cancel-in-progress: false
+env:
+  MODEL: https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/main/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/cache@v4
+        with:
+          path: model.gguf
+          key: gemma4-12b-qat-q4kxl-1
+      - name: 모델과 실행기 받기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s model.gguf ] || curl -fL --retry 3 -o model.gguf "$MODEL"
+          ls -l model.gguf; sha256sum model.gguf
+          mkdir -p llama && gh release download -R ggml-org/llama.cpp -p '*-bin-ubuntu-x64.tar.gz' -O llama.tgz && tar xzf llama.tgz -C llama
+          nproc; free -g | head -2
+      - name: 새 대화 쓰기
+        run: |
+          S=$(find llama -name llama-server -type f | head -1); chmod +x "$S"; export LD_LIBRARY_PATH="$(dirname "$S")"
+          "$S" -m model.gguf -c 6144 -t "$(nproc)" --host 127.0.0.1 --port 8080 --parallel 1 --jinja --reasoning-budget 0 > server.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          python tools/ant2_talk_ai.py write talk_new.json || { tail -40 server.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: talk
+          path: talk_new.json
+          retention-days: 3
+  save:
+    needs: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/download-artifact@v4
+        with:
+          name: talk
+          path: /tmp/talk
+      - run: python3 tools/ant2_talk_ai.py merge /tmp/talk/talk_new.json
+      - name: 바뀐 것만 커밋
+        run: |
+          git config user.name "ant2-data-bot"
+          git config user.email "ant2-data-bot@users.noreply.github.com"
+          git add ant2/data/talk_ai.json
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -m "토론방 새 대화" && git pull --rebase && git push; fi

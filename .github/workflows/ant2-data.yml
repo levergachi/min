@@ -20,6 +20,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -q yfinance
       - run: python tools/ant2_fetch.py
+      - name: 토론방 봇 글
+        run: python tools/ant2_talk.py || echo "토론방은 다음에"
       - name: 바뀐 자료만 커밋
         run: |
           git config user.name "ant2-data-bot"
