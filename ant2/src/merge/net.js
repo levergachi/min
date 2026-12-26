@@ -6,7 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
-import { codeOf, palRoom } from '../../shared/pals.js?v=m2-16';
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-18';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -142,7 +142,7 @@ export function createNet(cfg, h) {
   // 투자·러시 기간별 순위: rooms/ac2n-<갈래>-<기간>/users/{uid}. 이름 끝의 2 와 n 은 2026-12-26 초기화 뒤의 새 순위판이라는 뜻(예전 방은 읽지 않는다)
   async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`)); }
-  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, me: uid === st.uid })); }
+  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, gr: String(r.gr || '').slice(0, 130), me: uid === st.uid })); }
 
   // 친구: 기존 규칙의 fr(내 친구 목록)·freq(받은 요청)과, 공개 모습 한 줄(rooms/ac2m-pal-<코드>/users/{uid})만 쓴다. 우편은 쓰지 않는다
   const palRef = uid => R(`rooms/${palRoom(codeOf(uid))}/users/${uid}`), palPut = row => st.D.set(palRef(st.uid), { ...row, ts: st.D.serverTimestamp() }), palOff = () => st.D.remove(palRef(st.uid)), palGet = uid => st.D.get(palRef(uid)).then(s => s.val());

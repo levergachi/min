@@ -1,5 +1,5 @@
 // 땅속 일터 화면: 방 카드 한 장과 고르는 판. 규칙은 shared/works.js 에만 있다.
-import * as W from '../../shared/works.js?v=m2-16';
+import * as W from '../../shared/works.js?v=m2-18';
 export const WICON = {
   ore: '<path d="M4 31 14 12l7 8 4-6 8 17z" fill="#8a7be0" stroke="#4a3b2c" stroke-width="2.4"/><path d="M6 6q12-5 20 6M27 5 11 24" fill="none" stroke="#4a3b2c" stroke-width="5"/><path d="M6 6q12-5 20 6" fill="none" stroke="#c9d3e0" stroke-width="2.4"/>',
   hire: '<path d="M7 5h22v26H7z" fill="#fff3d4" stroke="#4a3b2c" stroke-width="2.4"/><circle cx="18" cy="14" r="5" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M11 25q7-8 14 0" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M14 5V2h8v3" fill="none" stroke="#4a3b2c" stroke-width="2.4"/>',
@@ -33,6 +33,15 @@ export function createWorks(h) {
     else if (k === 'drillGet') { const id = w.t.a, r = W.drillTake(w, g(id), now()); if (!r) return; if (r.up) { h.card(id); h.play('jack'); h.fx('drill', '★'); h.say(h.label(id) + ' 한 장이 늘었어요!'); } else { h.play('ok'); h.fx('drill', '별 조각 +1'); h.say('별 조각 ' + r.n + '/' + r.need + ' · 바로 다음 훈련을 시작해요'); } done(); }
     else if (k === 'digGo') { const r = W.dig(w); if (!r) return; const v = pay(r.k, r.v), nm = W.ORES[r.k].n + ' +' + h.short(v); h.play(r.story ? 'jack' : 'seed'); h.fx('dig', '+' + h.short(v)); done(); if (r.story) { h.$('#toast').hidden = true; h.modal('이야기 조각 ' + (W.storyAt(r.n) + 1), '<div class="wstory"><p>' + r.story + '</p></div><p class="mid">' + nm + '</p><button class="go wide" id="wOk">간직하기</button>'); } else h.say(nm + ' 나왔어요'); if (r.story) h.$('#wOk').onclick = h.close; }
   }
+  /** 오늘 할 일 모두 하기: 갱도(빈 자리는 가장 센 개미), 용병(가장 좋은 등급), 훈련(가장 센 남는 개미), 보물 굴. 한 일을 한 줄씩 돌려준다 */
+  function all() {
+    if (!can()) return []; const w = tidy(), L = [], own = h.owned(), rest = () => own.filter(a => !w.o.a.includes(a.id) && a.id !== w.t.a);
+    if (ok('ore')) { if (w.o.a.length && bag(w).got > 0) { const r = W.oreTake(w, ants(), now(), day()), v = pay(r.k, r.n); if (v > 0) L.push(W.ORES[r.k].n + ' +' + h.short(v)); } const max = W.oreSlots(h.stage()); if (w.o.a.length < max && rest().length) { const a = [...w.o.a, ...rest().slice(0, max - w.o.a.length).map(q => q.id)]; W.oreSet(w, a, w.o.k, now()); L.push('갱도에 개미 ' + a.length + '마리'); } }
+    if (ok('hire') && !W.hireOn(w, day())) { if (!W.hireRolled(w, day())) W.hireRoll(w, h.pool(), day()); let b = 0; (w.m.c || []).forEach((c, i) => { if (c[1] > w.m.c[b][1]) b = i; }); const m = W.hirePick(w, b, day()); if (m) L.push(W.MERC[m[1]].n + ' 용병 ' + h.label(m[0])); }
+    if (ok('drill')) { if (w.t.a && !W.drillLeft(w, now())) { const id = w.t.a, r = W.drillTake(w, g(id), now()); if (r) { if (r.up) h.card(id); L.push(r.up ? h.label(id) + ' 한 장' : '별 조각 +1'); } } else if (!w.t.a && rest().length) { const a = rest()[0]; W.drillSet(w, a.id, now()); L.push(h.label(a.id) + ' 훈련 시작'); } }
+    if (ok('dig')) { let n = 0; const S = {}; while (w.g.l > 0 && n++ < 60) { const r = W.dig(w); if (!r) break; S[r.k] = (S[r.k] || 0) + pay(r.k, r.v); if (r.story) L.push('이야기 조각 하나'); } for (const k in S) L.push('보물 굴 ' + W.ORES[k].n + ' +' + h.short(S[k])); }
+    if (L.length) { h.play('jack'); done(); } return L;
+  }
   const pickGrid = (sel, off) => { const L = h.owned(); return L.length ? '<div class="wgrid" role="group" aria-label="개미 고르기">' + L.slice(0, 60).map(a => '<button data-a="' + h.esc(a.id) + '" aria-pressed="' + sel.includes(a.id) + '"' + (off(a.id) ? ' disabled' : '') + '>' + h.icon('ant:' + a.id, 44) + '<small>' + h.esc(h.label(a.id)) + '</small>' + (off(a.id) ? '<em>' + off(a.id) + '</em>' : '') + '</button>').join('') + '</div>' : '<p class="mid">아직 종목 개미가 없어요. 러시와 뽑기에서 만날 수 있어요.</p>'; };
   function oreSheet() {
     const w = tidy(); let a = w.o.a.slice(), k = w.o.k; const st = h.stage(), max = W.oreSlots(st), nx = W.nextSlot(st);
@@ -48,5 +57,5 @@ export function createWorks(h) {
     for (const b of h.$$('#sheet [data-m]')) b.onclick = () => { if (!can()) return; const m = W.hirePick(w, +b.dataset.m, day()); if (!m) return; h.close(); h.play('level'); h.say(h.label(m[0]) + ' 용병이 성으로 갔어요. 다음 판부터 함께 싸워요'); done(); };
   }
   function storySheet() { const n = Math.min(W.STORY.length, W.storyAt(tidy().g.n)); h.modal('이야기 모음', '<p class="mid">열 칸을 팔 때마다 한 조각씩 나와요.</p><ol class="wlist">' + W.STORY.map((t, i) => '<li class="' + (i < n ? '' : 'no') + '">' + (i < n ? t : '지하 ' + (i + 1) * 10 + '칸에 묻혀 있어요') + '</li>').join('') + '</ol>'); }
-  return { card, act, ready, scene, merc, busy: () => { const w = wk(); return [...w.o.a, w.t.a].filter(Boolean); }, W };
+  return { all, card, act, ready, scene, merc, busy: () => { const w = wk(); return [...w.o.a, w.t.a].filter(Boolean); }, W };
 }

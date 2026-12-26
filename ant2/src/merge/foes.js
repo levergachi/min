@@ -2,7 +2,7 @@
 // 생각: 한두 마리와 조용히 시작 → 공격을 하나씩 배우고 → 점점 빨라져 난장판. 모든 공격은 먼저 보여 주고(예고) 나서 나간다.
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
 /** 한 단계 길이(초, 보통 빠르기). 중간 미션 시간은 따로 더해진다 */
-export const LEN = s => s < 6 ? [95, 125, 155, 185, 210][s - 1] : s < 10 ? 250 : s < 13 ? 270 : s < 20 ? 300 : 320;
+export const LEN = s => s < 6 ? [80, 95, 110, 125, 135][s - 1] : s < 10 ? 150 : s < 13 ? 160 : 170;
 /** 초보 구간의 정도. 1단계 1 → 13단계 0. 처음에는 약한 적이 떼로 나와 시원하게 쓸어 담고, 갈수록 예전의 묵직한 싸움이 된다 */
 export const ROOKIE = 13, early = s => cl((ROOKIE - s) / (ROOKIE - 1), 0, 1);
 export const eHp = s => mix(1, .55, early(s)), eDmg = s => mix(1, .5, early(s)), crowdK = s => mix(1, .62, early(s));
@@ -61,3 +61,6 @@ export const BOSS_HP = s => s === 1 ? 1.2 : s < 4 ? 1.5 : 1.9;
 export const LOOT = s => s < 3 ? 1 : s === 3 ? 1.5 : 2;
 /** 싸우면서 줍는 골드. 길어진 판에서는 적도 더 많이 잡으므로 이 값으로 한 판이 예전의 약 두 배가 된다(모의 진행으로 맞춤) */
 export const PICK = s => mix(1.2, .55, early(s));
+
+/** 최종 대장을 쓰러뜨려야 하는 시간(초). 넘기면 진다 */
+export const LIMIT = s => s < 4 ? 75 : 60;

@@ -1,6 +1,6 @@
 // 합친 판용(src/sound.js 에서 옮김): 다른 앱에 다녀와도 소리가 돌아오게 고쳤다.
 // 아이폰은 돌아온 뒤 소리 엔진이 '멈춤'이거나, 켜져 있는데 시계가 안 가는 상태가 된다. 그래서 돌아온 뒤 첫 터치에 확인하고 새로 만든다.
-import { loadSamples, playSample } from './samples.js?v=m2-16';
+import { loadSamples, playSample } from './samples.js?v=m2-18';
 export const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /** 떠났다 온 뒤 이 엔진을 버려야 하나 */
 export const deadAudio = (ac, t0, ms, ios = IOS) => !!ac && (ios || ac.state !== 'running' || (ms > 400 && ac.currentTime - t0 < .02));

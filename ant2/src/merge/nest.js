@@ -1,8 +1,8 @@
 // 성 아래 땅속: 풀밭 가장자리부터 여왕의 방까지 이어지는 개미 왕국 단면도. 성 화면(fort.js) 바로 밑에 붙어 한 세상으로 스크롤된다(home.js).
 // 방은 단계에 따라 살림이 늘고, 모은 종목 개미들이 저절로 일하며 돌아다닌다. 싸움은 없다. 규칙은 shared/merge.js · rpg.js · works.js.
-import { dprOf } from './settings.js?v=m2-16';
-import { ROOMS } from '../../shared/rpg.js?v=m2-16';
-import * as WK from '../../shared/works.js?v=m2-16';
+import { dprOf } from './settings.js?v=m2-18';
+import { ROOMS } from '../../shared/rpg.js?v=m2-18';
+import * as WK from '../../shared/works.js?v=m2-18';
 const W = 400, G0 = 18, F0 = 96, LH = 174, SX = 200, O = '#3a2116', TAU = 6.2832;
 export const LIP = 18;   // 맨 위 풀밭 가장자리: 투명해서 성 그림과 겹친다
 const at = (f, right) => ({ f, x: right ? 222 : 14, y: F0 + LH * f, w: 164, h: 138 });
@@ -126,16 +126,29 @@ export function createNest(canvas, h) {
       if (ready) { const b = h.reduced ? 0 : Math.abs(Math.sin(T * 4)) * 4; bx(x + w / 2 + 2, y - 14 - b, 24, 22, 9, '#e8523f', 2.2); te('!', x + w / 2 + 14, y - 2.500 - b, 15, '#fff'); } else if (v.show.arrow && v.can.includes(id)) { const b = Math.sin(T * 5) * 2; ov(x + w / 2 + 3, y - 8 + b, 9, 9, '#e8523f', 2.2); te('↑', x + w / 2 + 3, y - 7.500 + b, 12, '#fff'); }
     }
     if (v.guest && top < 130) { const G = v.guest; antAt('g' + G.sym, h.art(G.sym) || { su: '#28766A', hat: 'cap' }, G.x, 82, .7, -1, Math.abs(Math.sin(T * 4)) * 2); }
+    critter(dt, v, top, bot);
     fx = fx.filter(f => (f.t += dt) < (f.d || 1)); for (const f of fx) { const q = f.t / (f.d || 1); g.globalAlpha = 1 - q * q; if (f.ring) { ov(f.x, f.y, f.r * q, f.r * q, null, 0); g.lineWidth = 6 * (1 - q); g.strokeStyle = f.c; g.stroke(); } else te(f.s, f.x, f.y - q * 34, f.z || 15, f.c, 4); g.globalAlpha = 1; }
     cost = cost * .95 + (performance.now() - t0) * .05;
   }
+  // ── 깜짝 친구: 굴을 보고 있으면 이따금 나타난다. 누르면 잡힌다(하루 열두 번). 황금 풍뎅이는 달리고, 반딧불이는 떠다니고, 보석 달팽이는 느리다
+  let cr = null, crT = 14; const CR = { beetle: { d: 9, r: 26 }, fly: { d: 11, r: 26 }, snail: { d: 14, r: 26 } };
+  function critter(dt, v, top, bot) {
+    if (!cr) { if (!h.critter || !h.critter.left() || v.calm || !(crT > 0 ? (crT -= dt) <= 0 : true)) return; const k = ['beetle', 'fly', 'snail'][Math.floor(R() * 3)], mid = lerp(top, bot, .3 + R() * .35), rooms = Object.values(SPOT).filter(s => s.y > top - 10 && s.y + s.h < bot - 60 && h.state().open), s = rooms[Math.floor(R() * rooms.length)], f = R() < .5 ? 1 : -1; cr = { k, t: 0, f, x: f > 0 ? 20 : W - 20, y: k !== 'fly' && s ? s.y + s.h - 9 : mid, y0: mid }; h.critter.seen?.(k); }
+    const q = CR[cr.k]; cr.t += dt; if (cr.t > q.d || cr.y < top - 90 || cr.y > bot + 90) { cr = null; crT = 34 + R() * 26; return; } cr.x += cr.f * dt * (cr.k === 'beetle' ? 46 : cr.k === 'fly' ? 30 : 14) * (h.reduced ? .6 : 1); if (cr.x > W - 14 || cr.x < 14) cr.f *= -1; if (cr.k === 'fly') cr.y = cr.y0 + Math.sin(cr.t * 1.7) * 26; const a = Math.min(1, cr.t * 3, (q.d - cr.t) * 2), z = 1 + Math.sin(cr.t * 6) * .04; glow(cr.x, cr.y - 8, 40, cr.k === 'beetle' ? '#ffd23e' : cr.k === 'fly' ? '#d8ff8a' : '#9fd8ff', .75 * a);
+    g.save(); g.globalAlpha = a; g.translate(cr.x, cr.y); g.scale(cr.f * z, z); const m = Math.sin(cr.t * 20) * 2.4;
+    if (cr.k === 'beetle') { for (let i = -1; i < 2; i++) li([[i * 6, -3], [i * 7 + (i % 2 ? m : -m), 3]], 2.4); ov(11, -8, 6, 6, '#8a5a14', 2.2); li([[14, -12], [20, -17]], 2); ov(0, -10, 13, 10, '#ffc53e', 2.6); li([[0, -20], [0, -1]], 1.8, '#a4700a'); ov(-5, -14, 3.4, 2, '#fff6c8', 0); ov(13, -9, 1.4, 1.6, '#fff', 0); }
+    else if (cr.k === 'fly') { g.globalAlpha = a * .7; ov(-3, -8 + m * .4, 9, 4.5, '#eaf7ff', 1.6, -.6); ov(5, -9 - m * .4, 9, 4.5, '#eaf7ff', 1.6, .5); g.globalAlpha = a; ov(0, 0, 6, 5, '#5a4028', 2.2); ov(-6, 2, 6, 5, '#e6ff8a', 2.2); ov(6, -2, 3.6, 3.6, '#3a2116', 1.6); }
+    else { ov(4, -3, 15, 4.6, '#d9a06a', 2.4); li([[16, -6], [19, -14]], 2.4); li([[13, -6], [14, -14]], 2.4); ov(19, -15, 1.8, 1.8, O, 0); ov(14, -15, 1.8, 1.8, O, 0); px([[-13, -5], [-10, -18], [-1, -23], [8, -16], [9, -5]], '#8fd8f8', 2.6); px([[-10, -18], [-1, -23], [-2, -12]], '#e6f8ff', 0); }
+    g.restore(); g.globalAlpha = 1;
+  }
+  function catchIt() { const q = cr; cr = null; crT = 30 + R() * 24; const r = h.critter.got(q.k); if (!r) return; for (let i = 0; i < 10; i++) fx.push({ s: ['✦', '✧', '•'][i % 3], x: q.x + Math.cos(i * .63) * (10 + i * 2.4), y: q.y - 8 + Math.sin(i * .63) * (8 + i * 1.7), c: ['#ffd23e', '#fff6d0', '#8fe8b0'][i % 3], t: -i * .02, d: .8, z: 13 }); fx.push({ ring: 1, x: q.x, y: q.y - 8, r: 44, c: '#ffd23e', t: 0, d: .5 }, { s: r, x: q.x, y: q.y - 26, c: '#ffe08a', t: 0, d: 1.4, z: 17 }); }
   // ── 손가락: 끌기는 home.js 가 세상 전체를 움직이고, 여기서는 누른 방만 알아낸다
-  const hit = (cx, cy) => { const r = canvas.getBoundingClientRect(), x = (cx - r.left) / k - (vw / k - W) / 2, y = (cy - r.top) / k + cam, st = h.state(); if (h.guest() && Math.abs(x - h.guest().x) < 40 && y > 22 && y < 92) return 'guest'; for (const a of ants) if (Math.hypot(a.x - x, a.y - 14 - y) < 16 && Math.abs(a.x - SX) < 26) return 'ant:' + a.id; for (const id in SPOT) { const s = SPOT[id]; if (x > s.x - 4 && x < s.x + s.w + 4 && y > s.y - 14 && y < s.y + s.h + 6) return isOpen(st, id) || st.next === id || st.lv[id] ? id : 'deep'; } for (const a of ants) if (Math.hypot(a.x - x, a.y - 14 - y) < 24) return 'ant:' + a.id; return ''; };
+  const hit = (cx, cy) => { const r = canvas.getBoundingClientRect(), x = (cx - r.left) / k - (vw / k - W) / 2, y = (cy - r.top) / k + cam, st = h.state(); if (cr && Math.hypot(cr.x - x, cr.y - 8 - y) < CR[cr.k].r) return 'critter'; if (h.guest() && Math.abs(x - h.guest().x) < 40 && y > 22 && y < 92) return 'guest'; for (const a of ants) if (Math.hypot(a.x - x, a.y - 14 - y) < 16 && Math.abs(a.x - SX) < 26) return 'ant:' + a.id; for (const id in SPOT) { const s = SPOT[id]; if (x > s.x - 4 && x < s.x + s.w + 4 && y > s.y - 14 && y < s.y + s.h + 6) return isOpen(st, id) || st.next === id || st.lv[id] ? id : 'deep'; } for (const a of ants) if (Math.hypot(a.x - x, a.y - 14 - y) < 24) return 'ant:' + a.id; return ''; };
   canvas.addEventListener('pointerdown', e => { if (drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 0 }; h.move.start(e); try { canvas.setPointerCapture(e.pointerId); } catch { /* 옛 기기 */ } });
   canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; drag.m = Math.max(drag.m, Math.hypot(e.clientY - drag.y, e.clientX - drag.x)); if (drag.m > 6) h.move.to(e); });
-  const end = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; const still = h.move.end(e); if (d.m <= 6 && e.type === 'pointerup' && still) { const id = hit(e.clientX, e.clientY); if (id) h.tap(id); } }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; const still = h.move.end(e); if (d.m <= 6 && e.type === 'pointerup' && still) { const id = hit(e.clientX, e.clientY); if (id === 'critter') catchIt(); else if (id) h.tap(id); } }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   return {
-    draw, size, set extra(v) { extra = v; }, get cam() { return cam; }, set cam(v) { cam = v; }, set sel(v) { sel = v; }, get sel() { return sel; }, get cost() { return cost; }, max: maxCam, scale: () => { size(); return k; }, height: () => { size(); bake(); return deep * k; },
+    crit: k => { cr = { k, t: .4, f: 1, x: W / 2 - 40, y: cam + span() * .4, y0: cam + span() * .4 }; return cr; }, get critter() { return cr; }, catchIt, draw, size, set extra(v) { extra = v; }, get cam() { return cam; }, set cam(v) { cam = v; }, set sel(v) { sel = v; }, get sel() { return sel; }, get cost() { return cost; }, max: maxCam, scale: () => { size(); return k; }, height: () => { size(); bake(); return deep * k; },
     /** 그 방이 화면 가운데 오려면 카메라가 있어야 할 자리 */
     look: id => { const s = SPOT[id]; return s ? s.y + s.h / 2 - span() / 2 : 0; },
     coin(t) { fx.push({ t: 0, d: 1.3, x: SPOT.earn.x + 82, y: SPOT.earn.y + 40, s: '+' + t, c: '#ffe08a', z: 18 }); }, seed(t) { fx.push({ t: 0, d: 1.6, x: SX, y: 90, s: t, c: '#a9e3b4', z: 20 }); }, got(id, t) { const s = SPOT[id]; fx.push({ t: 0, d: 1.5, x: s.x + s.w / 2, y: s.y + 50, s: t, c: '#ffe08a', z: 18 }); },
