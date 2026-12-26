@@ -1,4 +1,4 @@
-"""m2-18 화면 시험: 첫 인사(이름·이어하기) · 튜토리얼 건너뛰기 · 연속 뽑기 · 기술 풍선 · 내 팀 기술만 · 보스 필살기 · 대기 화면"""
+"""m2-19 화면 시험: 첫 인사(이름·이어하기) · 튜토리얼 건너뛰기 · 연속 뽑기 · 기술 풍선 · 내 팀 기술만 · 보스 필살기 · 대기 화면"""
 import os, sys, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); FX = os.environ['FIXTURES']; res = [0, 0]; SH = os.environ.get('SHOTS')
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     f = g.evaluate("()=>new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<2000?requestAnimationFrame(f):r(n/2)};f()})"); print('초당 그림', round(f)); ck('싸움 오류 없음', not g.errs, g.errs); shot(g, 'boss'); g.context.close()
     # 시장: 내 채널 · 신호봇 · 이슈 · 계산기 · 바로가기
     g = page(b); g.click('#pqS'); g.click('#pkA'); g.click('#pkA'); g.wait_for_timeout(500); g.click('#t-signal'); g.wait_for_timeout(1500); L = g.evaluate("[...document.querySelectorAll('.mych a')].map(a=>[a.innerText.trim(),a.href,a.target,a.rel])"); ck('내 채널 단추 여덟, 새 창', len(L) == 8 and all(x[1].startswith('https://') and x[2] == '_blank' and 'noopener' in x[3] for x in L) and L[0][0] == '오카방' and 'open.kakao.com' in L[0][1], L)
-    J = json.load(open(f'{FX}/data.json')); top = J['signals'][0]; ck('시장 첫 화면에 신호봇 다섯', g.locator('.b5 button').count() == 5); g.click('#mk-jump button >> nth=0'); g.wait_for_timeout(300); ck('신호봇 칸: 자료 수와 같다', g.inner_text('.sgc button >> nth=0').split()[0] == str(len(J['signals'])) and g.inner_text('.sgc button >> nth=1').split()[0] == str(len(J['near']))); shot(g, 'sig')
+    J = json.load(open(f'{FX}/data.json')); top = J['signals'][0]; ck('시장 첫 화면에 신호봇 다섯', g.locator('.b5 button').count() == 5); g.click('#mk-jump button >> nth=1'); g.wait_for_timeout(300); ck('신호봇 칸: 자료 수와 같다', g.inner_text('.sgc button >> nth=0').split()[0] == str(len(J['signals'])) and g.inner_text('.sgc button >> nth=1').split()[0] == str(len(J['near']))); shot(g, 'sig')
     n1 = g.inner_text('.sgr >> nth=0'); g.click('.sgr >> nth=0'); s = g.inner_text('#sheet'); ck('종목 세부 점수: 칸마다 막대와 통과', g.locator('.sgi > div').count() >= 3 and '/ 100점' in s and '권유가 아니에요' in s and g.locator('#sgd a.go').get_attribute('href').startswith('https://levergachi.github.io/#s='), s[:200]); shot(g, 'sig-d'); g.click('#close')
     g.click('.sgm'); s = g.inner_text('#sheet'); ck('성적표: 자료의 평균을 그대로', f"{J['perf']['avg']:+.1f}%" in s and f"{J['perf']['n_have']}개" in s, s[:300]); g.click('#close'); g.fill('.sgf input', '없는종목'); ck('신호 찾기: 없으면 알려 준다', '찾는 종목이 없' in g.inner_text('#sigbot')); g.fill('.sgf input', ''); g.click('#sigseg [data-s=mkt]'); g.wait_for_timeout(300)
     ck('계산기 넷', g.locator('.mtl button').count() == 4)

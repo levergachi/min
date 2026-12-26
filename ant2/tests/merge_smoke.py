@@ -55,7 +55,7 @@ OLD = {'ac2:v1:practice': None, 'ant2rush:v1': json.dumps({'best': 4321, 'runs':
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     # 0. 본편에서 만든 진짜 저장
-    c = ctx(b, 390, 844); g = c.new_page(); g.goto(f'http://127.0.0.1:{P}/ant2/index.html?offline=1'); g.wait_for_timeout(600); g.click('#okb'); g.evaluate("__ac2.give(50000);__ac2.set(41,{atk:33,wall:22,earn:28})"); g.wait_for_function("JSON.parse(localStorage.getItem('ac2:v1:practice')||'{}').den?.up?.atk===33"); g.wait_for_timeout(300); OLD['ac2:v1:practice'] = json.dumps({**json.loads(g.evaluate("localStorage.getItem('ac2:v1:practice')")), 'nick': '옛날개미', 'level': 12}); c.close()
+    c = ctx(b, 390, 844); g = c.new_page(); g.goto(f'http://127.0.0.1:{P}/ant2/classic.html?offline=1'); g.wait_for_timeout(600); g.click('#okb'); g.evaluate("__ac2.give(50000);__ac2.set(41,{atk:33,wall:22,earn:28})"); g.wait_for_function("JSON.parse(localStorage.getItem('ac2:v1:practice')||'{}').den?.up?.atk===33"); g.wait_for_timeout(300); OLD['ac2:v1:practice'] = json.dumps({**json.loads(g.evaluate("localStorage.getItem('ac2:v1:practice')")), 'nick': '옛날개미', 'level': 12}); c.close()
     # 1. 본편을 하던 사람도 처음부터(이름만 이어 씀). 본편 기록은 그대로
     c = ctx(b, 390, 844); g = page(c, old=OLD); s = snap(g)
     ck('본편 이용자: 이름만 잇고 처음부터', s['acc']['nick'] == '옛날개미' and s['acc']['level'] == 1 and s['acc']['gold'] < 200 and s['rush']['stage'] == 1 and not s['rush']['gear'] and s['acc']['ep'] == 1, (s['acc']['nick'], s['acc']['level'], s['acc']['gold'], s['rush']['stage']))

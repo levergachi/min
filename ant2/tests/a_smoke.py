@@ -73,7 +73,7 @@ with sync_playwright() as p:
         t = open(q, encoding='utf-8').read()
         if REL in t: open(q, 'w', encoding='utf-8').write(t.replace(REL, 'm9-9'))
     g.evaluate("__shell.checkNew()"); g.wait_for_selector('#newv'); shot(g, 'newver'); ck('새 버전 알림', '새 버전' in g.inner_text('#newv')); lv = snap(g)['acc']['gold']; g.click('#newv .r'); g.wait_for_timeout(500); g.wait_for_function("window.__shell&&__shell.REL==='m9-9'&&window.__ac2"); g.wait_for_timeout(500); ck('새로고침하면 새 버전·기록 그대로·잠기지 않음', snap(g)['acc']['gold'] >= lv and not g.evaluate("__ac2.cloudState().readonly")); g.wait_for_function("caches.open('ac2app-shell-m9-9').then(c=>c.keys()).then(L=>L.length>60)"); g.wait_for_timeout(2500); c.set_offline(True); g.reload(); g.wait_for_function("window.__ac2&&__shell.REL==='m9-9'"); ck('새 버전도 끊긴 채 열림', True); c.set_offline(False)
-    g2 = c.new_page(); g2.goto(U.replace('merge.html', 'index.html')); g2.wait_for_timeout(800); ck('본편 화면은 이 서비스워커가 맡지 않음', not g2.evaluate(SWON)); g2.close(); c.close()
+    g2 = c.new_page(); g2.goto(U.replace('merge.html', 'classic.html')); g2.wait_for_timeout(800); ck('본편 화면은 이 서비스워커가 맡지 않음', not g2.evaluate(SWON)); g2.close(); c.close()
     # 되돌려 놓고 오류 복구
     for q in [os.path.join(d, x) for d, _, L in os.walk(f) for x in L if x.endswith(('.js', '.css', '.html'))]:
         t = open(q, encoding='utf-8').read()
