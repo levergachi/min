@@ -33,6 +33,7 @@ test('레버가치 지수·거래대금·국장 관심·뽐뿌·번역 표시·�
   const R = { kr: { date: '261224', val: [['005930.KS', 100, 99, 5e9]], sur: [['005380.KS', 10, 9, 100, 3.5]] }, hot: { items: [['NVDA', 'x', 1, 1, 1]] } }; assert.equal(K.rankOf(R, 'val', 'kr').list[0].s, '005930.KS'); assert.equal(K.rankOf(R, 'hot', 'kr').list[0].x, 3.5); assert.equal(K.rankOf(R, 'hot', 'us').list[0].s, 'NVDA');
   assert.equal(K.valText(2.3e12, true), '2.3조 원'); assert.equal(K.valText(5e10, true), '500억 원'); assert.equal(K.valText(2.07e10, false), '207억 달러');
   const d = '2026-12-25T00:00:00Z', P = K.ppomppuOf({ kr: { items: [{ t: '반도체 어떻게 보세요', l: 'https://www.ppomppu.co.kr/zboard/view.php?id=stock&no=1', d }, { t: '가짜 주소입니다', l: 'https://ppomppu.evil.com/1', d }, { t: '텔레그램 t.me/abc 오세요', l: 'https://www.ppomppu.co.kr/zboard/view.php?id=stock&no=2', d }] } }, check); assert.equal(P.length, 1);
+  assert.deepEqual(K.hackerOf({ hn: { items: [{ t: 'Nvidia up', l: 'https://news.ycombinator.com/item?id=1', d, n: 5 }, { t: 'Nvidia up', l: 'https://evil.com/item?id=2', d }] } }, check).map(i => [i.n, i.en]), [[5, true]]);
   assert.equal(K.koTitle({ s: 'st' }, '간다'), '(번역)(스톡트윗) 간다'); assert.equal(K.koTitle({ s: 'usj' }, '간다'), '(번역) 간다'); assert.equal(K.forKo('$NVDA up\nhttps://t.co/x now'), '$NVDA up now');
   const F = [{ s: 'krj', t: '외국인 순매수 상위' }, { s: 'krj', t: '외국인 2조 팔았다' }, { s: 'krj', t: '기관 순매수' }, { s: 'rd', t: '외국인 순매수' }]; assert.equal(K.foreignOf(F, 'buy').length, 1); assert.equal(K.foreignOf(F, 'sell').length, 1);
 });
