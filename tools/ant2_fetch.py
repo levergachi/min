@@ -3,14 +3,16 @@
 
 만드는 파일(모두 ant2/data/):
 - closes.json    모의투자 종목의 일별 종가 70일. charts.json(루트 사이트)에 없는 종목만 담는다.
-- rank.json      거래량 상위 10, 거래대금 상위 10(미국·한국), 사람들이 많이 이야기하는 종목(StockTwits 공개 목록)
-- community.json 레딧 공개 RSS 인기글 제목과 링크. 막히면 '못 가져옴'으로 적고 우회하지 않는다.
+- rank.json      거래량·거래대금 상위 10과 '평소보다 거래가 몰린' 상위 10(미국·한국), 사람들이 많이 이야기하는 종목(StockTwits 공개 목록),
+                 레버가치 공탐지수(lg: 미국·한국, 0 공포 ~ 100 탐욕, 아래 greed 참고)
+- community.json 뽐뿌 공식 RSS(증권포럼·재테크포럼)와 레딧 공개 RSS 의 글 제목과 링크. 막히면 '못 가져옴'으로 적고 우회하지 않는다.
 
 지키는 것: 공개된 주소만, 정직한 이름표(User-Agent), 로그인·차단 우회 없음, 비밀키 없음, Firebase 쓰기 없음.
 실패하면 그 파일은 손대지 않아 마지막 성공 자료가 남는다. 내용이 같으면 파일을 다시 쓰지 않는다(빈 커밋 방지).
 """
 import datetime as dt, html, json, os, re, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'ant2', 'data')
@@ -111,8 +113,59 @@ def ranks(B, uni):
         cnt = {}
         for _, b in L: cnt[b[-1][0]] = cnt.get(b[-1][0], 0) + 1
         day = max(cnt, key=lambda d: (cnt[d] >= len(L) * .3, d)); R = [[s, rnd(b[-1][1]), rnd(b[-2][1]), b[-1][2]] for s, b in L if b[-1][0] == day and b[-1][2] > 0]
-        out[mk] = {'date': day, 'open': is_open(mk) and day == now().astimezone(MK[mk][0]).strftime('%y%m%d'), 'n': len(R), 'vol': sorted(R, key=lambda r: -r[3])[:10], 'val': sorted(R, key=lambda r: -r[3] * r[1])[:10]}
+        out[mk] = {'date': day, 'open': is_open(mk) and day == now().astimezone(MK[mk][0]).strftime('%y%m%d'), 'n': len(R), 'vol': sorted(R, key=lambda r: -r[3])[:10], 'val': sorted(R, key=lambda r: -r[3] * r[1])[:10], 'sur': surge(L, mk, out)}
     return out
+
+
+def surge(L, mk, out):
+    """평소보다 거래가 몰린 종목: 끝난 하루의 거래량 ÷ 그 앞 20일 평균. 거래대금이 아주 작은 종목은 뺀다. 사람들의 관심을 보여 주는 대신 값"""
+    big = 5e7 if mk == 'us' else 5e9; D = {s: settled(b, mk, is_open(mk)) for s, b in L}; ds = [b[-1][0] for b in D.values() if b]
+    if not ds: return []
+    day = max(set(ds), key=ds.count); R = []
+    for s, b in D.items():
+        if len(b) < 21 or b[-1][0] != day: continue
+        avg = sum(x[2] for x in b[-21:-1]) / 20
+        if avg > 0 and b[-1][1] * b[-1][2] >= big: R.append([s, rnd(b[-1][1]), rnd(b[-2][1]), b[-1][2], round(b[-1][2] / avg, 2)])
+    return sorted(R, key=lambda r: -r[4])[:10]
+
+
+# ── 레버가치 공탐지수 ──────────────────────────────────
+# 개미시티가 스스로 만든 참고용 지표. 공개 시세만 쓰고 다섯 가지를 0(공포)~100(탐욕)으로 바꿔 똑같은 무게로 평균 낸다. CNN 지수와는 따로 계산한다.
+LEVER = {'us': (['TQQQ', 'SOXL', 'UPRO', 'TNA', 'TSLL', 'NVDL', 'QLD'], ['SQQQ', 'SOXS', 'SPXU']), 'kr': (['122630.KS', '233740.KS'], ['252670.KS', '114800.KS', '251340.KS'])}
+HEART = {'us': (['SMH', 'SOXX'], 'SPY', 'TLT'), 'kr': (['005930.KS', '000660.KS'], '069500.KS', None)}
+cl = lambda x: max(0.0, min(100.0, x))
+
+
+def greed(B, uni, mk):
+    solo = [s for s, m in uni if m == mk and s in B]; D = {s: settled(B[s], mk, is_open(mk)) for s in solo}; long_, inv = LEVER[mk]; semi, idx, bond = HEART[mk]
+    days = [b[0] for b in D.get(idx, [])]
+    if len(days) < 30: return None
+    M = {s: {d: (c, v) for d, c, v in b} for s, b in D.items()}
+    def at(k):
+        """days[k] 하루의 값"""
+        d = days[:k + 1]; C = []; px = lambda s, i: (M.get(s, {}).get(d[i]) or (None,))[0]; avg = lambda s, n: (lambda v: sum(v) / len(v) if len(v) >= n * .8 else None)([M[s][x][0] for x in d[-n:] if x in M.get(s, {})])
+        up = n = hi = lo = 0
+        for s in solo:
+            v = [M[s][x][0] for x in d[-20:] if x in M[s]]
+            if len(v) < 16 or d[-1] not in M[s]: continue
+            n += 1; p = v[-1]; up += p > sum(v) / len(v); hi += p >= max(v); lo += p <= min(v)
+        if n >= 30:
+            C.append(['종목 폭', cl(up / n * 100), f'{n}종목 가운데 {up}개가 20일 평균 위'])
+            C.append(['새 고점', cl((hi + 3) / (hi + lo + 6) * 100), f'20일 새 고점 {hi}개 · 새 저점 {lo}개'])
+        def share(j):
+            f = lambda L: sum(M[s][x][0] * M[s][x][1] for s in L for x in days[max(0, j - 4):j + 1] if x in M.get(s, {})); a, b = f(long_), f(inv); return a / (a + b) if a + b > 0 else None
+        H = [q for q in (share(j) for j in range(max(4, k - 59), k + 1)) if q is not None]
+        if len(H) >= 20: C.append(['레버리지 쏠림', cl(100 * (sum(q < H[-1] for q in H) + .5 * sum(q == H[-1] for q in H)) / len(H)), f'오르는 레버리지 {H[-1] * 100:.0f}% · 내리는 상품 {100 - H[-1] * 100:.0f}% (5일 거래대금)'])
+        g = [(px(s, -1) / avg(s, 50) - 1) * 100 for s in semi if px(s, -1) and avg(s, 50)]
+        if g: z = sum(g) / len(g); C.append(['반도체 힘', cl(50 + z * 5), f'50일 평균보다 {z:+.1f}%'])
+        r = lambda s: (px(s, -1) / px(s, -21) - 1) * 100 if len(d) > 21 and px(s, -1) and px(s, -21) else None
+        if bond and r(idx) is not None and r(bond) is not None: z = r(idx) - r(bond); C.append(['주식 선호', cl(50 + z * 6), f'20일 동안 주식이 국채보다 {z:+.1f}%p'])
+        elif not bond and r(idx) is not None: z = r(idx); C.append(['지수 흐름', cl(50 + z * 5), f'코스피200 ETF 20일 {z:+.1f}%'])
+        return (sum(c[1] for c in C) / len(C), C) if len(C) >= 4 else None
+    q = at(len(days) - 1)
+    if not q: return None
+    was = [[n, round(w[0])] for n, k in (('전날', 1), ('1주 전', 5), ('1달 전', 21)) if len(days) - 1 - k >= 29 and (w := at(len(days) - 1 - k))]
+    return {'date': days[-1], 's': round(q[0], 1), 'comps': [[a, round(b), c] for a, b, c in q[1]], 'was': was}
 
 
 def trending(uni, B):
@@ -138,6 +191,22 @@ def reddit():
     return items, fail
 
 
+def ppomppu():
+    """뽐뿌가 공식으로 내주는 RSS. 새 글 목록이라 '인기글'이라고 부르지 않는다. 제목·링크·시각만 쓰고 글쓴이는 담지 않는다"""
+    out = {}
+    for b, name in (('stock', '뽐뿌 증권포럼'), ('money', '뽐뿌 재테크포럼')):
+        try:
+            L = []
+            for e in ET.fromstring(get(f'https://www.ppomppu.co.kr/rss.php?id={b}', 'application/rss+xml', 1)).iter('item'):
+                t = html.unescape(e.findtext('title') or '').strip(); m = re.fullmatch(r'https?://www\.ppomppu\.co\.kr/zboard/view\.php\?id=' + b + r'&no=(\d+)', (e.findtext('link') or '').strip())
+                if not t or not m or re.search(r'네이버\s*페이|포인트|래플|출석|쿠폰|퀴즈|정답|적립|앱테크|https?:|010[- ]?\d', t): continue   # 적립 글·연락처는 주식 이야기가 아니다
+                L.append({'t': t[:200], 'l': f'https://www.ppomppu.co.kr/zboard/view.php?id={b}&no={m[1]}', 'd': parsedate_to_datetime(e.findtext('pubDate')).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'pub': name})
+            out[b] = L
+        except Exception as e: print('뽐뿌', b, type(e).__name__, str(e)[:80])
+        time.sleep(2)
+    return out.get('stock', [])[:12] + out.get('money', [])[:5]
+
+
 def main():
     ok = 0; uni = symbols(); print('종목', len(uni))
     try:
@@ -146,19 +215,27 @@ def main():
             by = {}; [by.setdefault(i['sub'], []).append(i) for i in items]; mix = [i for k in range(8) for L in by.values() for i in L[k:k + 1]]; rd = {'ok': True, 'at': iso(), 'items': mix[:15]}
             if [i['l'] for i in old.get('items', [])] == [i['l'] for i in rd['items']]: rd['at'] = old.get('at', rd['at'])
         else: rd = {**old, 'ok': False} if old.get('items') else {'ok': False, 'items': []}
-        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd}); ok += bool(items)
+        pp = ppomppu(); o2 = (load('community.json') or {}).get('kr') or {}; kr = {'ok': True, 'items': pp} if pp else {**o2, 'ok': False} if o2.get('items') else {'ok': False, 'items': []}
+        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd, 'kr': kr}); ok += bool(items or pp)
     except Exception as e: print('커뮤니티 실패', type(e).__name__, e)
     try:
-        old = load('closes.json'); sy = [s for s, _ in uni]; B = bars(sy, '5d' if old else '6mo'); print('시세', len(B))
+        old = load('closes.json'); sy = [s for s, _ in uni]; B = bars(sy, '6mo')   # 평소 거래량과 공탐지수에 지난 날들이 필요하다
+        print('시세', len(B))
         if len(B) < len(sy) * .5: raise RuntimeError('절반도 못 받음')
         rk = ranks(B, uni)
         try: rk['hot'] = {'at': iso()[:13], 'items': trending(uni, B)}
         except Exception as e: print('인기 목록 실패', type(e).__name__, str(e)[:80]); rk['hot'] = (load('rank.json') or {}).get('hot') or {'items': []}
+        rk['lg'] = {}
+        for mk in ('us', 'kr'):
+            try:
+                g = greed(B, uni, mk)
+                if g: rk['lg'][mk] = g
+            except Exception as e: print('공탐지수 실패', mk, type(e).__name__, str(e)[:80])
         save('rank.json', rk); ok += 1
         have = set(json.loads(get(CHARTS))['items'])
         last = {mk: max((settled(B[s], mk, is_open(mk))[-1][0] for s, m in uni if m == mk and s in B and settled(B[s], mk, is_open(mk))), default='') for mk in ('us', 'kr')}
         if not old or any(last[mk] > (old[mk][-1] if old.get(mk) else '') for mk in ('us', 'kr')):
-            full = bars([s for s, _ in uni if s not in have], '6mo') if old else B; new = closes(full, uni, have)
+            new = closes(B, uni, have)
             if old and len(new['items']) < len(old['items']) * .8: raise RuntimeError('종가가 너무 줄어듦, 이전 것을 둠')
             if new['items']: save('closes.json', new)
         else: print('종가는 최신', last)
