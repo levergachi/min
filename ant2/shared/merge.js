@@ -1,13 +1,13 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { W, price, capDen } from './curve.js?v=m2-19';
-import { NUM_MAX } from './unit.js?v=m2-19';
-import * as X from './rpg.js?v=m2-19';
-import * as EN from './stam.js?v=m2-19';
-import * as GW from './grow.js?v=m2-19';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-19';
-import { ORDER } from '../src/merge/roster.js?v=m2-19';
+import { W, price, capDen } from './curve.js?v=m2-20';
+import { NUM_MAX } from './unit.js?v=m2-20';
+import * as X from './rpg.js?v=m2-20';
+import * as EN from './stam.js?v=m2-20';
+import * as GW from './grow.js?v=m2-20';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-20';
+import { ORDER } from '../src/merge/roster.js?v=m2-20';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };

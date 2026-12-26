@@ -175,4 +175,6 @@ export function hotWords(list, now = Date.now(), max = 10) {
   const A = [...M.values()].filter(q => q.n >= 3).sort((a, b) => b.n - a.n || b.pubs.size - a.pubs.size || b.w.length - a.w.length), out = []; for (const q of A) { if (out.some(o => (o.w.includes(q.w) || q.w.includes(o.w)) || (o.l[0].l === q.l[0].l && o.n === q.n))) continue; out.push({ w: q.w, n: q.n, l: q.l }); if (out.length >= max) break; } return out;
 }
 /** 구글이 공개로 내주는 '지금 뜨는 검색어'(issue.json) */
-export function trendsOf(j, chk) { const L = []; for (const i of Array.isArray(j?.items) ? j.items : []) { const w = s2(i?.w, 40), l = https(i?.l, () => true); if (!w || !/[가-힣]/.test(w) || !cleanPost(w + ' 검색', chk)) continue; L.push({ w, n: s2(i.n, 12), t: l && cleanPost(i.t, chk) ? s2(i.t, 120) : '', l: l || 'https://www.google.com/search?q=' + encodeURIComponent(w), pub: s2(i.p, 24) }); } return L.slice(0, 15); }
+/** 주식과 상관없는 운동 경기 검색어(팀 대 팀, 중계)는 뺀다 */
+const SPORT = /\S 대 \S|축구|야구|농구|배구|프리미어|챔피언십|챔피언스리그|분데스|라리가|세리에|중계|득점|감독 선임|탁구|배드민턴|골프|선수권|결승전|올림픽|KBO|NBA|EPL|UFC/i;
+export function trendsOf(j, chk) { const L = []; for (const i of Array.isArray(j?.items) ? j.items : []) { const w = s2(i?.w, 40), l = https(i?.l, () => true); if (!w || !/[가-힣]/.test(w) || SPORT.test(w + ' ' + (i.t || '')) || !cleanPost(w + ' 검색', chk)) continue; L.push({ w, n: s2(i.n, 12), t: l && cleanPost(i.t, chk) ? s2(i.t, 120) : '', l: l || 'https://www.google.com/search?q=' + encodeURIComponent(w), pub: s2(i.p, 24) }); } return L.slice(0, 15); }
