@@ -1,7 +1,7 @@
 // 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 전직 갈림길 · 연승. 순수 규칙만 둔다(난수는 0~1 을 돌려주는 rnd 로 받는다)
 // 저장: rush.bx = 마지막으로 상자를 연 때(ms) · rush.tl = { n: 고른 장수, p: { 능력: 점수 }, o: 지금 보여 준 세 장 } · rush.jp = [첫 갈림길, 둘째 갈림길] · rush.wn = 연승
-import { L as LG } from './curve.js?v=m2-18';
-import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-18';
+import { L as LG } from './curve.js?v=m2-19';
+import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-19';
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 확률표에서 하나. 화면에 적는 확률과 실제 추첨이 같은 표를 쓴다 */
 export const roll = (T, r) => { let a = r * T.reduce((s, q) => s + q[1], 0); for (const q of T) { a -= q[1]; if (a < 0) return q[0]; } return T[0][0]; };

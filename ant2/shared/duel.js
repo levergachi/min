@@ -1,7 +1,7 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-18';
+import * as F from './fort.js?v=m2-19';
 // 길은 예전의 두 배(1240). 성과 부대는 그대로 두고 길만 늘려서, 화면에서는 모두 작고 넓게 보인다. 걸음은 RUN 배, 멀리 쏘는 거리는 FAR 배.
 export const TICK = .1, LANE = 1240, HOME = 92, BASE = LANE - 92, MID = LANE / 2, RUN = 1.7, FAR = 1.35, KIT = F.KIT, MOBS = F.MOBS, BOSS = F.BOSS, DECO = F.DECO, CMD = {
   focus: { n: '돌격', cd: 16, t: '5초 동안 우리 부대가 빨라지고 세게 때려요' }, bolt: { n: '벼락', cd: 18, t: '나와 있는 적 모두에게 큰 피해를 주고 밀어내요' }, fix: { n: '수리', cd: 22, t: '성을 고치고 부대도 회복해요' },
@@ -57,7 +57,7 @@ export const lvOf = (f, k) => KIT[k] ? f.lv[k] || 0 : f.du.lv[k] || 0, upCost = 
 export function upgrade(f, k) { const c = upCost(f, k); if (!(KIT[k] ? openTow(f.du, k) : UNIT[k] ? openUnit(f.du, k) : UPS[k]) || f.part < c || lvOf(f, k) >= 80) return 0; f.part -= c; if (KIT[k]) f.lv[k] = lvOf(f, k) + 1; else f.du.lv[k] = lvOf(f, k) + 1; return c; }
 
 // ── 저장
-export const freshDuel = () => ({ v: 1, w: 1, best: 1, got: 0, win: 0, fail: 0, back: 0, deck: ['grunt', 'shield'], tow: ['bow'], tac: 'push', ap: 1, dl: 0, lv: {} });
+export const freshDuel = () => ({ v: 1, w: 1, best: 1, got: 0, win: 0, fail: 0, back: 0, deck: ['grunt', 'shield'], tow: ['bow'], tac: 'push', ap: 1, au: 0, dl: 0, lv: {} });
 /** 예전 성에서 처음 넘어올 때: 파도 기록만큼 앞에서 시작하고, 쓰지 않게 된 덫과 바깥 성벽에 들어간 부품은 돌려준다 */
 export function ensure(den) {
   const f = F.ensure(den); let d = f.du;
@@ -172,12 +172,12 @@ export function step(r, rng = Math.random) {
 function push(r, ev) { for (const m of r.mine) if (m.x > BASE - 330) m.x = Math.max(HOME, m.x - 90); ev.push({ type: 'quake', x: BASE }); }
 /** 다음에 보낼 카드: 앞줄이 모자라면 튼튼한 쪽, 아니면 뒤에서 쏘는 쪽. 지금 못 사면 기다린다 */
 export function choose(r) { const tough = r.mine.filter(m => m.u.r < 60).length, back = r.mine.length - tough, L = r.deck.map((c, i) => ({ c, i })).filter(q => q.c.cd <= 0); if (!L.length) return -1; const need = tough < 3 || tough < back * 1.2, F_ = L.filter(q => (q.c.u.r < 60) === need), P = (F_.length ? F_ : L).sort((a, b) => b.c.cost * b.c.pw - a.c.cost * a.c.pw), urgent = r.mobs.some(m => m.x < HOME + 260) && tough < 2; const q = urgent ? P.find(q => q.c.cost <= r.money) || P[0] : P[0]; return q.c.cost <= r.money ? q.i : urgent || tough < 1 ? (L.find(q => q.c.cost <= r.money)?.i ?? -1) : -1; }
-export const partOf = (w, first) => first ? Math.round((7 + w * 1.1) * (isBoss(w) ? 2.5 : 1)) : Math.max(1, Math.round((7 + w * 1.1) * .16));
+export const partOf = (w, first) => first ? Math.round((7 + w * 1.1) * (isBoss(w) ? 2.5 : 1)) : Math.max(1, Math.round((7 + w * 1.1) * .25));   // 다시 이긴 상대도 처음의 4분의 1은 준다
 /** 정산. 이기면 다음 상대로, 지면 앞 상대를 두 번 상대해 부품을 모은 뒤 조금 약해진 상대에게 다시 도전한다 */
 export function settle(f, r) {
   const d = f.du, w = r.wave, mul = 1; if (r.win && r.drill) { const part = Math.round(partOf(w, false) * mul); f.part += part; d.win++; f.win = (f.win || 0) + 1; d.back = Math.max(0, d.back - 1); if (!d.back) d.dl = 0; return { win: true, part, first: false, boss: false, drill: true }; }
   if (r.win) { const first = w > d.got, part = Math.round(partOf(w, first) * mul); f.part += part; d.win++; f.win = (f.win || 0) + 1; if (first) d.got = w; d.fail = 0; d.back = 0; d.w = w + 1; const b0 = d.best; d.best = Math.max(d.best, d.w); return { win: true, part, first, boss: isBoss(w), chap: chapOf(w) !== chapOf(w + 1), deck: deckMax(d.best) > deckMax(b0), tow: towMax(d.best) > towMax(b0), unit: Object.keys(UNIT).find(k => UNIT[k].from > b0 && UNIT[k].from <= d.best) || Object.keys(TOWER).find(k => KIT[k].from > b0 && KIT[k].from <= d.best) || '' }; }
-  const part = Math.floor(partOf(w, false) * (1 - r.foe / r.foeMax)); f.part += part; if (!r.drill) d.fail = Math.min(99, d.fail + 1); else d.dl = Math.min(30, (d.dl || 0) + 1); d.back = d.w > 1 ? Math.min(6, 1 + d.fail) : 0; return { win: false, part, first: false, boss: false, why: advice(f, r) };
+  const part = Math.max(1, Math.floor(partOf(w, false) * (1 - r.foe / r.foeMax))); f.part += part; if (!r.drill) d.fail = Math.min(99, d.fail + 1); else d.dl = Math.min(30, (d.dl || 0) + 1); d.back = d.w > 1 ? Math.min(6, 1 + d.fail) : 0; return { win: false, part, first: false, boss: false, why: advice(f, r) };
 }
 export function retry(f) { f.du.back = 0; return f.du.w; }
 /** 졌을 때 무엇을 바꾸면 좋은지 한 줄: [글, 갈 곳] */
@@ -204,5 +204,7 @@ export function* advise(f, ctx, own = [], o = {}) {
   yield* pickBest(list.map(deck => ({ deck, tow: base.tow, tac: 'gather' })), 2); const b1 = best.du; best = null; yield* pickBest(TACS.map(tac => ({ ...b1, tac })), 3); const b2 = best; if (tows.length > 1) yield* pickBest(tows.slice(1).map(tow => ({ ...b2.du, tow })), 2);
   let w = 0; for (let k = 0; k < 8; k++) { w += (yield* tryG(f, ctx, { ...o, du: best.du }, k * 977 + 501)).win; yield { i: ++i, n: total }; } yield { done: true, ...best.du, p: w / 8, n: i };
 }
-/** 부품을 쓰는 편성에 싼 것부터 고르게 쓴다 → 올린 단계 수 */
-export function autoUp(f, max = 60) { let n = 0; while (n < max) { const L = [...new Set([...f.du.deck.map(q => q.startsWith('a:') ? 'ant' : q), ...f.du.tow, 'base', 'gold'])].filter(k => lvOf(f, k) < 80).sort((a, b) => upCost(f, a) - upCost(f, b)); if (!L.length || !upgrade(f, L[0])) break; n++; } return n; }
+/** 다음에 올리면 좋은 것: 지금 편성에 든 부대와 탑, 성, 자금 가운데 가장 싼 것. 값이 단계마다 1.28배라 이렇게 하면 고르게 자란다 */
+export const nextUp = f => [...new Set([...f.du.deck.map(q => q.startsWith('a:') ? 'ant' : q), ...f.du.tow, 'base', 'gold'])].filter(k => lvOf(f, k) < 80).sort((a, b) => upCost(f, a) - upCost(f, b))[0] || '';
+/** 추천 순서로 부품이 닿는 데까지 올린다 → 올린 단계 수 */
+export function autoUp(f, max = 60) { let n = 0; while (n < max) { const k = nextUp(f); if (!k || !upgrade(f, k)) break; n++; } return n; }

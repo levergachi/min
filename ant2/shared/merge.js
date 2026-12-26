@@ -1,13 +1,13 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { W, price, capDen } from './curve.js?v=m2-18';
-import { NUM_MAX } from './unit.js?v=m2-18';
-import * as X from './rpg.js?v=m2-18';
-import * as EN from './stam.js?v=m2-18';
-import * as GW from './grow.js?v=m2-18';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-18';
-import { ORDER } from '../src/merge/roster.js?v=m2-18';
+import { W, price, capDen } from './curve.js?v=m2-19';
+import { NUM_MAX } from './unit.js?v=m2-19';
+import * as X from './rpg.js?v=m2-19';
+import * as EN from './stam.js?v=m2-19';
+import * as GW from './grow.js?v=m2-19';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-19';
+import { ORDER } from '../src/merge/roster.js?v=m2-19';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
@@ -87,7 +87,7 @@ export function claimGuest(acc, rush, sym, dayKey) { const g = D.guestDay(acc.de
 
 // ── 러시 저장
 export const STAGE_MAX = 9999;
-export const freshRush = now => ({ v: 3, sugar: 1000, up: {}, stage: 1, sel: 1, gear: [], eq: [0, 0, 0, 0, 0, 0, 0, 0], ch: {}, lead: '', duo: [], pc: 0, stone: 20, cube: 3, job: '', sk: {}, dun: { d: '', n: {}, best: {} }, raid: { w: 0, d: '', n: 0, best: 0 }, ex: [], ach: {}, stat: {}, ttl: '', bk: [], nid: 1, pets: {}, peq: [], pg: 0, pp: 0, free: { d: '', g: 0, p: 0, c: 0 }, day: { d: '', n: {}, got: {} }, rec: { kills: 0, combo: 0, runs: 0, best: 0 }, set: { pick: 1, loop: 0, spd: 2, sv: 2, calm: 0, wear: 1 }, sty: freshSty(), en: EN.fresh(), bx: now || 0, tl: GW.freshTal(), jp: [0, 0], wn: 0 });
+export const freshRush = now => ({ v: 3, sugar: 1000, up: {}, stage: 1, sel: 1, gear: [], eq: [0, 0, 0, 0, 0, 0, 0, 0], ch: {}, lead: '', duo: [], pc: 0, stone: 20, cube: 3, job: '', sk: {}, dun: { d: '', n: {}, best: {} }, raid: { w: 0, d: '', n: 0, best: 0 }, ex: [], ach: {}, stat: {}, ttl: '', bk: [], nid: 1, pets: {}, peq: [], pg: 0, pp: 0, free: { d: '', g: 0, p: 0, c: 0 }, day: { d: '', n: {}, got: {} }, rec: { kills: 0, combo: 0, runs: 0, best: 0 }, set: { pick: 1, loop: 0, spd: 1.25, sv: 3, calm: 0, wear: 1 }, sty: freshSty(), en: EN.fresh(), bx: now || 0, tl: GW.freshTal(), jp: [0, 0], wn: 0 });
 /** 저장값 보정: 모르는 값은 버리지 않고, 깨진 값만 안전하게 */
 export function fixRush(o, now = 0) {
   const f = freshRush(now); if (!o || typeof o !== 'object') return f;
@@ -101,8 +101,8 @@ export function fixRush(o, now = 0) {
   const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, X.DUO_MAX);
   for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (f.rvc != null) f.rvc = int(f.rvc, 0, 999); if (f.gl) f.gl = Array.isArray(f.gl) && f.gl[0] === f.stage ? [f.stage, int(f.gl[1], 0, 99)] : null; if (!f.gl) delete f.gl; if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_TOP);
   f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, NUM_MAX); f.ttl = String(f.ttl).slice(0, 12); f.sty = fixSty(f.sty); f.en = EN.fix(f.en); GW.fix(f);
-  // 빠르기는 ×1 · ×1.5 · ×2 셋. 새로 온 사람은 ×2 로 시작한다. 예전 ×3 은 ×2 로
-  if (o.set && o.set.sv !== 2) { f.set.sv = 2; if (f.stage < EN.PRO && f.set.spd === 1) f.set.spd = 2; } f.set.spd = EN.SPEEDS.includes(+f.set.spd) ? +f.set.spd : +f.set.spd > 2 ? 2 : 1; return f;
+  // 빠르기는 ×1 · ×1.25 · ×1.5 셋. 새로 온 사람은 ×1.25 로 시작한다. 예전 ×2·×3 은 ×1.5 로 한 번 내린다
+  if (o.set && o.set.sv !== 3) { f.set.sv = 3; f.set.spd = +f.set.spd >= 1.5 ? 1.5 : 1; } f.set.spd = EN.ALLSPD.includes(+f.set.spd) ? +f.set.spd : 1; return f;
 }
 /** 서버용 짧은 모양: 장비 하나 = 두 글자(종류×7+등급, 36진수). 장착은 순번으로 */
 export function packRush(r) { const { gear, eq, nid, ch, ...o } = r; return JSON.stringify({ ...o, cx: X.packCount(ch, ORDER), gx: X.packGearX(gear), g: gear.map(x => (x.i * 7 + x.g).toString(36).padStart(2, '0')).join(''), e: eq.map(id => gear.findIndex(x => x.id === id)) }); }

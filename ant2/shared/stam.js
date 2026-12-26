@@ -3,8 +3,9 @@
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 이 단계부터 중수: 부활에 값이 든다 */
 export const PRO = 15;
-/** 고를 수 있는 빠르기 */
-export const SPEEDS = [1, 1.5, 2], nextSpeed = v => SPEEDS[(SPEEDS.indexOf(v) + 1) % SPEEDS.length];
+/** 고를 수 있는 빠르기. 2배부터는 방장이 풀어 줄 때만 나온다(cfg.fast = 2 또는 3) */
+export const SPEEDS = [1, 1.25, 1.5], FAST = [2, 3], ALLSPD = [...SPEEDS, ...FAST]; let top = 1.5;
+export const setTop = v => (top = FAST.includes(+v) ? +v : 1.5), speeds = () => ALLSPD.filter(v => v <= top), capSpeed = v => Math.min(top, ALLSPD.includes(+v) ? +v : 1), nextSpeed = v => { const L = speeds(); return L[(L.indexOf(capSpeed(v)) + 1) % L.length]; };
 export const MAX = 30, CAP = 60, COST = { stage: 3, dun: 2, raid: 2 }, CARRY = .2, FILL = 15, PRICE = [100, 200, 300], POT = 10, QUEST = 2, MISS = 1, LOSE_BACK = 2, FREE_TO = 5, LVUP = 2;
 export const fresh = () => ({ d: '', n: MAX, r: 0, p: 1 });
 export const fix = o => ({ d: String(o?.d || '').slice(0, 12), n: int(o?.n ?? MAX, 0, CAP), r: int(o?.r, 0, PRICE.length), p: int(o?.p ?? 1, 0, 999) });
