@@ -1,8 +1,8 @@
 {
   "id": "./merge.html",
-  "name": "레버가치 개미시티",
-  "short_name": "개미시티",
-  "description": "성을 지키고 러시를 즐기는 개미시티 2D. 모의투자 게임이며 투자 권유가 아니에요.",
+  "name": "주식개미 월가정복 (무료 베타)",
+  "short_name": "주식개미",
+  "description": "구멍가게부터 월가까지 정복하는 개미 성 대전과 러시. 모의투자 게임이며 투자 권유가 아니에요.",
   "lang": "ko",
   "start_url": "./merge.html?src=app",
   "scope": "./merge.html",
