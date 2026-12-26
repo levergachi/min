@@ -43,7 +43,7 @@ export const shortEv = n => String(n).replace(/\(.*?\)/g, '').replace(/^미국\s
 // ── 뉴스. 분류와 허용 주소는 루트 news.js 와 같다
 export const NSRC = { fed: ['연준(Fed)', 'off'], sec: ['SEC', 'off'], dart: ['DART 공시', 'off'], stk: ['봇 종목', 'stk', 1], krn: ['봇 종목', 'stk'], usj: ['미국 언론', 'usj', 1], krj: ['국내 언론', 'krj'], rd: ['레딧', 'com', 1], st: ['StockTwits', 'com', 1] };
 export const NFILT = [['stk', '봇 종목'], ['usj', '미국 언론'], ['krj', '국내 언론'], ['com', '종목 커뮤니티'], ['off', '공식·공시'], ['all', '전체']];
-const HOSTS = { fed: /^www\.federalreserve\.gov$/, sec: /^www\.sec\.gov$/, dart: /^dart\.fss\.or\.kr$/, stk: /(^|\.)(yahoo|seekingalpha)\.com$/, st: /(^|\.)stocktwits\.com$/, usj: /(^|\.)(cnbc|marketwatch|wsj|bloomberg|reuters|yahoo)\.com$|^news\.google\.com$/, rd: /(^|\.)reddit\.com$/, krj: /(^|\.)(hankyung\.com|mk\.co\.kr|yna\.co\.kr)$|^news\.google\.com$/, krn: /^news\.google\.com$/ };
+const HOSTS = { fed: /^www\.federalreserve\.gov$/, sec: /^www\.sec\.gov$/, dart: /^dart\.fss\.or\.kr$/, stk: /(^|\.)(yahoo|seekingalpha)\.com$/, st: /(^|\.)stocktwits\.com$/, usj: /(^|\.)(cnbc|marketwatch|wsj|bloomberg|reuters|yahoo)\.com$|^news\.google\.com$/, rd: /(^|\.)reddit\.com$/, pp: /^www\.ppomppu\.co\.kr$/, krj: /(^|\.)(hankyung\.com|mk\.co\.kr|yna\.co\.kr)$|^news\.google\.com$/, krn: /^news\.google\.com$/ };
 const EN_BAD = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick\w*|cock\w*|puss(y|ies)|ass(hole|es)?|porn\w*|nude\w*|sex\w*|rape\w*|retard\w*|fag\w*|nigg\w*|whore\w*|slut\w*|kill (yourself|myself|himself|herself)|suicid\w*|kys)\b/i, AD = /(t\.me|discord|whats ?app|telegram|join (my|our|the) |free signals|link in bio|dm me)/i;
 /** 바깥 사람이 쓴 글: 거친 말·광고·연락처가 있으면 싣지 않는다. chk 는 guard.check */
 export const cleanPost = (t, chk) => { const s = String(t || ''); return s.trim().length > 3 && !EN_BAD.test(s) && !AD.test(s) && !(chk && chk(s)); };
@@ -62,6 +62,18 @@ export function redditOf(list, com, chk) {
   for (const i of Array.isArray(com?.reddit?.items) ? com.reddit.items : []) { const l = https(i?.l, h => HOSTS.rd.test(h)); if (!l || seen.has(i.l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(i.l); L.push({ s: 'rd', g: 'com', en: !/[가-힣]/.test(i.t), t: String(i.t).trim().slice(0, 220), l: i.l, d: Date.parse(i.d), tk: '', co: '', pub: 'r/' + String(i.sub || 'stocks').slice(0, 24) }); }
   return L;
 }
+/** 뽐뿌 공식 RSS 의 새 글(community.json 의 kr) */
+export function ppomppuOf(com, chk) {
+  const seen = new Set(), L = []; for (const i of Array.isArray(com?.kr?.items) ? com.kr.items : []) { const l = https(i?.l, h => HOSTS.pp.test(h)); if (!l || seen.has(l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(l); L.push({ s: 'pp', g: 'com', en: false, t: String(i.t).trim().slice(0, 220), l, d: Date.parse(i.d), tk: '', co: '', pub: String(i.pub || '뽐뿌').slice(0, 24) }); }
+  return L;
+}
+/** 자동번역한 제목. 커뮤니티 글은 어디 글인지도 앞에 붙인다: (번역)(스톡트윗) … */
+const FROM = { st: '스톡트윗', rd: '레딧' };
+export const koTitle = (i, ko) => '(번역)' + (FROM[i.s] ? '(' + FROM[i.s] + ')' : '') + ' ' + ko;
+/** 번역기에 보내기 전 다듬기: 종목 꼬리표는 살리고 주소와 줄바꿈은 뺀다 */
+export const forKo = t => String(t).replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
+/** 외국인 매매를 다룬 국내 기사. side: 'buy'(사는 쪽) | 'sell'(파는 쪽) */
+export const foreignOf = (list, side) => list.filter(i => /외국인|외인/.test(i.t) && (/krj|krn/.test(i.s)) && (side === 'sell' ? /순매도|팔자|팔았|팔아|매도|이탈|던[져졌]/ : /순매수|사자|샀|사들|매수|담았|담은|쓸어/).test(i.t));
 /** 종목 창의 관련 뉴스: 코드가 낱말로 들어 있거나 한국 이름이 제목에 있을 때만(짧은 코드는 $·괄호가 있거나 자료에 꼬리표가 있을 때) */
 export function newsFor(list, sym, name, max = 2) {
   const code = String(sym).replace(/\.K[SQ]$/, ''), e = code.replace(/[^A-Za-z0-9]/g, '\\$&'), kr = /\.K[SQ]$/.test(sym), re = kr ? null : new RegExp(code.length < 3 ? '(\\$' + e + '|[(:]\\s*' + e + ')(?![A-Za-z0-9])' : '(^|[^A-Za-z0-9])' + e + '(?![A-Za-z0-9])'), nm = String(name || '').replace(/\s*(ETF|2배|3배).*$/, '').trim(), ko = /^[가-힣A-Za-z0-9&·]*[가-힣]{2,}/.test(nm) && nm.length >= 3 ? nm : '';
@@ -81,19 +93,38 @@ export function squarify(items, x, y, w, h) {
   if (row.length) flush(); return out;
 }
 /** 분야 묶음 → 칸. 작은 분야는 이름줄을 빼서 칸을 살린다 */
-export function heatLayout(rows, W, H) {
-  const by = new Map(); for (const r of rows) { if (!by.has(r.g)) by.set(r.g, []); by.get(r.g).push(r); }
+/** k < 1 이면 큰 회사와 작은 회사의 칸 차이를 줄인다(크게 보기에서 작은 회사 이름도 보이게) */
+export function heatLayout(rows0, W, H, k = 1) {
+  const rows = k === 1 ? rows0 : rows0.map(r => ({ ...r, v: r.v ** k })), by = new Map(); for (const r of rows) { if (!by.has(r.g)) by.set(r.g, []); by.get(r.g).push(r); }
   return squarify([...by].map(([g, L]) => ({ g, L, v: L.reduce((s, r) => s + r.v, 0) })), 0, 0, W, H).map(q => { const hd = q.h > 46 && q.w > 44 ? 14 : 0; return { g: q.it.g, x: q.x, y: q.y, w: q.w, h: q.h, hd, tiles: squarify(q.it.L, q.x + .5, q.y + hd + .5, q.w - 1, q.h - hd - 1).map(t => ({ r: t.it, x: t.x + .6, y: t.y + .6, w: t.w - 1.2, h: t.h - 1.2 })) }; });
 }
 export const heatFont = (name, w, h) => { const f = Math.min(w / ([...name].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 1.02 : .66), 0) + .5), h * .42, 22); return f < 8 ? 0 : f; };
+/** 크게 보기의 글자: 한 줄로 안 들어가면 두 줄로 나눈다. {f, lines} 또는 null */
+export function heatText(name, w, h, min = 7, max = 20) {
+  const wd = s => [...s].reduce((t, c) => t + (c.charCodeAt(0) > 255 ? 1 : /[ilI.·]/.test(c) ? .4 : .66), 0) + .3, C = [...name], one = Math.min(w / wd(name), h * .62, max); let best = one >= min ? { f: one, lines: [name] } : null;
+  if (C.length >= 4 && (!best || one < 10)) for (let i = 2; i <= C.length - 2; i++) { const a = C.slice(0, i).join(''), b = C.slice(i).join(''), f = Math.min(w / Math.max(wd(a), wd(b)), h * .4, max); if (f >= min && f > (best?.f || 0) * 1.15) best = { f, lines: [a, b] }; }
+  return best;
+}
+/** 분야마다 시가총액으로 무게를 둔 평균 등락. 많이 오른 분야부터 */
+export function sectors(rows) {
+  const by = new Map(); for (const r of rows) if (r.chg != null) { const q = by.get(r.g) || by.set(r.g, { g: r.g, v: 0, s: 0, up: 0, dn: 0, n: 0 }).get(r.g); q.v += r.v; q.s += r.v * r.chg; q.n++; if (r.chg > 0) q.up++; else if (r.chg < 0) q.dn++; }
+  return [...by.values()].map(q => ({ g: q.g, chg: q.s / q.v, up: q.up, dn: q.dn, n: q.n })).sort((a, b) => b.chg - a.chg);
+}
 export function heatColor(chg) { if (chg == null) return '#6d6a72'; const t = Math.max(-1, Math.min(1, chg / 3)), a = Math.pow(Math.abs(t), .75), b = [92, 88, 100], g = t >= 0 ? [205, 34, 52] : [30, 88, 205]; return 'rgb(' + b.map((v, i) => Math.round(v + (g[i] - v) * a)).join(',') + ')'; }
 
 // ── 순위
 export const volText = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '억 주' : v >= 1e4 ? Math.round(v / 1e4).toLocaleString('en-US') + '만 주' : Math.round(v).toLocaleString('en-US') + '주';
 const okSym = s => typeof s === 'string' && /^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(s);
+/** 거래대금: 달러는 억 달러, 원은 억 원·조 원 */
+export const valText = (v, kr) => kr ? (v >= 1e12 ? (v / 1e12).toFixed(1) + '조 원' : Math.round(v / 1e8).toLocaleString('en-US') + '억 원') : v >= 1e8 ? (v / 1e8).toFixed(v >= 1e10 ? 0 : 1) + '억 달러' : Math.round(v / 1e4).toLocaleString('en-US') + '만 달러';
+/** 레버가치 공탐지수(rank.json 의 lg). 모양이 틀리면 null */
+export function lgOf(j, mk) {
+  const q = j?.lg?.[mk], s = num(q?.s); if (s == null || s < 0 || s > 100) return null;
+  return { s, name: fgName(s), day: /^\d{6}$/.test(q.date || '') ? +q.date.slice(2, 4) + '/' + +q.date.slice(4) : '', comps: (Array.isArray(q.comps) ? q.comps : []).filter(c => Array.isArray(c) && num(c[1]) != null && c[1] >= 0 && c[1] <= 100).slice(0, 7).map(c => [String(c[0]).slice(0, 10), c[1], String(c[2] || '').slice(0, 60)]), was: (Array.isArray(q.was) ? q.was : []).filter(c => Array.isArray(c) && num(c[1]) != null).slice(0, 4).map(c => [String(c[0]).slice(0, 6), c[1]]) };
+}
 export function rankOf(j, kind, mk) {
-  if (kind === 'hot') { const L = (Array.isArray(j?.hot?.items) ? j.hot.items : []).filter(r => Array.isArray(r) && okSym(r[0])).slice(0, 10).map(r => ({ s: r[0], t: String(r[1] || '').slice(0, 60), p: num(r[2]), chg: r[2] > 0 && r[3] > 0 ? (r[2] / r[3] - 1) * 100 : null, v: null, has: !!r[4] })); return { at: /^\d{4}-\d\d-\d\dT\d\d/.test(j?.hot?.at || '') ? Date.parse(j.hot.at.slice(0, 13) + ':00:00Z') : null, day: '', open: false, list: L }; }
-  const q = j?.[mk] || {}; return { at: isNaN(Date.parse(j?.updated)) ? null : Date.parse(j.updated), day: /^\d{6}$/.test(q.date || '') ? +q.date.slice(2, 4) + '/' + +q.date.slice(4) : '', open: !!q.open, list: (Array.isArray(q.vol) ? q.vol : []).filter(r => Array.isArray(r) && okSym(r[0]) && r[1] > 0 && r[3] > 0).slice(0, 10).map(r => ({ s: r[0], t: '', p: r[1], chg: r[2] > 0 ? (r[1] / r[2] - 1) * 100 : null, v: r[3], has: true })) };
+  if (kind === 'hot' && mk !== 'kr') { const L = (Array.isArray(j?.hot?.items) ? j.hot.items : []).filter(r => Array.isArray(r) && okSym(r[0])).slice(0, 10).map(r => ({ s: r[0], t: String(r[1] || '').slice(0, 60), p: num(r[2]), chg: r[2] > 0 && r[3] > 0 ? (r[2] / r[3] - 1) * 100 : null, v: null, has: !!r[4] })); return { at: /^\d{4}-\d\d-\d\dT\d\d/.test(j?.hot?.at || '') ? Date.parse(j.hot.at.slice(0, 13) + ':00:00Z') : null, day: '', open: false, list: L }; }
+  const q = j?.[mk] || {}; return { at: isNaN(Date.parse(j?.updated)) ? null : Date.parse(j.updated), day: /^\d{6}$/.test(q.date || '') ? +q.date.slice(2, 4) + '/' + +q.date.slice(4) : '', open: !!q.open, list: (Array.isArray(q[kind === 'hot' ? 'sur' : kind]) ? q[kind === 'hot' ? 'sur' : kind] : []).filter(r => Array.isArray(r) && okSym(r[0]) && r[1] > 0 && r[3] > 0).slice(0, 10).map(r => ({ s: r[0], t: '', p: r[1], chg: r[2] > 0 ? (r[1] / r[2] - 1) * 100 : null, v: r[3], x: num(r[4]), has: true })) };
 }
 
 // ── 종가 덧붙이기: closes.json(뒤를 맞춘 배열) → charts.json 과 같은 모양
