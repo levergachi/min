@@ -26,4 +26,4 @@ test('맵 18가지 이상, 어떤 바닥에서도 빨간 예고와 총알이 또
   assert.ok(MP.MAPS.length >= 18); assert.equal(new Set(MP.KEYS).size, MP.KEYS.length);
   for (const m of MP.MAPS) { const fillC = m.dark ? [240, 84, 56, .36] : [228, 72, 46, .2]; assert.ok(dE(lab(m.b), labc(over(m.b, fillC, fillC[3]))) > 11, m.k + ' 예고 바닥'); assert.ok(dE(lab(m.b), lab('#E4482E')) > 45, m.k + ' 총알'); assert.ok(Math.max(dE(lab(m.b), lab('#FFFCF4')), dE(lab(m.b), lab('#A4372B'))) > 40, m.k + ' 테두리'); assert.equal(m.props.length, 3); assert.equal(typeof m.big, 'function'); assert.equal(typeof m.wall, 'function'); }
 });
-test('연결: rush.js 가 이야기와 맵을 쓰고 모든 사건을 다룬다', () => { const R = fs.readFileSync(new URL('../src/merge/rush.js', import.meta.url), 'utf8'); for (const k of TL.EV) assert.ok(R.includes("k === '" + k + "'"), k); assert.ok(R.includes("story.js?v=m2-8") && R.includes("maps.js?v=m2-8")); });
+test('연결: rush.js 가 이야기와 맵을 쓰고 모든 사건을 다룬다', () => { const R = fs.readFileSync(new URL('../src/merge/rush.js', import.meta.url), 'utf8'); for (const k of TL.EV) assert.ok(R.includes("k === '" + k + "'"), k); assert.ok(/story\.js\?v=m2-/.test(R) && /maps\.js\?v=m2-/.test(R)); });

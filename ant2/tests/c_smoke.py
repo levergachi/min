@@ -25,7 +25,7 @@ with sync_playwright() as p:
         # 내 모습
         g.locator('#rush [data-v="pet|me"]').click(); g.wait_for_timeout(200); t = g.inner_text('#rush #shB'); ck(T + '내 모습: 대표와 내 변신을 고를 수 있음', '내 변신 모습으로 보기' in t and '세기는 그대로' in t); g.click('#rush [data-a=stme]'); ck(T + '내 변신 모습으로 바뀜', S(g, "return !D.heroLook().sp&&S.lead==='NVDA'"))
         g.click('#rush [data-a=stp][data-v="8"]'); g.wait_for_timeout(100); ck(T + '아직 못 연 모습은 안내만', S(g, 'return S.sty.f') == -1)
-        S(g, "S.stage=60;D.ACT.stk('f')"); ck(T + '55단계 뒤: 용이 됨', S(g, "return D.heroLook().sp") == 'dragon'); g.click('#rush [data-a=stp][data-v="3"]'); ck(T + '예전 모습도 다시 고름', S(g, "return D.heroLook().sp") == 'mage'); shot('4me')
+        S(g, "S.stage=60;S.sty.s=8;D.ACT.stk('f')"); ck(T + '55단계 뒤: 용이 됨', S(g, "return D.heroLook().sp") == 'dragon'); g.click('#rush [data-a=stp][data-v="3"]'); ck(T + '예전 모습도 다시 고름', S(g, "return D.heroLook().sp") == 'mage'); shot('4me')
         p0 = S(g, 'return D.power()'); g.click('#rush [data-a=stk][data-v=b]'); g.click('#rush [data-a=stp][data-v="4"]'); g.wait_for_timeout(100); s0 = S(g, 'return S.sugar'); ck(T + '사기 전에는 미리 볼 뿐', S(g, 'return S.sty.b') == 0); g.click('#rush [data-a=stbuy]'); g.wait_for_timeout(100); ck(T + '각설탕 250개로 받고 바로 입음·세기 그대로', S(g, 'return [S.sugar,S.sty.b,D.heroLook().bk,D.power()]') == [s0 - 250, 4, 'flame', p0]); shot('5back')
         S(g, 'S.sugar=10'); g.click('#rush [data-a=stp][data-v="5"]'); ck(T + '모자라면 단추가 꺼짐', g.locator('#rush [data-a=stbuy]').is_disabled()); ck(T + '칸 밖으로 안 나감', not over(), over()); S(g, 'S.sugar=9000')
         # 다시 열어도 남음
