@@ -1,6 +1,6 @@
 // 땅속 일터(합친 판 전용): 자원 캐기 · 용병 굴리기 · 훈련장 · 보물 파기. 순수 규칙만 있고 그림과 글은 src/merge/works_ui.js 에 있다.
 // 저장은 acc.den.wk 한 칸. 모두 저절로 굴러가고, 며칠 쉬어도 잃는 것이 없다. 하루에 다 해도 하루 벌이의 20%를 넘지 않는다(dailyWorks 와 시험으로 확인).
-import { ROOMS } from './rpg.js?v=m2-8';
+import { ROOMS } from './rpg.js?v=m2-9';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, H = 3600000;
 
 // ── 열리는 차례: 러시 스테이지마다 하나씩. t 는 처음 열릴 때 보여 주는 한 줄 설명
