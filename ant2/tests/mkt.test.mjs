@@ -20,3 +20,23 @@ test('순위: 빈 파일은 빈 목록, 이상한 줄은 버린다', () => { for
 test('종가 덧붙이기: 뒤를 맞춘 배열, 있던 종목은 그대로, 깨진 줄은 버린다', () => { const items = { NVDA: { d: ['1'], p: [1] } }, j = { us: ['261221', '261222', '261223', '261224'], kr: ['261223', '261224'], items: { NVDA: [9, 9], AAON: [null, 5, 6], NEWX: [7, null, 8], '005380.KS': [250000, 251000], BAD: [1, 2, 3, 4, 5], ONE: [null, 3], TXT: 'x' } }; assert.deepEqual(K.mergeCloses(items, j).sort(), ['005380.KS', 'AAON', 'NEWX']); assert.deepEqual(items.AAON, { d: ['261223', '261224'], p: [5, 6] }); assert.deepEqual(items.NEWX, { d: ['261222', '261224'], p: [7, 8] }); assert.deepEqual(items['005380.KS'].d, ['261223', '261224']); assert.equal(items.NVDA.p[0], 1); for (const b of [null, {}, { items: null }, { items: { A: [1, 2] } }]) assert.deepEqual(K.mergeCloses({}, b), []); });
 test('60일 선: 화면 안에 있고 평단이 멀면 가장자리에', () => { const it = { d: Array.from({ length: 100 }, (_, i) => String(260100 + i)), p: Array.from({ length: 100 }, (_, i) => 100 + Math.sin(i) * 5) }, L = K.lineOf(it, 330, 132, 101); assert.equal(L.n, 60); assert.ok(L.pts.every(p => p[0] >= 0 && p[0] <= 330 && p[1] >= 0 && p[1] <= 132)); assert.ok(L.avgY > 0 && L.avgY < 132 && !L.far); assert.ok(K.lineOf(it, 330, 132, 900).far); assert.equal(K.lineOf({ d: ['1'], p: [1] }, 330, 132), null); assert.equal(K.lineOf(null, 1, 1), null); });
 test('반도체지수(SOX)가', () => { assert.ok(x3Text('SOXL', 'x').startsWith('반도체지수(SOX)가 1% 오르면')); assert.ok(x3Text('TQQQ', 'x').startsWith('나스닥100이')); assert.ok(x3Text('NVDL', 'x').startsWith('엔비디아가')); });
+
+test('크게 보기: 폰 너비에서도 두 시장 모든 회사 이름이 7px 이상으로 들어간다', async () => {
+  const N = 'NVDA MSFT AAPL AMZN GOOGL META AVGO TSLA JPM LLY V WMT XOM MA ORCL UNH COST HD PG JNJ'.split(' '), rows = [...Array(80)].map((_, i) => ({ k: (N[i % 20] + (i > 19 ? 'X' : '')).slice(0, 5), n: ['삼성바이오로직스', 'LG에너지솔루션', '두산에너빌리티', '기아'][i % 4], g: '분야' + i % 9, v: 4500 / (i + 1) ** 1.1, p: 1, chg: 1 }));
+  for (const [W, L] of [[336, rows], [336, rows.slice(0, 48).map(r => ({ ...r, k: r.n }))]]) { let miss = 0; for (const g of K.heatLayout(L, W, W * 1.7, .55)) for (const t of g.tiles) if (!K.heatText(t.r.k, t.w, t.h)) miss++; assert.ok(miss <= 2, W + ' 못 쓴 이름 ' + miss); }
+  assert.deepEqual(K.heatText('LG에너지솔루션', 60, 60).lines.join(''), 'LG에너지솔루션'); assert.equal(K.heatText('NVDA', 8, 8), null);
+  const s = K.sectors([{ g: 'a', v: 3, chg: 2 }, { g: 'a', v: 1, chg: -2 }, { g: 'b', v: 1, chg: 5 }, { g: 'b', v: 1, chg: null }]); assert.deepEqual(s.map(q => [q.g, q.chg, q.up, q.dn, q.n]), [['b', 5, 1, 0, 1], ['a', 1, 1, 1, 2]]);
+});
+test('레버가치 지수·거래대금·국장 관심·뽐뿌·번역 표시·외국인 기사', () => {
+  for (const b of [null, {}, { lg: { us: { s: 'x' } } }, { lg: { us: { s: 140 } } }]) assert.equal(K.lgOf(b, 'us'), null);
+  const q = K.lgOf({ lg: { us: { date: '261224', s: 80, comps: [['폭', 70, '설명'], ['x', 999], 3], was: [['전날', 60], ['y']] } } }, 'us'); assert.equal(q.name, '극단적 탐욕'); assert.equal(q.day, '12/24'); assert.equal(q.comps.length, 1); assert.equal(q.was.length, 1);
+  const R = { kr: { date: '261224', val: [['005930.KS', 100, 99, 5e9]], sur: [['005380.KS', 10, 9, 100, 3.5]] }, hot: { items: [['NVDA', 'x', 1, 1, 1]] } }; assert.equal(K.rankOf(R, 'val', 'kr').list[0].s, '005930.KS'); assert.equal(K.rankOf(R, 'hot', 'kr').list[0].x, 3.5); assert.equal(K.rankOf(R, 'hot', 'us').list[0].s, 'NVDA');
+  assert.equal(K.valText(2.3e12, true), '2.3조 원'); assert.equal(K.valText(5e10, true), '500억 원'); assert.equal(K.valText(2.07e10, false), '207억 달러');
+  const d = '2026-12-25T00:00:00Z', P = K.ppomppuOf({ kr: { items: [{ t: '반도체 어떻게 보세요', l: 'https://www.ppomppu.co.kr/zboard/view.php?id=stock&no=1', d }, { t: '가짜 주소입니다', l: 'https://ppomppu.evil.com/1', d }, { t: '텔레그램 t.me/abc 오세요', l: 'https://www.ppomppu.co.kr/zboard/view.php?id=stock&no=2', d }] } }, check); assert.equal(P.length, 1);
+  assert.equal(K.koTitle({ s: 'st' }, '간다'), '(번역)(스톡트윗) 간다'); assert.equal(K.koTitle({ s: 'usj' }, '간다'), '(번역) 간다'); assert.equal(K.forKo('$NVDA up\nhttps://t.co/x now'), '$NVDA up now');
+  const F = [{ s: 'krj', t: '외국인 순매수 상위' }, { s: 'krj', t: '외국인 2조 팔았다' }, { s: 'krj', t: '기관 순매수' }, { s: 'rd', t: '외국인 순매수' }]; assert.equal(K.foreignOf(F, 'buy').length, 1); assert.equal(K.foreignOf(F, 'sell').length, 1);
+});
+test('한국 종목 코드는 모두 캐릭터가 있다', async () => {
+  const { UNI } = await import('../src/merge/universe.js'), R = await import('../src/merge/roster.js'), ids = new Set([...R.ORDER, ...R.ROSTER.map(c => c.id)]);
+  assert.deepEqual(UNI.filter(u => !ids.has(u.s) && !ids.has(u.n) && u.s !== 'BRK-B').map(u => u.s), []); assert.equal(R.tagName('NVDA'), '엔비디아(NVDA)'); assert.equal(R.tagName('삼성전자'), '삼성전자'); assert.equal(R.tagName('GLD').includes('(GLD)'), true);
+});

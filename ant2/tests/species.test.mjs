@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
 import { ORDER, ROSTER, NAMES, SECTORS, nameOf } from '../src/merge/roster.js';
 import { UNI } from '../src/merge/universe.js'; import { dressAll } from '../src/merge/skins.js'; import { LOOKS, PAL } from '../src/merge/looks.js'; import { SPN, makeSpecies } from '../src/merge/species.js';
-import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-9';
+import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-10';
 const G = ['일반', '고급', '정예', '영웅', '유니크', '레전드', '신화'], sum = L => createHash('sha256').update(L.join('\n')).digest('hex').slice(0, 16);
 test('저장 번호: 예전 698명과 이번에 더한 친구의 순서가 그대로다', () => { assert.equal(ORDER.length, 1326); assert.equal(new Set(ORDER).size, ORDER.length); assert.equal(sum(ORDER.slice(0, 698)), '73011624c0e63912'); assert.equal(sum(ORDER), 'b9fff23408848ac1'); });
 test('찾을 수 있는 종목마다 캐릭터가 하나씩 있다', () => { const h = new Set(ORDER), miss = UNI.filter(u => !h.has(u.m === 'KR' ? u.n : u.s)).map(u => u.s); assert.deepEqual(miss, ['BRK-B']); });

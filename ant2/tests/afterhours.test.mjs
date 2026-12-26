@@ -92,3 +92,13 @@ test('묶인 시드는 새 주문에 못 쓰고(가용 현금), 순자산에는 
   for (let i = 0; i < 5; i++) assert.ok(O.placeReserve(c, { id: 'x' + i, side: 'BUY', sym: 'KO', qty: 2n, refP4: P('60'), placedAt: SUN, targetOpen: MON_OPEN }).ok);
   assert.equal(O.placeReserve(c, { id: 'x5', side: 'BUY', sym: 'KO', qty: 2n, refP4: P('60'), placedAt: SUN, targetOpen: MON_OPEN }).why, 'max');
 });
+
+test('장 마감 뒤에 사도 다음 날 손익은 다음 날 등락 × 3 만 따라간다(본편·시험판 모두 종가가 찍힌 시각으로 적는다)', async () => {
+  const S3 = await import('../shared/settle3x.js'), fs = await import('node:fs');
+  const items = { NVDA: { d: ['261218', '261221', '261222'], p: [100, 105, 106.05] } };   // 월 +5%, 화 +1%
+  const CLOSE = ny(2026, 12, 21, 16, 0), LATE = ny(2026, 12, 22, 1, 0);                    // 뉴욕 자정이 지난 뒤(한국 낮)에 종가로 산다
+  const buyAt = ts => { const b = PF.newBook(G(1000)), r = S3.with3x(b, { side: 'buy', sym: 'NVDA', p4: P('105'), f: PF.USD_F, q: 4n, day: S3.tradeDayOf(ts, 'NVDA'), chg: 5, prevDay: '261218' }, () => O.fillAtClose(b, { side: 'BUY', sym: 'NVDA', qty: 4n }, P('105'), null)); assert.ok(r.ok !== false); const v0 = Number(S3.state3x(b).p.NVDA.v); S3.settleFromCharts(b, items, { upto: '261222' }); return Number(S3.state3x(b).p.NVDA.v) / v0 - 1; };
+  assert.ok(Math.abs(buyAt(CLOSE) - .03) < 1e-6);        // 고친 방식: +3%
+  assert.ok(buyAt(LATE) < -.05);                          // 예전 방식: 전날 +5%가 섞여 손실로 보였다
+  for (const f of ['../src/stock.js', '../src/merge/stock.js']) { const s = fs.readFileSync(new URL(f, import.meta.url), 'utf8'), line = s.split('\n').find(l => l.includes('O.fillAtClose(b')); assert.match(line, /quote: \{ ts: q\.ts \|\| /, f); }
+});
