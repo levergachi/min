@@ -278,7 +278,7 @@ export function createStock(ctx) {
     const b = getAcc().invest.book;
     const q = src()[w.sym] || {};
     let out = null;
-    const r = run3x(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, p4: BigInt(p4), q: qty, quote: { ts: now(), chg: q.chg } }, () => O.fillAtClose(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, qty }, closeP4, extP4), rr => { out = rr; });
+    const r = run3x(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, p4: BigInt(p4), q: qty, quote: { ts: q.ts || lc || now(), chg: q.chg } }, () => O.fillAtClose(b, { side: buy ? 'BUY' : 'SELL', sym: w.sym, qty }, closeP4, extP4), rr => { out = rr; });
     if (!r || r.ok === false) { say('체결 거절 · ' + ({ cash: '쓸 수 있는 시드 부족', qty: '매도 가능 수량 부족', noprice: '가격 없음', 'no-quote': '시세 없음', 'settle-first': '정산 후 다시', 'migrate-first': '정산 준비 중' }[r && (r.why || r.reason)] || (r && (r.why || r.reason)) || '알 수 없음')); $('#confirm').disabled = false; return; }
     O.logFill(b, { id: 'C' + now().toString(36), kind: 'close', side: buy ? 'BUY' : 'SELL', sym: w.sym, qty: String(qty), status: 'filled', fillP4: String(out && out.p4 != null ? out.p4 : p4), basis: (out && out.basis) || 'close', feeMu: String((out && out.fee) || r.fee || 0), placedAt: now(), endedAt: now() });
     if (ctx.onFill) { try { ctx.onFill(buy ? 'BUY' : 'SELL', w.sym, out && out.realized != null ? out.realized : (r && r.realized != null ? r.realized : 0n)); } catch {} }   // 3단계: 손실 직후 상점 금지 가드
