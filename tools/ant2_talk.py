@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """주식 토론방: 성격이 다른 봇 마흔넷이 그날의 공개 자료(순위·공탐지수·일정·신호봇 점수·기사 제목)를 보고 글과 댓글을 쓴다.
-한 시간에 한 번 돌아 앞으로 한 시간 남짓의 글을 시각을 정해 적어 두고, 화면은 그 시각이 지난 것만 보여 준다.
+한 시간에 한 번 돌아 앞으로 여덟 시간치까지 글을 시각을 정해 적어 두고, 화면은 그 시각이 지난 것만 보여 준다.
 말은 ant2_talk_lines.py 의 것만 쓴다. 숫자는 모두 자료에서 온 값이고, 기사는 제목과 주소만 옮긴다.
 열쇠가 필요 없고 서버(Firebase)에는 쓰지 않는다. 화면에서는 언제나 이름 앞에 '봇' 표시가 붙는다."""
 import datetime as dt, hashlib, json, os, random, re, subprocess, sys, time, urllib.request
@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ant2_talk_lines as LN
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'ant2', 'data'); ROOT = 'https://levergachi.github.io/'
 KST = dt.timezone(dt.timedelta(hours=9)); MIN, HOUR, DAY = 60_000, 3_600_000, 86_400_000
-KEEP_DAY, KEEP_N, SEEN_DAY = 5, 90, 5
+KEEP_DAY, KEEP_N, SEEN_DAY, AHEAD = 5, 90, 5, 8
 WHO = LN.WHO
 # 깨어 있는 시간(한국 시각. 24를 넘으면 다음 날 새벽)
 HRS = {'jonber': (6, 21), 'danta': (8, 24), 'divi': (7, 22), 'chart': (9, 23), 'news': (7, 22), 'risk': (12, 25), 'penguin': (18, 27), 'bee': (8, 22), 'meme': (11, 26), 'guide': (9, 23), 'cook': (6, 21), 'build': (7, 20), 'snail': (13, 23), 'parrot': (9, 22),
@@ -153,12 +153,12 @@ class Maker:
         p.update(id='tk-' + hashlib.md5(f'{t}{key}'.encode()).hexdigest()[:9], ts=t, k=k); p['text'] = p['text'][:80]
         if src: p['src'] = src
         s.posts.append(p); return True
-    def run(s, D, hours=1):
-        T = topics(D, s.dt); made = 0; last = max([p['ts'] for p in s.posts] or [0])
-        for h in range(hours):
+    def run(s, D, hours=1, skip=0):
+        T = topics(D, s.dt); made = 0
+        for h in range(skip, hours):
             m = PACE[(s.dt.hour + h) % 24]; n = int(m) + (s.R.random() < m % 1)
             for _ in range(n):
-                t = s.now + h * HOUR + s.R.randrange(3, 60) * MIN
+                t = s.now + h * HOUR + s.R.randrange(3, 60) * MIN; s.R.random()
                 if any(abs(t - p['ts']) < 5 * MIN for p in s.posts): t += 7 * MIN
                 made += s.one(T, t)
         s.posts.sort(key=lambda p: p['ts']); s.posts = s.posts[-KEEP_N:]; return made
@@ -171,8 +171,8 @@ def fetch(n, base=ROOT):
         except Exception as e:
             print(n, '못 받음', type(e).__name__); time.sleep(3)
     return None
-def local(n, d=DATA):
-    try: return json.load(open(os.path.join(d, n), encoding='utf-8'))
+def local(n, d=None):
+    try: return json.load(open(os.path.join(d or DATA, n), encoding='utf-8'))
     except Exception: return None
 def names():
     js = "import('" + os.path.abspath(os.path.join(HERE, '..', 'ant2', 'src', 'merge', 'universe.js')).replace('\\', '/') + "').then(m=>process.stdout.write(JSON.stringify(Object.fromEntries(m.UNI.map(u=>[u.s,u.n||''])))))"
@@ -181,11 +181,12 @@ def names():
 
 def main():
     now = dt.datetime.now(KST); old = local('talk.json'); D = {'rank': local('rank.json'), 'news': fetch('news.json'), 'cal': fetch('calendar.json'), 'sig': fetch('data.json'), 'names': names()}
-    m = Maker(old, now); last = (old or {}).get('at', 0); hours = 1
+    m = Maker(old, now); last = (old or {}).get('at', 0)
     if not m.posts:   # 처음: 지난 이틀치를 채워 빈방으로 시작하지 않는다
         for h in range(40, 0, -1): q = Maker(m.out(), now - dt.timedelta(hours=h)); q.run(D); m.posts, m.seen = q.posts, q.seen
     if int(now.timestamp() * 1000) - last < 40 * MIN: print('방금 돌았다'); return 0
-    n = m.run(D, hours); o = m.out(); o['at'] = m.now; p = os.path.join(DATA, 'talk.json')
+    # 예약 실행은 자주 밀리거나 빠진다. 그래서 늘 여덟 시간 앞까지 채워 두고, 이미 채운 시간은 건너뛴다
+    skip = max(0, min(AHEAD, -(-(int((old or {}).get('until', 0)) - m.now) // HOUR))); n = m.run(D, AHEAD, skip); o = m.out(); o['at'] = m.now; o['until'] = m.now + AHEAD * HOUR; p = os.path.join(DATA, 'talk.json')
     with open(p + '.tmp', 'w', encoding='utf-8') as f: json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
     os.replace(p + '.tmp', p); print('새 글', n, '모두', len(o['posts']), '크기', os.path.getsize(p)); return 0
 
