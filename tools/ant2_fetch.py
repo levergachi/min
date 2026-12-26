@@ -226,8 +226,35 @@ def hackernews():
     return sorted(out.values(), key=lambda i: -i['n'])[:12]
 
 
+def blog(raw=None):
+    """레버가치 네이버 블로그가 공식으로 내주는 RSS. 채널 주인이 자기 글을 자기 게임에 거는 것이라 제목·링크·시각만 옮긴다"""
+    raw = raw or get('https://rss.blog.naver.com/leverage_expert.xml', '*/*', 2); L = []
+    for e in ET.fromstring(raw).iter('item'):
+        t = html.unescape(e.findtext('title') or '').strip(); m = re.match(r'https?://blog\.naver\.com/leverage_expert/(\d+)', (e.findtext('link') or '').strip())
+        if t and m: L.append({'t': t[:120], 'l': 'https://blog.naver.com/leverage_expert/' + m[1], 'd': parsedate_to_datetime(e.findtext('pubDate')).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')})
+    return L[:8]
+
+
+def trends(raw=None):
+    """구글이 공개로 내주는 한국 '지금 뜨는 검색어' RSS. 검색어·대략의 횟수·대표 기사 하나(제목과 링크)만 쓴다"""
+    raw = raw or get('https://trends.google.com/trending/rss?geo=KR', '*/*', 2); H = '{https://trends.google.com/trending/rss}'; L = []
+    for e in ET.fromstring(raw).iter('item'):
+        w = html.unescape(e.findtext('title') or '').strip(); n = (e.findtext(H + 'approx_traffic') or '').strip(); k = e.find(H + 'news_item'); x = lambda q: html.unescape((k.findtext(H + q) or '')).strip() if k is not None else ''
+        if w: L.append({'w': w[:40], 'n': n[:12], 't': x('news_item_title')[:120], 'l': x('news_item_url'), 'p': x('news_item_source')[:24], 'q': int(re.sub(r'\D', '', n) or 0)})
+    L.sort(key=lambda i: -i['q']); return [{a: b for a, b in i.items() if a != 'q'} for i in L[:20]]
+
+
+def side():
+    """작은 목록들. 하나가 막혀도 나머지와 예전 것은 그대로 둔다"""
+    for name, f in (('blog.json', blog), ('issue.json', trends)):
+        try:
+            L = f(); print(name, len(L))
+            if L and (load(name) or {}).get('items') != L: save(name, {'v': 1, 'updated': iso(), 'items': L})
+        except Exception as e: print(name, '실패', type(e).__name__, str(e)[:80])
+
+
 def main():
-    ok = 0; uni = symbols(); print('종목', len(uni))
+    ok = 0; side(); uni = symbols(); print('종목', len(uni))
     try:
         items, fail = reddit(); old = (load('community.json') or {}).get('reddit') or {}
         if items:   # 게시판마다 고르게 섞는다
