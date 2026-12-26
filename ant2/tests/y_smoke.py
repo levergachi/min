@@ -1,4 +1,4 @@
-"""m2-14 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 갈림길 · 번개 30 · 얇은 피해 표. CHROME · FIXTURES"""
+"""m2-15 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 갈림길 · 번개 30 · 얇은 피해 표. CHROME · FIXTURES"""
 import os
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge_smoke.py'), encoding='utf-8').read(); exec(src[:src.index('OLD = {')])
 OUT = "()=>{const R=__ac2.rush.dev.$('gft').getRootNode(),o=[];for(const e of R.querySelectorAll('#gft:not([hidden]) *,#lvc:not([hidden]) *,#sheet:not([hidden]) *,#dock *,#mt:not([hidden]) *')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1)&&!e.closest('#mtL'))o.push(e.id||e.className||e.tagName)}return o}"

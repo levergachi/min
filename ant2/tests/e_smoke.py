@@ -1,0 +1,39 @@
+"""새 출발(2026-12-26 초기화) 화면 시험. CHROME · FIXTURES · EMU · SHOTS"""
+import os
+_s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge_smoke.py'), encoding='utf-8').read(); exec(_s[:_s.index('OLD = {')])
+RICH = "()=>{const S=__ac2.rush.data;S.stage=S.sel=23;S.up.atk=40;S.sugar=5000;__ac2.give(50000);__ac2.set(5,{atk:30,wall:20,earn:20})}"
+# 지금 기록을 초기화 전 모양으로: 표시(ep)만 지운다
+AGE = "()=>{const o={};for(const k of ['practice','rush','settings','den','guide','path']){const v=localStorage['ac2:m1:'+k];if(v)o['ac2:m1:'+k]=v}const a=JSON.parse(o['ac2:m1:practice']);delete a.ep;a.nick='옛개미';a.level=30;o['ac2:m1:practice']=JSON.stringify(a);o['ac2:m1:meta']='{\"schema\":1,\"rel\":\"m2-14\"}';o['ac2:m1:backup_5']=JSON.stringify({v:1,at:5,why:'daily',box:{practice:o['ac2:m1:practice'],rush:o['ac2:m1:rush']}});return o}"
+new = lambda s: s['acc']['level'] == 1 and s['acc']['gold'] < 3000 and s['rush']['stage'] == 1 and s['rush']['up'].get('atk', 0) == 0 and s['acc']['ep'] == 1 and s['acc']['den']['up']['atk'] <= 1
+brief = lambda s: (s['acc']['nick'], s['acc']['level'], s['acc']['gold'], s['rush']['stage'], s['acc'].get('ep'), s['acc']['den']['up'], s['acc']['cloud'])
+def shot(g, n): SH and (os.makedirs(SH, exist_ok=True), g.screenshot(path=f'{SH}/{n}.png'))
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+    c = ctx(b, 390, 780); g = page(c); fresh(g); g.evaluate(RICH); g.wait_for_timeout(2400); OLD = g.evaluate(AGE); c.close()
+    for w, h in [(390, 780), (320, 568), (844, 390)]:
+        T = f'{w} '; c = ctx(b, w, h); g = page(c, old=OLD); s = snap(g); ck(T + '옛 기록: 처음부터, 이름은 그대로', new(s) and s['acc']['nick'] == '옛개미', brief(s)); ck(T + '안내 한 번', '새 이름으로 다시 시작' in g.inner_text('#sheet')); shot(g, f'era_{w}')
+        ck(T + '사본에 옛 기록 그대로', g.evaluate("JSON.parse(localStorage['ac2:m1:era_1']).box.practice") == OLD['ac2:m1:practice'] and g.evaluate("JSON.parse(localStorage['ac2:m1:era_1']).box.rush") == OLD['ac2:m1:rush'])
+        g.click('#okb'); g.wait_for_timeout(900); ck(T + '첫 안내부터 시작', s['guide']['step'] in ('new', 'play') and g.evaluate("(__ac2.path.now()||{}).id") == 'run1' and g.locator('nav .plk').count() > 0, (s['guide'], g.evaluate("(__ac2.path.now()||{}).id"))); shot(g, f'era2_{w}')
+        g.evaluate("__ac2.give(777)"); g.wait_for_timeout(2300); g.reload(); g.wait_for_function('window.__ac2'); g.wait_for_timeout(500); s = snap(g); ck(T + '다시 열면 이어지고 안내는 다시 안 뜸', s['acc']['gold'] >= 777 and '새 이름으로 다시 시작' not in (g.inner_text('#sheet') if g.is_visible('#sheet') else ''), brief(s)); ck(T + '오류 없음', not g.errs, g.errs[:3]); c.close()
+    # 되살리는 길이 막혔는지
+    c = ctx(b, 390, 780); g = page(c, old=OLD); g.click('#okb'); fresh(g); menu(g, 'gear'); ck('설정에 본편 가져오기 단추가 없음', g.locator('#bring').count() == 0); ck('예전 백업은 목록에 없음', '백업 0개' in g.inner_text('#svB') or '백업 1개' in g.inner_text('#svB'), g.inner_text('#svB'))
+    t = g.evaluate("async o=>{const n=[...performance.getEntriesByType('resource')].map(r=>r.name).find(n=>n.includes('/merge/save_io.js')),I=await import(n);return I.pack(JSON.parse(o['ac2:m1:practice']),JSON.parse(o['ac2:m1:rush']))}", OLD); g.click('#svI'); g.fill('#svT', t); g.click('#svO'); g.wait_for_timeout(200); ck('초기화 전 세이브 글자는 거절', '초기화 전 기록' in g.inner_text('#svR') and g.locator('#svP').count() == 0, g.inner_text('#svR')); ck('오류 없음(되살리기)', not g.errs, g.errs[:3]); c.close()
+    if EMU:
+        on = lambda k: k.wait_for_function("__ac2.snap().net==='online'", timeout=20000); saves = lambda: [json.loads(v['inv']) for v in json.loads(api('_dump'))['data'].get('saves', {}).values()]
+        api('_reset'); CODE = 'ABCD-EFGH-JKLM'; o2 = dict(OLD); a = json.loads(o2['ac2:m1:practice']); a['cloud'] = {'code': CODE, 'rev': 8, 'at': 5}; o2['ac2:m1:practice'] = json.dumps(a)
+        # 서버에도 초기화 전 기록이 있다
+        S0 = ctx(b, 390, 780, 'uidS'); z = page(S0, ''); on(z); z.evaluate("async ([o,code])=>{const h=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');window.__h=await h('ac2:m1:'+code);window.__h2=await h('ac2:rush:m1:'+code)}", [o2, CODE]); k1, k2 = z.evaluate('[__h,__h2]'); S0.close()
+        a_ = {**a, 'cloud': {'code': '', 'rev': 9, 'at': 5, 'dev': 'other'}}; small = {k: v for k, v in a_.items() if k not in ('invest',)}; small['invest'] = a_['invest']
+        r0 = api('saves/' + k1 + '.json') if False else None
+        A = ctx(b, 390, 780, 'uidA'); g = page(A, '', old=o2); on(g); s = snap(g); ck('서버: 이어하기 코드 그대로', s['acc']['cloud']['code'] == CODE and new(s), brief(s)); g.is_visible('#okb') and g.click('#okb'); fresh(g); g.evaluate("(()=>{const S=__ac2.rush.data;S.stage=S.sel=4})()"); g.wait_for_timeout(300); g.evaluate('__ac2.cloudNow()'); g.wait_for_timeout(1200); L = saves(); ck('서버: 새 기록으로 저장', any(x.get('ep') == 1 for x in L) and snap(g)['cloudErr'] == '', (snap(g)['cloudErr'], [x.get('ep') for x in L]))
+        # 같은 코드를 쓰던 두 번째 기기가 나중에 열림: 새로 키운 기록을 말없이 덮으면 안 된다
+        B = ctx(b, 390, 780, 'uidB'); k = page(B, '', old=o2); on(k); k.wait_for_timeout(1500); s = snap(k); L = saves(); ck('두 번째 기기: 처음부터이되 서버의 새 기록을 덮지 않고 물어봄', new(s) and s['clash'] == 'theirs' and max(x.get('stage', 0) for x in L) == 4, (brief(s), s['clash'], [x.get('stage') for x in L]))
+        k.is_visible('#okb') and k.click('#okb'); k.wait_for_selector('#ckSrv', timeout=8000); k.click('#ckSrv'); k.wait_for_timeout(600); ck('두 번째 기기: 서버의 새 기록으로 이어짐', snap(k)['rush']['stage'] == 4 and snap(k)['acc']['ep'] == 1, brief(snap(k)))
+        # 서버에 있는 초기화 전 기록: 덮고 저장, 코드로 불러오면 이름과 코드만
+        old_inv = json.dumps({**{q: v for q, v in a.items() if q != 'cloud'}, 'cloud': {'code': '', 'rev': 99, 'at': 5, 'dev': 'other'}}, separators=(',', ':'), ensure_ascii=False)
+        PUT = "async ([k,inv])=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),ap=(await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js')).getApps().find(a=>a.name==='ac2'),db=m.getDatabase(ap);const {invest,...r}=JSON.parse(inv);await m.set(m.ref(db,'saves/'+k),{nick:'옛개미',pts:9999,inv:JSON.stringify({...r,invest:{rk:{}}}).slice(0,5900),rs:true})}"
+        k.evaluate(PUT, [k1, old_inv]); g.evaluate("(()=>{__ac2.rush.data.stage=6})()"); g.wait_for_timeout(300); g.evaluate('__ac2.cloudNow()'); g.wait_for_timeout(1200); g.evaluate('__ac2.cloudNow()'); g.wait_for_timeout(1800); deny = len(json.loads(api('_dump'))['log']['deny']); L = saves(); ck('서버의 초기화 전 기록은 묻지 않고 새 기록으로 바꿈', snap(g)['clash'] is None and any(x.get('ep') == 1 and x.get('schema') for x in L) and max(x.get('stage', 0) for x in L) == 6, (snap(g)['clash'], snap(g)['cloudErr'], [(x.get('ep'), x.get('level'), x.get('stage')) for x in L]))
+        k.evaluate(PUT, [k1, old_inv]); C = ctx(b, 390, 780, 'uidC'); m = page(C, ''); on(m); fresh(m); menu(m, 'gear'); m.fill('#rcode', CODE); m.click('#restore'); m.wait_for_timeout(900); ck('코드로 불러오기: 초기화 전 기록이라고 알림', '초기화 전 기록' in m.inner_text('#rfb'), m.inner_text('#rfb')); m.click('#restore'); m.wait_for_timeout(1500); s = snap(m); ck('이름과 코드만 이어받음', new(s) and s['acc']['nick'] == '옛개미' and s['acc']['cloud']['code'] == CODE and s['cloudErr'] == '', (brief(s), s['cloudErr']))
+        d = json.loads(api('_dump')); R = list(d['data']['rooms']); ck('순위는 새 방에만', any('ac2-rush2-' in r for r in R) and not any(r.startswith(('ac2-rush-', 'ac2-mrank-', 'ac2-mraid-', 'ac2m-inv', 'ac2m-rush')) for r in R), R); ck('옛 기록에 막힌 저장은 한 번뿐이고 그 뒤로는 거절 없음', deny <= 1 and len(d['log']['deny']) == deny, (deny, [x['p'] for x in d['log']['deny']])); ck('오류 없음(서버)', not g.errs + k.errs + m.errs, (g.errs + k.errs + m.errs)[:3])
+    b.close()
+print('E E2E:', res); sys.exit(1 if res[1] else 0)

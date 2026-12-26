@@ -58,17 +58,14 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     # 0. 본편에서 만든 진짜 저장
     c = ctx(b, 390, 844); g = c.new_page(); g.goto(f'http://127.0.0.1:{P}/ant2/index.html?offline=1'); g.wait_for_timeout(600); g.click('#okb'); g.evaluate("__ac2.give(50000);__ac2.set(41,{atk:33,wall:22,earn:28})"); g.wait_for_function("JSON.parse(localStorage.getItem('ac2:v1:practice')||'{}').den?.up?.atk===33"); g.wait_for_timeout(300); OLD['ac2:v1:practice'] = json.dumps({**json.loads(g.evaluate("localStorage.getItem('ac2:v1:practice')")), 'nick': '옛날개미', 'level': 12}); c.close()
-    # 1. 기록 옮기기
-    c = ctx(b, 390, 844); g = page(c, old=OLD); s = snap(g); v1 = json.loads(OLD['ac2:v1:practice'])
-    ck('옮기기: 이름·레벨·방 단계', s['acc']['nick'] == '옛날개미' and s['acc']['level'] == 12 and s['acc']['den']['up'] == {'atk': 33, 'wall': 22, 'earn': 28}, s['acc'])
-    ck('옮기기: 골드 = 굴(2만까지)+러시', abs(s['acc']['gold'] - (min(20000, v1['gold']) + 1234)) < 400, (s['acc']['gold'], v1['gold']))
-    ck('옮기기: 러시 스테이지·장비·펫·강화', s['rush']['stage'] == 6 and len(s['rush']['gear']) == 1 and s['rush']['eq'][0] == 3 and s['rush']['peq'] == ['dog'] and s['rush']['up']['atk'] == 7, s['rush'])
-    ck('안내 글에 옮긴 내용', '그대로 가져왔어요' in g.inner_text('#sheet')); g.click('#okb'); g.wait_for_timeout(2600)
-    ck('차단 목록 합치기', set(json.loads(g.evaluate("localStorage.getItem('ac2:m1:settings')") or '{}').get('blocked', [])) >= {'old1'} and g.evaluate("(()=>{__ac2.tab('den');return JSON.parse(localStorage.getItem('ac2:m1:settings')).blocked})()") == ['old1', 'badguy'])
-    ck('원본 저장은 한 글자도 안 바뀜', all(g.evaluate('k=>localStorage.getItem(k)', k) == v for k, v in OLD.items()))
-    g.evaluate("__ac2.rush.dev.S().gold+=777"); g.wait_for_timeout(2300); a = snap(g)['acc']['gold']; g.reload(); g.wait_for_function('window.__ac2'); g.wait_for_timeout(400); s = snap(g); ck('다시 열어도 이어짐(두 번 옮기지 않음)', s['acc']['gold'] >= a and s['acc']['gold'] < a + 3000 and not s['first'], (a, s['acc']['gold']))
-    g2 = page(c); ck('두 번째 탭은 보기 전용', g2.is_visible('#ro') or g2.evaluate("!document.querySelector('#ro').hidden")); a = snap(g)['acc']['gold']; g2.evaluate("__ac2.tab('rush')"); g2.close()
-    ck('원본 저장(끝까지) 그대로', all(g.evaluate('k=>localStorage.getItem(k)', k) == v for k, v in OLD.items())); ck('오류 없음(옮기기)', not g.errs, g.errs); c.close()
+    # 1. 본편을 하던 사람도 처음부터(이름만 이어 씀). 본편 기록은 그대로
+    c = ctx(b, 390, 844); g = page(c, old=OLD); s = snap(g)
+    ck('본편 이용자: 이름만 잇고 처음부터', s['acc']['nick'] == '옛날개미' and s['acc']['level'] == 1 and s['acc']['gold'] < 200 and s['rush']['stage'] == 1 and not s['rush']['gear'] and s['acc']['ep'] == 1, (s['acc']['nick'], s['acc']['level'], s['acc']['gold'], s['rush']['stage']))
+    ck('본편 이용자에게는 초기화 안내가 없음', '새 이름으로 다시 시작' not in (g.inner_text('#sheet') if g.is_visible('#sheet') else ''))
+    ck('차단 목록 합치기', g.evaluate("(()=>{__ac2.tab('den');return JSON.parse(localStorage.getItem('ac2:m1:settings')).blocked})()") == ['old1', 'badguy'])
+    g.evaluate("__ac2.give(777)"); g.wait_for_timeout(2300); a = snap(g)['acc']['gold']; g.reload(); g.wait_for_function('window.__ac2'); g.wait_for_timeout(400); s = snap(g); ck('다시 열어도 이어짐', s['acc']['gold'] >= a and s['acc']['gold'] < a + 3000 and not s['first'], (a, s['acc']['gold']))
+    g2 = page(c); ck('두 번째 탭은 보기 전용', g2.evaluate("!document.querySelector('#ro').hidden")); g2.evaluate("__ac2.tab('rush')"); g2.close()
+    ck('본편 저장은 한 글자도 안 바뀜', all(g.evaluate('k=>localStorage.getItem(k)', k) == v for k, v in OLD.items())); ck('오류 없음(첫 입장)', not g.errs, g.errs); c.close()
     # 2. 화면 크기별
     for w, h in [(320, 568), (360, 560), (360, 640), (375, 667), (390, 844), (412, 915), (844, 390), (1366, 768)][:int(os.environ.get('SIZES', '8'))]:
         T = f'{w}x{h}'; c = ctx(b, w, h); g = page(c); fresh(g); g.evaluate("(()=>{const D=__ac2.rush.dev;D.S().gold=8e4;D.S().sugar=9000})()")
@@ -155,9 +152,9 @@ with sync_playwright() as p:
     g.click('#t-den'); menu(g, 'gear'); g.click('#reset'); g.click('#reset'); g.wait_for_timeout(300); s = snap(g); ck('처음부터: 굴·러시 모두 새로', s['rush']['stage'] == 1 and s['rush']['gear'] == [] and s['acc']['gold'] <= 70 and g.evaluate("__ac2.rush.data.stage") == 1, s['rush']['stage']); ck('오류 없음(한 바퀴)', not g.errs, g.errs); c.close()
     # 4. 연습 서버(실제 보안 규칙)
     if EMU:
-        api('_reset'); A = ctx(b, 390, 844, 'uidA'); g = page(A, '', OLD); g.click('#okb'); B_ = ctx(b, 390, 844, 'uidB'); k = page(B_, ''); fresh(k)
+        api('_reset'); A = ctx(b, 390, 844, 'uidA'); g = page(A, '', OLD); fresh(g); g.evaluate("(()=>{const S=__ac2.rush.data;S.stage=S.sel=6})()"); B_ = ctx(b, 390, 844, 'uidB'); k = page(B_, ''); fresh(k)
         for x in (g, k): x.wait_for_function("__ac2.snap().net==='online'", timeout=20000); x.click('#t-plaza')
-        g.wait_for_timeout(1500); ck('서버: 서로 보임', g.evaluate('__ac2.rush.count()') == 1 and k.evaluate('__ac2.rush.count()') == 1); g.fill('#chatin', '실시간 확인'); g.click('#send'); rule(g); k.wait_for_timeout(900); ck('서버: 채팅이 상대 목록과 말풍선에', '실시간 확인' in k.inner_text('#feed') and k.evaluate("Object.values(__ac2.rush.peers()).some(p=>p.say==='실시간 확인')")); ck('서버: 상대 펫이 보임', k.evaluate("__ac2.rush.peers()[0].pet") == 'dog')
+        g.wait_for_timeout(1500); ck('서버: 서로 보임', g.evaluate('__ac2.rush.count()') == 1 and k.evaluate('__ac2.rush.count()') == 1); g.fill('#chatin', '실시간 확인'); g.click('#send'); rule(g); k.wait_for_timeout(900); ck('서버: 채팅이 상대 목록과 말풍선에', '실시간 확인' in k.inner_text('#feed') and k.evaluate("Object.values(__ac2.rush.peers()).some(p=>p.say==='실시간 확인')")); ck('서버: 상대 펫 칸이 있음', k.evaluate("'pet' in __ac2.rush.peers()[0]"))
         g.click('#emob'); g.click('#emos [data-e="3"]'); k.wait_for_timeout(1500); ck('서버: 감정 표현 전달', k.evaluate("__ac2.rush.peers()[0].emo") == 3)
         g.click('#plseg [data-v=board]'); k.click('#plseg [data-v=board]'); g.wait_for_timeout(500); g.click('#bwrite'); rule(g); g.fill('#wt', '서버 글 시험'); g.fill('#wb', '긴 내용도 잘 보이나요'); g.click('#wok'); k.wait_for_timeout(1500); ck('서버 게시판: 상대에게 보임', '서버 글 시험' in k.inner_text('#blist') and '긴 내용도' in k.inner_text('#blist'), k.inner_text('#blist')[:200])
         P0 = "#blist .post:has-text('서버 글 시험')"; k.click(P0 + ' .lkb'); g.wait_for_timeout(900); ck('서버 게시판: 좋아요가 상대에게', '1' in g.inner_text(P0 + ' .lkb')); g.click(P0 + ' .lkb'); k.wait_for_timeout(900); ck('좋아요는 사람마다 하나', '2' in k.inner_text(P0 + ' .lkb')); k.click(P0 + ' .lkb'); g.wait_for_timeout(900); ck('좋아요 취소도 전달', '1' in g.inner_text(P0 + ' .lkb'))
@@ -178,8 +175,8 @@ with sync_playwright() as p:
         for p_ in 'dwma': k.click(f'.rtabs [data-p={p_}]'); k.wait_for_timeout(900); n += k.locator('#rk .rank.me').count()
         ck('투자 순위: 오늘·주·달·누적', n == 4, n); k.click('#optout'); k.wait_for_timeout(1200); ck('순위에서 내리기', k.is_visible('#optin')); k.click('.rtabs [data-k=rush]'); k.wait_for_timeout(1000); ck('러시 누적 순위', '스테이지' in k.inner_text('#rk')); k.click('#close')
         g.evaluate('__ac2.cloud()'); g.wait_for_timeout(1500); d = json.loads(api('_dump')); sv = d['data'].get('saves', {}); code = snap(g)['acc']['cloud']['code']; ck('서버 저장: 굴·러시 두 칸', len(sv) >= 2 and snap(g)['cloudErr'] == '', (len(sv), snap(g)['cloudErr'])); ck('서버 저장: 6,000자 안', all(len(v.get('inv', '')) <= 6000 for v in sv.values()), [len(v.get('inv', '')) for v in sv.values()]); dn = [x for x in d['log']['deny'] if not (x['p'].startswith('/hosts/') or (x['p'] == '/board/cfg/ac2m' and x['auth'] == 'uidB'))]; ck('서버: 규칙이 거절한 글 0(일부러 틀린 두 번 빼고)', dn == [], dn[:2])
-        ck('서버: 순위는 시험판 방에만', any('ac2-rush-' in r for r in d['data']['rooms']) and not any('ac2-den-' in r or 'ac2-rank-' in r for r in d['data']['rooms']), list(d['data']['rooms']))
-        k.click('#t-den'); menu(k, 'gear'); k.fill('#rcode', code); k.click('#restore'); k.wait_for_timeout(900); k.click('#restore'); k.wait_for_timeout(500); s = snap(k); ck('다른 기기에서 불러오기: 러시까지', s['rush']['stage'] == 6 and s['acc']['level'] == 12 and len(s['rush']['gear']) == 1 and s['rush']['eq'][0] > 0, (s['rush']['stage'], k.inner_text('#sheet')[:200] if k.is_visible('#sheet') else ''))
+        ck('서버: 순위는 시험판 방에만', any('ac2-rush2-' in r for r in d['data']['rooms']) and not any('ac2-den-' in r or 'ac2-rank-' in r for r in d['data']['rooms']), list(d['data']['rooms']))
+        k.click('#t-den'); menu(k, 'gear'); k.fill('#rcode', code); k.click('#restore'); k.wait_for_timeout(900); k.click('#restore'); k.wait_for_timeout(500); s = snap(k); ck('다른 기기에서 불러오기: 러시까지', s['rush']['stage'] == 6 and s['acc']['nick'] == '옛날개미', (s['rush']['stage'], k.inner_text('#sheet')[:200] if k.is_visible('#sheet') else ''))
         g.is_visible('#nok') and g.click('#nok'); k.is_visible('#nok') and k.click('#nok')
         g.click('#t-den'); menu(g, 'cup'); g.wait_for_timeout(1200); ck('순위판: 스테이지', '6스테이지' in g.inner_text('#rk'), g.inner_text('#rk')); g.click('#close')
         k.evaluate("(()=>{const S=__ac2.rush.data;for(let i=0;i<3200;i++)S.gear.push({id:9000+i,i:i%18,g:i%7});return __ac2.cloud()})()"); k.wait_for_timeout(600); ck('너무 크면 조용히 멈추지 않고 알림', '너무 커요' in snap(k)['cloudErr'], snap(k)['cloudErr'])
