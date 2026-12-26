@@ -1,8 +1,8 @@
 // 성 아래 땅속: 풀밭 가장자리부터 여왕의 방까지 이어지는 개미 왕국 단면도. 성 화면(fort.js) 바로 밑에 붙어 한 세상으로 스크롤된다(home.js).
 // 방은 단계에 따라 살림이 늘고, 모은 종목 개미들이 저절로 일하며 돌아다닌다. 싸움은 없다. 규칙은 shared/merge.js · rpg.js · works.js.
-import { dprOf } from './settings.js?v=m2-8';
-import { ROOMS } from '../../shared/rpg.js?v=m2-8';
-import * as WK from '../../shared/works.js?v=m2-8';
+import { dprOf } from './settings.js?v=m2-9';
+import { ROOMS } from '../../shared/rpg.js?v=m2-9';
+import * as WK from '../../shared/works.js?v=m2-9';
 const W = 400, G0 = 18, F0 = 96, LH = 174, SX = 200, O = '#3a2116', TAU = 6.2832;
 export const LIP = 18;   // 맨 위 풀밭 가장자리: 투명해서 성 그림과 겹친다
 const at = (f, right) => ({ f, x: right ? 222 : 14, y: F0 + LH * f, w: 164, h: 138 });
@@ -124,7 +124,7 @@ export function createNest(canvas, h) {
       const lv = st.lv[id] || 0, nm = WK.nameOf(id), ready = (v.ready || []).includes(id); if (!v.show.label && sel !== id && !ready) continue; const tx_ = lv ? nm + ' ' + lv : nm, y = s.y - 1, x = s.x + s.w / 2; g.font = '900 13' + FN; const w = g.measureText(tx_).width + 18; bx(x - w / 2, y - 11, w, 23, 9, sel === id ? '#ffe08a' : '#fffcf4', 2.4); te(tx_, x, y + 1, 13, O);
       if (ready) { const b = h.reduced ? 0 : Math.abs(Math.sin(T * 4)) * 4; bx(x + w / 2 + 2, y - 14 - b, 24, 22, 9, '#e8523f', 2.2); te('!', x + w / 2 + 14, y - 2.500 - b, 15, '#fff'); } else if (v.show.arrow && v.can.includes(id)) { const b = Math.sin(T * 5) * 2; ov(x + w / 2 + 3, y - 8 + b, 9, 9, '#e8523f', 2.2); te('↑', x + w / 2 + 3, y - 7.500 + b, 12, '#fff'); }
     }
-    if (v.guest && top < 130) { const G = v.guest; antAt('g' + G.sym, h.art(G.sym) || { su: '#28766A', hat: 'cap' }, G.x, 82, .7, -1, Math.abs(Math.sin(T * 4)) * 2); if (v.show.label) say('선물 왔어요!', G.x + 6, 40); }
+    if (v.guest && top < 130) { const G = v.guest; antAt('g' + G.sym, h.art(G.sym) || { su: '#28766A', hat: 'cap' }, G.x, 82, .7, -1, Math.abs(Math.sin(T * 4)) * 2); }
     fx = fx.filter(f => (f.t += dt) < (f.d || 1)); for (const f of fx) { const q = f.t / (f.d || 1); g.globalAlpha = 1 - q * q; if (f.ring) { ov(f.x, f.y, f.r * q, f.r * q, null, 0); g.lineWidth = 6 * (1 - q); g.strokeStyle = f.c; g.stroke(); } else te(f.s, f.x, f.y - q * 34, f.z || 15, f.c, 4); g.globalAlpha = 1; }
     cost = cost * .95 + (performance.now() - t0) * .05;
   }

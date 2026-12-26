@@ -1,7 +1,8 @@
 // 설정: 이 기기에만 적는 값(소리 크기·그래픽·조작·글자·알림)과 설정 화면. 켜고 끄기 중 이미 있던 것(효과음·음악·흔들림·배속·자동)은 원래 자리의 값을 그대로 쓴다.
+import { REL, BUILD, VER } from './save_io.js?v=m2-9';
 const RANGE = { vol: [0, 100, 100], bgm: [5, 100, 70], fx: [5, 100, 100], amb: [0, 100, 35], zoom: [80, 125, 100], fxa: [20, 100, 100] };
 const PICK = { gfx: ['auto', 'low', 'mid', 'high'], num: [2, 1, 0], fps: [60, 30], hand: ['r', 'l'], btn: ['m', 's', 'l'], stick: ['free', 'fix'], ault: [1, 0, 2], aroll: [1, 0, 2], text: [0, 1, 2] };   // 첫 값이 기본값
-const FLAG = { flash: 0, vib: 0, nDot: 1, nNews: 1, nPal: 1 };                 // 기본값(0 끔 · 1 켬)
+const FLAG = { flash: 0, vib: 1, nDot: 1, nNews: 1, nPal: 1 };                 // 기본값(0 끔 · 1 켬)
 export const DEF = Object.freeze({ ...Object.fromEntries(Object.entries(RANGE).map(([k, v]) => [k, v[2]])), ...Object.fromEntries(Object.entries(PICK).map(([k, v]) => [k, v[0]])), ...FLAG });
 /** 저장된 값을 고친다: 모르는 칸은 버리고, 틀린 값은 기본값으로 */
 export function fixOpt(o) {
@@ -56,7 +57,7 @@ export function createSettings(ctx) {
   function reset() { Object.assign(OPT, DEF); ui.sfx = ui.bgm = true; for (const [k, v] of [['shake', 0], ['spd', 1], ['pick', 1], ['auto', 0]]) ctx.rput(k, v); ctx.changed('all'); }
   function open(k, quick) {
     if (k) tab = k; const L = quick ? TABS.filter(t => QUICK.includes(t[0])) : TABS; if (!L.some(t => t[0] === tab)) tab = 'snd';
-    modal('설정', '<div class="optabs" id="optabs" role="tablist">' + L.map(([q, n]) => '<button role="tab" data-st="' + q + '">' + n + '</button>').join('') + '</div><div id="opb"></div>' + (quick ? '' : '<button id="hostb">방장 관리</button>'));
+    modal('설정', '<div class="optabs" id="optabs" role="tablist">' + L.map(([q, n]) => '<button role="tab" data-st="' + q + '">' + n + '</button>').join('') + '</div><div id="opb"></div>' + (quick ? '' : '<button id="hostb">방장 관리</button><p class="tiny ver">개미시티 v' + VER + ' (' + REL + ', 빌드 ' + BUILD + ')<br>모의투자 게임 · 투자 권유 아님 · 실제 주문·결제 없음</p>'));
     $$('#optabs button').forEach(b => b.onclick = () => { tab = b.dataset.st; draw(); ctx.play('tap'); }); if ($('#hostb')) $('#hostb').onclick = ctx.host; draw();
   }
   return { open, get, set, reset, paint, tab: () => tab };

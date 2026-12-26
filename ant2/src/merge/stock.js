@@ -8,8 +8,9 @@ import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import * as AB from '../../shared/absence.js?v=p2-9';
 import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../../shared/market.js?v=p2-9';
 import { brief, detailOf } from './facts.js?v=m2-3';
-import { BY, nameOf, codeOf, isKR, KRW, FX_TEXT, priceText, wonToP4, krLock, krOpen, krLastClose, MAX_HOLD, TYPES, TYPE_BY, MARKETS, SORTS, findW, x3Text, gameChg, pctText, dayText } from './market.js?v=m2-8';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/stock.css?v=m2-8', import.meta.url); document.head.append(l); }
+import { lineOf, stamp, pct as pctMk } from '../../shared/mkt.js?v=m2-9';
+import { p4ToWon, BY, nameOf, codeOf, isKR, KRW, FX_TEXT, priceText, wonToP4, krLock, krOpen, krLastClose, MAX_HOLD, TYPES, TYPE_BY, MARKETS, SORTS, findW, x3Text, gameChg, pctText, dayText } from './market.js?v=m2-9';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/stock.css?v=m2-9', import.meta.url); document.head.append(l); }
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const usdShort = mu => usd(mu).replace(/\.00$/, '');
@@ -53,12 +54,13 @@ export function createStock(ctx) {
     const s = sess(now()), lc = lastClose(now()); return (s.open ? now() - q.ts > 20 * 60000 : lc && q.ts < lc - 15 * 60000) ? '가격이 늦어서 새 주문을 잠시 잠갔어요' : '';
   }
   const whenOf = q => !q?.ts ? '시각 확인 못 함' : q.src === '종가' || !sess(now()).open ? dayText(q.ts) + ' 종가' : ago(q.ts);
+  const openText = ms => { const d = new Date(ms + 324e5); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const heldAll = () => { const b = book(); return new Set([...Object.keys(S3.state3x(b).p || {}), ...Object.keys(b.pos || {})]); };
   function sessionLine() {
     const s = sess(now()), kr = F.market === 'KR';
-    if (kr) return (krOpen(now()) ? '<b class="on">한국장 열림</b> 장이 끝나고 종가가 들어오면 할 수 있어요' : '<b>한국장 닫힘</b> 마지막 종가로 연습해요') + ' · ' + FX_TEXT;
-    if (s.open) return '<b class="on">미국장 열림</b> 접수한 뒤 첫 거래 가격으로 체결돼요'; if (s.state === 'UNKNOWN') return '거래소 달력을 확인하지 못했어요. 예약 주문만 할 수 있어요';
-    return '<b>미국장 닫힘</b> 마지막 종가로 연습하거나 예약해요' + (s.openAt ? ' · ' + kst(s.openAt) + ' 열림' : '');
+    if (kr) return (krOpen(now()) ? '<b class="on">한국장 열림</b> · 종가가 들어오면 할 수 있어요' : '<b>한국장 닫힘</b> · 마지막 종가로 연습') + ' · ' + FX_TEXT;
+    if (s.open) return '<b class="on">장 열림</b> · 접수 뒤 첫 가격으로 체결돼요'; if (s.state === 'UNKNOWN') return '거래소 달력을 확인하지 못했어요. 예약 주문만 할 수 있어요';
+    return '<b>장 닫힘</b>' + (s.openAt ? ' · ' + openText(s.openAt) + '에 열려요' : ' · 마지막 종가로 연습해요');
   }
 
   function floorLine(w, avgP4) {
@@ -81,8 +83,9 @@ export function createStock(ctx) {
     seedMsg = seedMsg || ctx.seedNote?.() || 0; if (!$('#x3b')) { $('#seg').innerHTML = '<button id="x3b" aria-label="하루 등락을 3배로 반영해요. 3배 설명"><b>3배</b><small>설명</small></button>'; $('#x3b').onclick = x3Sheet; }
     const resv = BigInt(b.reservedMu || 0), held = heldAll();
     { const eq = BigInt(sm.equity), cash = BigInt(sm.cash), hs = [...held].map(holding).filter(Boolean), g = hs.reduce((a, q) => a + q.v - q.c, 0n), gc = hs.reduce((a, q) => a + q.c, 0n), r = gc ? Number(g * 10000n / gc) / 100 : 0;
-    put($('#book'), '<span><small>' + (live ? '내 모의 자산' : '연습 자산') + '</small><strong>' + usdShort(eq) + '</strong></span><span><small>' + (gc ? '투자 손익' : '가진 종목') + '</small>' + (gc ? '<b class="' + cc(r) + '">' + pc(r) + '</b>' : '<b>없음</b>') + '</span><span><small>쓸 수 있는 돈</small><b>' + usdShort(resv > 0n && live ? O.availCash(b) : cash) + '</b></span>'); }
-    put($('#session'), (seedMsg ? '<p><b>시작 자금 $' + seedMsg.toLocaleString('en-US') + '를 받았어요.</b> 게임 안에서만 쓰는 연습용 달러예요.</p>' : '') + (on ? sessionLine() : '<b>연결 안 됨</b> 새 주문은 잠시 멈췄어요. 가진 종목과 기록은 볼 수 있어요.')); $('#session').className = 'note';
+    const c0 = m => '$' + Math.round(Number(m) / 1e6).toLocaleString('en-US'), inv = hs.reduce((a, q) => a + q.v, 0n), free = resv > 0n && live ? O.availCash(b) : cash;
+    put($('#book'), '<span><small>내 모의 자산</small><strong>' + c0(eq) + '</strong></span><span><small>투자 중</small><b>' + c0(inv) + '</b>' + (gc ? '<i class="' + cc(r) + '">' + (r > 0 ? '+' : '') + r.toFixed(1) + '%</i>' : '') + '</span><span><small>쓸 수 있는 돈</small><b>' + c0(free) + '</b></span>'); $('#book').setAttribute('aria-label', '내 모의 자산 ' + usdShort(eq) + ', 투자 중 ' + usdShort(inv) + ', 쓸 수 있는 돈 ' + usdShort(free) + '. 자세히 보기'); }
+    put($('#session'), (seedMsg ? '<p><b>시작 자금 $' + seedMsg.toLocaleString('en-US') + '를 받았어요</b> · 게임 안 연습용이에요</p>' : '') + (on ? sessionLine() : '<b>연결 안 됨</b> · 새 주문은 잠시 멈췄어요')); $('#session').className = 'note';
     const np = (b.orders || []).filter(o => o.status === 'pending').length;
     $('#histbtn').textContent = np ? '기록 ' + np : '기록'; $('#histbtn').setAttribute('aria-label', '주문 기록' + (np ? ' 대기 ' + np + '건' : ''));
     finder(held); rowsOf(held);
@@ -105,7 +108,7 @@ export function createStock(ctx) {
   function rowHtml(w, held) {
     const q = src()[w.sym], H_ = held.has(w.sym) ? holding(w.sym) : null, no = w.u?.priced === false, fv = favs.has(w.sym), pend = pendOf(w.sym);
     const wait = pending && pending.sym === w.sym ? (pending.side === 'BUY' ? '매수' : '매도') + ' 확인 중 ' + Math.max(0, Math.ceil((pending.acceptedAt + ORDER_TTL - now()) / 1000)) + '초' : pend.map(o => (o.cxl ? '취소 확인 중 ' : '예약 ' + (o.side === 'BUY' ? '매수 ' : '매도 ')) + qs(o.qty)).join(' ');
-    return '<button class="qleft" data-d="' + w.sym + '"><span class="qi">' + icoOf(w) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (wait ? '<em>' + wait + '</em> · ' : '') + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : codeOf(w.sym) + (wait ? '' : ' · ' + (w.u?.biz || w.theme))) + '</small></span><span class="qmid">' + (no ? '<small>시세<br>준비 중</small>' : '<b>' + pq(w.sym, q) + '</b><small class="' + cc(q?.chg) + '">' + (q?.chg != null ? '실제 ' + pctText(q.chg) : ready() ? '가격 대기' : '…') + '</small>') + '</span></button><button class="qfav" data-f="' + w.sym + '" aria-pressed="' + fv + '" aria-label="' + w.name + ' 즐겨찾기">' + (fv ? '★' : '☆') + '</button>';
+    return '<button class="qleft" data-d="' + w.sym + '"><span class="qi">' + icoOf(w) + '</span><span class="qn"><b>' + w.name + '</b><small>' + (wait ? '<em>' + wait + '</em> · ' : '') + (H_ ? qs(H_.q) + ' · <i class="' + cc(H_.r) + '">' + pc(H_.r) + '</i>' : codeOf(w.sym) + (wait ? '' : ' · ' + (w.u?.biz || w.theme))) + '</small></span><span class="qmid">' + (no ? '<small>시세<br>준비 중</small>' : '<b>' + pq(w.sym, q) + '</b><small class="' + cc(q?.chg) + '">' + (q?.chg != null ? '실제 ' + pctText(q.chg) : ready() ? '가격 대기' : '…') + '</small>') + '</span></button>' + (H_ && !no ? '<button class="qord" data-o="' + w.sym + '" aria-label="' + w.name + ' 모의 주문"><span>주문 ›</span></button>' : '<button class="qfav" data-f="' + w.sym + '" aria-pressed="' + fv + '" aria-label="' + w.name + ' 즐겨찾기">' + (fv ? '★' : '☆') + '</button>');
   }
   /** 40개씩만 그린다. 순서가 같으면 달라진 줄만 바꾼다 */
   function rowsOf(held) {
@@ -172,6 +175,18 @@ export function createStock(ctx) {
   const sheetOpen = () => !$('#shade').hidden;
   let asked = '';
   function fav(sym) { favs.has(sym) ? favs.delete(sym) : favs.add(sym); ctx.fav?.set([...favs]); render(); }
+  /** 60일 종가 선 한 장. 가진 종목이면 평단을 점선으로. 자료가 없으면 칸을 만들지 않는다 */
+  function chart(w, avgP4) {
+    const kr = isKR(w.sym), a = avgP4 ? (kr ? p4ToWon(BigInt(avgP4)) : Number(avgP4) / 1e4) : null, W = Math.min(520, innerWidth) - 60, H = 132, L = lineOf(city?.st.items[w.sym], W, H, a); if (!L) return '';
+    const t = v => kr ? Math.round(v).toLocaleString('en-US') + '원' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), c = L.chg > 0 ? 'up' : L.chg < 0 ? 'dn' : '', col = c === 'up' ? '#c22b3c' : c === 'dn' ? '#1f57c4' : '#6b5a48', P = L.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), e = L.pts.at(-1), dd = d => +d.slice(2, 4) + '/' + +d.slice(4), y = L.avgY, ly = y == null ? 0 : y < 24 ? y + 14 : y - 5;
+    return '<div class="lch"><div class="lt"><b>' + t(L.last) + '</b><b data-t="' + c + '">' + pctMk(L.chg) + '</b><small>' + dd(L.d1) + ' 종가 · 최근 ' + L.n + '거래일</small></div><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + w.name + ' 최근 ' + L.n + '거래일 종가. 가장 낮은 값 ' + t(L.lo) + ', 가장 높은 값 ' + t(L.hi) + ', 마지막 ' + t(L.last) + (a ? ', 내 평단 ' + t(a) : '') + '"><path d="M' + P + 'L' + e[0].toFixed(1) + ' ' + (H - 18) + 'L' + L.pts[0][0].toFixed(1) + ' ' + (H - 18) + 'Z" fill="' + col + '" opacity=".1"/><path d="M' + P + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/><circle cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="3.5" fill="' + col + '"/>'
+      + (y == null ? '' : '<path d="M0 ' + y.toFixed(1) + 'H' + W + '" stroke="#a34e00" stroke-width="1.5" stroke-dasharray="5 4"/><text class="av" x="6" y="' + ly.toFixed(1) + '">평단 ' + t(a) + (L.far ? (a > L.hi ? ' ↑ 그림 위' : ' ↓ 그림 아래') : '') + '</text>') + '<text x="2" y="' + (H - 4) + '">' + dd(L.d0) + '</text><text x="' + (W - 2) + '" y="' + (H - 4) + '" text-anchor="end">' + dd(L.d1) + '</text></svg></div>';
+  }
+  /** 관련 뉴스 두 건. 제목에 종목이 나온 것만, 없으면 아무것도 안 보인다 */
+  async function related(w) {
+    let L = []; try { L = await ctx.news?.(w.sym) || []; } catch { return; } const el = $('#sheet #rnw'); if (!el || !L.length || $('#sheet .tk')?.textContent !== codeOf(w.sym)) return;
+    const h = document.createElement('h3'); h.textContent = '관련 뉴스'; el.className = 'rnw'; el.replaceChildren(h); for (const i of L) { const a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('small'); a.className = 'mnw'; a.href = i.l; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.textContent = i.ko || i.t; s.textContent = (/봇 종목/.test(i.pub) ? '' : i.pub + ' · ') + stamp(i.d) + ' · 새 탭'; a.append(b, s); el.append(a); }
+  }
   function detail(w) {
     const why = lockWhy(w.sym);
     const list = (book().orders || []).filter(o => o.sym === w.sym);
@@ -183,13 +198,14 @@ export function createStock(ctx) {
     const risk = w.lev ? '<p class="bfd lvw"><b>' + (u?.tags.includes('인버스') ? '거꾸로 움직이는 상품이에요.' : '이 상품은 원래도 하루 등락이 커요.') + '</b> 하루 단위로만 배수를 맞추기 때문에 오르내림이 되풀이되면 원래 지수가 제자리여도 값이 줄어들 수 있어요.</p>' : '';
     const star = '<button id="dfav" class="sub" aria-pressed="' + fv + '">' + (fv ? '★ 즐겨찾기 빼기' : '☆ 즐겨찾기') + '</button>', tags = () => { $$('#sheet [data-ty]').forEach(x => x.onclick = () => { closeSheet(); $('#search').value = ''; setF({ market: 'all', type: x.dataset.ty }); }); $('#dfav').onclick = () => { fav(w.sym); detail(w); }; };
     if (no) { modal(w.name + ' <small class="tk">' + codeOf(w.sym) + '</small>', NOTICE + '<div class="qhead"><span class="qi big">' + icoOf(w) + '</span><div><strong class="nop">시세 준비 중</strong><small>' + (u.biz || w.theme) + '</small></div></div>' + info + risk + '<p class="mid">아직 실제 종가 자료가 없어 모의 주문은 할 수 없어요. 예상 가격은 보여 드리지 않아요.</p><div class="row">' + star + '<button id="dchat" class="sub">광장에서 이야기하기</button></div>'); tags(); $('#dchat').onclick = () => { closeSheet(); city.chatTicker(w.sym); }; return; }
-    modal(w.name + ' <small class="tk">' + codeOf(w.sym) + '</small>', NOTICE + '<div class="qhead">' + '<span class="qi big">' + icoOf(w) + '</span><div><strong>' + pq(w.sym, q) + '</strong>' + (q?.chg != null ? '<em>실제 ' + pctText(q.chg) + '</em><em class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + '</em>' : '<em>가격을 기다리는 중</em>') + '<small>' + (q ? whenOf(q) : '') + (kr && q ? '<br>' + usdOf(w.sym, q) : '') + '</small></div></div>' + info + '<p class="bfd x3"><b>해당 보유분은 0이 될 수 있어요.</b> ' + x3Text(w.sym, w.name) + '</p>' + risk
+    modal(w.name + ' <small class="tk">' + codeOf(w.sym) + '</small>', NOTICE + '<div class="qhead">' + '<span class="qi big">' + icoOf(w) + '</span><div><strong>' + pq(w.sym, q) + '</strong>' + (q?.chg != null ? '<em>실제 ' + pctText(q.chg) + '</em><em class="' + cc(q.chg) + '">게임 ' + pc(gameChg(q.chg)) + '</em>' : '<em>가격을 기다리는 중</em>') + '<small>' + (q ? whenOf(q) : '') + (kr && q ? '<br>' + usdOf(w.sym, q) : '') + '</small></div></div>' + chart(w, aptAvg) + '<div id="rnw"></div>' + info + '<p class="bfd x3"><b>해당 보유분은 0이 될 수 있어요.</b> ' + x3Text(w.sym, w.name) + '</p>' + risk
       + (H_ ? '<div class="mine3"><div><small>가진 수량</small><b>' + qs(H_.q) + '</b></div><div><small>지금 가치</small><b>' + usd(H_.v) + '</b></div><div><small>손익</small><b class="' + cc(H_.r) + '">' + pc(H_.r) + '</b></div></div>' : '')
       + (why ? '<p class="mid">' + why + '</p>' : '') + '<div class="row bs"><button id="ds" class="sub" ' + (hasPos && !why ? '' : 'disabled') + '>모의 매도</button><button id="db" class="go" ' + (why ? 'disabled' : '') + '>모의 매수</button></div>'
       + '<details class="more"><summary>평단·정산 자세히</summary>' + position(w) + (!kr && city && city.isLoaded() && apt ? apt.html(w.sym, aptAvg) : '') + '</details>'
       + (isLive() && list.length ? '<details class="more"><summary>이 종목 주문 기록 ' + list.length + '</summary>' + orderRows(list.slice(0, 6)) + '</details>' : '')
       + '<div class="row">' + star + '<button id="dchat" class="sub">광장에서 이야기</button></div><button id="dhist" class="sub wide">전체 주문 기록</button>' + disclaim(w));
     tags(); if (why && !sim && online() && !kr && w.sym !== asked) { asked = w.sym; fh(w.sym).then(f => { if (f) { quotes.ingest(w.sym, f, Date.now()); if ($('#dfav') && $('#sheet .tk')?.textContent === codeOf(w.sym)) detail(w); } }).catch(() => {}); }   // 늘 받아 보지 않는 종목은 열었을 때 시세를 한 번 묻는다
+    related(w);
     $('#db').onclick = () => order(w, true, { back: () => detail(w) }); $('#ds').onclick = () => order(w, false, { back: () => detail(w) });
     $('#dchat').onclick = () => { closeSheet(); city.chatTicker(w.sym); };
     $('#dhist').onclick = history;
@@ -425,7 +441,7 @@ export function createStock(ctx) {
   function bind() {
     $('#book').onclick = book_; $('#histbtn').onclick = history; let st = 0; $('#search').oninput = () => { clearTimeout(st); st = setTimeout(() => setF({}), 90); };
     $('#stfind').onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.id === 'typeb') return typeSheet(); if (x.id === 'sortb') return sortSheet(); if (x.id === 'reload') return ctx.reload?.(); if (x.dataset.mk) return setF({ market: x.dataset.mk }); if (x.dataset.ty) setF({ type: F.type === x.dataset.ty ? '' : x.dataset.ty }); };
-    $('#quotes').onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.id === 'qmore') return more(); if (x.dataset.f) return fav(x.dataset.f); if (x.dataset.d) detail(BY.get(x.dataset.d)); };
+    $('#quotes').onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.id === 'qmore') return more(); if (x.dataset.f) return fav(x.dataset.f); if (x.dataset.o) { const w = BY.get(x.dataset.o); return lockWhy(w.sym) ? detail(w) : order(w, true, { back: () => detail(w) }); } if (x.dataset.d) detail(BY.get(x.dataset.d)); };
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(L => { if (L.some(x => x.isIntersecting)) more(); }, { root: $('#signal'), rootMargin: '400px' }); new MutationObserver(() => { io.disconnect(); const m = $('#qmore'); if (m) io.observe(m); }).observe($('#quotes'), { childList: true }); }
     const fb = $('#foldbtn'), sb = $('#searchbtn');
     if (fb) fb.onclick = () => { const f = $('#fold'); f.hidden = !f.hidden; fb.setAttribute('aria-expanded', String(!f.hidden)); };
