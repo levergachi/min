@@ -1,0 +1,48 @@
+name: android-apk
+# 개미시티 안드로이드 시험용 APK. 손으로 눌렀을 때만 돈다(Actions 탭 → android-apk → Run workflow).
+# 저장소에는 아무것도 쓰지 않고, 만든 파일은 이 실행의 Artifacts 에서 받는다.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ant2/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add android
+      - name: 앱 아이콘 넣기
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do for f in ic_launcher ic_launcher_round; do cp ../icons/icon-192.png "android/app/src/main/res/mipmap-$d/$f.png"; done; cp ../icons/maskable-512.png "android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png"; done
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antcity-debug-apk
+          path: ant2/app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+  # ── 스토어용(release)은 서명 열쇠가 생긴 뒤에 켠다. 열쇠와 비밀번호는 저장소에 올리지 말고 Settings → Secrets 에만 넣는다.
+  # 필요한 Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+  # release:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     (위와 같은 준비를 한 뒤)
+  #     - run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+  #     - run: cd android && ./gradlew bundleRelease -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" -Pandroid.injected.signing.store.password="$KSP" -Pandroid.injected.signing.key.alias="$KA" -Pandroid.injected.signing.key.password="$KP"
+  #       env: { KSP: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}", KA: "${{ secrets.ANDROID_KEY_ALIAS }}", KP: "${{ secrets.ANDROID_KEY_PASSWORD }}" }
