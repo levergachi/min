@@ -5,12 +5,12 @@
 - closes.json    모의투자 종목의 일별 종가 70일. charts.json(루트 사이트)에 없는 종목만 담는다.
 - rank.json      거래량·거래대금 상위 10과 '평소보다 거래가 몰린' 상위 10(미국·한국), 사람들이 많이 이야기하는 종목(StockTwits 공개 목록),
                  레버가치 공탐지수(lg: 미국·한국, 0 공포 ~ 100 탐욕, 아래 greed 참고)
-- community.json 뽐뿌 공식 RSS(증권포럼·재테크포럼)와 레딧 공개 RSS 의 글 제목과 링크. 막히면 '못 가져옴'으로 적고 우회하지 않는다.
+- community.json 뽐뿌 공식 RSS(증권포럼·재테크포럼), 해커뉴스 공식 검색 API, 레딧 공개 RSS 의 글 제목과 링크. 막히면 '못 가져옴'으로 적고 우회하지 않는다.
 
 지키는 것: 공개된 주소만, 정직한 이름표(User-Agent), 로그인·차단 우회 없음, 비밀키 없음, Firebase 쓰기 없음.
 실패하면 그 파일은 손대지 않아 마지막 성공 자료가 남는다. 내용이 같으면 파일을 다시 쓰지 않는다(빈 커밋 방지).
 """
-import datetime as dt, html, json, os, re, subprocess, sys, time, urllib.request
+import datetime as dt, html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
@@ -197,7 +197,9 @@ def ppomppu():
     for b, name in (('stock', '뽐뿌 증권포럼'), ('money', '뽐뿌 재테크포럼')):
         try:
             L = []
-            for e in ET.fromstring(get(f'https://www.ppomppu.co.kr/rss.php?id={b}', 'application/rss+xml', 1)).iter('item'):
+            raw = get(f'https://www.ppomppu.co.kr/rss.php?id={b}', '*/*', 1); print('뽐뿌', b, len(raw))
+            if not raw.strip(): continue   # 이 서버에는 빈 답만 줄 때가 있다. 우회하지 않는다
+            for e in ET.fromstring(raw).iter('item'):
                 t = html.unescape(e.findtext('title') or '').strip(); m = re.fullmatch(r'https?://www\.ppomppu\.co\.kr/zboard/view\.php\?id=' + b + r'&no=(\d+)', (e.findtext('link') or '').strip())
                 if not t or not m or re.search(r'네이버\s*페이|포인트|래플|출석|쿠폰|퀴즈|정답|적립|앱테크|https?:|010[- ]?\d', t): continue   # 적립 글·연락처는 주식 이야기가 아니다
                 L.append({'t': t[:200], 'l': f'https://www.ppomppu.co.kr/zboard/view.php?id={b}&no={m[1]}', 'd': parsedate_to_datetime(e.findtext('pubDate')).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'pub': name})
@@ -205,6 +207,23 @@ def ppomppu():
         except Exception as e: print('뽐뿌', b, type(e).__name__, str(e)[:80])
         time.sleep(2)
     return out.get('stock', [])[:12] + out.get('money', [])[:5]
+
+
+TOPIC = re.compile(r"\b(stocks?|stock market|wall street|nasdaq|s&p ?500|earnings|shares|ipo|invest(ors?|ing|ment)|hedge funds?|etfs?|fed|interest rates?|inflation|tariffs?|nvidia|tsmc|intel|amd|micron|broadcom|tesla|bitcoin|semiconductors?|chip(maker)?s?|market cap|valuation|bubble|quarter(ly)?|revenue)\b", re.I)
+
+
+def hackernews():
+    """해커뉴스 공식 검색 API(Algolia, 열쇠 없음): 지난 7일 증시·기술주 글을 추천 많은 순서로"""
+    since = int(time.time()) - 7 * 86400; out = {}
+    for q in ('stocks', 'stock market', 'Nvidia', 'investors', 'earnings', 'Intel', 'chips', 'Federal Reserve', 'IPO'):
+        try:
+            j = json.loads(get('https://hn.algolia.com/api/v1/search?' + urllib.parse.urlencode({'tags': 'story', 'query': q, 'numericFilters': f'points>25,created_at_i>{since}', 'hitsPerPage': 20}), tries=1))
+            for h in j.get('hits', []):
+                t = str(h.get('title') or '').strip(); i = str(h.get('objectID') or '')
+                if t and i.isdigit() and TOPIC.search(t): out[i] = {'t': t[:200], 'l': 'https://news.ycombinator.com/item?id=' + i, 'd': str(h.get('created_at', ''))[:19] + 'Z', 'n': int(h.get('points') or 0)}
+        except Exception as e: print('해커뉴스', q, type(e).__name__, str(e)[:80])
+        time.sleep(1)
+    return sorted(out.values(), key=lambda i: -i['n'])[:12]
 
 
 def main():
@@ -216,7 +235,8 @@ def main():
             if [i['l'] for i in old.get('items', [])] == [i['l'] for i in rd['items']]: rd['at'] = old.get('at', rd['at'])
         else: rd = {**old, 'ok': False} if old.get('items') else {'ok': False, 'items': []}
         pp = ppomppu(); o2 = (load('community.json') or {}).get('kr') or {}; kr = {'ok': True, 'items': pp} if pp else {**o2, 'ok': False} if o2.get('items') else {'ok': False, 'items': []}
-        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd, 'kr': kr}); ok += bool(items or pp)
+        hn = hackernews(); o3 = (load('community.json') or {}).get('hn') or {}; hk = {'ok': True, 'items': hn} if hn else {**o3, 'ok': False} if o3.get('items') else {'ok': False, 'items': []}; print('뽐뿌', len(pp), '해커뉴스', len(hn))
+        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd, 'kr': kr, 'hn': hk}); ok += bool(items or pp)
     except Exception as e: print('커뮤니티 실패', type(e).__name__, e)
     try:
         old = load('closes.json'); sy = [s for s, _ in uni]; B = bars(sy, '6mo')   # 평소 거래량과 공탐지수에 지난 날들이 필요하다
