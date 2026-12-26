@@ -1,6 +1,6 @@
 // 길잡이 화면: 얇은 퀘스트 줄, 눌러야 할 곳을 가리키는 손가락, 자물쇠, 도움말. 규칙은 shared/path.js.
 // host = { $, load, save, modal, close, say, play, icon, ricon, root:()=>러시 그림자 뿌리, view:()=>상태, cost:()=>값, give(보상), go(자리), tab:()=>탭, dv:()=>'fort'|'nest', battling:()=>bool, deck(n), readonly:()=>bool, reduced, isNew, onOpen() }
-import * as P from '../../shared/path.js?v=m2-12';
+import * as P from '../../shared/path.js?v=m2-13';
 /** 기능 → 잠글 곳. H 는 숨기기만, 나머지는 곧 열릴 때 자물쇠로 보인다. nav 는 늘 자물쇠로 보인다 */
 const LOCK = {
   rush: ['nav:#t-rush'], plaza: ['nav:#t-plaza'], signal: ['nav:#t-signal', 'H:#seed'],
@@ -27,8 +27,8 @@ const HELP = {
   plaza: ['광장', [['plaza', '채팅', '다른 개미와 이야기해요. 봇에는 봇 표시가 있어요', 'plaza'], ['book', '게시판', '글과 댓글을 남겨요', 'plaza'], ['pal', '친구', '하루 한 번 응원하면 둘 다 각설탕을 받아요', 'pal']]],
   signal: ['시장', [['signal', '시장', '지수·히트맵·뉴스를 한눈에 봐요. 칸을 누르면 자세히 나와요', 'signal'], ['book', '배우기', '주식에서 쓰는 말을 쉽게 알려 줘요', 'signal'], ['usd', '모의투자', '가짜 달러로 하는 연습이에요. 투자 권유가 아니에요', 'invest']]]
 };
-const WORDS = [['번개', '출격할 때 써요. 밤 12시가 지나면 가득 차고, 러시 화면의 번개를 누르면 채울 수 있어요'], ['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '15단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
-const RN = { gold: ['coin', '골드'], sugar: ['sugar', '각설탕'], stone: ['R:stone', '강화석'], part: ['smith', '부품'], gear: ['R:gear:7', '장비'], ants: ['R:ant:NVDA', '개미'] };
+const WORDS = [['번개', '출격과 재탕에 써요. 밤 12시가 지나면 30까지 차고, 레벨·퀘스트·미션·쉬는 상자에서도 나와요'], ['재탕', '이미 깬 단계의 보상을 싸우지 않고 바로 받는 거예요. 번개를 2씩 써요'], ['쉬는 상자', '1·3·6시간마다 커지는 상자예요. 게임을 꺼도 시간이 가요'], ['레벨 카드', '레벨이 오를 때마다 한 장씩 골라요. 고른 만큼 계속 세져요'], ['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '15단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
+const RN = { gold: ['coin', '골드'], sugar: ['sugar', '각설탕'], stone: ['R:stone', '강화석'], part: ['smith', '부품'], gear: ['R:gear:7', '장비'], ants: ['R:ant:NVDA', '개미'], en: ['R:en', '번개'] };
 
 export function createPath(h) {
   const { $ } = h, esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), app = $('#app');
@@ -63,7 +63,7 @@ export function createPath(h) {
     if (L.some(q => q.open.includes('all'))) h.grad();
   }
   function cheer() {
-    if (!pend.length || h.battling() || performance.now() - closedAt < 700) return; if (root && ['pull', 'ask', 'roul'].some(i => { const e = root.getElementById(i); return e && !e.hidden; })) return;
+    if (!pend.length || h.battling() || performance.now() - closedAt < 700) return; if (root && ['pull', 'ask', 'roul', 'gft', 'lvc'].some(i => { const e = root.getElementById(i); return e && !e.hidden; })) return;
     const L = pend, rw = got, wk = !!h.view().works, pre = q => preD.has(q.id), all = L.every(pre); pend = []; got = {}; const F = [...new Set(L.flatMap(q => q.open))].filter(f => wk || !P.FEATS[f].wk), nx = P.now(p), end = p.end; h.play(F.length ? 'jack' : 'ok'); $('#toast').hidden = true;
     h.modal(end ? '졸업을 축하해요!' : all ? '벌써 해 두셨네요!' : L.length > 3 ? '이미 잘하고 있어요' : '잘했어요!', '<p class="pdone">' + (end ? '이제 모든 기능이 열렸어요. 「고수」 칭호도 받았어요.' : L.length > 3 ? '할 줄 아는 ' + L.length + '가지는 지나갔어요.' : L.map(q => '<span>' + PADOK + esc(q.t) + (pre(q) ? ' <small>이미 완료</small>' : '') + '</span>').join('')) + '</p>' + (Object.keys(rw).length ? '<div class="prw">' + Object.entries(rw).map(([k, v]) => '<span>' + pic(RN[k][0], 24) + '<b>' + RN[k][1] + ' +' + v + '</b></span>').join('') + '</div>' : '') + (F.length && !end ? '<h3>새로 열렸어요</h3>' + F.slice(0, 4).map(f => '<div class="pun"><span>' + pic(P.FEATS[f].ic, 48) + '</span><div><b>' + P.FEATS[f].n + '</b><small>' + P.FEATS[f].t + '</small></div></div>').join('') + (F.length > 4 ? '<p class="tiny">그 밖에 ' + (F.length - 4) + '가지</p>' : '') : '') + '<button class="go wide" id="pgo">' + (nx ? '다음: ' + esc(nx.t) : '좋아요') + '</button>');
     L.forEach(q => preD.delete(q.id)); $('#pgo').onclick = goNow;
@@ -84,7 +84,7 @@ export function createPath(h) {
     const q = P.now(p); if (!q || !root) return null; if (pend.length && !h.battling() && $('#shade').hidden && !seen('pull') && !seen('ask')) return null; const shade = !$('#shade').hidden;
     if (shade) { const g = $('#pgo') && !$('#pgo').closest('.pnow') ? find('#pgo') : null; if (g) return { ...g, say: '' }; for (let i = q.way.length - 1; i >= 0; i--) if (q.way[i].startsWith('#')) { const e = document.querySelector(q.way[i]); if (e && $('#sheet').contains(e)) { const t = find(q.way[i]); if (t) return { ...t, i, say: say(q, i) }; } } if (performance.now() - (target.sh ||= performance.now()) > 3500) { const c = find('#close'); return c && { ...c, say: '다 봤으면 닫아요' }; } return null; } target.sh = 0;
     if (h.battling()) { if (!seen('result')) return null; const r = q.battle ? find('R:#retryBtn') : null, up = q.id === 'atk' && find('R:#retryBtn'); if (up && /훈련/.test(up.e.textContent)) return { ...up, say: '공격을 키우러 가요' }; if (r && q.id !== 'dun1') return { ...r, say: '이어서 한 번 더 가요' }; const b = find('R:#homeBtn'); return b && { ...b, say: '돌아가서 다음을 해요' }; }
-    for (const [o, b, t] of [['ask', 'R:#askOk', '확인을 눌러요'], ['pull', 'R:#pullOk', '확인했으면 눌러요'], ['roul', 'R:#roulBtn', '받아요']]) if (seen(o)) { const f = find(b); return f && { ...f, say: t }; }
+    for (const [o, b, t] of [['ask', 'R:#askOk', '확인을 눌러요'], ['pull', 'R:#pullOk', '확인했으면 눌러요'], ['roul', 'R:#roulBtn', '받아요'], ['gft', 'R:#gfOk', '받아요'], ['lvc', 'R:#lcC button', '마음에 드는 카드를 골라요']]) if (seen(o)) { const f = find(b); return f && { ...f, say: t }; }
     const s = h.view(), alt = q.can && !q.can(s), way = alt ? q.alt : q.way; for (let i = way.length - 1; i >= 0; i--) { const f = find(way[i]); if (f) return { ...f, i, last: i >= (alt || q.fin == null ? way.length - 1 : q.fin), say: alt ? q.altSay : say(q, i) }; }
     if (seen('sheet')) { const x = find('R:#shX'); if (x && !way.some(w => { const e = q$(w); return e && root.getElementById('sheet').contains(e); })) return { ...x, say: '닫고 다음으로 가요' }; } return null;
   }

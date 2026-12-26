@@ -1,5 +1,5 @@
 // 설정: 이 기기에만 적는 값(소리 크기·그래픽·조작·글자·알림)과 설정 화면. 켜고 끄기 중 이미 있던 것(효과음·음악·흔들림·배속·자동)은 원래 자리의 값을 그대로 쓴다.
-import { REL, BUILD, VER } from './save_io.js?v=m2-12';
+import { REL, BUILD, VER } from './save_io.js?v=m2-13';
 const RANGE = { vol: [0, 100, 100], bgm: [5, 100, 70], fx: [5, 100, 100], amb: [0, 100, 35], zoom: [80, 125, 100], fxa: [20, 100, 100] };
 const PICK = { gfx: ['auto', 'low', 'mid', 'high'], num: [2, 1, 0], fps: [60, 30], hand: ['r', 'l'], btn: ['m', 's', 'l'], stick: ['free', 'fix'], ault: [1, 0, 2], aroll: [1, 0, 2], text: [0, 1, 2] };   // 첫 값이 기본값
 const FLAG = { flash: 0, vib: 1, nDot: 1, nNews: 1, nPal: 1 };                 // 기본값(0 끔 · 1 켬)

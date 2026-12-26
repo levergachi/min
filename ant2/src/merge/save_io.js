@@ -1,9 +1,9 @@
 // 세이브 버전·백업·내보내기·가져오기. 화면과 서버를 모르는 순수 함수만 둔다(시험: tests/save_io.test.mjs).
 // st = {getItem,setItem,removeItem,keys()} — 이름은 'ac2:v1:*' 로 넘기고 시험판에서는 실제로 'ac2:m1:*' 에 적힌다(keys 도 'ac2:v1:*' 로 돌려준다).
 // 큰 원칙: 원본을 읽을 수 없거나 옮기다 실패하면 원본은 손대지 않는다. 복사본을 먼저 남긴 뒤에만 바꾼다.
-import { writeAll } from './safe.js?v=m2-12';
+import { writeAll } from './safe.js?v=m2-13';
 
-export const REL = 'm2-12', BUILD = '2026-12-26', VER = '0.9';
+export const REL = 'm2-13', BUILD = '2026-12-26', VER = '0.9';
 /** 저장 모양의 번호. 저장 칸의 모양을 바꾸면 하나 올리고 STEPS 에 옮기는 법을 한 줄 더한다 */
 export const SCHEMA = 1;
 const P = 'ac2:v1:', META = P + 'meta', BK = P + 'backup_';

@@ -8,9 +8,9 @@ import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import * as AB from '../../shared/absence.js?v=p2-9';
 import { judgeFill, usSession, usLastClose, ORDER_TTL } from '../../shared/market.js?v=p2-9';
 import { brief, detailOf } from './facts.js?v=m2-3';
-import { lineOf, stamp, pct as pctMk } from '../../shared/mkt.js?v=m2-12';
-import { p4ToWon, BY, nameOf, codeOf, isKR, KRW, FX_TEXT, priceText, wonToP4, krLock, krOpen, krLastClose, MAX_HOLD, TYPES, TYPE_BY, MARKETS, SORTS, findW, x3Text, gameChg, pctText, dayText } from './market.js?v=m2-12';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/stock.css?v=m2-12', import.meta.url); document.head.append(l); }
+import { lineOf, stamp, pct as pctMk } from '../../shared/mkt.js?v=m2-13';
+import { p4ToWon, BY, nameOf, codeOf, isKR, KRW, FX_TEXT, priceText, wonToP4, krLock, krOpen, krLastClose, MAX_HOLD, TYPES, TYPE_BY, MARKETS, SORTS, findW, x3Text, gameChg, pctText, dayText } from './market.js?v=m2-13';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/stock.css?v=m2-13', import.meta.url); document.head.append(l); }
 
 const usd = mu => '$' + PF.fmtMu(mu);
 const usdShort = mu => usd(mu).replace(/\.00$/, '');

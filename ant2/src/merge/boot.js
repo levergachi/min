@@ -1,6 +1,6 @@
 // 앱 껍데기: 여는 화면 · 오류 복구 · 연결 띠 · 서비스워커와 새 버전 알림.
 // 게임(main.js)과 따로 읽힌다. main.js 가 통째로 안 열려도 이 파일은 살아서 기록을 지킨다. 이 파일도 안 열리면 merge.html 안의 짧은 글이 나온다.
-import * as IO from './save_io.js?v=m2-12';
+import * as IO from './save_io.js?v=m2-13';
 const q = new URLSearchParams(location.search), TEST = q.has('offline') || q.get('try') === 'new', B = window.__boot ||= { t: Date.now(), e: [] }, $ = s => document.querySelector(s);
 const el = (t, id, h) => { const e = document.createElement(t); e.id = id; if (h) e.innerHTML = h; return e; };
 const store = (() => { try { return IO.mapStore(localStorage); } catch { return null; } })();

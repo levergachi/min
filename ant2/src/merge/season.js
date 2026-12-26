@@ -2,7 +2,7 @@
 // host = { S:()=>러시 저장, now:()=>ms, modal(제목,html,opt), root:()=>창 요소, say(글), save(), changed?(글), sfx?(이름), readonly?:()=>bool,
 //   gear:()=>S.gear, eq:()=>S.eq, slot:장비번호→부위, slotName:번호→이름, gearIcon?:(부위,크기)→html, room:k→단계, drop(ids)=장비 빼기,
 //   play?(종류,정보)='odd'|'ch' 한 판 시작, power?:()=>전투력 }
-import * as X from '../../shared/season.js?v=m2-12';
+import * as X from '../../shared/season.js?v=m2-13';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fmt = n => Math.round(n).toLocaleString('ko-KR'), pc = v => '+' + (Math.round(v * 1000) / 10) + '%';
 const TABS = [['day', '오늘'], ['week', '주간'], ['map', '지도'], ['grow', '성장'], ['log', '일지']], NAME = { atk: '공격력', hp: '체력', gold: '골드', xp: '경험치', ult: '떡상 충전', cd: '기술 대기 감소', boss: '보스 피해', crit: '치명타 확률', pet: '동료·펫 피해', spd: '이동속도', regen: '체력 재생', dodge: '회피' };
 const RW = r => [['sugar', '각설탕'], ['stone', '강화석'], ['cube', '큐브'], ['rp', '연구 점수']].filter(q => r[q[0]]).map(q => q[1] + ' +' + r[q[0]]).join(' · ');
