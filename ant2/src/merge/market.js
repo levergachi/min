@@ -1,7 +1,7 @@
 // 모의투자 가격표: 실제 종가(charts.json, 매일 갱신)와 실시간 시세를 합친다. 예시 가격은 쓰지 않는다.
 import { WATCH } from '../../shared/themes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { UNI, UNI_BY, SECS } from './universe.js?v=m2-10';
+import { UNI, UNI_BY, SECS } from './universe.js?v=m2-11';
 // 기존 12종 뒤에 덧붙인다. lev: 원래 상품의 하루 배수, base: 무엇을 따라가나
 const MORE = 'GOOGL 구글|AMZN 아마존|META 메타|AVGO 브로드컴|TSM TSMC|PLTR 팔란티어|MU 마이크론|NFLX 넷플릭스|COIN 코인베이스|MSTR 스트래티지|IONQ 아이온큐|RKLB 로켓랩|LLY 일라이릴리|COST 코스트코|SCHD 배당 ETF|JEPQ 나스닥 월배당 ETF|SMH 반도체 ETF|TLT 미국 장기국채|QLD 나스닥100 2배 ETF|NVDL 엔비디아 2배 ETF|TSLL 테슬라 2배 ETF|PLTU 팔란티어 2배 ETF|AMDL AMD 2배 ETF|BITX 비트코인 2배 ETF';
 const LEV = { SOXL: [3, '반도체지수(SOX)'], TQQQ: [3, '나스닥100'], KORU: [3, '한국 주식'], QLD: [2, '나스닥100'], NVDL: [2, '엔비디아'], TSLL: [2, '테슬라'], PLTU: [2, '팔란티어'], AMDL: [2, 'AMD'], BITX: [2, '비트코인'] };

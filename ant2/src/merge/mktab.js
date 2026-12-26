@@ -1,8 +1,8 @@
 // 시장 탭 첫 화면: 지수 띠 → 인기 종목 → 지표 요약(누르면 펼침) → 히트맵 → 뉴스 → 커뮤니티 → 순위 → 오늘의 분위기.
 // 읽기만 한다. 자료: 같은 주소의 heat·news·calendar·data.json, Firebase mkt/q·mkt/fg(REST GET), ant2/data/*.json.
 // 이 화면이 보일 때만 45초마다 시세를 새로 받는다. 바깥 글은 모두 글자로만 넣는다(textContent).
-import * as K from '../../shared/mkt.js?v=m2-10';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-10', import.meta.url); document.head.append(l); }
+import * as K from '../../shared/mkt.js?v=m2-11';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-11', import.meta.url); document.head.append(l); }
 const OWN = n => new URL('../../data/' + n, import.meta.url).href, MIN = 6e4;
 
 export function createMkt(ctx) {
@@ -37,7 +37,7 @@ export function createMkt(ctx) {
     { const s = sec('ind'); s.setAttribute('aria-label', '지표 요약'); const b = B('mind', null, () => { exp = !exp; play('tap'); R.ind(); }); b.id = 'indb'; const m = h('div', 'indx'); m.id = 'indx'; b.setAttribute('aria-controls', 'indx'); s.append(b, m); }
     { const s = sec('heat', '🗺️ 시장 히트맵'), t = h('div', 'mkt2'); for (const [k, n] of [['us', '🇺🇸 미국장'], ['kr', '🇰🇷 국장']]) { const b = B('', null, () => { mk = k; pick = null; R.heat(); }); b.dataset.h = k; b.append(h('span', '', n)); t.append(b); } s.firstChild.after(t); const hd = h('div', 'mkhd'); hd.append(s.firstChild, t); s.append(hd); const w = h('div'); w.id = 'heatw'; s.append(w); }
     { const s = sec('news', '📰 이슈 뉴스 · 공식 발표'), t = h('div', 'mkf'); t.id = 'nwf'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', '뉴스 종류'); for (const [k, n] of K.NFILT) { const b = B('', null, () => { nf = k; nn = 8; R.news(); }); b.dataset.n = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'nwl'; s.append(t, u); }
-    { const s = sec('com', '🔥 커뮤니티 인기글'), t = h('div', 'mkf'); t.id = 'cmf'; for (const [k, n] of [['kr', '국내 · 뽐뿌'], ['st', '해외 · 스톡트윗'], ['rd', '레딧']]) { const b = B('', null, () => { cf = k; R.com(); }); b.dataset.c = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'cml'; s.append(t, u, h('p', 'mks', '외부 커뮤니티 글 · 개미시티 의견 아님 · 투자 권유 아님')); }
+    { const s = sec('com', '🔥 커뮤니티 인기글'), t = h('div', 'mkf'); t.id = 'cmf'; for (const [k, n] of [['kr', '국내 · 뽐뿌'], ['hn', '해커뉴스 인기'], ['st', '스톡트윗'], ['rd', '레딧']]) { const b = B('', null, () => { cf = k; R.com(); }); b.dataset.c = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'cml'; s.append(t, u, h('p', 'mks', '외부 커뮤니티 글 · 개미시티 의견 아님 · 투자 권유 아님')); }
     { const s = sec('rank'), t = h('div', 'mkf'); t.id = 'rkf'; s.setAttribute('aria-label', '거래량·거래대금·인기·외국인 순위'); for (const [k, n] of [['vol', '📊 거래량'], ['val', '💰 거래대금'], ['hot', '⭐ 인기·관심'], ['for', '🌏 외국인']]) { const b = B('', null, () => { rk = k; R.rank(); }); b.dataset.r = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'rkl'; s.append(t, u); }
     { const s = sec('mood'); const b = B('mmood', null, ctx.learn); b.id = 'moodb'; s.append(b); }
     el.append(h('p', 'mks end', '공부와 재미를 위한 자료예요. 늦거나 빠질 수 있어요. 투자 권유가 아니에요.'));
@@ -103,11 +103,11 @@ export function createMkt(ctx) {
       if (L.length > nn) w.append(B('sub wide', '더 보기 · ' + (L.length - nn) + '건 남음', () => { nn += 8; R.news(); })); w.append(h('p', 'mks', '제목과 원문 링크만 보여 줘요. 마지막 수집 ' + (K.stamp(S.news.updated) || '확인 못 함') + ' KST')); pump();
     },
     com() {
-      const w = $('#cml'), rd = K.redditOf(list, S.com, ctx.chk), rb = $('#cmf [data-c=rd]'); rb.hidden = !rd.length; if (cf === 'rd' && !rd.length) cf = 'kr'; seg($('#cmf'), 'c', cf); w.replaceChildren();
-      if (!S.news && !S.com) return wait(w, ['news', 'com'], '글을'); const pp = K.ppomppuOf(S.com, ctx.chk), L = cf === 'rd' ? rd : cf === 'kr' ? pp : list.filter(i => i.s === 'st'), n = cn[cf] || 5;
+      const w = $('#cml'), A = { kr: K.ppomppuOf(S.com, ctx.chk), hn: K.hackerOf(S.com, ctx.chk), st: list.filter(i => i.s === 'st'), rd: K.redditOf(list, S.com, ctx.chk) }; w.replaceChildren();
+      if (!S.news && !S.com) return wait(w, ['news', 'com'], '글을'); for (const k in A) $('#cmf [data-c=' + k + ']').hidden = !A[k].length; const c = A[cf]?.length ? cf : Object.keys(A).find(k => A[k].length) || 'st'; seg($('#cmf'), 'c', c); const L = A[c], n = cn[c] || 5;   // 지금 글이 있는 곳만 단추를 보인다
       if (!L.length) w.append(h('p', 'mk0', '지금 보여 줄 새 글이 없어요. 새로 모이면 저절로 나와요.')); for (const i of L.slice(0, n)) w.append(row(i));
-      if (L.length > n) w.append(B('sub wide', '더 보기 · ' + (L.length - n) + '건 남음', () => { cn[cf] = n + 5; R.com(); }));
-      if (cf === 'kr') w.append(h('p', 'mks', '뽐뿌가 공개한 새 글 목록이에요. 네이버와 레딧은 글을 가져가지 못하게 막아 두어 싣지 않아요.')); pump();
+      if (L.length > n) w.append(B('sub wide', '더 보기 · ' + (L.length - n) + '건 남음', () => { cn[c] = n + 5; R.com(); }));
+      const why = { kr: '뽐뿌가 공개한 새 글 목록이에요.', hn: '미국 IT 커뮤니티 해커뉴스에서 지난 7일 추천을 많이 받은 증시·기술주 글이에요.', st: '미국 투자 커뮤니티 스톡트윗의 종목별 글이에요.', rd: '' }[c]; w.append(h('p', 'mks', why + ' 네이버와 레딧은 글을 가져가지 못하게 막아 두어 싣지 않아요.')); pump();
     },
     rank() {
       const w = $('#rkl'); seg($('#rkf'), 'r', rk); w.replaceChildren(); if (rk === 'for') return foreign(w); if (!S.rank && !bad.rank) return wait(w, 'rank', '순위를'); const q = K.rankOf(S.rank, rk, rm);
@@ -123,7 +123,7 @@ export function createMkt(ctx) {
   let KO = {}, miss = 0, stop = false, going = false; try { const v = JSON.parse(localStorage.getItem('lgnk1') || '{}'); if (v && typeof v === 'object' && !Array.isArray(v)) KO = v; } catch { /* 저장 칸이 없으면 이번에만 */ }
   const koOf = i => typeof KO[i.l] === 'string' ? KO[i.l].slice(0, 400) : '';
   function row(i) {
-    const a = h('a', 'mnw'); a.href = i.l; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.__i = i; const ko = i.en ? koOf(i) : ''; a.append(h('b', '', ko ? K.koTitle(i, ko) : i.t)); const m = h('small'); m.append(h('em', '', i.tk ? i.tk.replace(/\.K[SQ]$/, '') : i.pub.replace(/ [♥].*/, '')), (i.co && i.s === 'dart' ? i.co + ' · ' : '') + (i.tk && i.pub && !/봇 종목/.test(i.pub) ? i.pub.slice(0, 26) + ' · ' : '') + K.stamp(i.d)); a.append(m); return a;
+    const a = h('a', 'mnw'); a.href = i.l; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.__i = i; const ko = i.en ? koOf(i) : ''; a.append(h('b', '', ko ? K.koTitle(i, ko) : i.t)); const m = h('small'); m.append(h('em', '', i.tk ? i.tk.replace(/\.K[SQ]$/, '') : i.pub.replace(/ [♥].*/, '')), (i.co && i.s === 'dart' ? i.co + ' · ' : '') + (i.tk && i.pub && !/봇 종목/.test(i.pub) ? i.pub.slice(0, 26) + ' · ' : '') + K.stamp(i.d) + (i.n ? ' · 추천 ' + i.n : '')); a.append(m); return a;
   }
   const inView = e => { const r = e.getBoundingClientRect(), p = $('#signal').getBoundingClientRect(); return r.height && r.bottom > p.top - 40 && r.top < p.bottom + 120; };
   async function pump() {
