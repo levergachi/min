@@ -1,11 +1,12 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import * as X from './rpg.js?v=m2-15';
-import * as EN from './stam.js?v=m2-15';
-import * as GW from './grow.js?v=m2-15';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-15';
-import { ORDER } from '../src/merge/roster.js?v=m2-15';
+import { NUM_MAX } from './unit.js?v=m2-16';
+import * as X from './rpg.js?v=m2-16';
+import * as EN from './stam.js?v=m2-16';
+import * as GW from './grow.js?v=m2-16';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-16';
+import { ORDER } from '../src/merge/roster.js?v=m2-16';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
@@ -94,7 +95,7 @@ export function fixRush(o, now = 0) {
   for (const k of ['kills', 'combo', 'runs', 'best']) f.rec[k] = int(f.rec[k], 0, 1e15);
   const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, X.DUO_MAX);
   for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_MAX);
-  f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, 1e15); f.ttl = String(f.ttl).slice(0, 12); f.sty = fixSty(f.sty); f.en = EN.fix(f.en); GW.fix(f);
+  f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, NUM_MAX); f.ttl = String(f.ttl).slice(0, 12); f.sty = fixSty(f.sty); f.en = EN.fix(f.en); GW.fix(f);
   // 빠르기 ×2 를 기본으로(한 번만). 초보 구간에서 ×1 로 두고 있던 사람도 바꾸고, 다시 ×1 로 고르면 그대로 둔다. ×3 은 중수부터
   if (o.set && o.set.sv !== 2) { f.set.sv = 2; if (f.stage < EN.PRO && f.set.spd === 1) f.set.spd = 2; } f.set.spd = int(f.set.spd, 1, f.stage >= EN.PRO ? 3 : 2); return f;
 }
@@ -104,7 +105,7 @@ export function unpackRush(s) { const o = JSON.parse(s), gear = (String(o.g || '
 
 /** 합친 판에 필요한 칸 채우기(여러 번 불러도 같다) */
 export function ensure(acc) {
-  const d = D.ensureDen(acc); if (!d.b0) d.b0 = { ...d.up }; d.pot = int(d.pot, 0, 1e15); if (d.pot > acc.gold) d.pot = acc.gold; d.frac = Number(d.frac) || 0; d.sfrac = Number(d.sfrac) || 0; d.rx = d.rx && typeof d.rx === 'object' ? d.rx : {}; for (const k in d.rx) d.rx[k] = int(d.rx[k], 0, X.ROOM_MAX); return d;
+  const d = D.ensureDen(acc); if (!d.b0) d.b0 = { ...d.up }; d.pot = int(d.pot, 0, NUM_MAX); if (d.pot > acc.gold) d.pot = acc.gold; d.frac = Number(d.frac) || 0; d.sfrac = Number(d.sfrac) || 0; d.rx = d.rx && typeof d.rx === 'object' ? d.rx : {}; for (const k in d.rx) d.rx[k] = int(d.rx[k], 0, X.ROOM_MAX); return d;
 }
 /** 본편 계정 + 러시 시범판 저장 → 합친 판. 받은 원본 객체는 바꾸지 않는다 */
 export function migrate(accIn, rushIn, rushV1, now) {

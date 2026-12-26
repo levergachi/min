@@ -20,7 +20,7 @@ export const FEATS = {
   all: { n: '모든 기능', t: '레이드, 순위, 새 소식까지 모두 열려요', ic: 'cup', go: '' }
 };
 export const CHAPS = [['첫걸음', '싸움과 성장'], ['내 굴과 성', '저절로 크는 집'], ['모험', '던전과 원정'], ['전직', '나만의 싸움 방법'], ['이웃', '광장과 친구'], ['고수의 길', '내 굴을 넓혀요']];
-const tab = (k, ...m) => ['#t-rush', 'R:#moreB[aria-expanded=false]', 'R:#tabs [data-p=' + k + ']', 'R:#quick [data-p=' + k + ']', ...m], fight = ['#t-rush', 'R:#goBtn'], menu = k => ['#t-den', '#menub', '#menu [data-m=' + k + ']'], castle = (...m) => ['#t-den', '#fview [data-v=fort]', ...m];
+const Q = k => 'R:#quick [data-p=' + k + ']', tab = (k, ...m) => ['#t-rush', Q(k), Q(k), Q(k), ...m], fight = ['#t-rush', 'R:#goBtn'], menu = k => ['#t-den', '#menub', '#menu [data-m=' + k + ']'], castle = (...m) => ['#t-den', '#fview [data-v=fort]', ...m];
 /** 땅속 일터(shared/works.js). 화면에 아직 없거나 단계가 모자라면 조용히 건너뛴다. 기능 열쇠: ore→wk_mine · hire→wk_merc · drill→wk_train · dig→wk_dig */
 export const WORK = { ore: ['wk_mine', 5], hire: ['wk_merc', 7], drill: ['wk_train', 10], dig: ['wk_dig', 11] };
 const work = (id, k, ch, t, why, how, tail, say, open) => ({ id, ch, t, why, how, dv: 'nest', deck: 1, way: ['#t-den', '#fview [data-v=nest]', '#r-' + k, '#roomcard [data-w=' + k + '], #roomcard [data-w=' + k + 'Go]', ...tail], say: ['', '', '', ...say], off: k === 'drill' || k === 'dig' ? 1 : 0, if: s => !!s.works && s.stage >= WORK[k][1], done: s => !!s.works && s.works[k] > 0, rw: { sugar: 20 }, open });

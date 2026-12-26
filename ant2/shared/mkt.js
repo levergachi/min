@@ -149,3 +149,30 @@ export function lineOf(it, W, H, avg = null, n = 60, pad = [10, 6, 18, 6]) {
   const X = i => pad[3] + i / (P.length - 1) * (W - pad[1] - pad[3]), Y = v => pad[0] + (hi - v) / (hi - lo) * (H - pad[0] - pad[2]);
   return { pts: P.map((v, i) => [X(i), Y(v)]), last: P.at(-1), chg: P.length > 1 ? (P.at(-1) / P.at(-2) - 1) * 100 : null, span: (P.at(-1) / P[0] - 1) * 100, lo: Math.min(...P), hi: Math.max(...P), d0: D[0], d1: D.at(-1), n: P.length, avgY: avg > 0 ? (far ? (avg > hi ? pad[0] : H - pad[2]) : Y(avg)) : null, far };
 }
+
+// ── 저점매수 신호봇(루트 data.json). 봇이 이미 매긴 등급과 점수를 그대로 옮긴다. 여기서 새로 계산하지 않는다
+const s2 = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n), f2 = v => Number.isFinite(+v) && v !== null && v !== '' ? +v : null;
+export const GCOL = { S: '#C9302C', 'A+': '#D9680F', A: '#C98A12', 'A-': '#2F7D5B', 'B+': '#3C79C4', B: '#5B6B86', C: '#78869D' };
+const sigRow = (r, box, fresh) => {
+  if (!r || typeof r.t !== 'string' || !/^[A-Z0-9.\-]{1,14}$/.test(r.t) || f2(r.s) == null) return null; const it = (Array.isArray(r.it) ? r.it : []).filter(Array.isArray).slice(0, 5).map(q => ({ n: s2(q[0], 14), d: s2(q[1], 40), v: f2(q[2]) ?? 0, m: f2(q[3]) || 1, p: f2(q[4]) ?? 0 })), ok = (Array.isArray(r.ok) ? r.ok : []).map(Boolean);
+  return { box, t: r.t, n: s2(r.n, 40).replace(/\([^()]*\)$/, '').trim() || r.t, g: Object.hasOwn(GCOL, r.g) ? r.g : 'C', s: +r.s, p: f2(r.p), k: s2(r.k, 8) || '기타', dd: f2(r.dd), v: s2(r.v, 60), x: s2(r.x, 240), it, ok, isNew: fresh.has(r.t) };
+};
+/** {day, at, n, count:{signals,near,hold}, rows:[…], perf, last:[…]} — 점수가 높은 순서 */
+export function sigBoard(j) {
+  if (!j || !Array.isArray(j.signals)) return null; const day = /^\d{4}-\d\d-\d\d$/.test(j.market_date || '') ? j.market_date : '', L = (Array.isArray(j.ledger) ? j.ledger : []).filter(r => r && typeof r.t === 'string'), fresh = new Set(L.filter(r => r.d === day).map(r => r.t));
+  const rows = []; for (const k of ['signals', 'near', 'hold']) for (const r of Array.isArray(j[k]) ? j[k] : []) { const q = sigRow(r, k, fresh); if (q) rows.push(q); }
+  const O = { S: 0, 'A+': 1, A: 2, 'A-': 3, 'B+': 4, B: 5, C: 6 }, B = { signals: 0, near: 1, hold: 2 }; rows.sort((a, b) => B[a.box] - B[b.box] || O[a.g] - O[b.g] || b.s - a.s);
+  const c = { signals: 0, near: 0, hold: 0 }; for (const r of rows) c[r.box]++; const p = j.perf || {}, n = f2(p.n_have);
+  return { day, at: s2(j.updated, 20), n: f2(j.n_stocks), count: c, rows, perf: n ? { n, avg: f2(p.avg), plus: f2(p.plus_pct), spy: f2(p.spy_avg), from: s2(p.first_bar, 10), months: (Array.isArray(p.months) ? p.months : []).filter(m => m && f2(m.avg) != null).slice(-6).map(m => ({ m: s2(m.month, 7), n: f2(m.n) || 0, avg: +m.avg, plus: f2(m.plus_pct) })) } : null, last: L.slice(0, 12).map(r => ({ t: s2(r.t, 14), n: s2(r.n, 30), d: s2(r.d, 10), g: Object.hasOwn(GCOL, r.g) ? r.g : 'C', r: f2(r.r), st: s2(r.st, 12) })) };
+}
+
+// ── 지금 이슈
+const TAIL = /(에서는|에서|으로|까지|부터|에게|이라|라며|하며|했다|한다|하는|되나|될까|이다|은|는|이|가|을|를|의|에|도|로|와|과|만)$/, DULL = new Set('증시 주가 종목 시장 투자 투자자 오늘 내일 어제 전망 상승 하락 급등 급락 마감 개장 뉴스 특징주 속보 단독 종합 주식 기업 회사 대비 이상 이하 최대 최고 최저 규모 관련 가능성 영향 분석 올해 내년 지난해 연속 만에 이번 다시 우리 대한 위해 통해 앞두고 따라 이어 돌파 강세 약세 출발 장중 거래 매수 매도 목표가 실적 발표 공시 계약 체결 공급 국내 해외 한국 미국 글로벌 억원 조원 달러 원 개월 분기 수익률 수익 이유 사상 역대 하루 주간 증가 감소 기대 우려 확대 축소 개선 부진 전년 동기 코스피 코스닥 나스닥 뉴욕증시 뉴욕 기회 못해 주목 연말 연초 이달 다음 이제 결국 왜 얼마 얼마나 가장 모두 직접 the and for with from this that stock stocks market shares after says will'.split(' '));
+/** 모아 둔 국내 기사 제목에서 자주 나오는 낱말. 한 기사에서는 한 번만 센다 → [{w, n, l:[글…]}] */
+export function hotWords(list, now = Date.now(), max = 10) {
+  const L = list.filter(i => i.g !== 'com' && i.s !== 'dart' && i.s !== 'sec' && /[가-힣]/.test(i.t) && now - i.d < 36 * 36e5 && now - i.d > -36e5), M = new Map();
+  for (const i of L) { const seen = new Set(); for (let w of i.t.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').split(/[^0-9A-Za-z가-힣&]+/)) { if (/^[가-힣]{3,}$/.test(w)) w = w.replace(TAIL, ''); if (w.length < 2 || w.length > 14 || /^\d/.test(w) || /[가-힣]{2,}(다|요|나|까)$/.test(w) || DULL.has(w) || DULL.has(w.toLowerCase()) || seen.has(w)) continue; seen.add(w); const q = M.get(w) || { w, n: 0, pubs: new Set(), l: [] }; q.n++; q.pubs.add(i.pub); if (q.l.length < 12) q.l.push(i); M.set(w, q); } }
+  const A = [...M.values()].filter(q => q.n >= 3).sort((a, b) => b.n - a.n || b.pubs.size - a.pubs.size || b.w.length - a.w.length), out = []; for (const q of A) { if (out.some(o => (o.w.includes(q.w) || q.w.includes(o.w)) || (o.l[0].l === q.l[0].l && o.n === q.n))) continue; out.push({ w: q.w, n: q.n, l: q.l }); if (out.length >= max) break; } return out;
+}
+/** 구글이 공개로 내주는 '지금 뜨는 검색어'(issue.json) */
+export function trendsOf(j, chk) { const L = []; for (const i of Array.isArray(j?.items) ? j.items : []) { const w = s2(i?.w, 40), l = https(i?.l, () => true); if (!w || !cleanPost(w + ' 검색', chk)) continue; L.push({ w, n: s2(i.n, 12), t: l && cleanPost(i.t, chk) ? s2(i.t, 120) : '', l: l || 'https://www.google.com/search?q=' + encodeURIComponent(w), pub: s2(i.p, 24) }); } return L.slice(0, 15); }
