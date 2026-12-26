@@ -1,54 +1,54 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-19';
-import * as M from '../../shared/merge.js?v=m2-19';
-import * as F from '../../shared/duel.js?v=m2-19';
-import { createDuel } from './duel.js?v=m2-19';
-import { createRealm } from './realm_ui.js?v=m2-19';
-import * as X from '../../shared/rpg.js?v=m2-19';
-import * as GW from '../../shared/grow.js?v=m2-19';
+import * as U from '../../shared/unit.js?v=m2-20';
+import * as M from '../../shared/merge.js?v=m2-20';
+import * as F from '../../shared/duel.js?v=m2-20';
+import { createDuel } from './duel.js?v=m2-20';
+import { createRealm } from './realm_ui.js?v=m2-20';
+import * as X from '../../shared/rpg.js?v=m2-20';
+import * as GW from '../../shared/grow.js?v=m2-20';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-19';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-19';
-import { holdStart, heldJust } from './hold.js?v=m2-19';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-19';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-19';
-import { UNI_BY } from './universe.js?v=m2-19';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-19';
-import * as STAM from '../../shared/stam.js?v=m2-19';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-19';
-import * as GD from './guard.js?v=m2-19';
+import * as SV from './safe.js?v=m2-20';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-20';
+import { holdStart, heldJust } from './hold.js?v=m2-20';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-20';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-20';
+import { UNI_BY } from './universe.js?v=m2-20';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-20';
+import * as STAM from '../../shared/stam.js?v=m2-20';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-20';
+import * as GD from './guard.js?v=m2-20';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-19';
-import * as SEA from '../../shared/season.js?v=m2-19';
-import { createNest, LIP } from './nest.js?v=m2-19';
-import { createHome } from './home.js?v=m2-19';
-import { createWorks, WICON } from './works_ui.js?v=m2-19';
-import * as WK from '../../shared/works.js?v=m2-19';
-import { createNet, newCode, weekId } from './net.js?v=m2-19';
-import { createHello } from './hello.js?v=m2-19';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-19';
-import { createBoard, BOTS } from './board.js?v=m2-19';
-import { crew } from './crew.js?v=m2-19';
-import { createNotice, RELEASES } from './notice.js?v=m2-19';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-19';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-19';
+import { createSeason } from './season.js?v=m2-20';
+import * as SEA from '../../shared/season.js?v=m2-20';
+import { createNest, LIP } from './nest.js?v=m2-20';
+import { createHome } from './home.js?v=m2-20';
+import { createWorks, WICON } from './works_ui.js?v=m2-20';
+import * as WK from '../../shared/works.js?v=m2-20';
+import { createNet, newCode, weekId } from './net.js?v=m2-20';
+import { createHello } from './hello.js?v=m2-20';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-20';
+import { createBoard, BOTS } from './board.js?v=m2-20';
+import { crew } from './crew.js?v=m2-20';
+import { createNotice, RELEASES } from './notice.js?v=m2-20';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-20';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-20';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-19';
+import { createStock } from './stock.js?v=m2-20';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-19';
-import { createBgm } from './bgm.js?v=m2-19';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-19';
-import { createSignals } from './signals.js?v=m2-19';
-import { createPath } from './path.js?v=m2-19';
-import * as IO from './save_io.js?v=m2-19';
-import { createSaveUi } from './save_ui.js?v=m2-19';
+import { createSound, IOS } from './sound.js?v=m2-20';
+import { createBgm } from './bgm.js?v=m2-20';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-20';
+import { createSignals } from './signals.js?v=m2-20';
+import { createPath } from './path.js?v=m2-20';
+import * as IO from './save_io.js?v=m2-20';
+import { createSaveUi } from './save_ui.js?v=m2-20';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -793,7 +793,7 @@ let sigNow = 'mkt'; const scored = new Set(ALLM.filter(w => w.u?.priced).map(w =
 const sigbot = createSigbot({ $, el: $('#sigbot'), data: () => signals.data(), failed: () => signals.failed(), reload: () => signals.load().then(() => sigbot.render()), modal, close: closeSheet, say, play, has: s => BY.has(s), openStock: s => mktOpen(s) });
 const mktOpen = s => { if (path && !path.pass('invest')) return false; sigView('invest'); loadCity().then(() => { if (ui.tab === 'signal' && sigNow === 'invest') stock.detailBySym(s); }); return true; };
 const mkt = createMkt({ $, say, modal, bot: () => sigView('bot'), play, reduced, db: OFFLINE && !params.has('mq') ? '' : String(cfg.firebase?.databaseURL || '').replace(/\/$/, ''), chk: t => GD.check(t), shown: () => ui.tab === 'signal' && sigNow === 'mkt' && !rush.battling(), nameOf, has: s => BY.has(s), scored: s => scored.has(s), openNow: m => m === 'kr' ? krOpen(Date.now()) : usSession(Date.now()).open, openStock: s => mktOpen(s), learn: () => { sigView('list'); },
-  talk: { ready: () => board.ready(), hot: n => board.hot(n).map(p => ({ id: p.id, text: p.src?.t || p.text, who: crew(p.bot)?.n || p.nick || '개미', face: iconHtml(p.bot ? 'bot:' + p.bot : 'ch:' + (p.ch || ''), 40), like: board.loves(p), com: p.com.map(c => ({ text: c.text, who: c.bot ? crew(c.bot)?.n || '' : c.nick || '개미' })) })), view: id => board.view(id), all: () => { if (path && !path.pass('plaza')) return; ui.plz = 'board'; board.pick('인기'); selectTab('plaza'); } } });
+  talk: { ready: () => board.ready(), hot: n => board.hot(n).map(p => ({ id: p.id, text: p.id.startsWith('ta-') ? p.text : p.src?.t || p.text, who: p.bot ? '봇 ' + (crew(p.bot)?.n || '') : p.nick || '개미', face: iconHtml(p.bot ? 'bot:' + p.bot : 'ch:' + (p.ch || ''), 40), like: board.loves(p), com: p.com.map(c => ({ text: c.text, who: c.bot ? '봇 ' + (crew(c.bot)?.n || '') : c.nick || '개미' })) })), view: id => board.view(id), all: () => { if (path && !path.pass('plaza')) return; ui.plz = 'board'; board.pick('인기'); selectTab('plaza'); } } });
 function sigView(v) { sigNow = v; $$('#sigseg button').forEach(b => { b.classList.toggle('on', b.dataset.s === v); b.setAttribute('aria-pressed', String(b.dataset.s === v)); }); $('#mkt').hidden = v !== 'mkt'; $('#sigbot').hidden = v !== 'bot'; if (v === 'bot') sigbot.render(); $('#siglist').hidden = v !== 'list'; $('#stock').hidden = v !== 'invest'; if (v === 'mkt') mkt.open(); else mkt.close(); if (v === 'invest') { did('iv'); stock.render(); loadCity(); freshCloses(); } $('#signal').scrollTop = 0; }
 $$('#sigseg button').forEach(b => b.onclick = () => sigView(b.dataset.s)); $('#siglist').addEventListener('toggle', e => { if (e.target.open && e.target.classList.contains('term')) did('term'); }, true);
 

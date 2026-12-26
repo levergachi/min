@@ -1,34 +1,34 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-19';
-import * as STAM from '../../shared/stam.js?v=m2-19';
-import * as GW from '../../shared/grow.js?v=m2-19';
-import * as CURV from '../../shared/curve.js?v=m2-19';
+import * as FO from './foes.js?v=m2-20';
+import * as STAM from '../../shared/stam.js?v=m2-20';
+import * as GW from '../../shared/grow.js?v=m2-20';
+import * as CURV from '../../shared/curve.js?v=m2-20';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-19';
-import * as U_ from '../../shared/unit.js?v=m2-19';
-import { loadSamples, playSample } from './samples.js?v=m2-19';
-import { CSS, HTML } from './rush_ui.js?v=m2-19';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-19';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-19';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-19';
+import * as JB from '../../shared/jobs.js?v=m2-20';
+import * as U_ from '../../shared/unit.js?v=m2-20';
+import { loadSamples, playSample } from './samples.js?v=m2-20';
+import { CSS, HTML } from './rush_ui.js?v=m2-20';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-20';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-20';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-20';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-19';
-import { makeSpecies, SPN } from './species.js?v=m2-19';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-19';
-import * as Y from './style.js?v=m2-19';
-import { deadAudio } from './sound.js?v=m2-19';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-19';
+import { UNI } from './universe.js?v=m2-20';
+import { makeSpecies, SPN } from './species.js?v=m2-20';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-20';
+import * as Y from './style.js?v=m2-20';
+import { deadAudio } from './sound.js?v=m2-20';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-20';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-19';
-import { share100 } from './safe.js?v=m2-19';
-import * as QU from './quest.js?v=m2-19';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-19';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-19';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-19';
-import * as KL from '../../shared/skills.js?v=m2-19';
+import * as X from '../../shared/rpg.js?v=m2-20';
+import { share100 } from './safe.js?v=m2-20';
+import * as QU from './quest.js?v=m2-20';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-20';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-20';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-20';
+import * as KL from '../../shared/skills.js?v=m2-20';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-19'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-19'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-20'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-20'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -1791,7 +1791,7 @@ function power() { const m = meta(), p = crewSum(m); return Math.round(100 * (m.
 /* 난이도 곡선은 shared/curve.js 에 있다 */
 let LOSE = { s: 0, n: 0 }; // 같은 스테이지에서 이어 진 횟수(저장 안 함)
 const needPower = CURV.needPower, gateLose = s => (S.gl && S.gl[0] === s ? S.gl[1] : 0), cheer = s => CURV.cheerOf(s, CURV.isGate(s) ? gateLose(s) : LOSE.s === s ? LOSE.n : 0), HSof = CURV.foeHp, DMof = CURV.foeDmg, GBof = s => 1.7 * Math.pow(1.13, W_(s) - 1), stageT = s => s === 1 ? 40 : s < 3 ? 50 : s < 6 ? 62 : s < 10 ? 76 : 90, bossTimes = (s, T) => s === 1 ? [T] : s < 4 ? [T / 2, T] : [T / 3, T * 2 / 3, T], themeOf = s => MP.idx(TL.story(s).map), stageName = s => THEMES[themeOf(s)].n;
-/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-19.md) */
+/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-20.md) */
 function oddsOf(s) { const m = meta(), O_ = m.atk * (1 + m.rate) * (1 + (.09 + m.crit) * (1 + m.critd)) / 1.09 * (1 + crewSum(m)), H_1 = m.hp / (1 - m.arm), c = cheer(s); return 1 / (1 + Math.exp(-(7.64 - 4.35 * Math.log(HSof(s) * c / O_) - 1.01 * Math.log(DMof(s) * c / H_1)))); }
 const tierOf = () => { const s = S.stage; return s > 24 ? 4 : s > 14 ? 3 : s > 7 ? 2 : s > 3 ? 1 : 0; };
 const LOOKS = [{}, { hat: 'cap', hc: '#28766A', cape: '#28766A' }, { hat: 'helm', hc: '#3C79C4', cape: '#3C79C4' }, { hat: 'top', hc: '#1E2A4A', cape: '#8A5BC7' }, { hat: 'crown', cape: '#E8523F', su: '#F4C553' }], antsL = [HERO, Object.assign({}, HERO, LOOKS[1])], sty = () => S.sty ||= Y.freshSty(), leadOn = () => !!(CH[S.lead] && S.ch[S.lead]) && !S.set.me, baseLook = () => leadOn() ? CH[S.lead].a : Y.formLook(sty(), Y.formOf(sty(), S.stage), PAL, antsL);
