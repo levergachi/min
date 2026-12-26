@@ -1,46 +1,46 @@
 // 개미시티 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as M from '../../shared/merge.js?v=m2-13';
-import * as F from '../../shared/fort.js?v=m2-13';
-import { createFort } from './fort.js?v=m2-13';
-import * as X from '../../shared/rpg.js?v=m2-13';
-import * as GW from '../../shared/grow.js?v=m2-13';
+import * as M from '../../shared/merge.js?v=m2-14';
+import * as F from '../../shared/duel.js?v=m2-14';
+import { createDuel } from './duel.js?v=m2-14';
+import * as X from '../../shared/rpg.js?v=m2-14';
+import * as GW from '../../shared/grow.js?v=m2-14';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-13';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-13';
-import { createMkt } from './mktab.js?v=m2-13';
-import { UNI_BY } from './universe.js?v=m2-13';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-13';
-import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-13';
-import * as GD from './guard.js?v=m2-13';
+import * as SV from './safe.js?v=m2-14';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-14';
+import { createMkt } from './mktab.js?v=m2-14';
+import { UNI_BY } from './universe.js?v=m2-14';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-14';
+import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-14';
+import * as GD from './guard.js?v=m2-14';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-13';
-import * as SEA from '../../shared/season.js?v=m2-13';
-import { createNest, LIP } from './nest.js?v=m2-13';
-import { createHome } from './home.js?v=m2-13';
-import { createWorks, WICON } from './works_ui.js?v=m2-13';
-import * as WK from '../../shared/works.js?v=m2-13';
-import { createNet, newCode, weekId } from './net.js?v=m2-13';
-import { createRush } from './rush.js?v=m2-13';
-import { createBoard, BOTS } from './board.js?v=m2-13';
-import { createPals } from './pals.js?v=m2-13';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-13';
+import { createSeason } from './season.js?v=m2-14';
+import * as SEA from '../../shared/season.js?v=m2-14';
+import { createNest, LIP } from './nest.js?v=m2-14';
+import { createHome } from './home.js?v=m2-14';
+import { createWorks, WICON } from './works_ui.js?v=m2-14';
+import * as WK from '../../shared/works.js?v=m2-14';
+import { createNet, newCode, weekId } from './net.js?v=m2-14';
+import { createRush } from './rush.js?v=m2-14';
+import { createBoard, BOTS } from './board.js?v=m2-14';
+import { createPals } from './pals.js?v=m2-14';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-14';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-13';
+import { createStock } from './stock.js?v=m2-14';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound } from './sound.js?v=m2-13';
-import { createBgm } from './bgm.js?v=m2-13';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-13';
-import { createSignals } from './signals.js?v=m2-13';
-import { createPath } from './path.js?v=m2-13';
-import * as IO from './save_io.js?v=m2-13';
-import { createSaveUi } from './save_ui.js?v=m2-13';
+import { createSound } from './sound.js?v=m2-14';
+import { createBgm } from './bgm.js?v=m2-14';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-14';
+import { createSignals } from './signals.js?v=m2-14';
+import { createPath } from './path.js?v=m2-14';
+import * as IO from './save_io.js?v=m2-14';
+import { createSaveUi } from './save_ui.js?v=m2-14';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -224,15 +224,17 @@ function peerList() { return rush.peers(); }
 function whoLine() { const on = net.st.status === 'online'; $('#whoat').textContent = on ? (rush.count() + 1) + '명 접속' : net.st.status === 'connecting' ? '광장 연결 중…' : '연습 광장'; }
 
 // ── 전투: 규칙은 0.1초씩, 화면은 매 프레임
-// 성은 가운데 있고 적은 사방에서 온다. 규칙은 shared/fort.js, 그림과 배치는 ./fort.js
-const ft = () => acc.den.ft || F.ensure(acc.den);
+// 성 대전: 왼쪽 내 성에서 부대를 보내 오른쪽 상대 가게를 무너뜨린다. 규칙은 shared/duel.js, 그림과 편성은 ./duel.js
+const ft = () => acc.den.ft?.du ? acc.den.ft : F.ensure(acc.den);
 const ownAnts = () => Object.keys(rushData.ch).filter(id => rush.kit.CH[id]).map(id => ({ id, ...rush.duty(id) })).sort((a, b) => F.antPower(b) - F.antPower(a));
-const fortCtx = (slot = ft().slot) => ({ atk: D.atkOf(acc.den.up.atk, acc.level), wall: D.wallOf(acc.den.up.wall), ants: rushReady ? Object.fromEntries(Object.values(slot).filter(v => v.startsWith('a:') && rushData.ch[v.slice(2)]).map(v => [v.slice(2), rush.duty(v.slice(2))])) : {} });
+const fortCtx = (slot = ft().du.deck) => ({ atk: D.atkOf(acc.den.up.atk, acc.level), wall: D.wallOf(acc.den.up.wall), ants: rushReady ? Object.fromEntries(slot.filter(v => v.startsWith('a:') && rushData.ch[v.slice(2)]).map(v => [v.slice(2), rush.duty(v.slice(2))])) : {} });
 /** 이번 주 놀이가 성에 주는 변화와, 친구가 보낸 도움 개미를 새 전투에 얹는다 */
 function muster() {
-  const c = fortCtx(), m = rushReady ? SEA.mods(rushData, Date.now(), 'fort') : {}, r = F.fight(ft(), { ...c, atk: c.atk * (m.dps || 1), wall: c.wall * (m.brick ? 1 + (m.brick - 1) / 2 : 1) }); if (m.hp) for (const q of r.queue) q.hp *= m.hp;
-  const g = rushReady ? pals.guard() : null, d = g && F.DUTY[g.role]; if (d) r.T.push({ id: 'guard', v: 'a:' + g.id, ant: g.id, nick: g.nick, s: -1, r: 0, x: 34, y: 40, cd: .4, off: 0, d, pw: F.antPower(g) });
-  const mc = rushReady ? works.merc() : null; if (mc && rush.kit.CH[mc.id]) r.T.push({ id: 'merc', v: 'a:' + mc.id, ant: mc.id, nick: mc.rank + ' 용병', s: -1, r: 0, x: -34, y: 40, cd: .7, off: 0, d: F.DUTY[rush.duty(mc.id).role] || F.DUTY.cut, pw: mc.pw }); return r;
+  const c = fortCtx(), m = rushReady ? SEA.mods(rushData, Date.now(), 'fort') : {}, r = F.fight(ft(), { ...c, atk: c.atk * (m.dps || 1), wall: c.wall * (m.brick ? 1 + (m.brick - 1) / 2 : 1) }); if (m.hp) { r.eu *= m.hp; r.foe *= m.hp; r.foeMax *= m.hp; }
+  const aid = (id, a, nick, role, pw) => r.T.push({ id, v: 'a:' + a, ant: a, nick, role, cd: .5, d: { ...F.ROLE[role] || F.ROLE.cut, r: Math.max(190, (F.ROLE[role] || F.ROLE.cut).r), cd: 1, mend: role === 'heal' ? .006 : 0 }, pw });   // 친구·용병은 성 앞에서 함께 쏜다
+  const g = rushReady ? pals.guard() : null, d = g && F.ROLE[g.role]; if (d) aid('guard', g.id, g.nick, g.role, F.antPower(g));
+  const pet = rushReady && (rushData.peq || [])[0]; if (pet && rush.kit.PET[pet]) r.T.push({ id: 'pet', v: 'pet', pet, role: 'gun', cd: .9, d: { dps: .45, cd: 1.2, r: 230, air: 1 }, pw: 1 + rush.kit.PET[pet].g * .15 });
+  const mc = rushReady ? works.merc() : null; if (mc && rush.kit.CH[mc.id]) aid('merc', mc.id, mc.rank + ' 용병', rush.duty(mc.id).role, mc.pw); return r;
 }
 let fight = muster(), weak = '', ups = 0;
 function newWave() { fight = muster(); fort.wave(); musicNow(); }
@@ -252,10 +254,10 @@ function tick() {
 }
 const harvest = () => { if (readonly) return 0; const g = M.collect(acc, rushData.stage, Date.now()); if (M.takeSugar(acc.den, rushData)) dirty = true; return g; };
 function endWave() {
-  const d = acc.den, lost = !fight.win, r = F.settle(ft(), fight), g = harvest(); d.best = Math.max(d.best, d.ft.best); d.hold = d.ft.hold;      // 옛 파도 번호와 승리 수는 그대로 둔다. hold 는 자동 키우기가 망루·성벽을 먼저 키우게 한다
+  const d = acc.den, lost = !fight.win, r = F.settle(ft(), fight), g = harvest(); d.best = Math.max(d.best, d.ft.best, d.ft.du.best); d.hold = d.ft.du.back;      // 옛 기록은 줄지 않는다. hold 는 자동 키우기가 망루·성벽을 먼저 키우게 한다
   if (g && ui.tab === 'den') { field.coin(D.short(g)); play('coin'); }
   if (fight.win && E.addXp(acc, 3, dayKey())) { if (!rush.battling()) say('레벨 ' + acc.level + '! ' + levelTitle(acc.level)); play('level'); }
-  if (fight.win && rushReady) { rush.did('fort'); SEA.record(rushData, 'wave', fight.wave); }
+  if (fight.win && rushReady) { rush.did('fort'); SEA.record(rushData, 'duel', fight.wave); }
   if (r.boss) {
     const sd = M.seedFor(acc.invest, 'boss', dayKey(), tune().seed);
     if (sd > 0) { if (ui.tab === 'den') { field.seed('+$' + sd); play('seed'); } }
@@ -263,7 +265,7 @@ function endWave() {
   if (lost) { const why = fort.lost(r.why, fight); weak = 'wall'; if (ui.tab === 'den' && fortOn() && fst() === 0) say(why.t, 3600); } else { fort.won(r); if (!d.hold) weak = ''; }
   newWave(); dirty = true; save(); cloudSave();
 }
-const HIDE = { label: 0, wave: 0, talk: 0, arrow: 0, snow: 0 }, SHOWN = [['label', '방 이름표'], ['wave', '파도 표시'], ['talk', '개미 말풍선'], ['arrow', '업그레이드 화살표'], ['snow', '눈 내림'], ['tag', '전투 중 이름표']];
+const HIDE = { label: 0, wave: 0, talk: 0, arrow: 0, snow: 0 }, SHOWN = [['label', '방 이름표'], ['wave', '단계 표시'], ['talk', '개미 말풍선'], ['arrow', '업그레이드 화살표'], ['snow', '눈 내림'], ['tag', '전투 중 이름표']];
 const buildSkills = () => {}, hud = () => {};
 function ctl() { const on = ui.sfx || ui.bgm; $('#sndb').innerHTML = icon(on ? 'son' : 'soff', 26) + '<span>소리 ' + (on ? '켜짐' : '꺼짐') + '</span>'; $('#sndb').setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기'); $('#eye').innerHTML = icon(ui.clean ? 'eyeoff' : 'eye', 24); $('#eye').setAttribute('aria-pressed', String(!!ui.clean)); $('#eye').setAttribute('aria-label', ui.clean ? '화면 표시 모두 보기' : '화면 깔끔하게 보기'); $('#app').classList.toggle('clean', !!ui.clean); $('#wave').classList.toggle('off', !ui.show.wave); }
 function clean(v) { ui.clean = v; saveUi(); ctl(); visitTick(); play('tap'); say(v ? '깔끔하게 볼게요. 눈 단추를 다시 누르면 돌아와요' : '표시를 다시 켰어요'); }
@@ -371,7 +373,7 @@ $('#auto').onclick = () => { if (readonly) return; acc.den.auto = !acc.den.auto;
 
 // ── 성 | 굴 속: 첫 안내가 끝나면 성이 먼저 보인다. 고른 쪽을 기억한다
 const fortOn = () => ui.dv !== 'nest' || guideOn('new', 'play', 'won') && canP('fort'), fst = () => $('#app').dataset.deck | 0;
-const fort = createFort({
+const fort = createDuel({ send: $('#fsend'), den: () => acc.den,
   canvas: $('#fort'), panel: $('#fpan'), tabs: $('#ftab'), cmd: $('#fcmd'), ui, saveUi, reduced, esc, short: D.short, say, play, modal, close: closeSheet, ft, ctx: fortCtx, fight: () => fight, own: () => rushReady ? ownAnts() : [], kit: () => rush.kit, hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[antId(id)] || {}).a || rush.kit.HERO, label: id => rush.label(id), tag: id => rush.tagName(id), icon: iconHtml, readonly: () => readonly,
   still: () => rush.calm(), save: () => { dirty = true; }, restart: () => { newWave(); fort.clear(); refresh(); }, open: () => canP('fput') ? fst() : 0, taught: () => !!path?.on(), teach: () => path?.now()?.id === 'bolt' ? 'bolt' : '', did: k => did(k), expand: () => { if (fst() === 0) deck.set(1); }, zoom: on => { $('#fzoom').hidden = !on; }, room: k => pickRoom(k), move: { start: e => home.move.start(e), to: e => home.move.to(e), end: e => home.move.end(e) }, wheel: n => home.wheel(n), canEdit: () => !guideOn('new', 'play', 'won'),
 });
@@ -379,7 +381,7 @@ const fort = createFort({
 const home = createHome({ scene: $('#scene'), top: $('#fort'), bot: $('#game'), nest: field, reduced, lip: LIP, locked: () => guideOn('new', 'play', 'won'), settle: p => { if (ui.dv !== p && !guideOn('new', 'play', 'won')) { ui.dv = p; if (p === 'nest') $('#fview [data-v=nest]').classList.remove('new'); ui[p === 'fort' ? 'fstep' : 'dstep'] = 0; saveUi(); viewSync(); refresh(); } } });
 let viewNow = '';
 function viewSync() {
-  const v = fortOn() ? 'fort' : 'nest', g = guideOn('new', 'play', 'won') || !canP('fort'); $('#fview').hidden = g; $('#fcmd').hidden = g || v !== 'fort'; if (v === viewNow) return; viewNow = v; if (rushReady) musicNow(); $('#app').dataset.dv = v; const on = v === 'fort';
+  const v = fortOn() ? 'fort' : 'nest', g = guideOn('new', 'play', 'won') || !canP('fort'); $('#fview').hidden = g; $('#fcmd').hidden = $('#fsend').hidden = g || v !== 'fort'; if (v === viewNow) return; viewNow = v; if (rushReady) musicNow(); $('#app').dataset.dv = v; const on = v === 'fort';
 $('#fcmd').hidden = $('#fpan').hidden = $('#ftab').hidden = !on; $('#fzoom').hidden = true; $$('#fview button').forEach(b => { b.hidden = (b.dataset.v === 'fort') === on; }); fort.reset(); deck.view();
 }
 /** 'fort' 는 성, 'nest' 는 땅속으로 화면을 옮긴다. at 이 참이면 미끄러지지 않고 바로 */
@@ -404,7 +406,7 @@ const deck = (() => {
   function put(v) { h = lim(v, 0, max()); body.style.height = h + 'px'; }
   function set(s, quiet) {
     if (s !== step && step !== 2) prev = step; step = s; if (ui[key()] !== s) { ui[key()] = s; saveUi(); } $('#app').dataset.deck = s; const w = wideView(); if (!mid.hidden && mid.scrollHeight) base = one(); kind(s === 2); body.classList.toggle('mv', !quiet && !reduced && !w); if (w) body.style.height = ''; else put(s === 0 ? 0 : s === 1 ? one() : Math.max(base + 50, room() * ui.dh));
-    grip.setAttribute('aria-expanded', String(s > 0)); grip.setAttribute('aria-label', s ? '방 접기. 끌어서 크기 조절' : '방 보기'); const fo = fortOn(); $('#gript').textContent = fo ? s ? '성 꾸리기' : '성 꾸리기 열기' : s ? '방 접기' : '방 보기'; if (fo) grip.setAttribute('aria-label', s ? '성 꾸리기 접기. 끌어서 크기 조절' : '성 꾸리기 열기'); $('#dall').textContent = fo ? '접기' : s === 2 ? '한 방만' : '전체'; $('#dall').setAttribute('aria-label', fo ? '성 꾸리기 접기' : s === 2 ? '한 방만 보기' : '모든 방 한꺼번에 보기'); body.inert = s === 0;
+    grip.setAttribute('aria-expanded', String(s > 0)); grip.setAttribute('aria-label', s ? '방 접기. 끌어서 크기 조절' : '방 보기'); const fo = fortOn(); $('#gript').textContent = fo ? s ? '부대 꾸리기' : '부대 편성 · 강화' : s ? '방 접기' : '방 보기'; if (fo) grip.setAttribute('aria-label', s ? '부대 꾸리기 접기. 끌어서 크기 조절' : '부대 편성과 강화 열기'); $('#dall').textContent = fo ? '접기' : s === 2 ? '한 방만' : '전체'; $('#dall').setAttribute('aria-label', fo ? '성 꾸리기 접기' : s === 2 ? '한 방만 보기' : '모든 방 한꺼번에 보기'); body.inert = s === 0;
     if (!quiet) play('tap');
   }
   const gap = () => Math.max(16, Math.min(50, (max() - base) * .6)), busy = dragBar($('#den .hdl'), { start: () => { if (!mid.hidden) base = one(); return body.getBoundingClientRect().height; }, move: v => { body.inert = false; body.classList.remove('mv'); kind(v > base + gap() * .5); put(v); }, end: v => { const n = h + v; if (n < base * .5) set(0); else if (n < base + gap()) set(1); else { ui.dh = lim(n / Math.max(1, room()), .3, 1); saveUi(); set(2); } } });
@@ -445,13 +447,12 @@ function refresh() {
   myFace(); $('#seed').setAttribute('aria-label', '모의 달러. 누르면 모의투자로 가요'); $('#seed').innerHTML = icon('usd', 22) + '<b>$' + Math.floor(Number(BigInt(S3.mark3x(acc.invest.book, quotes.live, USD_F).equity) / 10000n) / 100).toLocaleString('en-US') + '</b><small>모의투자 →</small>';
   if (ui.tab !== 'den') return;
   const boss = fight.boss, w = fight.wave; viewSync(); fort.paint();
-  $('#wtx').textContent = '파도 ' + w + (fight.drill ? ' · 연습' : boss ? ' · 대장' : ''); $('#pmv').textContent = '1분에 +' + D.short(M.perMin(d, rushData.stage)); $('#pms').textContent = '쉬어도 ' + Math.floor(X.restCap(d.rx.farm)) + '시간 쌓여요'; $('#gos').textContent = guideOn('new') ? '첫 러시 시작' : rushData.sel + '단계 출격'; $('#firstl').hidden = !guideOn('new'); $('#app').dataset.guide = guideOn('new') ? 'new' : '';
+  $('#wtx').textContent = w + '단계' + (fight.drill ? ' · 몸풀기' : boss ? ' · 대장' : ''); $('#pmv').textContent = '1분에 +' + D.short(M.perMin(d, rushData.stage)); $('#pms').textContent = '쉬어도 ' + Math.floor(X.restCap(d.rx.farm)) + '시간 쌓여요'; $('#gos').textContent = guideOn('new') ? '첫 러시 시작' : '러시 ' + rushData.sel + '단계'; $('#firstl').hidden = !guideOn('new'); $('#app').dataset.guide = guideOn('new') ? 'new' : '';
   const rd = rushReady ? works.ready() : []; newRoom(); $('#fview [data-v=nest]').classList.toggle('dot', !!rd.length && !guideOn('new', 'play', 'won'));
   for (const k of SPOTS) { const b = $('#r-' + k), hall = k === 'hall' || !!WK.WORKS[k], l = hall ? 0 : roomLv(k), open = roomOpen(k); b.hidden = far(k); b.classList.toggle('go', rd.includes(k)); b.querySelector('b').textContent = hall ? '' : l || (open ? '' : ''); b.classList.toggle('lv', !!l); b.classList.toggle('on', rsel === k); b.classList.toggle('off', !open); b.classList.toggle('new', !hall && open && !l); b.classList.toggle('can', !hall && canRoom(k)); b.classList.toggle('need', weak === k); b.setAttribute('aria-label', WK.nameOf(k) + (l ? ' ' + l + '단계' : open ? '' : ' 잠김')); }
   if (!fortOn()) roomCard();
   $('#auto').setAttribute('aria-checked', String(d.auto)); $('#auto').setAttribute('aria-label', '자동 키우기'); $('#auto').textContent = d.auto ? '자동 켜짐' + (autoN ? ' +' + autoN : '') : '자동 꺼짐';
-  const left = 5 - (w - 1) % 5 - 1;
-  $('#wsub').textContent = fight.drill ? d.ft.hold + '번 남았어요' : weak ? (fortOn() ? '배치를 바꿔 봐요!' : weak === 'atk' ? '망루를 키워요!' : '성벽을 키워요!') : left ? '대장까지 ' + left : '대장이 왔어요';
+  $('#wsub').textContent = fight.drill ? d.ft.du.back + '번 남았어요' : weak && !fortOn() ? '성벽을 키워요!' : F.TOWN[fight.plan.chap].n;
 }
 
 // ── 보상
@@ -540,7 +541,7 @@ async function invite() {
 }
 function meSheet() {
   const d = acc.den;
-  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < E.MAX_LEVEL ? (E.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', D.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('굴 최고 파도', d.best) + pair('굴이 1분에 버는 골드', D.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
+  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < E.MAX_LEVEL ? (E.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', D.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('성 대전 최고 단계', F.ensure(d).du.best) + pair('굴이 1분에 버는 골드', D.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
   $('#topal').onclick = () => pals.open(); $('#toset').onclick = settingSheet; $('#torank').onclick = rankSheet;
 }
 /** 골드 칩: 지금 버는 속도와 더 버는 방법. 누르면 그 자리로 바로 간다 */
@@ -736,7 +737,7 @@ function sendChat(v) {
 }
 // ── 봇의 채팅: 이 기기에서만 만들어 보여 준다(서버에 쓰지 않음). 사람이 많으면 스스로 조용해진다
 const botUsed = new Map(); let chatAt = Date.now() - 3 * 36e5, mileOld = null;
-const mile = () => ({ stage: rushData.stage, wave: acc.den.ft?.best || 0, level: acc.level, ants: Object.keys(rushData.ch).length }), botSay = (bot, text, id) => bubble({ nick: botNm(bot).n, text, bot, id });
+const mile = () => ({ stage: rushData.stage, wave: acc.den.ft?.du?.best || acc.den.ft?.best || 0, level: acc.level, ants: Object.keys(rushData.ch).length }), botSay = (bot, text, id) => bubble({ nick: botNm(bot).n, text, bot, id });
 function botAnswer(text) { const r = chatReply(text, text + Date.now() % 997, botUsed); if (r) setTimeout(() => { if (botsOn()) botSay(r.bot, r.text); }, reduced ? 900 : 1600 + Math.random() * 2600); }
 function botTick(first) {
   const now = Date.now(); if (!botsOn()) { chatAt = now; mileOld = mile(); return; } const L = botChat(chatAt, now, net.st.status === 'online' ? rush.count() : 0); chatAt = now;
@@ -768,7 +769,7 @@ const PKEY = 'ac2:v1:pals', topCh = () => { const own = Object.keys(rushData.ch)
 const pals = createPals({
   $, $$, esc, modal, closeSheet, say, play, net, agreed, agree, block: blockUser, blocked: () => settings.blocked, readonly: () => readonly, battling: () => rush.battling(), botsOn, copy: copyText,
   load: () => { try { return JSON.parse(store.getItem(PKEY) || 'null'); } catch { return null; } }, save: p => { if (!readonly) SV.writeAll(store, [[PKEY, JSON.stringify(p)]]); }, today: dayKey, week: () => weekId(Date.now()),
-  me: () => { const id = topCh(); return { nick: pubNick(), st: rushData.stage, w: acc.den.ft?.best || acc.den.best, lead: id, g: id ? rush.cg(id) : 0, s: id ? starN(rushData.ch[id] || 0) : 0, lv: acc.level, ttl: rushData.ttl || levelTitle(acc.level) }; },
+  me: () => { const id = topCh(); return { nick: pubNick(), st: rushData.stage, w: acc.den.ft?.du?.best || acc.den.ft?.best || acc.den.best, lead: id, g: id ? rush.cg(id) : 0, s: id ? starN(rushData.ch[id] || 0) : 0, lv: acc.level, ttl: rushData.ttl || levelTitle(acc.level) }; },
   wins: () => (acc.den.ft ? acc.den.ft.win : acc.den.wins) || 0, top: () => Math.max(0, ...Object.keys(rushData.ch).filter(k => rush.kit.CH[k]).map(k => rush.cg(k))), leads: ['KO', 'JNJ', 'AAPL', 'NVDA', 'MSFT', '삼성전자'], art: id => rush.kit.CH[id]?.a, label: id => rush.label(id),
   sugar: (n, why) => { if (why === 'cheer') did('cheer'); rushData.sugar += n; dirty = true; save(); refresh(); }, icon: k => iconHtml(k, 44), dot: n => mdot('pal', palDot = !!n),
 });
@@ -850,7 +851,7 @@ const rush = createRush($('#rush'), {
     return o;
   },
 });
-rush.big?.(document.documentElement.classList.contains('bigtx')); rushReady = true; { const f = ft(); if (!f.win && !f.fail && JSON.stringify(f.slot) === JSON.stringify(F.START)) { const q = F.suggest(f, ownAnts()); f.slot = q.slot; f.brick = q.brick; } } newWave();   // 처음 여는 성은 첫 공격로에 맞춘 배치로 시작한다
+rush.big?.(document.documentElement.classList.contains('bigtx')); rushReady = true; { const d = ft().du; if (d.back0 != null && !d.s0) { d.s0 = 1; const q = F.suggest(d, ownAnts()); d.deck = q.deck; d.tow = q.tow; } } newWave();   // 처음 여는 성은 첫 공격로에 맞춘 배치로 시작한다
  faces = ['me:', 'ant:IWM', 'ant:QLD'].map(k => iconHtml(k, 44)); myFace(); field.sel = rsel;
 const movedSheet = m => modal('내 굴과 러시가 하나가 됐어요', '<div class="hello"><div>' + icon('den', 34) + '<p><b>내 굴</b>방을 짓고 키우면 골드와 각설탕이 저절로 쌓여요.</p></div><div>' + icon('rush', 34) + '<p><b>러시</b>단계가 오를수록 빨라지고 던전, 전직, 레이드가 열려요.</p></div><div>' + icon('plaza', 34) + '<p><b>광장</b>채팅하고, 게시판에 글과 댓글을 남겨요.</p></div></div><p class="mid">레벨 ' + acc.level + ', 방 단계, 달러 시드를 그대로 가져왔어요. 골드는 ' + D.short(m.note.gold) + '이에요.' + (m.note.extra ? ' 넘친 골드는 각설탕 ' + m.note.extra + '개로 바꿨어요.' : '') + (m.note.thanks ? ' 굴을 키워 온 보상으로 각설탕 ' + m.note.thanks + '개를 드려요.' : '') + '</p><p class="tiny">지금은 시험판이에요. 본편 기록은 그대로 있어요.</p><button class="go wide" id="okb">시작하기</button>');
 
@@ -859,8 +860,8 @@ const PATHK = 'ac2:v1:path', nextUp = k => D.KINDS.includes(k) || k === 'camp' ?
 path = createPath({
   $, modal, close: closeSheet, say, play, icon, sugar: w => SUGAR.replace(/width="\d+" height="\d+"/, 'width="' + w + '" height="' + w + '"'), ricon: (k, w) => { const q = rush.icon(k, w * 2); return '<img alt="" width="' + w + '" height="' + w + '" src="' + q.toDataURL() + '">'; }, root: () => $('#rush').shadowRoot, readonly: () => readonly, isNew: first && !moved?.old,
   load: () => { try { return store.getItem(PATHK); } catch { return ''; } }, save: v => SV.writeAll(store, [[PATHK, v]]), tab: () => ui.tab, dv: () => fortOn() ? 'fort' : 'nest', look: v => view(v), battling: () => rush.battling(), deck: n => { if (deck.step() !== n) deck.set(n, true); },
-  view: () => { const f = ft(), a = rush.pathInfo(); return { ...a, runs: rushData.rec.runs | 0, stage: rushData.stage, atk: rushData.up.atk | 0, eq: rushData.eq.filter(Boolean).length, pulls: rushData.stat.pulls | 0, chars: Object.keys(rushData.ch).length, lead: rushData.lead, earn: acc.den.up.earn, fwin: f.win | 0, fbest: f.best | 0, fants: F.ants(f), flv: Object.values(f.lv || {}).reduce((x, y) => x + (y | 0), 0), part: f.part | 0, dun: rushData.stat.dun | 0, att: acc.den.att.n | 0, camp: acc.den.rx.camp | 0, trips: rushData.ex.length + (rushData.stat.trip | 0), job: rushData.job, plus: rushData.stat.plus | 0, loop: !!rushData.set.loop, gold: acc.gold, sugar: rushData.sugar, stone: rushData.stone | 0, old: !!moved?.old || acc.stats.rounds > 0, works: acc.den.wk ? { ore: acc.den.wk.o?.a?.length | 0, hire: (acc.den.wk.m?.p ?? -1) >= 0 ? 1 : 0, drill: acc.den.wk.t?.a ? 1 : 0, dig: acc.den.wk.g?.n | 0 } : null }; },
-  cost: () => ({ earn: nextUp('earn'), camp: nextUp('camp'), fup: Math.min(...Object.keys(F.KIT).filter(k => F.openKit(ft(), k)).map(k => F.upCost(ft(), k))), ...rush.pathCost() }),
+  view: () => { const f = ft(), a = rush.pathInfo(); return { ...a, runs: rushData.rec.runs | 0, stage: rushData.stage, atk: rushData.up.atk | 0, eq: rushData.eq.filter(Boolean).length, pulls: rushData.stat.pulls | 0, chars: Object.keys(rushData.ch).length, lead: rushData.lead, earn: acc.den.up.earn, fwin: f.win | 0, fbest: f.du.best | 0, fants: f.du.deck.filter(v => v.startsWith('a:')).length, flv: Object.values({ ...f.lv, ...f.du.lv, }).reduce((x, y) => x + (y | 0), 0), part: f.part | 0, dun: rushData.stat.dun | 0, att: acc.den.att.n | 0, camp: acc.den.rx.camp | 0, trips: rushData.ex.length + (rushData.stat.trip | 0), job: rushData.job, plus: rushData.stat.plus | 0, loop: !!rushData.set.loop, gold: acc.gold, sugar: rushData.sugar, stone: rushData.stone | 0, old: !!moved?.old || acc.stats.rounds > 0, works: acc.den.wk ? { ore: acc.den.wk.o?.a?.length | 0, hire: (acc.den.wk.m?.p ?? -1) >= 0 ? 1 : 0, drill: acc.den.wk.t?.a ? 1 : 0, dig: acc.den.wk.g?.n | 0 } : null }; },
+  cost: () => ({ earn: nextUp('earn'), camp: nextUp('camp'), fup: Math.min(...Object.keys(F.UPS).map(k => F.upCost(ft(), k))), ...rush.pathCost() }),
   give: o => { if (readonly) return; if (o.gold) D.gain(acc, o.gold, 'path'); for (const k of ['sugar', 'stone']) if (o[k]) rushData[k] = (rushData[k] || 0) + o[k]; if (o.part) ft().part = (ft().part || 0) + o.part; if (o.ants || o.gear) rush.pathGift(o); if (o.en) rush.enAdd(o.en); dirty = true; save(); refresh(); },
   reset: () => { closeSheet(); menu(false); rush.closeSheet && rush.closeSheet(); }, onOpen: () => { $('#app').classList.toggle('learn', path?.on()); refresh(); visitPaint(); badge(); }, grad: () => { rushData.ttl ||= '고수'; dirty = true; save(); },
 });
@@ -895,7 +896,7 @@ if (Object.keys(acc.invest.book.pos || {}).length) loadCity();       // 보유 �
   whoLine(); stock.render(); refresh(); if (ui.tab === 'plaza') plzView(ui.plz);
   botTick(true); setInterval(() => { if (!document.hidden) botTick(); }, 20000); pals.start();
 })();
-window.__ac2 = { mkt, fightNow: () => fight, cloudState: () => ({ conn: net.st.conn, busy: cloudBusy, due: cloudDue, clash: !!clash, readonly, next: !!cloudNext }), pals, botTick, rush, snap: () => JSON.parse(JSON.stringify({ acc, rush: rushData, first, cloudErr, fight, tab: ui.tab, net: net.st.status, weak, guest: guest && guest.sym, guide, clash: clash && clash.k, frozen, saveErr })), back, guideTo: OFFLINE || LOCAL ? k => { guideTo(k); if (k === 'done') path.off(); } : undefined, path, guideAgain, safe: SV, store: OFFLINE ? store : undefined, cam: () => ({ y: field.cam, max: field.max() }), home, works, WK, unlocked, lockGate, pay: payFly, wk: OFFLINE ? () => acc.den.wk : undefined, rx: OFFLINE ? (k, n) => { acc.den.rx[k] = n; } : undefined, day: dayKey, fort, F, view, fortOn, ftSet: OFFLINE ? (w, o) => { const f = ft(); f.w = w; f.best = Math.max(f.best, w); Object.assign(f, o); F.ensure(acc.den); newWave(); refresh(); } : undefined, nest: field, deck, plzDeck, ui, board, room: pickRoom, X, sec: n => { for (let i = 0; i < Math.min(n, 5000) * 10; i++) tick(); hud(); refresh(); }, snd: () => snd.state(), frames: () => frameN, bgm, opt: OPT, setg, settingSheet, give: OFFLINE ? n => { D.gain(acc, n, 'test'); refresh(); } : undefined, set: OFFLINE ? (w, up) => { acc.den.wave = w; acc.den.best = Math.max(w, acc.den.best); if (up) acc.den.up = up; buildSkills(); newWave(); refresh(); } : undefined, callGuest: OFFLINE ? () => { guestAt = 0; guestTick(); } : undefined, visitSheet, cloudNow: LOCAL ? () => { cloudSeen = 0; return cloudSave(true); } : undefined, admin, tune, onBoard, invest: () => acc.invest, loadCity, netTest: LOCAL ? (f, ...a) => net[f](...a) : undefined, stockRender: OFFLINE ? () => stock.render() : undefined, buyTest: LOCAL ? (s, q) => stock.buyTest(s, q) : undefined, callVisit: OFFLINE ? t => { ui.known = (ui.known || []).filter(q => q !== t); ui.visits = [t]; visitTick(); if (visit) visit.x = 268; return visit && visit.sym; } : undefined, news: OFFLINE ? setNews : undefined, rest: OFFLINE ? h => { closeSheet(); acc.den.last = Date.now() - h * 3600000; restReward(); } : undefined, sim: SIM, book: () => JSON.parse(JSON.stringify(acc.invest.book)), orders: () => stock.processReserves(), signals: () => signals.state(), cloud: OFFLINE ? undefined : () => cloudSave(true), tab: selectTab, econ: OFFLINE ? { perMin: () => M.perMin(acc.den, rushData.stage), harvest, spend: f => { const cap = acc.gold * f; let u = 0, n = 0; while (n < 99) { const k = M.autoPick(acc.den), c = M.costOf(acc.den, k); if (u + c > cap || !M.up(acc, k)) break; u += c; n++; } return n; }, up: k => M.up(acc, k) } : undefined };
+window.__ac2 = { mkt, fightNow: () => fight, cloudState: () => ({ conn: net.st.conn, busy: cloudBusy, due: cloudDue, clash: !!clash, readonly, next: !!cloudNext }), pals, botTick, rush, snap: () => JSON.parse(JSON.stringify({ acc, rush: rushData, first, cloudErr, fight, tab: ui.tab, net: net.st.status, weak, guest: guest && guest.sym, guide, clash: clash && clash.k, frozen, saveErr })), back, guideTo: OFFLINE || LOCAL ? k => { guideTo(k); if (k === 'done') path.off(); } : undefined, path, guideAgain, safe: SV, store: OFFLINE ? store : undefined, cam: () => ({ y: field.cam, max: field.max() }), home, works, WK, unlocked, lockGate, pay: payFly, wk: OFFLINE ? () => acc.den.wk : undefined, rx: OFFLINE ? (k, n) => { acc.den.rx[k] = n; } : undefined, day: dayKey, fort, F, view, fortOn, ftSet: OFFLINE ? (w, o) => { const f = ft(); f.du.w = w; f.du.best = Math.max(f.du.best, w); Object.assign(f, o); F.ensure(acc.den); newWave(); refresh(); } : undefined, duelSet: OFFLINE ? (w, o) => { const f = ft(); f.du.w = w; f.du.best = Math.max(f.du.best, w); f.du.back = 0; Object.assign(f.du, o || F.suggest(f.du, ownAnts())); acc.den.up.atk = acc.den.up.wall = Math.max(1, Math.round(F.usual(w))); F.ensure(acc.den); newWave(); refresh(); } : undefined, nest: field, deck, plzDeck, ui, board, room: pickRoom, X, sec: n => { for (let i = 0; i < Math.min(n, 5000) * 10; i++) tick(); hud(); refresh(); }, snd: () => snd.state(), frames: () => frameN, bgm, opt: OPT, setg, settingSheet, give: OFFLINE ? n => { D.gain(acc, n, 'test'); refresh(); } : undefined, set: OFFLINE ? (w, up) => { acc.den.wave = w; acc.den.best = Math.max(w, acc.den.best); if (up) acc.den.up = up; buildSkills(); newWave(); refresh(); } : undefined, callGuest: OFFLINE ? () => { guestAt = 0; guestTick(); } : undefined, visitSheet, cloudNow: LOCAL ? () => { cloudSeen = 0; return cloudSave(true); } : undefined, admin, tune, onBoard, invest: () => acc.invest, loadCity, netTest: LOCAL ? (f, ...a) => net[f](...a) : undefined, stockRender: OFFLINE ? () => stock.render() : undefined, buyTest: LOCAL ? (s, q) => stock.buyTest(s, q) : undefined, callVisit: OFFLINE ? t => { ui.known = (ui.known || []).filter(q => q !== t); ui.visits = [t]; visitTick(); if (visit) visit.x = 268; return visit && visit.sym; } : undefined, news: OFFLINE ? setNews : undefined, rest: OFFLINE ? h => { closeSheet(); acc.den.last = Date.now() - h * 3600000; restReward(); } : undefined, sim: SIM, book: () => JSON.parse(JSON.stringify(acc.invest.book)), orders: () => stock.processReserves(), signals: () => signals.state(), cloud: OFFLINE ? undefined : () => cloudSave(true), tab: selectTab, econ: OFFLINE ? { perMin: () => M.perMin(acc.den, rushData.stage), harvest, spend: f => { const cap = acc.gold * f; let u = 0, n = 0; while (n < 99) { const k = M.autoPick(acc.den), c = M.costOf(acc.den, k); if (u + c > cap || !M.up(acc, k)) break; u += c; n++; } return n; }, up: k => M.up(acc, k) } : undefined };
 // ── 앱 껍데기(boot.js)와 이어지는 곳: 저장 멈추기, 전투 중인지, 다시 받기, 다 열렸다는 신호
 Object.assign(window.__shell ||= {}, { freeze: () => { readonly = true; }, readonly: () => readonly, battling: () => rush.battling() });
 addEventListener('ac2:retry', () => { loadMood(); signals.load(); net.wake?.(); });

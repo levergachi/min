@@ -1,6 +1,6 @@
 // 성(둥근 성 지키기) 화면. 규칙은 shared/fort.js 에만 있고, 여기서는 그리고 · 고르고 · 알려 주기만 한다.
-import { dprOf } from './settings.js?v=m2-13';
-import * as F from '../../shared/fort.js?v=m2-13';
+import { dprOf } from './settings.js?v=m2-14';
+import * as F from '../../shared/fort.js?v=m2-14';
 const O = '#3a2116', TAU = 6.2832, Q = .9, HF = Math.PI / 2, FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const SIDEN = ['북쪽', '동쪽', '남쪽', '서쪽'], POS = [['왼쪽', '오른쪽'], ['위', '아래'], ['오른쪽', '왼쪽'], ['아래', '위']], RINGN = ['안쪽', '둘째', '셋째'], ROLEN = { cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' };

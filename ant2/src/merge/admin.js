@@ -1,4 +1,4 @@
-import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-13';
+import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-14';
 // 방장 관리. 코드가 맞는지는 서버 보안 규칙(hosts/{uid})이 판정한다. 이 파일에는 코드가 들어 있지 않다.
 export const TUNE = {                                  // 게임 조절값: 이름, 최소, 최대, 한 칸
   spd: ['전투 속도', .5, 2, .1], hp: ['적 체력', .2, 5, .1], dmg: ['적 공격력', .2, 5, .1], cnt: ['적 수', .4, 2, .1], gold: ['러시 골드', .2, 10, .1], den: ['굴 골드', .2, 10, .1], xp: ['카드 뜨는 빠르기', .5, 3, .1], seed: ['달러 지급', 0, 10, .5]

@@ -1,8 +1,8 @@
 // 시장 탭 첫 화면: 지수 띠 → 인기 종목 → 지표 요약(누르면 펼침) → 히트맵 → 뉴스 → 커뮤니티 → 순위 → 오늘의 분위기.
 // 읽기만 한다. 자료: 같은 주소의 heat·news·calendar·data.json, Firebase mkt/q·mkt/fg(REST GET), ant2/data/*.json.
 // 이 화면이 보일 때만 45초마다 시세를 새로 받는다. 바깥 글은 모두 글자로만 넣는다(textContent).
-import * as K from '../../shared/mkt.js?v=m2-13';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-13', import.meta.url); document.head.append(l); }
+import * as K from '../../shared/mkt.js?v=m2-14';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-14', import.meta.url); document.head.append(l); }
 const OWN = n => new URL('../../data/' + n, import.meta.url).href, MIN = 6e4;
 
 export function createMkt(ctx) {

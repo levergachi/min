@@ -1,5 +1,5 @@
 // 땅속 일터 화면: 방 카드 한 장과 고르는 판. 규칙은 shared/works.js 에만 있다.
-import * as W from '../../shared/works.js?v=m2-13';
+import * as W from '../../shared/works.js?v=m2-14';
 export const WICON = {
   ore: '<path d="M4 31 14 12l7 8 4-6 8 17z" fill="#8a7be0" stroke="#4a3b2c" stroke-width="2.4"/><path d="M6 6q12-5 20 6M27 5 11 24" fill="none" stroke="#4a3b2c" stroke-width="5"/><path d="M6 6q12-5 20 6" fill="none" stroke="#c9d3e0" stroke-width="2.4"/>',
   hire: '<path d="M7 5h22v26H7z" fill="#fff3d4" stroke="#4a3b2c" stroke-width="2.4"/><circle cx="18" cy="14" r="5" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M11 25q7-8 14 0" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M14 5V2h8v3" fill="none" stroke="#4a3b2c" stroke-width="2.4"/>',
@@ -45,7 +45,7 @@ export function createWorks(h) {
     const w = tidy(), rolled = W.hireRolled(w, day()), odds = '<p class="tiny">등급 확률 ' + W.MERC.map(m => m.n + ' ' + m.rate + '%').join(' · ') + '<br>하루 한 번 공짜예요. 고른 용병은 오늘 자정까지 성을 도와요.</p>';
     h.modal('용병 여관', '<div class="wmerc' + (roll && !h.reduced ? ' roll' : '') + '">' + (rolled ? w.m.c.map(([id, r], i) => '<button data-m="' + i + '" class="r' + r + '">' + h.icon('ant:' + id, 56) + '<em>' + W.MERC[r].n + '</em><b>' + h.esc(h.label(id)) + '</b><small>' + h.duty(id) + '</small><i>힘 ×' + W.MERC[r].pw + '</i></button>').join('') : '<span>?</span><span>?</span><span>?</span>') + '</div>' + (rolled ? '<p class="mid">함께할 한 명을 눌러 주세요.</p>' : '<button class="go wide" id="wRoll">공짜로 굴리기</button>') + odds);
     if (!rolled) h.$('#wRoll').onclick = () => { if (!can()) return; if (W.hireRoll(w, h.pool(), day())) { h.play('jack'); done(); hireSheet(true); } };
-    for (const b of h.$$('#sheet [data-m]')) b.onclick = () => { if (!can()) return; const m = W.hirePick(w, +b.dataset.m, day()); if (!m) return; h.close(); h.play('level'); h.say(h.label(m[0]) + ' 용병이 성으로 갔어요. 다음 파도부터 싸워요'); done(); };
+    for (const b of h.$$('#sheet [data-m]')) b.onclick = () => { if (!can()) return; const m = W.hirePick(w, +b.dataset.m, day()); if (!m) return; h.close(); h.play('level'); h.say(h.label(m[0]) + ' 용병이 성으로 갔어요. 다음 판부터 함께 싸워요'); done(); };
   }
   function storySheet() { const n = Math.min(W.STORY.length, W.storyAt(tidy().g.n)); h.modal('이야기 모음', '<p class="mid">열 칸을 팔 때마다 한 조각씩 나와요.</p><ol class="wlist">' + W.STORY.map((t, i) => '<li class="' + (i < n ? '' : 'no') + '">' + (i < n ? t : '지하 ' + (i + 1) * 10 + '칸에 묻혀 있어요') + '</li>').join('') + '</ol>'); }
   return { card, act, ready, scene, merc, busy: () => { const w = wk(); return [...w.o.a, w.t.a].filter(Boolean); }, W };
