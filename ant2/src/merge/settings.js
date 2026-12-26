@@ -1,5 +1,5 @@
 // 설정: 이 기기에만 적는 값(소리 크기·그래픽·조작·글자·알림)과 설정 화면. 켜고 끄기 중 이미 있던 것(효과음·음악·흔들림·배속·자동)은 원래 자리의 값을 그대로 쓴다.
-import { REL, BUILD, VER } from './save_io.js?v=m2-14';
+import { REL, BUILD, VER } from './save_io.js?v=m2-15';
 const RANGE = { vol: [0, 100, 100], bgm: [5, 100, 70], fx: [5, 100, 100], amb: [0, 100, 35], zoom: [80, 125, 100], fxa: [20, 100, 100] };
 const PICK = { gfx: ['auto', 'low', 'mid', 'high'], num: [2, 1, 0], fps: [60, 30], hand: ['r', 'l'], btn: ['m', 's', 'l'], stick: ['free', 'fix'], ault: [1, 0, 2], aroll: [1, 0, 2], text: [0, 1, 2] };   // 첫 값이 기본값
 const FLAG = { flash: 0, vib: 1, nDot: 1, nNews: 1, nPal: 1 };                 // 기본값(0 끔 · 1 켬)
@@ -39,7 +39,7 @@ export function createSettings(ctx) {
     snd: () => sw('mute', '모두 끄기', '효과음과 음악을 한 번에 꺼요', get('mute')) + slide('vol', '전체 크기', '', OPT.vol) + slide('bgm', '배경음악', '', get('bgm')) + slide('fx', '효과음', '', get('fx')) + slide('amb', '주변 소리', '바람·파도·거리 소리', OPT.amb) + '<div class="oprow"><button class="sub" data-t="fx">효과음 듣기</button><button class="sub" data-t="calm">잔잔한 음악</button><button class="sub" data-t="hot">격한 음악</button></div>',
     view: () => seg('gfx', '그래픽', '낮음은 덜 뜨거워지고 오래 가요', [['auto', '자동'], ['low', '낮음'], ['mid', '보통'], ['high', '높음']], OPT.gfx) + slide('zoom', '전투 화면 크기', '작을수록 넓게 보여요', OPT.zoom, 80, 125) + seg('shake', '화면 흔들림', '', [[0, '보통'], [1, '줄임'], [2, '끄기']], get('shake')) + sw('flash', '번쩍임 줄이기', '화면이 하얗게 번쩍이는 효과를 약하게', OPT.flash) + seg('num', '피해 숫자', '', [[2, '모두'], [1, '큰 것만'], [0, '끄기']], OPT.num) + slide('fxa', '내 공격 진하기', '낮추면 적 총알이 더 잘 보여요', OPT.fxa, 20, 100) + seg('fps', '움직임', '30장은 배터리를 아껴요', [[60, '부드럽게'], [30, '절전 30장']], OPT.fps),
     ctl: () => seg('hand', '단추 놓는 손', '구르기와 떡상 단추 자리', [['r', '오른손'], ['l', '왼손']], OPT.hand) + seg('btn', '전투 단추 크기', '', [['s', '작게'], ['m', '보통'], ['l', '크게']], OPT.btn) + seg('stick', '움직이는 자리', '', [['free', '누른 곳'], ['fix', '한자리']], OPT.stick) + sw('auto', '자동 이동', '끄면 내가 움직일 때만 움직여요', get('auto')) + seg('ault', '떡상 저절로', '', [[0, '안 함'], [1, '자동일 때'], [2, '늘']], OPT.ault) + seg('aroll', '구르기 저절로', '', [[0, '안 함'], [1, '자동일 때'], [2, '늘']], OPT.aroll) + sw('pick', '기술 저절로 고르기', '몇 초 뒤 추천 기술을 골라요', get('pick')) + seg('spd', '전투 배속', '', ctx.pro && ctx.pro() ? [[1, '1배'], [2, '2배'], [3, '3배']] : [[1, '1배'], [2, '2배']], get('spd')) + sw('vib', '진동', 'vibrate' in navigator ? '맞거나 떡상할 때 짧게 울려요' : '이 기기의 브라우저는 진동을 지원하지 않아요', OPT.vib),
-    text: () => seg('text', '글자 크기', '설명·채팅·게시판·창 안의 글자', [[0, '보통'], [1, '크게'], [2, '아주 크게']], OPT.text) + '<p class="opsay">개미시티에 온 걸 환영해요. 이 크기로 보여요.</p>',
+    text: () => seg('text', '글자 크기', '설명·채팅·게시판·창 안의 글자', [[0, '보통'], [1, '크게'], [2, '아주 크게']], OPT.text) + '<p class="opsay">주식개미에 온 걸 환영해요. 이 크기로 보여요.</p>',
     noti: () => sw('nDot', '빨간 점', '받을 것이 있으면 메뉴에 점으로 알려요', OPT.nDot) + sw('nNews', '손님·새 소식 띠', '화면 위에 뜨는 알림 띠', OPT.nNews) + sw('nPal', '친구 신청 알림', '친구 메뉴의 점', OPT.nPal) + ctx.noti.html(),
     acct: () => ctx.acct.html(), help: () => ctx.help.html()
   };
@@ -57,7 +57,7 @@ export function createSettings(ctx) {
   function reset() { Object.assign(OPT, DEF); ui.sfx = ui.bgm = true; for (const [k, v] of [['shake', 0], ['spd', 2], ['pick', 1], ['auto', 0]]) ctx.rput(k, v); ctx.changed('all'); }
   function open(k, quick) {
     if (k) tab = k; const L = quick ? TABS.filter(t => QUICK.includes(t[0])) : TABS; if (!L.some(t => t[0] === tab)) tab = 'snd';
-    modal('설정', '<div class="optabs" id="optabs" role="tablist">' + L.map(([q, n]) => '<button role="tab" data-st="' + q + '">' + n + '</button>').join('') + '</div><div id="opb"></div>' + (quick ? '' : '<button id="hostb">방장 관리</button><p class="tiny ver">개미시티 v' + VER + ' (' + REL + ', 빌드 ' + BUILD + ')<br>모의투자 게임 · 투자 권유 아님 · 실제 주문·결제 없음</p>'));
+    modal('설정', '<div class="optabs" id="optabs" role="tablist">' + L.map(([q, n]) => '<button role="tab" data-st="' + q + '">' + n + '</button>').join('') + '</div><div id="opb"></div>' + (quick ? '' : '<button id="hostb">방장 관리</button><p class="tiny ver">주식개미 월가정복 무료 베타 v' + VER + ' (' + REL + ', 빌드 ' + BUILD + ')<br>모의투자 게임 · 투자 권유 아님 · 실제 주문·결제 없음</p>'));
     $$('#optabs button').forEach(b => b.onclick = () => { tab = b.dataset.st; draw(); ctx.play('tap'); }); if ($('#hostb')) $('#hostb').onclick = ctx.host; draw();
   }
   return { open, get, set, reset, paint, tab: () => tab };

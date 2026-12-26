@@ -6,7 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
-import { codeOf, palRoom } from '../../shared/pals.js?v=m2-14';
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-15';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -15,7 +15,7 @@ export function weekId(ms) {                                  // KST 기준 ISO 
   const thu = t + (3 - (new Date(t).getUTCDay() + 6) % 7) * 86400000, y = new Date(thu).getUTCFullYear();
   return y + 'w' + String(1 + Math.floor((thu - Date.UTC(y, 0, 1)) / 604800000)).padStart(2, '0');
 }
-export const rankRoom = ms => 'ac2-mrank-' + weekId(ms);   // 시험판 순위는 본편과 섞지 않는다
+export const rankRoom = ms => 'ac2-mrank2-' + weekId(ms);   // 시험판 순위는 본편과 섞지 않는다
 
 export async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 export function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12)); return [...r].map(x => a[x % a.length]).join('').replace(/(.{4})(?=.)/g, '$1-'); }
@@ -98,8 +98,8 @@ export function createNet(cfg, h) {
   async function putRank(row) { await st.D.set(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function dropRank() { await st.D.remove(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`)); }
 
-  // 러시 주간 순위: rooms/ac2-rush-<주차>/users/{uid} {nick, pts=러시 최고 스테이지, title, ts} — 기존 규칙 안
-  const denRoom = () => 'ac2-rush-' + weekId(Date.now());
+  // 러시 주간 순위: rooms/ac2-rush2-<주차>/users/{uid} {nick, pts=러시 최고 스테이지, title, ts} — 기존 규칙 안
+  const denRoom = () => 'ac2-rush2-' + weekId(Date.now());
   async function readDen() { const s = await st.D.get(st.D.query(R(`rooms/${denRoom()}/users`), st.D.limitToLast(300))); const v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, title: String(r.title || '').slice(0, 12), me: uid === st.uid })).sort((x, y) => y.pts - x.pts); }
   async function putDen(row) { await st.D.set(R(`rooms/${denRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
 
@@ -113,7 +113,7 @@ export function createNet(cfg, h) {
   });
 
   // 레이드 주간 순위: pts = 겹×100 + 남은 겹의 %
-  const raidRoom = () => 'ac2-mraid-' + weekId(Date.now()).toLowerCase();
+  const raidRoom = () => 'ac2-mraid2-' + weekId(Date.now()).toLowerCase();
   async function putRaid(row) { await st.D.set(R(`rooms/${raidRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function readRaid() { const s = await st.D.get(st.D.query(R(`rooms/${raidRoom()}/users`), st.D.limitToLast(300))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, me: uid === st.uid })).sort((a, b) => b.pts - a.pts); }
 
@@ -139,10 +139,10 @@ export function createNet(cfg, h) {
     unsub.push(D.onValue(R('.info/connected'), async s => { if (s.val() !== true) return; try { await D.onDisconnect(vRef).update({ off: D.serverTimestamp() }); if (!vOn) { await D.set(vRef, row()); vOn = (await D.get(vRef)).val()?.on || 0; } else await D.update(vRef, { off: null }); } catch (e) { h.onError?.('visit', e); } }));
   }
   function visitTouch(info) { if (vRef && vOn && st.status === 'online' && !st.offline) st.D.update(vRef, info()).catch(() => {}); }
-  // 투자·러시 기간별 순위: rooms/ac2m-<갈래>-<기간>/users/{uid}
-  async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2m-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
-  async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2m-${kind}-${key}/users/${st.uid}`)); }
-  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2m-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, me: uid === st.uid })); }
+  // 투자·러시 기간별 순위: rooms/ac2n-<갈래>-<기간>/users/{uid}. 이름 끝의 2 와 n 은 2026-12-26 초기화 뒤의 새 순위판이라는 뜻(예전 방은 읽지 않는다)
+  async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+  async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`)); }
+  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, me: uid === st.uid })); }
 
   // 친구: 기존 규칙의 fr(내 친구 목록)·freq(받은 요청)과, 공개 모습 한 줄(rooms/ac2m-pal-<코드>/users/{uid})만 쓴다. 우편은 쓰지 않는다
   const palRef = uid => R(`rooms/${palRoom(codeOf(uid))}/users/${uid}`), palPut = row => st.D.set(palRef(st.uid), { ...row, ts: st.D.serverTimestamp() }), palOff = () => st.D.remove(palRef(st.uid)), palGet = uid => st.D.get(palRef(uid)).then(s => s.val());

@@ -1,8 +1,8 @@
 // 시장 탭 첫 화면: 지수 띠 → 인기 종목 → 지표 요약(누르면 펼침) → 히트맵 → 뉴스 → 커뮤니티 → 순위 → 오늘의 분위기.
 // 읽기만 한다. 자료: 같은 주소의 heat·news·calendar·data.json, Firebase mkt/q·mkt/fg(REST GET), ant2/data/*.json.
 // 이 화면이 보일 때만 45초마다 시세를 새로 받는다. 바깥 글은 모두 글자로만 넣는다(textContent).
-import * as K from '../../shared/mkt.js?v=m2-14';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-14', import.meta.url); document.head.append(l); }
+import * as K from '../../shared/mkt.js?v=m2-15';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-15', import.meta.url); document.head.append(l); }
 const OWN = n => new URL('../../data/' + n, import.meta.url).href, MIN = 6e4;
 
 export function createMkt(ctx) {
@@ -37,7 +37,7 @@ export function createMkt(ctx) {
     { const s = sec('ind'); s.setAttribute('aria-label', '지표 요약'); const b = B('mind', null, () => { exp = !exp; play('tap'); R.ind(); }); b.id = 'indb'; const m = h('div', 'indx'); m.id = 'indx'; b.setAttribute('aria-controls', 'indx'); s.append(b, m); }
     { const s = sec('heat', '🗺️ 시장 히트맵'), t = h('div', 'mkt2'); for (const [k, n] of [['us', '🇺🇸 미국장'], ['kr', '🇰🇷 국장']]) { const b = B('', null, () => { mk = k; pick = null; R.heat(); }); b.dataset.h = k; b.append(h('span', '', n)); t.append(b); } s.firstChild.after(t); const hd = h('div', 'mkhd'); hd.append(s.firstChild, t); s.append(hd); const w = h('div'); w.id = 'heatw'; s.append(w); }
     { const s = sec('news', '📰 이슈 뉴스 · 공식 발표'), t = h('div', 'mkf'); t.id = 'nwf'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', '뉴스 종류'); for (const [k, n] of K.NFILT) { const b = B('', null, () => { nf = k; nn = 8; R.news(); }); b.dataset.n = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'nwl'; s.append(t, u); }
-    { const s = sec('com', '🔥 커뮤니티 인기글'), t = h('div', 'mkf'); t.id = 'cmf'; for (const [k, n] of [['kr', '국내 · 뽐뿌'], ['hn', '해커뉴스 인기'], ['st', '스톡트윗'], ['rd', '레딧']]) { const b = B('', null, () => { cf = k; R.com(); }); b.dataset.c = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'cml'; s.append(t, u, h('p', 'mks', '외부 커뮤니티 글 · 개미시티 의견 아님 · 투자 권유 아님')); }
+    { const s = sec('com', '🔥 커뮤니티 인기글'), t = h('div', 'mkf'); t.id = 'cmf'; for (const [k, n] of [['kr', '국내 · 뽐뿌'], ['hn', '해커뉴스 인기'], ['st', '스톡트윗'], ['rd', '레딧']]) { const b = B('', null, () => { cf = k; R.com(); }); b.dataset.c = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'cml'; s.append(t, u, h('p', 'mks', '외부 커뮤니티 글 · 주식개미 의견 아님 · 투자 권유 아님')); }
     { const s = sec('rank'), t = h('div', 'mkf'); t.id = 'rkf'; s.setAttribute('aria-label', '거래량·거래대금·인기·외국인 순위'); for (const [k, n] of [['vol', '📊 거래량'], ['val', '💰 거래대금'], ['hot', '⭐ 인기·관심'], ['for', '🌏 외국인']]) { const b = B('', null, () => { rk = k; R.rank(); }); b.dataset.r = k; b.append(h('span', '', n)); t.append(b); } const u = h('div'); u.id = 'rkl'; s.append(t, u); }
     { const s = sec('mood'); const b = B('mmood', null, ctx.learn); b.id = 'moodb'; s.append(b); }
     el.append(h('p', 'mks end', '공부와 재미를 위한 자료예요. 늦거나 빠질 수 있어요. 투자 권유가 아니에요.'));
@@ -55,11 +55,11 @@ export function createMkt(ctx) {
   function lgBox() {
     const s = h('div', 'mblk'), d = h('div', 'mbt'), q = K.lgOf(S.rank, lm); s.id = 'lgb'; d.append(h('b', '', '레버가치 공탐지수'), h('small', '', q ? q.day + ' 종가 기준' : '')); s.append(d, pair([['us', '🇺🇸 미국장'], ['kr', '🇰🇷 국장']], lm, 'l', k => { lm = k; $('#lgb').replaceWith(lgBox()); }));
     if (!q) { s.append(h('p', 'mk0', '자료를 모으는 중이에요. 모이면 저절로 나와요.')); return s; }
-    const v = h('div', 'lgv'), g = h('i', 'mg'), u = h('u'); u.style.left = Math.max(3, Math.min(97, q.s)) + '%'; g.append(u); v.append(h('strong', '', Math.round(q.s) + ''), h('b', '', q.name), g); s.append(v); if (q.was.length) s.append(h('p', 'mks', q.was.map(x => x[0] + ' ' + Math.round(x[1])).join(' · '))); s.append(comps(q.comps), h('p', 'mks', '레버리지 상품으로 돈이 몰리는지, 오르는 종목이 넓은지를 다섯 가지로 재서 똑같이 평균 낸 개미시티만의 지표예요. 0은 공포, 100은 탐욕. 사고팔 때를 알려 주는 값이 아니에요.')); return s;
+    const v = h('div', 'lgv'), g = h('i', 'mg'), u = h('u'); u.style.left = Math.max(3, Math.min(97, q.s)) + '%'; g.append(u); v.append(h('strong', '', Math.round(q.s) + ''), h('b', '', q.name), g); s.append(v); if (q.was.length) s.append(h('p', 'mks', q.was.map(x => x[0] + ' ' + Math.round(x[1])).join(' · '))); s.append(comps(q.comps), h('p', 'mks', '레버리지 상품으로 돈이 몰리는지, 오르는 종목이 넓은지를 다섯 가지로 재서 똑같이 평균 낸 주식개미만의 지표예요. 0은 공포, 100은 탐욕. 사고팔 때를 알려 주는 값이 아니에요.')); return s;
   }
   /** 외국인 매매: 종목별 금액은 열쇠 없이 받을 곳이 없어 공식 화면으로 잇고, 모아 둔 기사 가운데 관련 글만 보여 준다 */
   function foreign(w) {
-    w.append(pair([['buy', '많이 산 쪽'], ['sell', '많이 판 쪽']], fs, 'f', k => { fs = k; R.rank(); }), h('p', 'mk0', '국장 외국인 매매 금액은 거래소와 증권사가 허락한 곳에만 줘서 개미시티 안에 표로 싣지 못해요. 아래 단추를 누르면 순위 화면이 새 창으로 열려요.'));
+    w.append(pair([['buy', '많이 산 쪽'], ['sell', '많이 판 쪽']], fs, 'f', k => { fs = k; R.rank(); }), h('p', 'mk0', '국장 외국인 매매 금액은 거래소와 증권사가 허락한 곳에만 줘서 주식개미 안에 표로 싣지 못해요. 아래 단추를 누르면 순위 화면이 새 창으로 열려요.'));
     for (const [n, m] of [['코스피', '01'], ['코스닥', '02']]) { const a = h('a', 'sub wide fgo', '외국인 ' + (fs === 'buy' ? '순매수' : '순매도') + ' 상위 · ' + n + ' (네이버 증권) ↗'); a.href = 'https://finance.naver.com/sise/sise_deal_rank.naver?sosok=' + m + '&investor_gubun=9000&type=' + fs; a.target = '_blank'; a.rel = 'noopener noreferrer'; w.append(a); }
     const L = K.foreignOf(list, fs).slice(0, 4); if (L.length) { w.append(h('b', 'hst', '관련 기사')); for (const i of L) w.append(row(i)); }
   }
@@ -114,7 +114,7 @@ export function createMkt(ctx) {
       w.append(pair([['us', '🇺🇸 미국'], ['kr', '🇰🇷 국장']], rm, 'm', k => { rm = k; R.rank(); }));
       if (!q.list.length) { w.append(h('p', 'mk0', '준비 중이에요. 자료가 모이면 저절로 나와요.')); return; }
       q.list.forEach((r, i) => { const kr = /\.K[SQ]$/.test(r.s), ok = ctx.has(r.s), b = B('rkr', null, () => ok ? ctx.openStock(r.s) : say('모의투자에 없는 종목이에요')), n = h('span', 'n'), v = h('span', 'v'), c = h('small', '', K.pct(r.chg)), more = rk === 'val' ? K.valText(r.v * r.p, kr) : rk === 'hot' ? (r.x ? '평소의 ' + (r.x >= 10 ? Math.round(r.x) : r.x.toFixed(1)) + '배' : '') : r.v ? K.volText(r.v) : ''; n.append(h('b', '', ok ? ctx.nameOf(r.s) : r.t || r.s), h('small', '', r.s.replace(/\.K[SQ]$/, '') + (more ? ' · ' + more : ''))); c.dataset.t = K.tone(r.chg); v.append(h('b', '', r.p == null ? '—' : kr ? K.fmt(r.p, 0) + '원' : '$' + K.fmt(r.p, 2)), c); b.append(h('i', '', String(i + 1)), n, v); w.append(b); });
-      w.append(h('p', 'mks', rk === 'hot' ? rm === 'us' ? '미국 투자 커뮤니티 스톡트윗에서 많이 이야기하는 순서' + (q.at ? ' · 기준 ' + K.stamp(q.at) + ' KST' : '') + ' · 참고용' : '국장은 공개된 인기 순위가 없어서, 끝난 하루의 거래량이 지난 20일 평균보다 크게 늘어난 순서로 보여 줘요 · 거래대금 50억 원 이상 · 참고용' : '개미시티 목록의 ' + (rm === 'kr' ? '한국' : '미국') + ' 종목 가운데 · ' + q.day + (q.open && ctx.openNow(rm) ? ' 장중' : ' 하루') + (rk === 'val' ? ' 거래대금(종가 × 거래량, 대략)' : ' 거래량') + (q.at ? ' · ' + K.stamp(q.at) + ' 수집' : '') + ' · 공개 데이터 기준 참고용'));
+      w.append(h('p', 'mks', rk === 'hot' ? rm === 'us' ? '미국 투자 커뮤니티 스톡트윗에서 많이 이야기하는 순서' + (q.at ? ' · 기준 ' + K.stamp(q.at) + ' KST' : '') + ' · 참고용' : '국장은 공개된 인기 순위가 없어서, 끝난 하루의 거래량이 지난 20일 평균보다 크게 늘어난 순서로 보여 줘요 · 거래대금 50억 원 이상 · 참고용' : '주식개미 목록의 ' + (rm === 'kr' ? '한국' : '미국') + ' 종목 가운데 · ' + q.day + (q.open && ctx.openNow(rm) ? ' 장중' : ' 하루') + (rk === 'val' ? ' 거래대금(종가 × 거래량, 대략)' : ' 거래량') + (q.at ? ' · ' + K.stamp(q.at) + ' 수집' : '') + ' · 공개 데이터 기준 참고용'));
     },
     mood() { const f = K.fearGreed(S.fg, S.data?.market), b = $('#moodb'); b.replaceChildren(h('b', '', '오늘의 시장 분위기 ' + (f ? Math.round(f.s) + ' · ' + f.name : '확인 못 함'))); if (f) { const g = h('i', 'mg'), d = h('u'); d.style.left = Math.max(3, Math.min(97, f.s)) + '%'; g.append(d); b.append(g); } b.append(h('small', '', '뜻 배우기 ›')); }
   };

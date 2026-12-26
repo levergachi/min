@@ -67,7 +67,7 @@ export const EV = ['roar', 'ring', 'side', 'hush', 'gold', 'elite', 'bulls', 'qu
 const T = (k, n, p, from, m, r, mix, cv, mid, f, ob, ev, b) => ({ k, n, p, from, maps: m.split(' '), rule: r, mix, cv, mid: mid.split(' '), fin: f, ob: ob.split(' '), ev, b });
 /** 처음 다섯 단계: 한 판에 새로운 것 하나씩 */
 export const FIRST = [
-  T('s1', '첫 출근길', '천천히 움직이고 피하는 연습', 1, 'street', 'none', [[0, 'norm']], 'even', 'mid mid', 'boss', 'barrel crate', [], ['개미시티 첫날이에요. 가볍게 몸을 풀어요', '적이 조금씩 늘어나요', '저기 대장이 와요!']),
+  T('s1', '첫 출근길', '천천히 움직이고 피하는 연습', 1, 'street', 'none', [[0, 'norm']], 'even', 'mid mid', 'boss', 'barrel crate', [], ['주식개미 첫날이에요. 가볍게 몸을 풀어요', '적이 조금씩 늘어나요', '저기 대장이 와요!']),
   T('s2', '오아시스의 꼬마 대장', '꼬마 대장 셋이 한꺼번에 나와요', 2, 'oasis', 'none', [[0, 'norm']], 'even', 'mid p3', 'boss', 'barrel crate wall', [], ['물 한 모금 마시고 갈까요?', '꼬마 대장 셋이 길을 막아요', '모래 밑에서 큰 것이 올라와요']),
   T('s3', '눈싸움 하는 날', '바닥이 미끄러워요', 3, 'snow', 'ice', [[0, 'norm'], [.45, 'swarm']], 'waves', 'mid mid', 'boss', 'barrel crate wall', [[.72, 'gold']], ['밤새 눈이 왔어요. 바닥이 반짝여요', '작은 눈뭉치들이 굴러와요', '오로라 아래 마지막 싸움이에요']),
   T('s4', '밀물이 오기 전에', '물이 차면 설 자리가 좁아져요', 4, 'beach', 'tide', [[0, 'norm'], [.58, 'few']], 'late', 'mid gift', 'one', 'barrel crate wall pad', [[.75, 'side']], ['썰물이라 모래톱이 넓어요', '물이 차오르기 전에 자리를 잡아요', '파도를 타고 아주 큰 놈이 와요']),

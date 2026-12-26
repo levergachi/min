@@ -2,7 +2,7 @@
 // host = { S:()=>러시 저장, now:()=>ms, modal(제목,html,opt), root:()=>창 요소, say(글), save(), changed?(글), sfx?(이름), readonly?:()=>bool,
 //   gear:()=>S.gear, eq:()=>S.eq, slot:장비번호→부위, slotName:번호→이름, gearIcon?:(부위,크기)→html, room:k→단계, drop(ids)=장비 빼기,
 //   play?(종류,정보)='odd'|'ch' 한 판 시작, power?:()=>전투력 }
-import * as X from '../../shared/season.js?v=m2-14';
+import * as X from '../../shared/season.js?v=m2-15';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fmt = n => Math.round(n).toLocaleString('ko-KR'), pc = v => '+' + (Math.round(v * 1000) / 10) + '%';
 const TABS = [['day', '오늘'], ['week', '주간'], ['map', '지도'], ['grow', '성장'], ['log', '일지']], NAME = { atk: '공격력', hp: '체력', gold: '골드', xp: '경험치', ult: '떡상 충전', cd: '기술 대기 감소', boss: '보스 피해', crit: '치명타 확률', pet: '동료·펫 피해', spd: '이동속도', regen: '체력 재생', dodge: '회피' };
 const RW = r => [['sugar', '각설탕'], ['stone', '강화석'], ['cube', '큐브'], ['rp', '연구 점수']].filter(q => r[q[0]]).map(q => q[1] + ' +' + r[q[0]]).join(' · ');
@@ -60,7 +60,7 @@ export function createSeason(host) {
     }
   };
   const gctx = () => ({ gear: host.gear(), eq: host.eq(), slot: host.slot, best: 6 });
-  function paint(keep) { const r = ready(), root = host.root(), y = keep && root ? root.scrollTop : 0, f = keep && root?.contains(document.activeElement) ? document.activeElement.dataset : null, fz = f && f.z, fv = f && f.v; host.modal('개미시티 수첩', '<div class="zs"><div class="ztabs" role="tablist">' + TABS.map(([k, n]) => '<button type="button" role="tab" data-z="tab" data-v="' + k + '" aria-selected="' + (tab === k) + '">' + n + (r[k] ? '<em class="zdot"></em>' : '') + '</button>').join('') + '</div><div class="zbody">' + V[tab]() + '</div></div>', { season: 1 }); const q = host.root(); if (q) { q.scrollTop = y; bind(q); if (fz) [...q.querySelectorAll('[data-z="' + fz + '"]')].find(b => b.dataset.v === fv)?.focus({ preventScroll: true }); } }
+  function paint(keep) { const r = ready(), root = host.root(), y = keep && root ? root.scrollTop : 0, f = keep && root?.contains(document.activeElement) ? document.activeElement.dataset : null, fz = f && f.z, fv = f && f.v; host.modal('주식개미 수첩', '<div class="zs"><div class="ztabs" role="tablist">' + TABS.map(([k, n]) => '<button type="button" role="tab" data-z="tab" data-v="' + k + '" aria-selected="' + (tab === k) + '">' + n + (r[k] ? '<em class="zdot"></em>' : '') + '</button>').join('') + '</div><div class="zbody">' + V[tab]() + '</div></div>', { season: 1 }); const q = host.root(); if (q) { q.scrollTop = y; bind(q); if (fz) [...q.querySelectorAll('[data-z="' + fz + '"]')].find(b => b.dataset.v === fv)?.focus({ preventScroll: true }); } }
   const done = (t, big) => { host.save(); if (host.sfx) host.sfx(big ? 'jack' : 'ok'); if (t) host.say(t); paint(true); };
   const ACT = {
     open: v => open(v), tab: v => { tab = v; paint(); }, sub: v => { sub = v; paint(true); }, go: v => { X.sawNews(S()); host.save(); tab = v === 'look' || v === 'log' ? 'log' : v; paint(); },

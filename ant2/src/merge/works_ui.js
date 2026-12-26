@@ -1,5 +1,5 @@
 // 땅속 일터 화면: 방 카드 한 장과 고르는 판. 규칙은 shared/works.js 에만 있다.
-import * as W from '../../shared/works.js?v=m2-14';
+import * as W from '../../shared/works.js?v=m2-15';
 export const WICON = {
   ore: '<path d="M4 31 14 12l7 8 4-6 8 17z" fill="#8a7be0" stroke="#4a3b2c" stroke-width="2.4"/><path d="M6 6q12-5 20 6M27 5 11 24" fill="none" stroke="#4a3b2c" stroke-width="5"/><path d="M6 6q12-5 20 6" fill="none" stroke="#c9d3e0" stroke-width="2.4"/>',
   hire: '<path d="M7 5h22v26H7z" fill="#fff3d4" stroke="#4a3b2c" stroke-width="2.4"/><circle cx="18" cy="14" r="5" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M11 25q7-8 14 0" fill="#e8523f" stroke="#4a3b2c" stroke-width="2"/><path d="M14 5V2h8v3" fill="none" stroke="#4a3b2c" stroke-width="2.4"/>',

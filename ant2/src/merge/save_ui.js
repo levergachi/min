@@ -1,5 +1,5 @@
 // 설정 › 계정·저장 안의 세이브 내보내기·가져오기·백업. 규칙은 save_io.js
-import * as IO from './save_io.js?v=m2-14';
+import * as IO from './save_io.js?v=m2-15';
 /** h: {$, modal, close, say, copy, pair, store, now()->{acc,rush}, fix(acc,rush), can()->'' 또는 못 하는 까닭, put(acc,rush), freeze(), back()} */
 export function createSaveUi(h) {
   const { $ } = h; let undo = null;

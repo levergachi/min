@@ -1,46 +1,46 @@
-// 개미시티 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
+// 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as M from '../../shared/merge.js?v=m2-14';
-import * as F from '../../shared/duel.js?v=m2-14';
-import { createDuel } from './duel.js?v=m2-14';
-import * as X from '../../shared/rpg.js?v=m2-14';
-import * as GW from '../../shared/grow.js?v=m2-14';
+import * as M from '../../shared/merge.js?v=m2-15';
+import * as F from '../../shared/duel.js?v=m2-15';
+import { createDuel } from './duel.js?v=m2-15';
+import * as X from '../../shared/rpg.js?v=m2-15';
+import * as GW from '../../shared/grow.js?v=m2-15';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-14';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-14';
-import { createMkt } from './mktab.js?v=m2-14';
-import { UNI_BY } from './universe.js?v=m2-14';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-14';
-import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-14';
-import * as GD from './guard.js?v=m2-14';
+import * as SV from './safe.js?v=m2-15';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-15';
+import { createMkt } from './mktab.js?v=m2-15';
+import { UNI_BY } from './universe.js?v=m2-15';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-15';
+import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-15';
+import * as GD from './guard.js?v=m2-15';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-14';
-import * as SEA from '../../shared/season.js?v=m2-14';
-import { createNest, LIP } from './nest.js?v=m2-14';
-import { createHome } from './home.js?v=m2-14';
-import { createWorks, WICON } from './works_ui.js?v=m2-14';
-import * as WK from '../../shared/works.js?v=m2-14';
-import { createNet, newCode, weekId } from './net.js?v=m2-14';
-import { createRush } from './rush.js?v=m2-14';
-import { createBoard, BOTS } from './board.js?v=m2-14';
-import { createPals } from './pals.js?v=m2-14';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-14';
+import { createSeason } from './season.js?v=m2-15';
+import * as SEA from '../../shared/season.js?v=m2-15';
+import { createNest, LIP } from './nest.js?v=m2-15';
+import { createHome } from './home.js?v=m2-15';
+import { createWorks, WICON } from './works_ui.js?v=m2-15';
+import * as WK from '../../shared/works.js?v=m2-15';
+import { createNet, newCode, weekId } from './net.js?v=m2-15';
+import { createRush } from './rush.js?v=m2-15';
+import { createBoard, BOTS } from './board.js?v=m2-15';
+import { createPals } from './pals.js?v=m2-15';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-15';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-14';
+import { createStock } from './stock.js?v=m2-15';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound } from './sound.js?v=m2-14';
-import { createBgm } from './bgm.js?v=m2-14';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-14';
-import { createSignals } from './signals.js?v=m2-14';
-import { createPath } from './path.js?v=m2-14';
-import * as IO from './save_io.js?v=m2-14';
-import { createSaveUi } from './save_ui.js?v=m2-14';
+import { createSound } from './sound.js?v=m2-15';
+import { createBgm } from './bgm.js?v=m2-15';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-15';
+import { createSignals } from './signals.js?v=m2-15';
+import { createPath } from './path.js?v=m2-15';
+import * as IO from './save_io.js?v=m2-15';
+import { createSaveUi } from './save_ui.js?v=m2-15';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -67,24 +67,23 @@ if (!readonly) holdLock();
 setInterval(() => { if (readonly) return; if (lockedByOther()) { readonly = true; $('#ro').hidden = false; return; } holdLock(); }, 2000);
 
 // ── 저장 모양을 지금 버전으로(save_io.js). 실패하면 원본과 복사본이 그대로 남고, 아래의 '기록을 읽지 못했어요' 흐름이 이어받는다
-const moveErr = readonly ? '' : IO.migrate(store);
+const era = readonly ? { k: '' } : IO.newEra(store), moveErr = readonly ? '' : IO.migrate(store);
 
 // ── 계정
 const readRaw = k => { try { return JSON.parse(raw.getItem(k) || 'null'); } catch { return null; } };
 const boxA = SV.readBox(store, KEY, a => !!a && a.schema === SCHEMA_VERSION), boxR = SV.readBox(store, RKEY, o => !!o && typeof o === 'object' && !Array.isArray(o));
-let moved = null, acc, rushData; const first = boxA.state === 'none' && boxR.state === 'none';
+let acc, rushData; const first = boxA.state === 'none' && boxR.state === 'none';
 /** 기록이 있는데 읽지 못했다: 원본을 덮지 않도록 저장을 잠그고 물어본다 */
 let frozen = !first && (boxA.state !== 'ok' || boxR.state === 'bad') || moveErr === 'newer';
-/** 본편·러시 시범판 기록을 읽어 합친 판의 첫 저장을 만든다(원본은 그대로) */
-function bringOld() {
-  const a = readRaw('ac2:v1:practice'), ok = a && a.schema === SCHEMA_VERSION, r = readRaw('ant2rush:v2');
-  const m = M.migrate(ok ? upgrade(structuredClone(a)) : getOrCreate({ getItem: () => null, setItem() {} }, KEY, 'local-' + Math.random().toString(36).slice(2, 10)).acc, r && r.v === 2 ? r : null, readRaw('ant2rush:v1'), Date.now());
-  m.old = !!(ok && (a.stats?.rounds > 0 || a.den?.wins > 0)) || !!r; if (!ok) D.gain(m.acc, 60, 'welcome'); return m;
+/** 새 기록. 2026-12-26 초기화 뒤로 본편·러시 시범판의 레벨과 골드는 가져오지 않는다. 이름만 이어 쓴다(본편 기록은 그대로) */
+function freshSave({ nick = '', uid = '', code = '' } = {}) {
+  const a = getOrCreate({ getItem: () => null, setItem() {} }, KEY, uid || 'local-' + Math.random().toString(36).slice(2, 10)).acc; a.ep = IO.EPOCH; a.nick = nick; a.cloud.code = code; M.ensure(a); D.gain(a, 60, 'welcome'); return { acc: a, rush: M.freshRush(Date.now()) };
 }
-if (first) { moved = bringOld(); acc = moved.acc; rushData = moved.rush; } else { acc = boxA.state === 'ok' ? upgrade(boxA.data) : getOrCreate({ getItem: () => null, setItem() {} }, KEY, 'local-' + Math.random().toString(36).slice(2, 10)).acc; M.ensure(acc); rushData = M.fixRush(boxR.data, Date.now()); if (frozen) readonly = true; }
+const oldNick = () => { const n = readRaw('ac2:v1:practice')?.nick || readRaw('ant2rush:v2')?.name; return typeof n === 'string' ? n.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12) : ''; };
+if (first) { const f = freshSave(era.keep?.nick || era.keep?.code ? era.keep : { nick: oldNick() }); acc = f.acc; rushData = f.rush; if (acc.cloud.code) acc.cloud.reset = 'era'; } else { acc = boxA.state === 'ok' ? upgrade(boxA.data) : getOrCreate({ getItem: () => null, setItem() {} }, KEY, 'local-' + Math.random().toString(36).slice(2, 10)).acc; M.ensure(acc); rushData = M.fixRush(boxR.data, Date.now()); if (frozen) readonly = true; }
 F.ensure(acc.den); WK.ensure(acc.den); if (!acc.nick) acc.nick = '개미' + String(Math.floor(1000 + Math.random() * 9000));
 let saveErr = first && !readonly ? SV.writeAll(store, [[KEY, JSON.stringify(acc)], [RKEY, JSON.stringify(rushData)]]) : '';
-if (first && !readonly && !saveErr) for (const k of ['settings', 'den']) { const v = raw.getItem('ac2:v1:' + k); if (v) SV.writeAll(store, [['ac2:v1:' + k, v]]); }
+if (first && !readonly && !saveErr) for (const k of ['settings', 'den']) { const v = raw.getItem('ac2:v1:' + k); if (v && store.getItem('ac2:v1:' + k) == null) SV.writeAll(store, [['ac2:v1:' + k, v]]); }
 const readJson = (k, d) => { try { return { ...d, ...JSON.parse(store.getItem(k) || '{}') }; } catch { return d; } };
 const settings = readJson(SKEY, { muted: true, blocked: [] }); Object.assign(OPT, fixOpt(settings.o)); settings.o = OPT; if (!Array.isArray(settings.blocked)) settings.blocked = [];
 if (first) { const b = readRaw('ant2rush:v2')?.block; if (Array.isArray(b)) settings.blocked = [...new Set([...settings.blocked, ...b.map(String)])]; }
@@ -95,7 +94,7 @@ let dirty = !!saveErr;
 /** 두 칸을 함께 적고 다시 읽어 확인한다. 돌려주는 값: ''(성공) · 'hold'(보기 전용) · 오류 이름 */
 const save = () => { if (readonly) return 'hold'; const e = SV.writeAll(store, [[KEY, JSON.stringify(acc)], [RKEY, JSON.stringify(rushData)]]); dirty = !!e; if (e && !saveErr) say('저장을 마치지 못했어요. 저장 공간을 확인해 주세요. 예전 기록은 그대로 있어요', 4200); saveErr = e; return e; };
 // 첫 안내 상태는 따로 적는다. 지워도 진행 기록에는 영향이 없다
-const GKEY = 'ac2:v1:guide', guide = SV.guideOf((() => { try { return store.getItem(GKEY); } catch { return ''; } })(), first && !moved?.old);
+const GKEY = 'ac2:v1:guide', guide = SV.guideOf((() => { try { return store.getItem(GKEY); } catch { return ''; } })(), first);
 const saveGuide = () => { if (!readonly) SV.writeAll(store, [[GKEY, JSON.stringify(guide)]]); }, guideTo = k => { if (SV.guideNext(guide, k)) { saveGuide(); refresh(); } }, guideOn = (...k) => SV.guideOn(guide, ...k);
 const DEV = (() => { try { let d = store.getItem('ac2:v1:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.setItem('ac2:v1:dev', d); } return d; } catch { return ''; } })();
 setInterval(() => dirty && save(), 2000);
@@ -536,8 +535,8 @@ function channelSheet() {
   modal('레버가치 새 소식', '<p class="mid">영상과 분석 글, 신호 알림을 여기서 바로 볼 수 있어요.</p>' + (news.length ? '<h3>방금 올라온 것</h3>' + news.slice(0, 5).map(x => '<a class="chan nw" href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.t) + '</b><small>' + x.k + (x.ts ? ' · ' + new Date(x.ts).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '') + '</small></a>').join('') + '<h3>채널</h3>' : '') + LINKS.map(l => '<a class="chan" href="' + esc(l.url) + '" target="_blank" rel="noopener"><b>' + esc(l.name) + '</b><small>' + esc(l.desc) + '</small></a>').join(''));
 }
 async function invite() {
-  const url = HOME + 'min/ant2/', text = '나 개미시티 러시 스테이지 ' + rushData.stage + '까지 왔어. 같이 하자!';
-  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: '개미시티', text, url }); } catch { /* 취소 */ } } else copyText(text + ' ' + url, '초대 문구를 복사했어요');
+  const url = HOME + 'min/ant2/merge.html', text = '나 「주식개미 월가정복」 러시 ' + rushData.stage + '단계까지 왔어. 무료니까 같이 하자!';
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: '주식개미 월가정복', text, url }); } catch { /* 취소 */ } } else copyText(text + ' ' + url, '초대 문구를 복사했어요');
 }
 function meSheet() {
   const d = acc.den;
@@ -575,20 +574,22 @@ function acctHtml() {
   const on = net.st.status === 'online';
   return '<h3>이름</h3><div class="row"><input id="nick" maxlength="12" value="' + esc(acc.nick) + '" aria-label="이름 1~12자"><button id="nickok" class="sub">바꾸기</button></div><h3>저장</h3><p class="tiny" id="cst"></p>'
     + '<h3>다른 기기에서 이어하기</h3>' + (on ? '<p>이 코드를 적어 두면 다른 기기에서 불러올 수 있어요. 남에게 알려 주지 마세요.</p><div class="code" id="mycode">' + esc(acc.cloud.code || '만드는 중…') + '</div><div class="row"><input id="rcode" placeholder="XXXX-XXXX-XXXX" maxlength="14" aria-label="복구 코드"><button id="restore" class="sub">불러오기</button></div><p class="tiny" id="rfb"></p>' : '<p>서버에 연결되면 이어하기 코드가 생겨요. 지금은 이 기기에만 저장돼요.</p>')
-    + '<h3>기록 관리</h3><button id="bring" class="sub wide">본편 기록 다시 가져오기</button><button id="reset" class="sub wide">시험판 기록 처음부터</button><p class="tiny">시험판 기록은 본편과 따로 저장돼요. 여기서 지워도 본편 기록은 그대로예요.</p>' + saveUi_.html() + '<button id="logb" class="sub wide">시험 기록 복사</button><p class="tiny">단계, 승패, 보상 같은 전투 기록만 이 기기에 남아요. 이름과 코드, 채팅은 들어가지 않아요.</p>';
+    + '<h3>기록 관리</h3><button id="reset" class="sub wide">기록 처음부터</button><p class="tiny">주식개미 월가정복은 2026년 12월 26일에 모두 새로 시작했어요. 예전 개미시티 기록은 따로 그대로 있어요.</p>' + saveUi_.html() + '<button id="logb" class="sub wide">시험 기록 복사</button><p class="tiny">단계, 승패, 보상 같은 전투 기록만 이 기기에 남아요. 이름과 코드, 채팅은 들어가지 않아요.</p>';
 }
 function acctBind() {
   saveUi_.bind();
   $('#logb').onclick = () => copyText(JSON.stringify(SV.logRead(store)), '시험 기록을 복사했어요'); if (clash) { const b = document.createElement('button'); b.className = 'go wide'; b.textContent = '서버 기록과 비교하기'; b.onclick = clashSheet; $('#cst').after(b); }
   $('#nickok').onclick = () => { const v = $('#nick').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!v) { say('1~12자로 정해 주세요'); return; } { const c = GD.checkNick(v, admin.isHost()); if (c) { say(c.t); return; } } acc.nick = v; save(); refresh(); say('이름을 바꿨어요'); };
-  $('#cst').textContent = cloudErr || (acc.cloud.at ? '마지막 서버 저장 ' + new Date(acc.cloud.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) : '아직 서버에 저장하기 전이에요'); $('#bring').onclick = () => { if (readonly) return; if (!$('#bring').dataset.a) { $('#bring').dataset.a = 1; $('#bring').textContent = '한 번 더 누르면 시험판 기록을 덮어써요'; return; } SV.keepCopy(store, 'local', packNow()); const m = bringOld(); m.acc.cloud = { code: acc.cloud.code, rev: acc.cloud.rev, at: 0, reset: true }; putAll(m.acc, m.rush); say('본편 기록을 다시 가져왔어요'); };
+  $('#cst').textContent = cloudErr || (acc.cloud.at ? '마지막 서버 저장 ' + new Date(acc.cloud.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) : '아직 서버에 저장하기 전이에요');
   if ($('#restore')) { let armed = null; $('#restore').onclick = async () => {
     const code = $('#rcode').value.trim().toUpperCase(), fb = $('#rfb'); if (!/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) { fb.textContent = '코드는 XXXX-XXXX-XXXX 모양이에요.'; return; }
-    if (armed?.code === code) { if (!(frozen ? thaw() : !SV.keepCopy(store, 'local', packNow()))) return; cloudSeen = Date.now(); clash = null; const a = armed.a; a.cloud = { code, rev: a.cloud?.rev || 0, at: Date.now() }; putAll(a, armed.r); say('기록을 불러왔어요'); return; }
-    try { let a = JSON.parse((await net.loadAccount(code))?.inv || 'null'), r = null; if (a) r = M.unpackRush((await net.loadAccount(code, 'rush'))?.inv || '{}'); else { const o = JSON.parse((await net.loadAccount(code, 'old'))?.inv || 'null'); if (o && o.schema === SCHEMA_VERSION) { const m = M.migrate(upgrade(o), null, null, Date.now()); a = m.acc; r = m.rush; } } if (!a || a.schema !== SCHEMA_VERSION) { fb.textContent = '그 코드의 기록이 없어요.'; return; } armed = { code, a: upgrade(a), r }; fb.textContent = 'Lv.' + a.level + ' · 스테이지 ' + r.stage + ' 기록을 찾았어요. 한 번 더 누르면 이 기기 기록을 덮어써요.'; } catch { fb.textContent = '불러오지 못했어요. 잠시 뒤 다시 해 보세요.'; }
+    if (armed?.code === code) { if (!(frozen ? thaw() : !SV.keepCopy(store, 'local', packNow()))) return; cloudSeen = Date.now(); clash = null; if (armed.old) { startOver(armed.a.nick, code, acc.uid); say('이름과 코드를 이어받아 처음부터 시작해요'); return; } const a = armed.a; a.cloud = { code, rev: a.cloud?.rev || 0, at: Date.now() }; putAll(a, armed.r); say('기록을 불러왔어요'); return; }
+    try { let a = JSON.parse((await net.loadAccount(code))?.inv || 'null'), r = null; if (a) r = M.unpackRush((await net.loadAccount(code, 'rush'))?.inv || '{}'); else { const o = JSON.parse((await net.loadAccount(code, 'old'))?.inv || 'null'); if (o && o.schema === SCHEMA_VERSION) { const m = M.migrate(upgrade(o), null, null, Date.now()); a = m.acc; r = m.rush; } } if (!a || a.schema !== SCHEMA_VERSION) { fb.textContent = '그 코드의 기록이 없어요.'; return; } if (!IO.isNow(a)) { armed = { code, a: { nick: String(a.nick || acc.nick).slice(0, 12) }, old: true }; fb.textContent = '초기화 전 기록이에요. 한 번 더 누르면 이름과 코드만 이어받아 처음부터 시작해요. 지금 이 기기 기록은 사라져요.'; return; } armed = { code, a: upgrade(a), r }; fb.textContent = 'Lv.' + a.level + ' · 스테이지 ' + r.stage + ' 기록을 찾았어요. 한 번 더 누르면 이 기기 기록을 덮어써요.'; } catch { fb.textContent = '불러오지 못했어요. 잠시 뒤 다시 해 보세요.'; }
   }; }
-  let arm = false; $('#reset').onclick = () => { if (readonly) return; if (!arm) { arm = true; $('#reset').textContent = '한 번 더 누르면 모두 지워져요'; return; } SV.keepCopy(store, 'local', packNow()); store.removeItem(PATHK); const keep = { nick: acc.nick, code: acc.cloud.code, uid: acc.uid }; const a = getOrCreate({ getItem: () => null, setItem() {} }, KEY, keep.uid).acc; a.nick = keep.nick; a.cloud.code = keep.code; a.cloud.reset = true; M.ensure(a); D.gain(a, 60, 'welcome'); putAll(a, M.freshRush(Date.now())); cloudSave(true); say('처음부터 다시 시작해요'); };
+  let arm = false; $('#reset').onclick = () => { if (readonly) return; if (!arm) { arm = true; $('#reset').textContent = '한 번 더 누르면 모두 지워져요'; return; } SV.keepCopy(store, 'local', packNow()); startOver(acc.nick, acc.cloud.code, acc.uid); say('처음부터 다시 시작해요'); };
 }
+/** 이름·코드·번호만 두고 처음부터 */
+function startOver(nick, code, uid) { store.removeItem(PATHK); const f = freshSave({ nick, code, uid }); f.acc.cloud.reset = true; putAll(f.acc, f.rush); cloudSave(true); }
 function notiBind() { $('#blkL').onclick = blockSheet;
   $('#botB').onclick = () => { settings.nobot = !settings.nobot; saveUi(); $('#botB').textContent = botText(); $('#botB').setAttribute('aria-pressed', String(!settings.nobot)); if (settings.nobot) for (const e of $$('#feed .msg.bot')) e.remove(); board.render(); };
 }
@@ -619,7 +620,8 @@ let cloudSeen = 0, clash = null;
 async function cloudCheck() {
   if (clash) return false; if (Date.now() - cloudSeen < 1800000) return true; let v, r = null;
   try { v = await within(net.loadAccount(acc.cloud.code)); } catch { cloudErr = '서버 기록을 확인하지 못해 서버 저장을 미뤘어요. 이 기기에는 저장돼 있어요'; return false; }
-  if (v) { const c = SV.compareCloud(acc, v.inv || '', DEV); if (acc.cloud.reset) SV.keepCopy(store, 'server', { inv: v.inv }); else if (c.k === 'theirs' || c.k === 'bad') { try { r = await within(net.loadAccount(acc.cloud.code, 'rush')); } catch { /* 숫자만 못 보여 준다 */ } clashAt = 0; clash = { ...c, inv: v.inv, rush: r?.inv || '', at: +v.ts || 0 }; cloudErr = '서버에 다른 기기에서 저장한 기록이 있어요. 어느 쪽으로 이어 할지 골라 주세요'; return false; } }
+  if (v) { let sv = null; try { sv = JSON.parse(v.inv || 'null'); } catch { /* 아래 compareCloud 가 bad 로 알려 준다 */ } const c = SV.compareCloud(acc, v.inv || '', DEV), was = sv && !IO.isNow(sv); if (acc.cloud.reset === 'era' && IO.isNow(sv)) { delete acc.cloud.reset; c.k = 'theirs'; } if (was) acc.cloud.reset ||= true;   // 초기화 전 서버 기록은 덮고, 다른 기기에서 이미 새로 시작한 기록이면 물어본다
+    if (acc.cloud.reset) SV.keepCopy(store, 'server', { inv: v.inv }); else if (c.k === 'theirs' || c.k === 'bad') { try { r = await within(net.loadAccount(acc.cloud.code, 'rush')); } catch { /* 숫자만 못 보여 준다 */ } clashAt = 0; clash = { ...c, inv: v.inv, rush: r?.inv || '', at: +v.ts || 0 }; cloudErr = '서버에 다른 기기에서 저장한 기록이 있어요. 어느 쪽으로 이어 할지 골라 주세요'; return false; } }
   cloudSeen = Date.now(); return true;
 }
 let cloudP = null, cloudNext = null, cloudDue = false;
@@ -642,7 +644,7 @@ async function cloudOnce(force) {
     await within(net.saveAccount(acc.cloud.code, { nick: acc.nick, pts: acc.stats.rounds + acc.den.wins, inv: body, ts: Date.now(), v: 'ac2m1', ...rs }));
     await within(net.saveAccount(acc.cloud.code, { nick: acc.nick, pts: rushData.rec.runs, inv: rb, ts: Date.now(), v: 'ac2m1r', ...rs }, 'rush'));
     acc.cloud.rev++; acc.cloud.at = Date.now(); delete acc.cloud.reset; lastCloud = Date.now(); cloudErr = ''; cloudDue = false; save(); return true;
-  } catch { cloudErr = '서버 저장이 잠시 안 됐어요. 곧 다시 해요'; return false; } finally { cloudBusy = false; }
+  } catch { cloudSeen = 0; cloudErr = '서버 저장이 잠시 안 됐어요. 곧 다시 해요'; return false; } finally { cloudBusy = false; }   // 거절됐으면(cloudSeen=0) 다음 저장 전에 서버 기록을 다시 읽는다
 }
 const packNow = () => ({ acc: JSON.stringify(acc), rush: JSON.stringify(rushData) });
 /** 두 기록이 다를 때: 고르지 않은 쪽도 이 기기에 남긴다. 합치거나 자동으로 고르지 않는다 */
@@ -664,7 +666,7 @@ function frozenSheet() {
 /** 읽지 못한 원본을 옆 칸에 옮겨 적은 뒤에만 저장 잠금을 푼다 */
 function thaw() { if (!frozen) return true; const e = SV.keepCopy(store, 'bad', { acc: boxA.raw, rush: boxR.raw }); if (e) { say('저장 공간이 부족해서 원본을 보관하지 못했어요. 그대로 둘게요'); return false; } frozen = false; readonly = false; holdLock(); if (moveErr === 'newer') IO.stamp(store); $('#ro').hidden = true; return true; }
 /** 기록 통째로 바꾸기(불러오기·처음부터). 러시 엔진이 붙잡고 있는 객체는 그대로 두고 내용만 바꾼다 */
-function putAll(a, r) { acc = a; M.ensure(acc); F.ensure(acc.den); WK.ensure(acc.den); guide.step = 'done'; saveGuide(); const n = M.fixRush(r); for (const k of Object.keys(rushData)) delete rushData[k]; Object.assign(rushData, n); newWave(); buildSkills(); save(); closeSheet(); if (rush.mode() !== 'off') rush.show(rush.mode()); refresh(); }
+function putAll(a, r) { acc = a; acc.ep = IO.EPOCH; M.ensure(acc); F.ensure(acc.den); WK.ensure(acc.den); guide.step = 'done'; saveGuide(); const n = M.fixRush(r); for (const k of Object.keys(rushData)) delete rushData[k]; Object.assign(rushData, n); newWave(); buildSkills(); save(); closeSheet(); if (rush.mode() !== 'off') rush.show(rush.mode()); refresh(); }
 
 // ── 광장·게시판 보호: 이용 약속, 거르기, 신고, 차단, 가리기
 const isHidden = id => !!(hcfg().hide || {})[id] || (settings.rep || []).includes(id), agreed = () => settings.rule === GD.RULE_V, sentLog = [];
@@ -773,7 +775,7 @@ const pals = createPals({
   wins: () => (acc.den.ft ? acc.den.ft.win : acc.den.wins) || 0, top: () => Math.max(0, ...Object.keys(rushData.ch).filter(k => rush.kit.CH[k]).map(k => rush.cg(k))), leads: ['KO', 'JNJ', 'AAPL', 'NVDA', 'MSFT', '삼성전자'], art: id => rush.kit.CH[id]?.a, label: id => rush.label(id),
   sugar: (n, why) => { if (why === 'cheer') did('cheer'); rushData.sugar += n; dirty = true; save(); refresh(); }, icon: k => iconHtml(k, 44), dot: n => mdot('pal', palDot = !!n),
 });
-// ── 개미시티 수첩: 오늘 목표 · 주간 놀이 · 지도 · 오래 키우기(규칙 shared/season.js)
+// ── 주식개미 수첩: 오늘 목표 · 주간 놀이 · 지도 · 오래 키우기(규칙 shared/season.js)
 let oddOn = false, oddRun = false;   // 엉뚱한 규칙은 고른 그 한 판에만
 const season = createSeason({
   S: () => rushData, now: () => Date.now(), modal: (t, html) => modal(t, html), root: () => $('#sheet'), say, save: () => { dirty = true; save(); refresh(); seaDot(); }, sfx: k => play(k), readonly: () => readonly, changed: t => { changed(t); rush.refresh?.(); },
@@ -853,14 +855,15 @@ const rush = createRush($('#rush'), {
 });
 rush.big?.(document.documentElement.classList.contains('bigtx')); rushReady = true; { const d = ft().du; if (d.back0 != null && !d.s0) { d.s0 = 1; const q = F.suggest(d, ownAnts()); d.deck = q.deck; d.tow = q.tow; } } newWave();   // 처음 여는 성은 첫 공격로에 맞춘 배치로 시작한다
  faces = ['me:', 'ant:IWM', 'ant:QLD'].map(k => iconHtml(k, 44)); myFace(); field.sel = rsel;
-const movedSheet = m => modal('내 굴과 러시가 하나가 됐어요', '<div class="hello"><div>' + icon('den', 34) + '<p><b>내 굴</b>방을 짓고 키우면 골드와 각설탕이 저절로 쌓여요.</p></div><div>' + icon('rush', 34) + '<p><b>러시</b>단계가 오를수록 빨라지고 던전, 전직, 레이드가 열려요.</p></div><div>' + icon('plaza', 34) + '<p><b>광장</b>채팅하고, 게시판에 글과 댓글을 남겨요.</p></div></div><p class="mid">레벨 ' + acc.level + ', 방 단계, 달러 시드를 그대로 가져왔어요. 골드는 ' + D.short(m.note.gold) + '이에요.' + (m.note.extra ? ' 넘친 골드는 각설탕 ' + m.note.extra + '개로 바꿨어요.' : '') + (m.note.thanks ? ' 굴을 키워 온 보상으로 각설탕 ' + m.note.thanks + '개를 드려요.' : '') + '</p><p class="tiny">지금은 시험판이에요. 본편 기록은 그대로 있어요.</p><button class="go wide" id="okb">시작하기</button>');
+/** 새 출발 안내. 한 번만 뜬다 */
+function eraSheet() { modal('주식개미 월가정복', '<p><b>개미시티 시험판이 새 이름으로 다시 시작해요.</b> 번개, 난이도, 성이 모두 새로워져서 2026년 12월 26일에 모두의 기록을 처음으로 되돌렸어요.</p><div class="box">' + pair('처음부터', '레벨 · 골드 · 개미 · 장비 · 성') + pair('그대로', '이름 · 이어하기 코드 · 친구') + '</div><p class="tiny">예전 개미시티 본편과 3D 기록은 건드리지 않았어요. 순위도 모두 0에서 시작해요.</p><button class="go wide" id="okb">새로 시작하기</button>'); }
 
 // ── 길잡이(규칙 shared/path.js, 화면 path.js). 기록은 따로 두고, 없어져도 진행에는 영향이 없다
 const PATHK = 'ac2:v1:path', nextUp = k => D.KINDS.includes(k) || k === 'camp' ? roomCost(k) : 0;
 path = createPath({
-  $, modal, close: closeSheet, say, play, icon, sugar: w => SUGAR.replace(/width="\d+" height="\d+"/, 'width="' + w + '" height="' + w + '"'), ricon: (k, w) => { const q = rush.icon(k, w * 2); return '<img alt="" width="' + w + '" height="' + w + '" src="' + q.toDataURL() + '">'; }, root: () => $('#rush').shadowRoot, readonly: () => readonly, isNew: first && !moved?.old,
+  $, modal, close: closeSheet, say, play, icon, sugar: w => SUGAR.replace(/width="\d+" height="\d+"/, 'width="' + w + '" height="' + w + '"'), ricon: (k, w) => { const q = rush.icon(k, w * 2); return '<img alt="" width="' + w + '" height="' + w + '" src="' + q.toDataURL() + '">'; }, root: () => $('#rush').shadowRoot, readonly: () => readonly, isNew: first,
   load: () => { try { return store.getItem(PATHK); } catch { return ''; } }, save: v => SV.writeAll(store, [[PATHK, v]]), tab: () => ui.tab, dv: () => fortOn() ? 'fort' : 'nest', look: v => view(v), battling: () => rush.battling(), deck: n => { if (deck.step() !== n) deck.set(n, true); },
-  view: () => { const f = ft(), a = rush.pathInfo(); return { ...a, runs: rushData.rec.runs | 0, stage: rushData.stage, atk: rushData.up.atk | 0, eq: rushData.eq.filter(Boolean).length, pulls: rushData.stat.pulls | 0, chars: Object.keys(rushData.ch).length, lead: rushData.lead, earn: acc.den.up.earn, fwin: f.win | 0, fbest: f.du.best | 0, fants: f.du.deck.filter(v => v.startsWith('a:')).length, flv: Object.values({ ...f.lv, ...f.du.lv, }).reduce((x, y) => x + (y | 0), 0), part: f.part | 0, dun: rushData.stat.dun | 0, att: acc.den.att.n | 0, camp: acc.den.rx.camp | 0, trips: rushData.ex.length + (rushData.stat.trip | 0), job: rushData.job, plus: rushData.stat.plus | 0, loop: !!rushData.set.loop, gold: acc.gold, sugar: rushData.sugar, stone: rushData.stone | 0, old: !!moved?.old || acc.stats.rounds > 0, works: acc.den.wk ? { ore: acc.den.wk.o?.a?.length | 0, hire: (acc.den.wk.m?.p ?? -1) >= 0 ? 1 : 0, drill: acc.den.wk.t?.a ? 1 : 0, dig: acc.den.wk.g?.n | 0 } : null }; },
+  view: () => { const f = ft(), a = rush.pathInfo(); return { ...a, runs: rushData.rec.runs | 0, stage: rushData.stage, atk: rushData.up.atk | 0, eq: rushData.eq.filter(Boolean).length, pulls: rushData.stat.pulls | 0, chars: Object.keys(rushData.ch).length, lead: rushData.lead, earn: acc.den.up.earn, fwin: f.win | 0, fbest: f.du.best | 0, fants: f.du.deck.filter(v => v.startsWith('a:')).length, flv: Object.values({ ...f.lv, ...f.du.lv, }).reduce((x, y) => x + (y | 0), 0), part: f.part | 0, dun: rushData.stat.dun | 0, att: acc.den.att.n | 0, camp: acc.den.rx.camp | 0, trips: rushData.ex.length + (rushData.stat.trip | 0), job: rushData.job, plus: rushData.stat.plus | 0, loop: !!rushData.set.loop, gold: acc.gold, sugar: rushData.sugar, stone: rushData.stone | 0, old: acc.stats.rounds > 0, works: acc.den.wk ? { ore: acc.den.wk.o?.a?.length | 0, hire: (acc.den.wk.m?.p ?? -1) >= 0 ? 1 : 0, drill: acc.den.wk.t?.a ? 1 : 0, dig: acc.den.wk.g?.n | 0 } : null }; },
   cost: () => ({ earn: nextUp('earn'), camp: nextUp('camp'), fup: Math.min(...Object.keys(F.UPS).map(k => F.upCost(ft(), k))), ...rush.pathCost() }),
   give: o => { if (readonly) return; if (o.gold) D.gain(acc, o.gold, 'path'); for (const k of ['sugar', 'stone']) if (o[k]) rushData[k] = (rushData[k] || 0) + o[k]; if (o.part) ft().part = (ft().part || 0) + o.part; if (o.ants || o.gear) rush.pathGift(o); if (o.en) rush.enAdd(o.en); dirty = true; save(); refresh(); },
   reset: () => { closeSheet(); menu(false); rush.closeSheet && rush.closeSheet(); }, onOpen: () => { $('#app').classList.toggle('learn', path?.on()); refresh(); visitPaint(); badge(); }, grad: () => { rushData.ttl ||= '고수'; dirty = true; save(); },
@@ -877,7 +880,7 @@ buildSkills(); ctl(); applyOpt();
 // 새로고침해도 보던 탭으로 돌아온다. 처음 온 사람과 첫 안내 중에는 늘 성에서 시작한다
 selectTab([params.get('tab'), first || guideOn('new') ? 'den' : ui.tab].find(k => ['den', 'rush', 'plaza', 'signal'].includes(k)) || 'den');
 if (readonly) { $('#ro').hidden = false; if (frozen) { $('#ro').textContent = '기록을 읽지 못했어요 · 눌러서 고르기'; frozenSheet(); } }
-if (first && !readonly) { acc.den.last = Date.now(); if (moved.old) { movedSheet(moved); $('#okb').onclick = closeSheet; } else { deck.set(0, true); guideTo('new'); saveGuide(); } }
+if (first && !readonly) { acc.den.last = Date.now(); const go = () => { deck.set(0, true); guideTo('new'); saveGuide(); }; if (era.k === 'reset') { eraSheet(); $('#okb').onclick = closeSheet; } go(); }
 else if (!readonly) restReward();
 // 시작 자금은 예전과 똑같이 한 번만 넣고, 안내는 모의투자를 처음 열 때 한다
 if (!readonly) { const u = M.welcomeSeed(acc.invest); if (u) { ui.seedNote = u; save(); } ui.seenVer = 'm2'; saveUi(); }

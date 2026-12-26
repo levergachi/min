@@ -1,26 +1,26 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-14';
-import * as STAM from '../../shared/stam.js?v=m2-14';
-import * as GW from '../../shared/grow.js?v=m2-14';
-import { CSS, HTML } from './rush_ui.js?v=m2-14';
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-14';
+import * as FO from './foes.js?v=m2-15';
+import * as STAM from '../../shared/stam.js?v=m2-15';
+import * as GW from '../../shared/grow.js?v=m2-15';
+import { CSS, HTML } from './rush_ui.js?v=m2-15';
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-15';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-14';
-import { makeSpecies, SPN } from './species.js?v=m2-14';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-14';
-import * as Y from './style.js?v=m2-14';
-import { deadAudio } from './sound.js?v=m2-14';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-14';
+import { UNI } from './universe.js?v=m2-15';
+import { makeSpecies, SPN } from './species.js?v=m2-15';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-15';
+import * as Y from './style.js?v=m2-15';
+import { deadAudio } from './sound.js?v=m2-15';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-15';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-14';
-import { share100 } from './safe.js?v=m2-14';
-import * as QU from './quest.js?v=m2-14';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-14';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-14';    // 맵 그림
+import * as X from '../../shared/rpg.js?v=m2-15';
+import { share100 } from './safe.js?v=m2-15';
+import * as QU from './quest.js?v=m2-15';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-15';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-15';    // 맵 그림
 import * as CB from '../../shared/combo.js?v=m2-3';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-14'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-14'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-15'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-15'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
