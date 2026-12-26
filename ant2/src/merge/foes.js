@@ -45,7 +45,15 @@ export function choose(s, u, shown, rng = Math.random) {
 const EXTRA = ['sweep', 'rings', 'wall', 'rain', 'cross'];
 export const TELE = { slam: .15, zone: .15, charge: .2, minion: .5, blink: .35, pull: .35, spiral: .6, radial: .65, breath: .7, rings: .75, sweep: .3, wall: .25, rain: .3, cross: .3 };
 export const acts = hp => hp > .62 ? 0 : hp > .3 ? 1 : 2;
-export function bossList(at, i, act, s) { const L = act === 0 ? at.slice(0, 2) : at.slice(); if (act >= 1 && s >= 3) L.push(EXTRA[i % 5]); if (act === 2 && s >= 6) L.push(EXTRA[(i + 2) % 5]); return L; }
+/** 보스마다 하나씩 있는 필살기. 둘째 마당부터(2단계 이상) 섞여 나오고, 쓰기 전에 이름을 외친다. k 움직임 · n 이름 · say 피하는 법 */
+export const SIGN = [
+  { k: 'quake', n: '실적 쇼크파', say: '갈라지는 길 옆으로 비켜요' }, { k: 'march', n: '금리 인상 기둥', say: '줄마다 빈 곳이 하나 있어요' }, { k: 'meteor', n: '물가 폭등 유성우', say: '동그라미 밖으로 계속 움직여요' }, { k: 'cage', n: '거래 정지 감옥', say: '좁혀 오는 고리의 틈으로 나가요' },
+  { k: 'flower', n: '환율 소용돌이', say: '날개 사이로 같이 돌아요' }, { k: 'gyre', n: '검은 월요일', say: '총알이 모이기 전에 옆으로 빠져요' }, { k: 'volley', n: '대량 매도 주문', say: '세 줄 모두 틈이 있어요' }, { k: 'tri', n: '공매도 삼연격', say: '돌진 화살표 옆으로 세 번 피해요' },
+  { k: 'spin', n: '자동 매도 광선', say: '광선보다 앞서 돌아요' }, { k: 'stomp', n: '리밸런싱 지진', say: '고리와 고리 사이가 안전해요' }, { k: 'coins', n: '동전 폭격', say: '그림자가 진 곳을 벗어나요' }, { k: 'strike', n: '번개 매매', say: '한 방향으로 쭉 움직여요' },
+  { k: 'clone', n: '시간외 분신술', say: '나타난 곳에서 멀어져요' }, { k: 'claw', n: '반대매매 발톱', say: '세 줄기 사이로 들어가요' },
+  { k: 'bomb', n: '관세 폭탄 투하', say: '큰 동그라미 사이로 빠져나가요' }, { k: 'volley', n: '깡통 화살비', say: '줄마다 있는 틈을 찾아요' }, { k: 'quake', n: '부채 눈사태', say: '갈라지는 길 옆으로 비켜요' }, { k: 'tri', n: '밈 돌격', say: '세 번 달려와요. 화살표 옆으로 피해요' }, { k: 'claw', n: '대공황의 낫', say: '세 줄기 사이로 들어가요' }, { k: 'tide', n: '유동성 밀물', say: '밀려오는 물결마다 틈이 하나 있어요' }];
+Object.assign(TELE, { quake: .7, march: .5, meteor: .5, cage: .8, flower: .8, gyre: .8, volley: .5, tri: .3, spin: .5, stomp: .6, coins: .5, strike: .4, clone: .4, claw: .5, bomb: .5, tide: .5 });
+export function bossList(at, i, act, s) { const L = act === 0 ? at.slice(0, 2) : at.slice(); if (act >= 1 && s >= 2) L.unshift(SIGN[(i - 1) % SIGN.length].k); if (act >= 1 && s >= 3) L.push(EXTRA[i % 5]); if (act === 2 && s >= 6) L.push(EXTRA[(i + 2) % 5]); return L; }
 export const bossGap = (act, mid, late) => (act === 0 ? 1.7 : act === 1 ? 1.35 : 1.05) * (mid ? 1.15 : 1) * (late ? .75 : 1);
 export const BOSS_HP = s => s === 1 ? 1.2 : s < 4 ? 1.5 : 1.9;
 

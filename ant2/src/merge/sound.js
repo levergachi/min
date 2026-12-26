@@ -1,9 +1,11 @@
 // 합친 판용(src/sound.js 에서 옮김): 다른 앱에 다녀와도 소리가 돌아오게 고쳤다.
 // 아이폰은 돌아온 뒤 소리 엔진이 '멈춤'이거나, 켜져 있는데 시계가 안 가는 상태가 된다. 그래서 돌아온 뒤 첫 터치에 확인하고 새로 만든다.
+import { loadSamples, playSample } from './samples.js?v=m2-16';
 export const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /** 떠났다 온 뒤 이 엔진을 버려야 하나 */
 export const deadAudio = (ac, t0, ms, ios = IOS) => !!ac && (ios || ac.state !== 'running' || (ms > 400 && ac.currentTime - t0 < .02));
 // 소리: 파일 없이 브라우저에서 바로 만드는 효과음. 첫 터치 뒤에 켜진다.
+const SM = { shot: ['arrow', .7], pop: ['pop', .7], crit: ['crit', .6], coin: ['coin', .8], leak: ['fall', .5], lose: ['lose', 1], win: ['card', 1], boss: ['warn', .8], bosskill: ['mega', .85], fever: ['evolve', .8], bolt: ['thunder', .9], fire: ['fire', .9], ice: ['ice', 1], swarm: ['bull', .85], rocket: ['big', .9], up: ['up', .9], level: ['level', .9], guest: ['combo', .9], seed: ['heal', .9], tap: ['tap', .8], ok: ['ok', .9], jack: ['evolve', .75], stop: ['tap', .8], lever: ['tap', .8] };   // 고품질 소리 이름과 크기. 파일을 아직 못 받았으면 아래 합성음이 난다
 export function createSound(opt) {                       // opt() → {sfx, vol, music}
   let ac = null, sfx, bus, noise, live = 0, away = false, back = 0, t0 = 0, tryAt = 0; let last = {};
   const drop = () => { const o = ac; ac = null; live = 0; last = {}; opt().music?.detach(); o.onstatechange = null; o.close().catch(() => {}); };
@@ -18,7 +20,7 @@ export function createSound(opt) {                       // opt() → {sfx, vol,
         bus = ac.createGain(); bus.gain.value = 1.7; bus.connect(comp); sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(bus);
         noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; opt().music?.attach(ac);
       }
-      ac.resume().then(sync).catch(() => {}); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, ac.sampleRate); b.connect(ac.destination); b.start(); sync();
+      ac.resume().then(sync).catch(() => {}); if (opt().sfx) loadSamples(ac); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, ac.sampleRate); b.connect(ac.destination); b.start(); sync();
     } catch { ac = null; }
   }
   for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(n, unlock, { passive: true, capture: true });
@@ -59,7 +61,7 @@ export function createSound(opt) {                       // opt() → {sfx, vol,
     tap: [.05, t => tone(620, 760, t, .05, 'sine', .08)], ok: [.05, t => seq([587, 880], t, .055, .12, 'triangle', .13)],
   };
   Object.assign(FX, { jack: FX.level, stop: FX.tap, lever: FX.tap });
-  function play(k, n) { if (!ok() || !opt().sfx || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -9) < FX[k][0] || live > 60) return; last[k] = t; try { FX[k][1](t + .005, n); } catch { /* 소리 실패는 게임에 영향 없음 */ } }
+  function play(k, n) { if (!ok() || !opt().sfx || !FX[k]) return; const t = ac.currentTime; if (t - (last[k] ?? -9) < FX[k][0] || live > 60) return; last[k] = t; const m = SM[k]; if (m && playSample(ac, sfx, m[0], { v: m[1], r: k === 'pop' ? 1 + Math.min(n || 0, 30) * .022 : k === 'up' ? 1 + ((n || 0) % 12) * .035 : 1 })) return; try { FX[k][1](t + .005, n); } catch { /* 소리 실패는 게임에 영향 없음 */ } }
 
   // ── 배경음악은 bgm.js 가 맡는다. 여기서는 엔진을 넘겨주고 크기만 맞춘다
   const vol = () => { const o = opt(); return o.vol ?? 1; };

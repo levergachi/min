@@ -22,6 +22,8 @@ const T = {
   contact: '연락처나 메신저 아이디는 올릴 수 없어요', link: '링크와 초대 주소는 올릴 수 없어요', person: '학교나 주민번호 같은 개인정보가 들어 있어요', abuse: '거친 말이 들어 있어요. 조금만 부드럽게 바꿔 주세요',
   lead: '리딩방·종목 추천 광고는 올릴 수 없어요', gain: '수익을 보장한다는 글은 올릴 수 없어요', order: '사라거나 팔라는 말은 올릴 수 없어요', fake: '운영자인 척하는 글은 올릴 수 없어요'
 };
+/** 방장이 더한 막는 말 */
+let MORE = []; export const setMore = L => { MORE = (L || []).map(norm).filter(w => w.length > 1); };
 /** 올려도 되면 null, 안 되면 { k, t } */
 export function check(raw, host = false) {
   const s = String(raw || ''), n = norm(s), d = digits(s), no = k => ({ k, t: T[k] }), care = CARE.test(s) && !LURE.test(n);
@@ -29,6 +31,7 @@ export function check(raw, host = false) {
   if (/01[016789]\d{7,8}/.test(d) || /[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}/i.test(s) || /(카톡|카카오톡|카카오|kakao|텔레그램|텔레|telegram|디스코드|인스타|dm|디엠)(아이디|id|문의|추가|주세요|주시|방으로|방입장|친추|방들어|방초대|:)/.test(n) || /(^|[^가-힣])라인\s*(아이디|id|친추|추가\s*(해|하))/i.test(s)) return no('contact');
   if (/(https?:|www\.|t\.me|discord\.gg|open\.?kakao|bit\.ly|\b[a-z0-9-]{2,}\.(com|net|org|kr|io|me|gg|xyz|shop|link|site|top)\b)/i.test(s) || /오픈채팅|오픈톡방|닷컴/.test(n)) return no('link');
   if (RUDE(s) || /ㅅㅂ|ㅆㅂ|병신|ㅂㅅ(?![가-힣])|개새끼|개세끼|지랄|좆|존나|썅|느금|니애미|애미없|엠창|닥쳐|뒤져라|죽어버려|fuck|bitch/.test(n)) return no('abuse');
+  if (!host && MORE.some(w => n.includes(w))) return { k: 'more', t: '방장이 막아 둔 말이 들어 있어요' };
   if (!host && /(운영자|방장|관리자|레버가치|운영진)\s*(입니다|이에요|예요|인데요|임다|공식\s*계정|이다(?=$|[\s!.~])|직접)/.test(s) && !care) return no('fake');
   if (!care && /리딩방|리딩해|무료리딩|유료방|vip방|체험방|급등주추천|종목추천해|종목픽(드|공유|방|받)|픽공유|따라만사|따라오세요/.test(n)) return no('lead');
   if (!care && /(수익|원금|이익)(을|은|이)?(100|백)?(퍼센트|%|프로)?보장|확정수익|무조건(오른|오릅|올라|상한가|수익|벌)|손실(은|이)?(0|제로)|월\d+(프로|퍼)?수익/.test(n)) return no('gain');

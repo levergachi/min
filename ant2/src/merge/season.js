@@ -2,7 +2,8 @@
 // host = { S:()=>러시 저장, now:()=>ms, modal(제목,html,opt), root:()=>창 요소, say(글), save(), changed?(글), sfx?(이름), readonly?:()=>bool,
 //   gear:()=>S.gear, eq:()=>S.eq, slot:장비번호→부위, slotName:번호→이름, gearIcon?:(부위,크기)→html, room:k→단계, drop(ids)=장비 빼기,
 //   play?(종류,정보)='odd'|'ch' 한 판 시작, power?:()=>전투력 }
-import * as X from '../../shared/season.js?v=m2-15';
+import * as X from '../../shared/season.js?v=m2-16';
+import { SKILL } from '../../shared/skills.js?v=m2-16';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fmt = n => Math.round(n).toLocaleString('ko-KR'), pc = v => '+' + (Math.round(v * 1000) / 10) + '%';
 const TABS = [['day', '오늘'], ['week', '주간'], ['map', '지도'], ['grow', '성장'], ['log', '일지']], NAME = { atk: '공격력', hp: '체력', gold: '골드', xp: '경험치', ult: '떡상 충전', cd: '기술 대기 감소', boss: '보스 피해', crit: '치명타 확률', pet: '동료·펫 피해', spd: '이동속도', regen: '체력 재생', dodge: '회피' };
 const RW = r => [['sugar', '각설탕'], ['stone', '강화석'], ['cube', '큐브'], ['rp', '연구 점수']].filter(q => r[q[0]]).map(q => q[1] + ' +' + r[q[0]]).join(' · ');
@@ -33,7 +34,7 @@ export function createSeason(host) {
     week() {
       const s = S().sea, t = now(), w = X.week(S(), t), l = X.late(S()), m = X.missed(S(), t), c = X.challenge(S(), t), cOpen = s.days >= X.OPEN.chal;
       return '<div class="zhero" style="--c:' + w.c + '"><small>이번 주 놀이 · ' + w.left + '일 남음</small><b>' + w.n + '</b><span>' + w.t + '</span></div>' + line(w.goal, w.c) + btn('week', 0, w.got ? '이번 주 선물은 받았어요' : w.goal.ok ? '선물 받기' : '마치면 각설탕 80 · 강화석 20 · 연구 점수 2', { wide: 1, off: w.got || !w.goal.ok })
-        + (!host.ch ? '' : '<h3>주간 도전</h3>' + (cOpen ? '<div class="zrow"><div class="zg"><b>' + c.n + '</b><span>모두 같은 카드 다섯 장: ' + c.cards.join(', ') + '</span><small>이번 주 ' + fmt(c.best) + '점' + (c.past ? ' · 지난 최고 ' + fmt(c.past) + '점' : '') + (c.got ? '' : ' · 한 번만 해도 각설탕 40') + '</small></div>' + btn('ch', 0, '도전') + '</div>' : '<p class="ztiny">함께한 지 ' + X.OPEN.chal + '일이 되면 열려요.</p>'))
+        + (!host.ch ? '' : '<h3>주간 도전</h3>' + (cOpen ? '<div class="zrow"><div class="zg"><b>' + c.n + '</b><span>모두 같은 기술 다섯 개: ' + c.cards.map(i => SKILL[i][0]).join(', ') + '</span><small>이번 주 ' + fmt(c.best) + '점' + (c.past ? ' · 지난 최고 ' + fmt(c.past) + '점' : '') + (c.got ? '' : ' · 한 번만 해도 각설탕 40') + '</small></div>' + btn('ch', 0, '도전') + '</div>' : '<p class="ztiny">함께한 지 ' + X.OPEN.chal + '일이 되면 열려요.</p>'))
         + '<h3>놓친 놀이</h3>' + (l ? '<div class="zrow"><div class="zg"><b>' + l.n + ' 다시 하는 중</b></div></div>' + line(l.goal, l.c) + btn('late', 0, l.goal.ok ? '선물 받기' : '마치면 똑같은 선물을 받아요', { wide: 1, off: !l.goal.ok }) : m.length ? '<p class="ztiny">놓쳐도 사라지지 않아요. 하나 골라서 언제든 다시 해요.</p><div class="zgrid">' + m.map(i => btn('pick', i, '<b>' + X.THEMES[i].n + '</b><small>' + X.KINDS[X.THEMES[i].goal[0]] + '</small>', { sub: 1 })).join('') + '</div>' : '<p class="ztiny">놓친 놀이가 없어요.</p>');
     },
     map() {

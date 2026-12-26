@@ -1,46 +1,50 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as M from '../../shared/merge.js?v=m2-15';
-import * as F from '../../shared/duel.js?v=m2-15';
-import { createDuel } from './duel.js?v=m2-15';
-import * as X from '../../shared/rpg.js?v=m2-15';
-import * as GW from '../../shared/grow.js?v=m2-15';
+import * as U from '../../shared/unit.js?v=m2-16';
+import * as M from '../../shared/merge.js?v=m2-16';
+import * as F from '../../shared/duel.js?v=m2-16';
+import { createDuel } from './duel.js?v=m2-16';
+import * as X from '../../shared/rpg.js?v=m2-16';
+import * as GW from '../../shared/grow.js?v=m2-16';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-15';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-15';
-import { createMkt } from './mktab.js?v=m2-15';
-import { UNI_BY } from './universe.js?v=m2-15';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-15';
-import { createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-15';
-import * as GD from './guard.js?v=m2-15';
+import * as SV from './safe.js?v=m2-16';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-16';
+import { holdStart, heldJust } from './hold.js?v=m2-16';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-16';   // 저점매수 신호봇 등급표
+import { createMkt } from './mktab.js?v=m2-16';
+import { UNI_BY } from './universe.js?v=m2-16';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-16';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-16';
+import * as GD from './guard.js?v=m2-16';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-15';
-import * as SEA from '../../shared/season.js?v=m2-15';
-import { createNest, LIP } from './nest.js?v=m2-15';
-import { createHome } from './home.js?v=m2-15';
-import { createWorks, WICON } from './works_ui.js?v=m2-15';
-import * as WK from '../../shared/works.js?v=m2-15';
-import { createNet, newCode, weekId } from './net.js?v=m2-15';
-import { createRush } from './rush.js?v=m2-15';
-import { createBoard, BOTS } from './board.js?v=m2-15';
-import { createPals } from './pals.js?v=m2-15';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-15';
+import { createSeason } from './season.js?v=m2-16';
+import * as SEA from '../../shared/season.js?v=m2-16';
+import { createNest, LIP } from './nest.js?v=m2-16';
+import { createHome } from './home.js?v=m2-16';
+import { createWorks, WICON } from './works_ui.js?v=m2-16';
+import * as WK from '../../shared/works.js?v=m2-16';
+import { createNet, newCode, weekId } from './net.js?v=m2-16';
+import { createHello } from './hello.js?v=m2-16';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-16';
+import { createBoard, BOTS } from './board.js?v=m2-16';
+import { createPals } from './pals.js?v=m2-16';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-16';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-15';
+import { createStock } from './stock.js?v=m2-16';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound } from './sound.js?v=m2-15';
-import { createBgm } from './bgm.js?v=m2-15';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-15';
-import { createSignals } from './signals.js?v=m2-15';
-import { createPath } from './path.js?v=m2-15';
-import * as IO from './save_io.js?v=m2-15';
-import { createSaveUi } from './save_ui.js?v=m2-15';
+import { createSound } from './sound.js?v=m2-16';
+import { createBgm } from './bgm.js?v=m2-16';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-16';
+import { createSignals } from './signals.js?v=m2-16';
+import { createPath } from './path.js?v=m2-16';
+import * as IO from './save_io.js?v=m2-16';
+import { createSaveUi } from './save_ui.js?v=m2-16';
 
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -210,7 +214,7 @@ let stoneT = 0;
 /** 강화석은 지갑 줄에 없으니 받을 때만 잠깐 나와 눈앞에서 올라간다 */
 function stoneUp(n) { const el = $('#stone'), to = rushData.stone, from = Math.max(0, to - n), t0 = performance.now(); el.hidden = false; clearTimeout(stoneT); const f = () => { const q = reduced ? 1 : Math.min(1, (performance.now() - t0) / 600); el.innerHTML = icon('gem', 22) + '<b>' + Math.round(from + (to - from) * q).toLocaleString('ko-KR') + '</b>'; if (q < 1) requestAnimationFrame(f); }; f(); stoneT = setTimeout(() => { el.hidden = true; }, 3200); }
 const works = createWorks({
-  $, $$, esc, modal, close: closeSheet, say, play, reduced, short: D.short, icon: iconHtml, den: () => acc.den, stage: () => rushData.stage, day: dayKey, readonly: () => readonly, open: k => unlocked(k), perMin: () => M.perMin(acc.den, rushData.stage),
+  $, $$, esc, modal, close: closeSheet, say, play, reduced, short: U.short, icon: iconHtml, den: () => acc.den, stage: () => rushData.stage, day: dayKey, readonly: () => readonly, open: k => unlocked(k), perMin: () => M.perMin(acc.den, rushData.stage),
   has: id => !!id && (rushData.ch[id] | 0) > 0 && !!rush.kit.CH[id], grade: id => rush.cg(id) | 0, label: id => rush.label(id), owned: () => rushReady ? ownAnts() : [], pool: () => rush.chars.map(c => c.id), duty: id => ({ cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' })[rush.duty(id).role] || '', card: id => { rushData.ch[id] = (rushData.ch[id] | 0) + 1; rush.refresh?.(); },
   gain: (k, n) => { if (k === 'gold') D.gain(acc, n, 'works'); else rushData[k] = (rushData[k] || 0) + n; const b = document.activeElement?.closest?.('button') || $('#roomcard .up') || $('#gob'); refresh(); if (k === 'stone') stoneUp(n); else payFly(b, [k]); },
   save: () => { dirty = true; save(); }, refresh: () => refresh(), fx: (k, t) => field.got(k, t), fort: () => view('fort'),
@@ -254,7 +258,7 @@ function tick() {
 const harvest = () => { if (readonly) return 0; const g = M.collect(acc, rushData.stage, Date.now()); if (M.takeSugar(acc.den, rushData)) dirty = true; return g; };
 function endWave() {
   const d = acc.den, lost = !fight.win, r = F.settle(ft(), fight), g = harvest(); d.best = Math.max(d.best, d.ft.best, d.ft.du.best); d.hold = d.ft.du.back;      // 옛 기록은 줄지 않는다. hold 는 자동 키우기가 망루·성벽을 먼저 키우게 한다
-  if (g && ui.tab === 'den') { field.coin(D.short(g)); play('coin'); }
+  if (g && ui.tab === 'den') { field.coin(U.short(g)); play('coin'); }
   if (fight.win && E.addXp(acc, 3, dayKey())) { if (!rush.battling()) say('레벨 ' + acc.level + '! ' + levelTitle(acc.level)); play('level'); }
   if (fight.win && rushReady) { rush.did('fort'); SEA.record(rushData, 'duel', fight.wave); }
   if (r.boss) {
@@ -279,7 +283,7 @@ function guestTick() {
   if (!guest && n && Date.now() > guestAt) { guest = { sig: n, sym: n.t, grade: n.g, x: 395 }; visitPaint(); }
 }
 const sigOf = t => (signals.list() || []).find(s => s.t === t);
-function onSignals(d) {
+function onSignals(d) { if (sigNow === 'bot') sigbot.render();
   const add = M.newSignals(d.signals, ui.known), all = d.signals.filter(s => M.top(s.g)).map(s => s.t); ui.known = all.slice(0, 200);
   ui.visits = [...new Set([...add, ...(ui.visits || [])])].filter(t => all.includes(t)).slice(0, M.VISIT_MAX); saveUi(); visitTick();
 }
@@ -297,11 +301,11 @@ function visitPaint() {
 const drop = t => { ui.visits = (ui.visits || []).filter(q => q !== t); saveUi(); };
 function visitSheet() {
   play('ok'); const L = specials(), g = guest, row = (sym, n, what, id) => '<div class="vrow"><span class="qi">' + (iconHtml('ant:' + sym, 44) || iconHtml('ch:', 44)) + '</span><div><b>' + esc(n) + '</b><small>' + what + '</small></div><button class="go" ' + id + '>받기</button></div>', nm = t => rush.kit.CH[t] ? rush.label(t) : t;
-  modal('오늘의 방문', L.map(t => { const q = M.visitGift(sigOf(t).g, acc.den, rushData.stage); return row(t, nm(t), '특별 손님 · 골드 ' + D.short(q.gold) + ' · 각설탕 ' + q.sugar + ' · 강화석 ' + q.stone, 'data-sp="' + esc(t) + '"'); }).join('')
-    + (g ? row(g.sym, nm(g.sym), '매일 손님 · 골드 ' + D.short(M.guestGold(acc.den, rushData.stage)) + ' · 각설탕 ' + M.GUEST_SUGAR, 'data-dg="1"') : '') + (!L.length && !g ? '<p class="mid">지금 기다리는 손님이 없어요. 조금 뒤에 또 놀러 와요.</p>' : '')
+  modal('오늘의 방문', L.map(t => { const q = M.visitGift(sigOf(t).g, acc.den, rushData.stage); return row(t, nm(t), '특별 손님 · 골드 ' + U.short(q.gold) + ' · 각설탕 ' + q.sugar + ' · 강화석 ' + q.stone, 'data-sp="' + esc(t) + '"'); }).join('')
+    + (g ? row(g.sym, nm(g.sym), '매일 손님 · 골드 ' + U.short(M.guestGold(acc.den, rushData.stage)) + ' · 각설탕 ' + M.GUEST_SUGAR, 'data-dg="1"') : '') + (!L.length && !g ? '<p class="mid">지금 기다리는 손님이 없어요. 조금 뒤에 또 놀러 와요.</p>' : '')
     + '<p class="tiny">매일 손님 ' + D.guestDay(acc.den, dayKey()).done.length + '/' + D.GUEST_MAX + ' · 특별 손님 ' + (M.VISIT_MAX - M.visitLeft(acc.den, dayKey())) + '/' + M.VISIT_MAX + '. 시장 화면을 보지 않아도 선물은 똑같아요.</p>');
-  $$('#sheet [data-sp]').forEach(b => b.onclick = () => { const t = b.dataset.sp, q = sigOf(t); if (readonly || !q || b.disabled) return; b.disabled = true; const o = M.claimVisit(acc, rushData, t, q.g, dayKey()); drop(t); visit = null; if (o) { play('seed'); field.coin(D.short(o.gold)); say('골드 +' + D.short(o.gold) + ' · 각설탕 +' + o.sugar + ' · 강화석 +' + o.stone); } save(); visitTick(); refresh(); visitSheet(); });
-  $$('#sheet [data-dg]').forEach(b => b.onclick = () => { if (readonly || !guest || b.disabled) return; b.disabled = true; const n = M.claimGuest(acc, rushData, guest.sym, dayKey()); guest = null; guestAt = Date.now() + 40000; if (n) { play('seed'); field.coin(D.short(n)); say('골드 +' + D.short(n) + ' · 각설탕 +' + M.GUEST_SUGAR); } save(); guestTick(); visitPaint(); refresh(); visitSheet(); });
+  $$('#sheet [data-sp]').forEach(b => b.onclick = () => { const t = b.dataset.sp, q = sigOf(t); if (readonly || !q || b.disabled) return; b.disabled = true; const o = M.claimVisit(acc, rushData, t, q.g, dayKey()); drop(t); visit = null; if (o) { play('seed'); field.coin(U.short(o.gold)); say('골드 +' + U.short(o.gold) + ' · 각설탕 +' + o.sugar + ' · 강화석 +' + o.stone); } save(); visitTick(); refresh(); visitSheet(); });
+  $$('#sheet [data-dg]').forEach(b => b.onclick = () => { if (readonly || !guest || b.disabled) return; b.disabled = true; const n = M.claimGuest(acc, rushData, guest.sym, dayKey()); guest = null; guestAt = Date.now() + 40000; if (n) { play('seed'); field.coin(U.short(n)); say('골드 +' + U.short(n) + ' · 각설탕 +' + M.GUEST_SUGAR); } save(); guestTick(); visitPaint(); refresh(); visitSheet(); });
 }
 setInterval(() => { if (!document.hidden && signals.stale(600000)) signals.load(); }, 60000);
 let prev = performance.now(), frameN = 0, presAt = 0, stockAt = 0, workAt = 0, workNow = {}, workReady = [], workOff = [];
@@ -337,7 +341,7 @@ function roomHtml(k) {
   if (k === 'hall') h = '<span class="ri">' + icon('hall', 34) + '</span><div class="rt"><b>명예의 전당</b><small>모은 종목 개미 ' + Object.keys(rushData.ch).length + ' / ' + rush.chars.length + '</small></div><button class="up can" data-x="hall">도감 보기</button>';
   else if (!roomOpen(k)) h = '<span class="ri">' + icon(k, 34) + '</span><div class="rt"><b>' + WK.nameOf(k) + '</b><small>' + WK.HINT[k] + '</small></div><button class="up" disabled data-x="hall"><span>스테이지 ' + WK.fromOf(k) + '</span><b>에 열려요</b></button>';
   else if (WK.WORKS[k]) { const c = works.card(k); h = '<span class="ri">' + icon(k, 34) + '</span><div class="rt"><b>' + WK.nameOf(k) + '</b><small>' + c.t + '</small>' + (c.more ? '<button class="lnk" data-w="' + c.more[0] + '">' + c.more[1] + ' ›</button>' : '') + '</div><button class="up' + (c.on ? ' can' : '') + '" data-w="' + c.act + '"' + (c.on ? '' : ' disabled') + '><b>' + c.b + '</b>' + (c.sub ? '<span>' + c.sub + '</span>' : '') + '</button>'; }
-  else { const R_ = X.ROOMS[k], l = roomLv(k), open = roomOpen(k), c = roomCost(k), can = canRoom(k); h = '<span class="ri">' + icon(k, 34) + '</span><div class="rt"><b>' + R_.n + ' <em>' + (l ? 'Lv.' + l : '') + '</em></b><small>' + (open ? !l ? WK.HINT[k] : R_.t + ' ' + eff(k, l) + ' → <u>' + (roomFull(k) ? '최고 단계' : eff(k, l + 1)) + '</u>' : '') + '</small>' + (EXTRA[k] && l ? '<button class="lnk" data-x="' + k + '">' + EXTRA[k][0] + ' ›</button>' : '') + '</div><button class="up' + (can ? ' can' : '') + '" data-k="' + k + '"' + (open && !roomFull(k) ? '' : ' disabled') + ' aria-label="' + R_.n + (l ? ' 키우기 ' : ' 짓기 ') + D.short(c) + '골드"><span>' + (l ? '키우기' : '짓기') + '</span><b>' + icon('coin', 15) + D.short(c) + '</b></button>'; }
+  else { const R_ = X.ROOMS[k], l = roomLv(k), open = roomOpen(k), c = roomCost(k), can = canRoom(k); h = '<span class="ri">' + icon(k, 34) + '</span><div class="rt"><b>' + R_.n + ' <em>' + (l ? 'Lv.' + l : '') + '</em></b><small>' + (open ? !l ? WK.HINT[k] : R_.t + ' ' + eff(k, l) + ' → <u>' + (roomFull(k) ? '최고 단계' : eff(k, l + 1)) + '</u>' : '') + '</small>' + (EXTRA[k] && l ? '<button class="lnk" data-x="' + k + '">' + EXTRA[k][0] + ' ›</button>' : '') + '</div><button class="up' + (can ? ' can' : '') + '" data-k="' + k + '"' + (open && !roomFull(k) ? '' : ' disabled') + ' aria-label="' + R_.n + (l ? ' 키우기 ' : ' 짓기 ') + U.short(c) + '골드"><span>' + (l ? '키우기' : '짓기') + '</span><b>' + icon('coin', 15) + U.short(c) + '</b></button>'; }
   return h;
 }
 function roomPaint(el, k) { const h = roomHtml(k); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h; for (const b of el.querySelectorAll('[data-x]')) b.onclick = () => EXTRA[b.dataset.x][1](); for (const b of el.querySelectorAll('[data-w]')) b.onclick = () => { works.act(b.dataset.w); workAt = 0; }; bindUp(el); }
@@ -350,30 +354,24 @@ function roomCard() {
 function grow(k, quiet) {
   if (readonly) { say('다른 탭에서 하는 중이에요'); return false; }
   const c = roomCost(k), l0 = roomLv(k), base = D.KINDS.includes(k); if (!roomOpen(k)) return false;
-  if (!(base ? M.up(acc, k) : M.roomUp(acc, k, rushData.stage))) { if (!quiet) say('골드가 ' + D.short(Math.max(0, c - acc.gold)) + ' 더 필요해요'); return false; }
+  if (!(base ? M.up(acc, k) : M.roomUp(acc, k, rushData.stage))) { if (!quiet) say('골드가 ' + U.short(Math.max(0, c - acc.gold)) + ' 더 필요해요'); return false; }
   if (weak === k) weak = ''; changed(X.ROOMS[k].n + ' ' + roomLv(k) + '단계. ' + X.ROOMS[k].t + ' ' + eff(k, roomLv(k))); if (!l0) { play('jack'); say(X.ROOMS[k].n + ' 완성! ' + X.ROOMS[k].t + ' 효과가 생겼어요'); } else play('up', ups++); field.bump(k); dirty = true; refresh(); return true;
 }
 function bump(k) { if (ui.tab === 'den') field.bump(k); }
 /** 출격 직전에 한 줄로 되짚을 최근 변화 */
 function changed(t) { ui.chg = String(t).slice(0, 60); saveUi(); }
-// 한 번 누르면 한 번만 키운다. 길게 누르면 5회 합계를 보여 주기만 하고, 손을 떼도 골드는 그대로다
+// 한 번 누르면 한 번, 누르고 있으면 손을 뗄 때까지 쭉 키운다(점점 빨라진다). 골드가 모자라거나 최고 단계면 저절로 멈춘다
 function bindUp(el) {
-  const b = el.querySelector('[data-k]'); if (!b) return; let t1, held = false; const k = b.dataset.k, stop = () => clearTimeout(t1);
-  b.addEventListener('pointerdown', () => { held = false; stop(); t1 = setTimeout(() => { held = true; growMany(k); }, 420); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, stop);
-  b.onclick = () => { if (held) { held = false; return; } grow(k); }; b.oncontextmenu = e => e.preventDefault();
-}
-const costAt = (k, i) => { const l = roomLv(k); if (!D.KINDS.includes(k)) return X.roomCost(k, l + i); return M.costOf({ ...acc.den, up: { ...acc.den.up, [k]: l + i } }, k); };
-function growMany(k) {
-  if (!roomOpen(k) || roomFull(k) || readonly) return; let sum = 0, n = 0; const mx = D.KINDS.includes(k) ? 5 : Math.min(5, X.ROOM_MAX - roomLv(k)); while (n < mx && sum + costAt(k, n) <= acc.gold) sum += costAt(k, n++); const full = Array.from({ length: mx }, (_, i) => costAt(k, i)).reduce((a, v) => a + v, 0), l = roomLv(k);
-  modal(X.ROOMS[k].n + ' ' + mx + '번 키우기', '<div class="box">' + pair('단계', l + ' → ' + (l + mx)) + pair(mx + '번 합계', D.short(full) + ' 골드') + pair('가진 골드', D.short(acc.gold)) + pair('남을 골드', n < mx ? '부족해요' : D.short(acc.gold - full)) + '</div>' + (n < mx && n ? '<p class="mid">지금은 ' + n + '번까지 할 수 있어요. 합계 ' + D.short(sum) + ' 골드예요.</p>' : '') + '<div class="row"><button class="sub" id="gmNo">그만두기</button><button class="go" id="gmOk" ' + (n ? '' : 'disabled') + '>' + (n ? n + '번 키우기' : '골드가 부족해요') + '</button></div>');
-  $('#gmNo').onclick = closeSheet; $('#gmOk').onclick = () => { closeSheet(); let m = 0; while (m < n && grow(k, true)) m++; if (m) say(X.ROOMS[k].n + ' ' + roomLv(k) + '단계가 됐어요'); };
+  const b = el.querySelector('[data-k]'); if (!b) return; const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { if (e.button > 0 || readonly || !roomOpen(k) || roomFull(k) || !roomLv(k)) return; const l0 = roomLv(k); holdStart(() => !roomFull(k) && $('#shade').hidden && ui.tab === 'den' && grow(k, true), () => { const n = roomLv(k) - l0; say(X.ROOMS[k].n + ' +' + n + '단계 · 지금 ' + roomLv(k) + '단계' + (roomFull(k) ? ' (최고)' : acc.gold < roomCost(k) ? ' · 골드를 다 썼어요' : ''), 2200); }); });
+  b.onclick = () => { if (heldJust()) return; grow(k); }; b.oncontextmenu = e => e.preventDefault();
 }
 $('#auto').onclick = () => { if (readonly) return; acc.den.auto = !acc.den.auto; dirty = true; save(); refresh(); autoN = 0; say(acc.den.auto ? '싼 방부터 알아서 키워요. 한 번에 가진 골드의 10%까지만 써요' : '이제 직접 키워요'); };
 
 // ── 성 | 굴 속: 첫 안내가 끝나면 성이 먼저 보인다. 고른 쪽을 기억한다
 const fortOn = () => ui.dv !== 'nest' || guideOn('new', 'play', 'won') && canP('fort'), fst = () => $('#app').dataset.deck | 0;
 const fort = createDuel({ send: $('#fsend'), den: () => acc.den,
-  canvas: $('#fort'), panel: $('#fpan'), tabs: $('#ftab'), cmd: $('#fcmd'), ui, saveUi, reduced, esc, short: D.short, say, play, modal, close: closeSheet, ft, ctx: fortCtx, fight: () => fight, own: () => rushReady ? ownAnts() : [], kit: () => rush.kit, hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[antId(id)] || {}).a || rush.kit.HERO, label: id => rush.label(id), tag: id => rush.tagName(id), icon: iconHtml, readonly: () => readonly,
+  canvas: $('#fort'), panel: $('#fpan'), tabs: $('#ftab'), cmd: $('#fcmd'), ui, saveUi, reduced, esc, short: U.short, say, play, modal, close: closeSheet, ft, ctx: fortCtx, fight: () => fight, own: () => rushReady ? ownAnts() : [], kit: () => rush.kit, hero: () => rush.hero(), dressKey: () => rush.dressKey(), art: id => (rush.kit.CH[antId(id)] || {}).a || rush.kit.HERO, label: id => rush.label(id), tag: id => rush.tagName(id), icon: iconHtml, readonly: () => readonly,
   still: () => rush.calm(), save: () => { dirty = true; }, restart: () => { newWave(); fort.clear(); refresh(); }, open: () => canP('fput') ? fst() : 0, taught: () => !!path?.on(), teach: () => path?.now()?.id === 'bolt' ? 'bolt' : '', did: k => did(k), expand: () => { if (fst() === 0) deck.set(1); }, zoom: on => { $('#fzoom').hidden = !on; }, room: k => pickRoom(k), move: { start: e => home.move.start(e), to: e => home.move.to(e), end: e => home.move.end(e) }, wheel: n => home.wheel(n), canEdit: () => !guideOn('new', 'play', 'won'),
 });
 // 성과 굴을 한 세상으로 잇는다. 손을 떼어 다른 쪽에 멈추면 아래 판도 그쪽 것으로 바뀐다
@@ -423,7 +421,7 @@ const plzDeck = (() => {
 
 // ── 지갑 숫자: 받으면 눈앞에서 올라간다. 저장은 받는 즉시 끝나 있고, '받기'를 누르기 전에는 숫자만 기다린다(창을 그냥 닫아도 잃지 않는다)
 const shown = { gold: null, sugar: null }, hold = { gold: 0, sugar: 0 }; let purseR = 0, purseT = 0;
-const purseOf = k => k === 'gold' ? acc.gold : rushData.sugar, purseTxt = (k, v) => k === 'gold' ? D.short(v) : Math.round(v).toLocaleString('ko-KR');
+const purseOf = k => k === 'gold' ? acc.gold : rushData.sugar, purseTxt = (k, v) => k === 'gold' ? U.short(v) : Math.round(v).toLocaleString('ko-KR');
 function purse() {
   cancelAnimationFrame(purseR); const now = performance.now(), dt = Math.min(.1, (now - purseT) / 1000); purseT = now; let more = false;
   for (const k of ['gold', 'sugar']) { const to = Math.max(0, purseOf(k) - hold[k]), a = shown[k], d = a == null ? 0 : to - a; shown[k] = a == null || reduced || d < 0 || Math.abs(d) < 1 ? to : Math.min(to, a + Math.max(1, d * Math.min(1, dt * 5))); if (shown[k] !== to) more = true; const t = purseTxt(k, shown[k]), el = $('#' + k); if (el.dataset.t !== t) { el.dataset.t = t; if (!el.firstElementChild) el.innerHTML = (k === 'gold' ? icon('coin', 22) : SUGAR) + '<b></b>'; el.querySelector('b').textContent = t; } el.classList.toggle('rise', more && d > 0); }
@@ -446,7 +444,7 @@ function refresh() {
   myFace(); $('#seed').setAttribute('aria-label', '모의 달러. 누르면 모의투자로 가요'); $('#seed').innerHTML = icon('usd', 22) + '<b>$' + Math.floor(Number(BigInt(S3.mark3x(acc.invest.book, quotes.live, USD_F).equity) / 10000n) / 100).toLocaleString('en-US') + '</b><small>모의투자 →</small>';
   if (ui.tab !== 'den') return;
   const boss = fight.boss, w = fight.wave; viewSync(); fort.paint();
-  $('#wtx').textContent = w + '단계' + (fight.drill ? ' · 몸풀기' : boss ? ' · 대장' : ''); $('#pmv').textContent = '1분에 +' + D.short(M.perMin(d, rushData.stage)); $('#pms').textContent = '쉬어도 ' + Math.floor(X.restCap(d.rx.farm)) + '시간 쌓여요'; $('#gos').textContent = guideOn('new') ? '첫 러시 시작' : '러시 ' + rushData.sel + '단계'; $('#firstl').hidden = !guideOn('new'); $('#app').dataset.guide = guideOn('new') ? 'new' : '';
+  $('#wtx').textContent = w + '단계' + (fight.drill ? ' · 몸풀기' : boss ? ' · 대장' : ''); $('#pmv').textContent = '1분에 +' + U.short(M.perMin(d, rushData.stage)); $('#pms').textContent = '쉬어도 ' + Math.floor(X.restCap(d.rx.farm)) + '시간 쌓여요'; $('#gos').textContent = guideOn('new') ? '첫 러시 시작' : '러시 ' + rushData.sel + '단계'; $('#firstl').hidden = !guideOn('new'); $('#app').dataset.guide = guideOn('new') ? 'new' : '';
   const rd = rushReady ? works.ready() : []; newRoom(); $('#fview [data-v=nest]').classList.toggle('dot', !!rd.length && !guideOn('new', 'play', 'won'));
   for (const k of SPOTS) { const b = $('#r-' + k), hall = k === 'hall' || !!WK.WORKS[k], l = hall ? 0 : roomLv(k), open = roomOpen(k); b.hidden = far(k); b.classList.toggle('go', rd.includes(k)); b.querySelector('b').textContent = hall ? '' : l || (open ? '' : ''); b.classList.toggle('lv', !!l); b.classList.toggle('on', rsel === k); b.classList.toggle('off', !open); b.classList.toggle('new', !hall && open && !l); b.classList.toggle('can', !hall && canRoom(k)); b.classList.toggle('need', weak === k); b.setAttribute('aria-label', WK.nameOf(k) + (l ? ' ' + l + '단계' : open ? '' : ' 잠김')); }
   if (!fortOn()) roomCard();
@@ -460,8 +458,8 @@ function restReward() {
   if (readonly || rush.battling()) return; const o = M.takeRest(acc, rushData, Date.now()); if (!o || !o.gold) { harvest(); return; }
   save(); hold.gold = o.gold; hold.sugar = o.sugar || 0; refresh();
   const h = Math.floor(o.sec / 3600), m = Math.floor(o.sec % 3600 / 60), bx = rush.box(), box = bx.ok && bx.i >= 0 && canP('rush');
-  modal('쉬는 동안 개미가 일했어요', '<div class="big">' + icon('coin', 40) + '<b>+' + D.short(o.gold) + '</b></div><p class="mid">' + (h ? h + '시간 ' : '') + m + '분 동안 번 골드예요.' + (o.sugar ? ' 각설탕도 ' + o.sugar + '개 모았어요.' : '') + (o.used < o.sec ? ' 한 번에 최대 ' + Math.floor(o.cap) + '시간까지 쌓여요. 버섯 농장을 키우면 늘어나요.' : '') + '</p>' + (box ? '<div class="rbx">' + ricon('box:' + bx.i, 64) + '<p><b>' + GW.BOX[bx.i].n + '도 도착했어요</b><small>열면 골드와 각설탕이 최대 10배</small></p></div>' : '') + '<button class="go wide" id="okb">' + (box ? '받고 상자 열기' : '받기') + '</button>'); const n0 = $('#heading');
-  $('#okb').onclick = () => { payFly($('#okb'), o.sugar ? ['gold', 'sugar'] : ['gold']); closeSheet(); if (!box) say('골드 +' + D.short(o.gold) + (o.sugar ? ' · 각설탕 +' + o.sugar : '') + ' 받았어요'); if (box) setTimeout(boxSheet, reduced ? 0 : 650); };
+  modal('쉬는 동안 개미가 일했어요', '<div class="big">' + icon('coin', 40) + '<b>+' + U.short(o.gold) + '</b></div><p class="mid">' + (h ? h + '시간 ' : '') + m + '분 동안 번 골드예요.' + (o.sugar ? ' 각설탕도 ' + o.sugar + '개 모았어요.' : '') + (o.used < o.sec ? ' 한 번에 최대 ' + Math.floor(o.cap) + '시간까지 쌓여요. 버섯 농장을 키우면 늘어나요.' : '') + '</p>' + (box ? '<div class="rbx">' + ricon('box:' + bx.i, 64) + '<p><b>' + GW.BOX[bx.i].n + '도 도착했어요</b><small>열면 골드와 각설탕이 최대 10배</small></p></div>' : '') + '<button class="go wide" id="okb">' + (box ? '받고 상자 열기' : '받기') + '</button>'); const n0 = $('#heading');
+  $('#okb').onclick = () => { payFly($('#okb'), o.sugar ? ['gold', 'sugar'] : ['gold']); closeSheet(); if (!box) say('골드 +' + U.short(o.gold) + (o.sugar ? ' · 각설탕 +' + o.sugar : '') + ' 받았어요'); if (box) setTimeout(boxSheet, reduced ? 0 : 650); };
   const w = setInterval(() => { if ($('#heading') === n0 && !$('#shade').hidden) return; clearInterval(w); if (hold.gold || hold.sugar) setTimeout(() => { hold.gold = hold.sugar = 0; refresh(); }, 900); }, 400);   // 단추 대신 닫기를 눌러도 숫자는 올라간다
 }
 /** 쉬는 상자를 내 성에서 열기. 내용과 확률은 러시 화면과 같은 규칙(shared/grow.js)이다 */
@@ -474,8 +472,8 @@ function boxChip() { const e = $('#bxd'); if (!e) return; const b = rushReady &&
 $('#bxd').onclick = () => boxSheet();
 function attendSheet() {
   const a = acc.den.att, done = a.d === dayKey(), nextN = done ? a.n : a.n % 7 + 1;
-  modal('출석 보상', '<div class="days">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<div class="' + (n < nextN || (done && n === nextN) ? 'got' : n === nextN ? 'now' : '') + '"><small>' + n + '일째</small>' + SUGAR + '<b>' + M.LOGIN[n - 1] + '</b><small>+' + D.short(M.attendGold(acc.den, rushData.stage, n)) + ' G</small></div>').join('') + '</div><p class="mid">각설탕은 뽑기에, 골드는 강화에 써요. 하루 빠져도 이어져요.</p><button class="go wide" id="attb" ' + (done ? 'disabled' : '') + '>' + (done ? '오늘은 받았어요' : '오늘 보상 받기') + '</button>');
-  $('#attb').onclick = () => { if (readonly) return; const r = M.attend(acc, rushData, dayKey()); if (!r) return; const usd = M.seedFor(acc.invest, 'attend', dayKey(), tune().seed); rush.stat('days', 1); save(); play('jack'); refresh(); badge(); attendSheet(); say('출석 ' + r.day + '일째 · 각설탕 +' + r.sugar + ' · 골드 +' + D.short(r.gold) + (usd ? ' · $' + usd : '')); };
+  modal('출석 보상', '<div class="days">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<div class="' + (n < nextN || (done && n === nextN) ? 'got' : n === nextN ? 'now' : '') + '"><small>' + n + '일째</small>' + SUGAR + '<b>' + M.LOGIN[n - 1] + '</b><small>+' + U.short(M.attendGold(acc.den, rushData.stage, n)) + ' G</small></div>').join('') + '</div><p class="mid">각설탕은 뽑기에, 골드는 강화에 써요. 하루 빠져도 이어져요.</p><button class="go wide" id="attb" ' + (done ? 'disabled' : '') + '>' + (done ? '오늘은 받았어요' : '오늘 보상 받기') + '</button>');
+  $('#attb').onclick = () => { if (readonly) return; const r = M.attend(acc, rushData, dayKey()); if (!r) return; const usd = M.seedFor(acc.invest, 'attend', dayKey(), tune().seed); rush.stat('days', 1); save(); play('jack'); refresh(); badge(); attendSheet(); say('출석 ' + r.day + '일째 · 각설탕 +' + r.sugar + ' · 골드 +' + U.short(r.gold) + (usd ? ' · $' + usd : '')); };
 }
 
 // ── 순위
@@ -511,13 +509,16 @@ let noteAt = 0, kicked = false, muteAt = 0, hideKey = '';
 const tune = () => tuneNow(net.board?.()?.cfg?.ac2m), hcfg = () => net.board?.()?.cfg?.ac2m || {}, muted = uid => !!banOf(net.board?.(), uid);
 function onBoard() {
   M.setDenX(tune().den); const c = hcfg(), n = c.note, b = banOf(net.board(), net.st.uid), bw = net.st.uid && net.board?.()?.ban?.[id8(net.st.uid)], bn = b || (bw?.w && Date.now() - bw.ts < 6048e5 ? bw : null);   // 경고는 글쓰기를 막지 않고, 7일 안에 들어오면 꼭 보인다
-  if (n?.t && n.ts > (ui.noteSeen || 0) && n.ts !== noteAt && !rush.battling() && $('#shade').hidden) { noteAt = n.ts; ui.noteSeen = n.ts; saveUi(); modal('방장 공지', '<p class="gsay">' + esc(String(n.t).slice(0, 300)) + '</p><button class="go wide" id="nok">확인</button>'); $('#nok').onclick = closeSheet; }
+  if (n?.t && n.ts > (ui.noteSeen || 0) && n.ts !== noteAt && !rush.battling() && $('#shade').hidden) { noteAt = n.ts; ui.noteSeen = n.ts; saveUi(); const l = linkOf(n); modal('방장 공지', '<p class="gsay">' + esc(String(n.t).slice(0, 300)) + '</p>' + (l ? '<a class="sub wide nlk" target="_blank" rel="noopener noreferrer" href="' + esc(l.u) + '">' + esc(l.b) + ' ↗</a>' : '') + '<button class="go wide" id="nok">확인</button>'); $('#nok').onclick = closeSheet; }
+  GD.setMore(badOf(c)); { const h = $('#hih'), t = String(c.hi || '').slice(0, 60); if (h && h.textContent !== t) { h.textContent = t; h.hidden = !t; } } mailIn(c);
   if (b?.m === 'kick' && !kicked) { kicked = true; modal('잠시 쉬어 가요', '<p>방장이 ' + Math.ceil((b.u - Date.now()) / 60000) + '분 동안 입장을 막았어요. 기록은 그대로 남아 있어요.</p>'); selectTab('den'); }
   // 제재는 까닭과 끝나는 시각, 이의를 말할 곳을 함께 보여 준다
   if (bn?.m === 'mute' && bn.ts !== muteAt && bn.ts !== ui.muteSeen && !rush.battling() && $('#shade').hidden) { muteAt = ui.muteSeen = bn.ts; saveUi(); modal(bn.w ? '경고를 받았어요' : '잠시 글을 쓸 수 없어요', '<p>' + (bn.y ? '까닭: ' + esc(String(bn.y).slice(0, 20)) + '<br>' : '') + (bn.w ? '다음에는 글쓰기가 멈출 수 있어요.' : new Date(bn.u).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '에 풀려요. 게임과 기록은 그대로예요.') + '</p><button class="sub wide" id="mtT">잘못된 것 같아요</button><button class="go wide" id="mtO">확인</button>'); $('#mtO').onclick = closeSheet; $('#mtT').onclick = tellSheet; }
   { const k = Object.keys(c.hide || {}).join() + (c.bots === false ? 'x' : ''); if (k !== hideKey) { hideKey = k; for (const e of $$('#feed .msg')) if (e.dataset.id && c.hide?.[e.dataset.id]) e.remove(); board.render(); } }
   $('#t-plaza').classList.toggle('off', !!b && b.m === 'kick'); { const e = eventOf(c), L = $('#lockn'); L.hidden = !c.lock && !e; L.classList.toggle('ev', !c.lock && !!e); L.textContent = c.lock ? String(c.lockT || '점검 중이에요. 기록은 안전해요').slice(0, 40) : e ? e.n + ' 이벤트 · ' + leftOf(e.u - Date.now()) + ' 남음' : ''; if (e && ui.evSeen !== e.u && !rush.battling()) { ui.evSeen = e.u; saveUi(); say('방장 이벤트가 열렸어요: ' + e.n, 4000); } }
 }
+/** 전체 선물: 한 기록에 한 번. 받은 번호를 기록에 남겨 다른 기기에서 또 받지 않는다 */
+function mailIn(c) { if (readonly || rush.battling() || !$('#shade').hidden || guideOn('new')) return; const m = mailOf(c, acc.mails || []); if (!m) return; acc.mails = [...(acc.mails || []), m.id].slice(-20); if (m.k === 'gold') D.gain(acc, m.n, 'gift'); else if (m.k === 'usd') M.giftSeed(acc.invest, m.n); else rushData[m.k] = (rushData[m.k] || 0) + m.n; save(); refresh(); play('jack'); modal('선물이 왔어요!', '<div class="gmail"><i aria-hidden="true">🎁</i><b>' + MAIL[m.k][0] + ' ' + m.n.toLocaleString('ko-KR') + '</b><p>' + esc(m.t || '방장이 모두에게 보낸 선물이에요.') + '</p></div><button class="go wide" id="nok">고마워요!</button>'); $('#nok').onclick = closeSheet; }
 setInterval(() => { if (!document.hidden && net.board?.()) onBoard(); }, 5000);   // 전투 중이거나 창이 열려 있어 못 본 공지·경고를 다시 확인한다
 /** 다른 사람에게 보이는 이름. 저장된 이름은 그대로 두고, 운영자처럼 보이거나 거친 이름만 바꿔 내보낸다 */
 const pubNick = () => GD.checkNick(acc.nick, admin.isHost()) ? '개미' + String([...String(net.st.uid || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 9000 + 1000) : acc.nick;
@@ -540,13 +541,13 @@ async function invite() {
 }
 function meSheet() {
   const d = acc.den;
-  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < E.MAX_LEVEL ? (E.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', D.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('성 대전 최고 단계', F.ensure(d).du.best) + pair('굴이 1분에 버는 골드', D.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
+  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < E.MAX_LEVEL ? (E.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', U.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('성 대전 최고 단계', F.ensure(d).du.best) + pair('굴이 1분에 버는 골드', U.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
   $('#topal').onclick = () => pals.open(); $('#toset').onclick = settingSheet; $('#torank').onclick = rankSheet;
 }
 /** 골드 칩: 지금 버는 속도와 더 버는 방법. 누르면 그 자리로 바로 간다 */
 function goldSheet() {
-  const d = acc.den, pm = M.perMin(d, rushData.stage), cap = X.restCap(d.rx?.farm || 0), tips = [['금고 키우기', '가만히 있어도 더 쌓여요', 'earn', () => { selectTab('den'); view('nest'); pickRoom('earn'); }], ['러시 한 판', '한 판에 약 ' + D.short(M.runGold(rushData.stage) * 2) + ' 골드', 'rush', () => selectTab('rush')], ['버섯 농장', '쉬는 동안 ' + cap + '시간까지 쌓여요', 'farm', () => { selectTab('den'); view('nest'); pickRoom('farm'); }]];
-  modal('골드', '<div class="box">' + pair('가진 골드', D.short(acc.gold)) + pair('1분에', '+' + D.short(pm)) + pair('한 시간에', '+' + D.short(pm * 60)) + pair('꺼 둔 동안', '최대 ' + cap + '시간 · 약 ' + D.short(pm * 60 * cap * M.REST_RATE)) + '</div><h3>더 버는 방법</h3>' + tips.map(([n, t], i) => '<button class="sub wide gtip" data-g="' + i + '"><b>' + n + '</b><small>' + t + '</small></button>').join('') + '<p class="tiny">골드는 공격 훈련, 방 키우기, 강화에 써요. 게임 안에서만 쓰는 돈이에요.</p>');
+  const d = acc.den, pm = M.perMin(d, rushData.stage), cap = X.restCap(d.rx?.farm || 0), tips = [['금고 키우기', '가만히 있어도 더 쌓여요', 'earn', () => { selectTab('den'); view('nest'); pickRoom('earn'); }], ['러시 한 판', '한 판에 약 ' + U.short(M.runGold(rushData.stage) * 2) + ' 골드', 'rush', () => selectTab('rush')], ['버섯 농장', '쉬는 동안 ' + cap + '시간까지 쌓여요', 'farm', () => { selectTab('den'); view('nest'); pickRoom('farm'); }]];
+  modal('골드', '<div class="box">' + pair('가진 골드', U.short(acc.gold)) + pair('1분에', '+' + U.short(pm)) + pair('한 시간에', '+' + U.short(pm * 60)) + pair('꺼 둔 동안', '최대 ' + cap + '시간 · 약 ' + U.short(pm * 60 * cap * M.REST_RATE)) + '</div><h3>더 버는 방법</h3>' + tips.map(([n, t], i) => '<button class="sub wide gtip" data-g="' + i + '"><b>' + n + '</b><small>' + t + '</small></button>').join('') + '<details class="unitT"><summary>숫자 단위 보기</summary><p>' + U.table().map(([u, z]) => '<span><b>' + u + '</b>0이 ' + z + '개</span>').join('') + '</p></details><p class="tiny">골드는 공격 훈련, 방 키우기, 강화에 써요. 게임 안에서만 쓰는 돈이에요.</p>');
   $$('#sheet .gtip').forEach(b => b.onclick = () => { closeSheet(); tips[+b.dataset.g][3](); });
 }
 const botText = () => '봇 이야기 ' + (settings.nobot ? '숨김' : '보임');
@@ -565,7 +566,7 @@ const setg = createSettings({ $, $$, modal, say, play, ui, rset: k => k === 'sha
   test: k => { snd.unlock(); if (k === 'fx') { play('win'); return; } if (!ui.bgm) { say('배경음악이 꺼져 있어요'); return; } const hot = k === 'hot'; bgm.duck(false); bgm.scene(hot ? 'battle' : 'home'); bgm.level(hot ? 1 : 0); clearTimeout(setg.t); setg.t = setTimeout(() => { if (ui.tab !== 'rush') musicNow(); }, 9000); },
   acct: { html: acctHtml, bind: acctBind }, noti: { html: () => '<h3>광장</h3><button id="botB" class="sub wide" aria-pressed="' + !settings.nobot + '">' + botText() + '</button><button id="blkL" class="sub wide">차단한 사람 ' + settings.blocked.length + '명</button>', bind: notiBind }, help: { html: helpHtml, bind: helpBind } });
 /** 세이브 내보내기·가져오기(save_ui.js). 고치는 일은 게임이 늘 쓰는 고치기 함수에 맡긴다 */
-const fixSave = (a, r) => { if (!a || typeof a !== 'object' || a.schema !== SCHEMA_VERSION || !r || typeof r !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number.isFinite(+v) ? +v : lo))); a.uid = acc.uid; a.nick = String(a.nick || '').replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 12) || acc.nick; a.level = n(a.level, 1, E.MAX_LEVEL); a.xp = n(a.xp, 0, 1e7); a.gold = n(a.gold, 0, 1e15); const o = upgrade(a); M.ensure(o); F.ensure(o.den); WK.ensure(o.den); return { acc: o, rush: M.fixRush(r) }; };
+const fixSave = (a, r) => { if (!a || typeof a !== 'object' || a.schema !== SCHEMA_VERSION || !r || typeof r !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number.isFinite(+v) ? +v : lo))); a.uid = acc.uid; a.nick = String(a.nick || '').replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 12) || acc.nick; a.level = n(a.level, 1, E.MAX_LEVEL); a.xp = n(a.xp, 0, 1e7); a.gold = n(a.gold, 0, U.NUM_MAX); const o = upgrade(a); M.ensure(o); F.ensure(o.den); WK.ensure(o.den); return { acc: o, rush: M.fixRush(r) }; };
 const saveUi_ = createSaveUi({ $, modal, close: closeSheet, say, esc, pair, store, now: () => ({ acc, rush: rushData }), fix: fixSave, back: () => settingSheet('acct'), flush: () => { save(); saveUi(); }, freeze: (on = true) => { readonly = on; },
   can: () => readonly && !frozen ? '다른 탭에서 하는 중이에요' : clash ? '먼저 서버 기록과 비교해 하나를 골라 주세요' : rush.battling() ? '전투를 마친 뒤 해 주세요' : frozen && !thaw() ? '원본을 보관하지 못했어요' : '',
   put: (a, r) => { a.uid = acc.uid; a.cloud = { code: acc.cloud.code, rev: acc.cloud.rev, at: 0, reset: true }; putAll(a, r); cloudSave(true); } });   // 서버에 있던 기록은 덮기 전에 이 기기에 남는다(cloudCheck 의 reset)
@@ -573,19 +574,23 @@ const settingSheet = tab => setg.open(typeof tab === 'string' ? tab : '');
 function acctHtml() {
   const on = net.st.status === 'online';
   return '<h3>이름</h3><div class="row"><input id="nick" maxlength="12" value="' + esc(acc.nick) + '" aria-label="이름 1~12자"><button id="nickok" class="sub">바꾸기</button></div><h3>저장</h3><p class="tiny" id="cst"></p>'
-    + '<h3>다른 기기에서 이어하기</h3>' + (on ? '<p>이 코드를 적어 두면 다른 기기에서 불러올 수 있어요. 남에게 알려 주지 마세요.</p><div class="code" id="mycode">' + esc(acc.cloud.code || '만드는 중…') + '</div><div class="row"><input id="rcode" placeholder="XXXX-XXXX-XXXX" maxlength="14" aria-label="복구 코드"><button id="restore" class="sub">불러오기</button></div><p class="tiny" id="rfb"></p>' : '<p>서버에 연결되면 이어하기 코드가 생겨요. 지금은 이 기기에만 저장돼요.</p>')
+    + '<h3>다른 기기에서 이어하기</h3>' + (on ? '<p>이 코드를 적어 두면 다른 기기에서 불러올 수 있어요. 남에게 알려 주지 마세요.</p><div class="code" id="mycode">' + esc(acc.cloud.code || '만드는 중…') + '</div><div class="row"><input id="rcode" placeholder="XXXX-XXXX-XXXX" maxlength="14" aria-label="복구 코드"><button id="restore" class="sub">불러오기</button></div><p class="tiny" id="rfb"></p><button id="howk" class="sub wide">기록이 이어지는 방법 보기</button>' : '<p>서버에 연결되면 이어하기 코드가 생겨요. 지금은 이 기기에만 저장돼요.</p>')
     + '<h3>기록 관리</h3><button id="reset" class="sub wide">기록 처음부터</button><p class="tiny">주식개미 월가정복은 2026년 12월 26일에 모두 새로 시작했어요. 예전 개미시티 기록은 따로 그대로 있어요.</p>' + saveUi_.html() + '<button id="logb" class="sub wide">시험 기록 복사</button><p class="tiny">단계, 승패, 보상 같은 전투 기록만 이 기기에 남아요. 이름과 코드, 채팅은 들어가지 않아요.</p>';
+}
+/** 이어하기 코드로 기록 찾기 → 한 번 더 부르면 바꾼다. 바꿨으면 true */
+async function restoreCode(st, raw, fb) {
+    const code = String(raw).trim().toUpperCase(); if (!/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) { fb.textContent = '코드는 XXXX-XXXX-XXXX 모양이에요.'; return false; }
+    if (st.armed?.code === code) { const armed = st.armed; if (!(frozen ? thaw() : !SV.keepCopy(store, 'local', packNow()))) return false; cloudSeen = Date.now(); clash = null; if (armed.old) { startOver(armed.a.nick, code, acc.uid); say('이름과 코드를 이어받아 처음부터 시작해요'); return true; } const a = armed.a; a.cloud = { code, rev: a.cloud?.rev || 0, at: Date.now() }; putAll(a, armed.r); say('기록을 불러왔어요'); return true; }
+    try { let a = JSON.parse((await net.loadAccount(code))?.inv || 'null'), r = null; if (a) r = M.unpackRush((await net.loadAccount(code, 'rush'))?.inv || '{}'); else { const o = JSON.parse((await net.loadAccount(code, 'old'))?.inv || 'null'); if (o && o.schema === SCHEMA_VERSION) { const m = M.migrate(upgrade(o), null, null, Date.now()); a = m.acc; r = m.rush; } } if (!a || a.schema !== SCHEMA_VERSION) { fb.textContent = '그 코드의 기록이 없어요.'; return false; } if (!IO.isNow(a)) { st.armed = { code, a: { nick: String(a.nick || acc.nick).slice(0, 12) }, old: true }; fb.textContent = '초기화 전 기록이에요. 한 번 더 누르면 이름과 코드만 이어받아 처음부터 시작해요. 지금 이 기기 기록은 사라져요.'; return false; } st.armed = { code, a: upgrade(a), r }; fb.textContent = 'Lv.' + a.level + ' · 스테이지 ' + r.stage + ' 기록을 찾았어요. 한 번 더 누르면 이 기기 기록을 덮어써요.'; } catch { fb.textContent = '불러오지 못했어요. 잠시 뒤 다시 해 보세요.'; }
+    return false;
 }
 function acctBind() {
   saveUi_.bind();
   $('#logb').onclick = () => copyText(JSON.stringify(SV.logRead(store)), '시험 기록을 복사했어요'); if (clash) { const b = document.createElement('button'); b.className = 'go wide'; b.textContent = '서버 기록과 비교하기'; b.onclick = clashSheet; $('#cst').after(b); }
+  if ($('#howk')) $('#howk').onclick = () => hello.keep();
   $('#nickok').onclick = () => { const v = $('#nick').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); if (!v) { say('1~12자로 정해 주세요'); return; } { const c = GD.checkNick(v, admin.isHost()); if (c) { say(c.t); return; } } acc.nick = v; save(); refresh(); say('이름을 바꿨어요'); };
   $('#cst').textContent = cloudErr || (acc.cloud.at ? '마지막 서버 저장 ' + new Date(acc.cloud.at).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) : '아직 서버에 저장하기 전이에요');
-  if ($('#restore')) { let armed = null; $('#restore').onclick = async () => {
-    const code = $('#rcode').value.trim().toUpperCase(), fb = $('#rfb'); if (!/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) { fb.textContent = '코드는 XXXX-XXXX-XXXX 모양이에요.'; return; }
-    if (armed?.code === code) { if (!(frozen ? thaw() : !SV.keepCopy(store, 'local', packNow()))) return; cloudSeen = Date.now(); clash = null; if (armed.old) { startOver(armed.a.nick, code, acc.uid); say('이름과 코드를 이어받아 처음부터 시작해요'); return; } const a = armed.a; a.cloud = { code, rev: a.cloud?.rev || 0, at: Date.now() }; putAll(a, armed.r); say('기록을 불러왔어요'); return; }
-    try { let a = JSON.parse((await net.loadAccount(code))?.inv || 'null'), r = null; if (a) r = M.unpackRush((await net.loadAccount(code, 'rush'))?.inv || '{}'); else { const o = JSON.parse((await net.loadAccount(code, 'old'))?.inv || 'null'); if (o && o.schema === SCHEMA_VERSION) { const m = M.migrate(upgrade(o), null, null, Date.now()); a = m.acc; r = m.rush; } } if (!a || a.schema !== SCHEMA_VERSION) { fb.textContent = '그 코드의 기록이 없어요.'; return; } if (!IO.isNow(a)) { armed = { code, a: { nick: String(a.nick || acc.nick).slice(0, 12) }, old: true }; fb.textContent = '초기화 전 기록이에요. 한 번 더 누르면 이름과 코드만 이어받아 처음부터 시작해요. 지금 이 기기 기록은 사라져요.'; return; } armed = { code, a: upgrade(a), r }; fb.textContent = 'Lv.' + a.level + ' · 스테이지 ' + r.stage + ' 기록을 찾았어요. 한 번 더 누르면 이 기기 기록을 덮어써요.'; } catch { fb.textContent = '불러오지 못했어요. 잠시 뒤 다시 해 보세요.'; }
-  }; }
+  if ($('#restore')) { const st = {}; $('#restore').onclick = () => restoreCode(st, $('#rcode').value, $('#rfb')); }
   let arm = false; $('#reset').onclick = () => { if (readonly) return; if (!arm) { arm = true; $('#reset').textContent = '한 번 더 누르면 모두 지워져요'; return; } SV.keepCopy(store, 'local', packNow()); startOver(acc.nick, acc.cloud.code, acc.uid); say('처음부터 다시 시작해요'); };
 }
 /** 이름·코드·번호만 두고 처음부터 */
@@ -727,8 +732,9 @@ $('#feed').onscroll = () => { const f = $('#feed'); if (f.scrollHeight - f.scrol
 $('#newmsg').onclick = () => { $('#feed').scrollTop = $('#feed').scrollHeight; };
 $('#chatin').addEventListener('compositionstart', () => composing = true); $('#chatin').addEventListener('compositionend', () => composing = false);
 $('#compose').onsubmit = e => { e.preventDefault(); if (composing) return; const i = $('#chatin'); if (sendChat(i.value)) i.value = ''; };
+let lastSay = 0;
 function sendChat(v) {
-  const text = v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120); if (!text) return false; if (!agreed()) { agree(() => { if (sendChat(v)) $('#chatin').value = ''; }); return false; } { const w = stopText(text, 'chat'); if (w) { say(w); return false; } } if (hcfg().chat === false && !admin.isHost()) { say('방장이 채팅을 잠시 꺼 두었어요'); return false; }
+  const text = v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120); if (!text) return false; if (!agreed()) { agree(() => { if (sendChat(v)) $('#chatin').value = ''; }); return false; } { const w = stopText(text, 'chat'); if (w) { say(w); return false; } } if (hcfg().chat === false && !admin.isHost()) { say('방장이 채팅을 잠시 꺼 두었어요'); return false; } { const w = slowOf(hcfg()) * 1000 - (Date.now() - lastSay); if (w > 0 && !admin.isHost()) { say(Math.ceil(w / 1000) + '초 뒤에 쓸 수 있어요. 지금은 천천히 이야기하는 시간이에요'); return false; } } lastSay = Date.now();
   const n = Date.now(); times = times.filter(t => n - t < 10000); if (n - lastSend < 1200 || times.length >= 5) { say('조금만 천천히 보내 주세요'); return false; }
   lastSend = n; times.push(n); rush.talk(text);
   const el = bubble({ nick: acc.nick, text, mine: true });
@@ -761,8 +767,10 @@ function setNews(v) {
 const signals = createSignals({ onData: onSignals, $, $$, esc, modal, closeSheet, ui, url: params.get('sigurl') || '/data.json' });
 // 시장 탭: 시장(첫 화면) / 모의투자 / 배우기. 시세는 '시장'이 보일 때만 새로 받는다
 let sigNow = 'mkt'; const scored = new Set(ALLM.filter(w => w.u?.priced).map(w => w.sym));
-const mkt = createMkt({ $, say, play, reduced, db: OFFLINE && !params.has('mq') ? '' : String(cfg.firebase?.databaseURL || '').replace(/\/$/, ''), chk: t => GD.check(t), shown: () => ui.tab === 'signal' && sigNow === 'mkt' && !rush.battling(), nameOf, has: s => BY.has(s), scored: s => scored.has(s), openNow: m => m === 'kr' ? krOpen(Date.now()) : usSession(Date.now()).open, openStock: s => { if (path && !path.pass('invest')) return false; sigView('invest'); loadCity().then(() => { if (ui.tab === 'signal' && sigNow === 'invest') stock.detailBySym(s); }); return true; }, learn: () => { sigView('list'); } });
-function sigView(v) { sigNow = v; $$('#sigseg button').forEach(b => { b.classList.toggle('on', b.dataset.s === v); b.setAttribute('aria-pressed', String(b.dataset.s === v)); }); $('#mkt').hidden = v !== 'mkt'; $('#siglist').hidden = v !== 'list'; $('#stock').hidden = v !== 'invest'; if (v === 'mkt') mkt.open(); else mkt.close(); if (v === 'invest') { did('iv'); stock.render(); loadCity(); freshCloses(); } $('#signal').scrollTop = 0; }
+const sigbot = createSigbot({ $, el: $('#sigbot'), data: () => signals.data(), failed: () => signals.failed(), reload: () => signals.load().then(() => sigbot.render()), modal, close: closeSheet, say, play, has: s => BY.has(s), openStock: s => mktOpen(s) });
+const mktOpen = s => { if (path && !path.pass('invest')) return false; sigView('invest'); loadCity().then(() => { if (ui.tab === 'signal' && sigNow === 'invest') stock.detailBySym(s); }); return true; };
+const mkt = createMkt({ $, say, modal, bot: () => sigView('bot'), play, reduced, db: OFFLINE && !params.has('mq') ? '' : String(cfg.firebase?.databaseURL || '').replace(/\/$/, ''), chk: t => GD.check(t), shown: () => ui.tab === 'signal' && sigNow === 'mkt' && !rush.battling(), nameOf, has: s => BY.has(s), scored: s => scored.has(s), openNow: m => m === 'kr' ? krOpen(Date.now()) : usSession(Date.now()).open, openStock: s => mktOpen(s), learn: () => { sigView('list'); } });
+function sigView(v) { sigNow = v; $$('#sigseg button').forEach(b => { b.classList.toggle('on', b.dataset.s === v); b.setAttribute('aria-pressed', String(b.dataset.s === v)); }); $('#mkt').hidden = v !== 'mkt'; $('#sigbot').hidden = v !== 'bot'; if (v === 'bot') sigbot.render(); $('#siglist').hidden = v !== 'list'; $('#stock').hidden = v !== 'invest'; if (v === 'mkt') mkt.open(); else mkt.close(); if (v === 'invest') { did('iv'); stock.render(); loadCity(); freshCloses(); } $('#signal').scrollTop = 0; }
 $$('#sigseg button').forEach(b => b.onclick = () => sigView(b.dataset.s)); $('#siglist').addEventListener('toggle', e => { if (e.target.open && e.target.classList.contains('term')) did('term'); }, true);
 
 // ── 게시판
@@ -842,7 +850,7 @@ const rush = createRush($('#rush'), {
   commit: (first_, cb) => { const e = save(); cb(e ? 'fail' : 'local'); if (e) return false; cloudSave(first_).then(ok => { if (ok) cb('server'); }); if (first_) publishDen(); return true; },
   log: o => { if (!readonly) SV.logAdd(store, { v: IO.REL, at: Date.now(), mood: moodNow(), ...o }); }, gold: () => acc.gold, setGold: v => { const d = Math.max(0, Math.round(v)) - acc.gold; if (d > 0) D.gain(acc, d, 'rush'); else if (d < 0) { acc.gold += d; acc.ledger.burned -= d; acc.ledger.byReason.rushUp = (acc.ledger.byReason.rushUp || 0) + d; } dirty = true; },
   clean: () => ui.clean, tag: () => !ui.clean && !!ui.show.tag, mood: moodNow, hot: isHot, room: k => roomLv(k), rooms: () => Object.keys(X.ROOMS).reduce((a, k) => a + roomLv(k), 0), perMin: () => M.perMin(acc.den, rushData.stage), raid: pts => { if (!readonly && net.st.status === 'online') net.putRaid({ nick: acc.nick, pts, title: rushData.ttl || levelTitle(acc.level) }).catch(() => {}); }, tune: k => { oddRun = oddOn && k === 'rush'; oddOn = false; const t = tune(), m = k ? SEA.mods(rushData, Date.now(), k, oddRun) : {}; return { ...t, hp: t.hp * (m.hp || 1), dmg: t.dmg * (m.dmg || 1), cnt: t.cnt * (m.n || 1), gold: t.gold * (m.gold || 1), xp: t.xp * (m.xp || 1), spd: t.spd * (m.spd || 1), joy: m.joy, rate: m.rate, rw: m.rw, atk: m.atk, me: m.me, pet: m.pet, mag: m.mag }; }, count: (k, n) => SEA.count(rushData, k, n, Date.now()), sea: () => SEA.bonus(rushData), raidRank: () => net.st.status === 'online' ? net.readRaid() : Promise.reject(new Error('off')),
-  helps: () => M.helps(acc.den), nick: () => acc.nick, short: D.short, say, refresh, sfx: () => ui.sfx, bgm: () => ui.bgm, toggleSound: () => $('#sndb').onclick(), music: rushMusic, settings: () => setg.open('', true), blocked: () => settings.blocked, news: () => newsTitle && '새 소식: ' + newsTitle,
+  helps: () => M.helps(acc.den), nick: () => acc.nick, short: U.short, say, refresh, sfx: () => ui.sfx, bgm: () => ui.bgm, toggleSound: () => $('#sndb').onclick(), music: rushMusic, settings: () => setg.open('', true), blocked: () => settings.blocked, news: () => newsTitle && '새 소식: ' + newsTitle,
   dot: v => $('#t-rush').classList.toggle('dot', v), openNews: channelSheet, openPeer: peerSheet, go: (t, sub) => rush.battling() && t !== 'den' && path && !path.can(t) ? selectTab('den') : selectTab(t, sub),   // 싸우다 나갈 때 갈 곳이 아직 잠겨 있으면 내 성으로
   sheet: on => $('#app').classList.toggle('rsheet', on), battle: () => { closeSheet(); $('#app').classList.add('fight'); $('nav').inert = true; guideTo('play'); layout(); },
   level: () => acc.level, xp: n => { if (!readonly && E.addXp(acc, n, dayKey())) { dirty = true; refresh(); } },
@@ -856,6 +864,16 @@ const rush = createRush($('#rush'), {
 rush.big?.(document.documentElement.classList.contains('bigtx')); rushReady = true; { const d = ft().du; if (d.back0 != null && !d.s0) { d.s0 = 1; const q = F.suggest(d, ownAnts()); d.deck = q.deck; d.tow = q.tow; } } newWave();   // 처음 여는 성은 첫 공격로에 맞춘 배치로 시작한다
  faces = ['me:', 'ant:IWM', 'ant:QLD'].map(k => iconHtml(k, 44)); myFace(); field.sel = rsel;
 /** 새 출발 안내. 한 번만 뜬다 */
+/** 옆으로 넘기는 줄: 컴퓨터에서도 마우스로 끌거나 휠을 굴려 넘긴다(손가락은 원래대로) */
+function dragRows(at) {
+  const rowOf = e => { for (const n of e.composedPath()) if (n.nodeType === 1 && n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return n; return null; }; let r = null, x = 0, s0 = 0, mv = false;
+  at.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || e.target.closest?.('input,textarea')) return; r = rowOf(e); if (r) { x = e.clientX; s0 = r.scrollLeft; mv = false; } });
+  addEventListener('pointermove', e => { if (!r) return; const d = e.clientX - x; if (Math.abs(d) > 5) mv = true; if (mv) r.scrollLeft = s0 - d; }); addEventListener('pointerup', () => { if (r && mv) { const stop = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 0); } r = null; });
+  at.addEventListener('wheel', e => { if (e.deltaX || !e.deltaY || e.ctrlKey) return; const n = rowOf(e); if (!n || n.scrollHeight > n.clientHeight + 4) return; const b = n.scrollLeft; n.scrollLeft += e.deltaY; if (n.scrollLeft !== b) e.preventDefault(); }, { passive: false });
+}
+dragRows(document);
+const setNick = t => { const c = GD.checkNick(t, admin.isHost()); if (c) return c.t; acc.nick = t; save(); refresh(); return ''; };
+const hello = createHello({ $, modal, close: closeSheet, say, esc, get icon() { return iconHtml('job:none', 84) || iconHtml('ant:QQQ', 84); }, copy: copyText, name: () => acc.nick, setName: setNick, code: () => acc.cloud.code || '', online: () => net.st.status === 'online' || net.st.conn !== 'off', wantCode: () => { if (!acc.cloud.code && net.st.status === 'online') cloudSave(true); }, restore: restoreCode, done: () => { path && path.tick(); } });
 function eraSheet() { modal('주식개미 월가정복', '<p><b>개미시티 시험판이 새 이름으로 다시 시작해요.</b> 번개, 난이도, 성이 모두 새로워져서 2026년 12월 26일에 모두의 기록을 처음으로 되돌렸어요.</p><div class="box">' + pair('처음부터', '레벨 · 골드 · 개미 · 장비 · 성') + pair('그대로', '이름 · 이어하기 코드 · 친구') + '</div><p class="tiny">예전 개미시티 본편과 3D 기록은 건드리지 않았어요. 순위도 모두 0에서 시작해요.</p><button class="go wide" id="okb">새로 시작하기</button>'); }
 
 // ── 길잡이(규칙 shared/path.js, 화면 path.js). 기록은 따로 두고, 없어져도 진행에는 영향이 없다
@@ -866,7 +884,7 @@ path = createPath({
   view: () => { const f = ft(), a = rush.pathInfo(); return { ...a, runs: rushData.rec.runs | 0, stage: rushData.stage, atk: rushData.up.atk | 0, eq: rushData.eq.filter(Boolean).length, pulls: rushData.stat.pulls | 0, chars: Object.keys(rushData.ch).length, lead: rushData.lead, earn: acc.den.up.earn, fwin: f.win | 0, fbest: f.du.best | 0, fants: f.du.deck.filter(v => v.startsWith('a:')).length, flv: Object.values({ ...f.lv, ...f.du.lv, }).reduce((x, y) => x + (y | 0), 0), part: f.part | 0, dun: rushData.stat.dun | 0, att: acc.den.att.n | 0, camp: acc.den.rx.camp | 0, trips: rushData.ex.length + (rushData.stat.trip | 0), job: rushData.job, plus: rushData.stat.plus | 0, loop: !!rushData.set.loop, gold: acc.gold, sugar: rushData.sugar, stone: rushData.stone | 0, old: acc.stats.rounds > 0, works: acc.den.wk ? { ore: acc.den.wk.o?.a?.length | 0, hire: (acc.den.wk.m?.p ?? -1) >= 0 ? 1 : 0, drill: acc.den.wk.t?.a ? 1 : 0, dig: acc.den.wk.g?.n | 0 } : null }; },
   cost: () => ({ earn: nextUp('earn'), camp: nextUp('camp'), fup: Math.min(...Object.keys(F.UPS).map(k => F.upCost(ft(), k))), ...rush.pathCost() }),
   give: o => { if (readonly) return; if (o.gold) D.gain(acc, o.gold, 'path'); for (const k of ['sugar', 'stone']) if (o[k]) rushData[k] = (rushData[k] || 0) + o[k]; if (o.part) ft().part = (ft().part || 0) + o.part; if (o.ants || o.gear) rush.pathGift(o); if (o.en) rush.enAdd(o.en); dirty = true; save(); refresh(); },
-  reset: () => { closeSheet(); menu(false); rush.closeSheet && rush.closeSheet(); }, onOpen: () => { $('#app').classList.toggle('learn', path?.on()); refresh(); visitPaint(); badge(); }, grad: () => { rushData.ttl ||= '고수'; dirty = true; save(); },
+  taught: () => { guide.step = 'done'; saveGuide(); refresh(); layout(); }, reset: () => { closeSheet(); menu(false); rush.closeSheet && rush.closeSheet(); }, onOpen: () => { $('#app').classList.toggle('learn', path?.on()); refresh(); visitPaint(); badge(); }, grad: () => { rushData.ttl ||= '고수'; dirty = true; save(); },
 });
 if (TRY) { acc.nick = '체험 개미'; refresh(); $('#tryn').hidden = false; setTimeout(() => { $('#tryn').hidden = true; }, 7000); }
 /** 설정 화면의 '길잡이 다시 보기' */
@@ -880,7 +898,7 @@ buildSkills(); ctl(); applyOpt();
 // 새로고침해도 보던 탭으로 돌아온다. 처음 온 사람과 첫 안내 중에는 늘 성에서 시작한다
 selectTab([params.get('tab'), first || guideOn('new') ? 'den' : ui.tab].find(k => ['den', 'rush', 'plaza', 'signal'].includes(k)) || 'den');
 if (readonly) { $('#ro').hidden = false; if (frozen) { $('#ro').textContent = '기록을 읽지 못했어요 · 눌러서 고르기'; frozenSheet(); } }
-if (first && !readonly) { acc.den.last = Date.now(); const go = () => { deck.set(0, true); guideTo('new'); saveGuide(); }; if (era.k === 'reset') { eraSheet(); $('#okb').onclick = closeSheet; } go(); }
+if (first && !readonly) { acc.den.last = Date.now(); const go = () => { deck.set(0, true); guideTo('new'); saveGuide(); }; if (era.k === 'reset') { eraSheet(); $('#okb').onclick = closeSheet; } else if (!params.has('nohello') && (!OFFLINE || params.has('hello'))) setTimeout(() => { if ($('#shade').hidden) hello.start(); }, 350); go(); }
 else if (!readonly) restReward();
 // 시작 자금은 예전과 똑같이 한 번만 넣고, 안내는 모의투자를 처음 열 때 한다
 if (!readonly) { const u = M.welcomeSeed(acc.invest); if (u) { ui.seedNote = u; save(); } ui.seenVer = 'm2'; saveUi(); }

@@ -1,6 +1,7 @@
 // 성 대전 화면. 왼쪽은 내 성, 오른쪽은 상대 가게. 규칙은 shared/duel.js 에만 있고, 여기서는 그리고 · 고르고 · 보내기만 한다.
-import { dprOf } from './settings.js?v=m2-15';
-import * as F from '../../shared/duel.js?v=m2-15';
+import { holdStart, heldJust } from './hold.js?v=m2-16';
+import { dprOf } from './settings.js?v=m2-16';
+import * as F from '../../shared/duel.js?v=m2-16';
 const O = '#3a2116', TAU = 6.2832, Q = .9, FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ROLEN = { cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' };
 const JONG = s => (s.charCodeAt(s.length - 1) - 44032) % 28 > 0;
@@ -222,7 +223,9 @@ export function createDuel(h) {
     else if (q.set) { if (!can() || !sel) return; const [k, i] = sel, L = d[k], j = L.indexOf(q.set); if (j === i) { sel = null; paint(); return; } if (j >= 0) { if (i < L.length) [L[i], L[j]] = [L[j], L[i]]; } else L[Math.min(i, L.length)] = q.set; F.ensure(h.den()); h.did && q.set.startsWith('a:') && h.did('put'); h.play('ok'); sel = null; changed(nm(q.set) + (k === 'deck' ? ' 부대를 넣었어요' : ' 세웠어요')); }
     else if (q.role != null) { roleF = q.role; more = 24; h.play('tap'); paint(); } else if (q.more) { more += 30; paint(); } else if (q.sug) { if (!can()) return; const s = F.suggest(d, own()); d.deck = s.deck; d.tow = s.tow; if (s.deck.some(v => v.startsWith('a:'))) h.did && h.did('put'); sel = null; h.play('ok'); changed('잘 어울리는 부대로 바꿨어요'); } else if (q.again) { if (!can()) return; h.restart(); dirtyFight = false; h.play('ok'); paint(); }
     else if (q.up) { if (!can()) return; if (F.upgrade(f, q.up)) { h.play('up'); changed((F.UPS[q.up] || F.KIT[q.up].n) + ' ' + F.lvOf(f, q.up) + '단계가 됐어요'); } else h.say('부품이 ' + h.short(F.upCost(f, q.up) - f.part) + '개 더 필요해요'); } else if (q.room) h.room(q.room); else if (q.deco) { if (!can()) return; const [k, i] = q.deco.split('|'); f.deco[k] = +i; bgK = ''; h.did && h.did('deco'); h.play('ok'); h.save(); paint(); }
-  }; h.panel.addEventListener('click', click); h.tabs.addEventListener('click', click);
+  }; h.panel.addEventListener('click', e => { if (e.target.closest('[data-up]') && heldJust()) return; click(e); }); h.tabs.addEventListener('click', click);
+  // 누르고 있으면 부품이 닿는 데까지 이어서 강화한다
+  h.panel.addEventListener('pointerdown', e => { const b = e.target.closest('[data-up]'); if (!b || b.disabled || e.button > 0) return; const k = b.dataset.up, f = ft(), l0 = F.lvOf(f, k), n = () => (F.UPS[k] || F.KIT[k].n); holdStart(() => { if (tab !== 'up' || h.panel.hidden || !can() || !F.upgrade(f, k)) return false; h.play('up'); hash = ''; paint(); return true; }, () => changed(n() + ' +' + (F.lvOf(f, k) - l0) + ' · ' + F.lvOf(f, k) + '단계가 됐어요')); });
   function fix() { const w = loss; loss = null; if (!w) return; h.play('tap'); if (w.k === 'room') { h.room('atk'); return; } if (w.k === 'up') tab = 'up'; else { tab = 'put'; const d = du(), k = w.k === 'tow' ? 'tow' : 'deck'; sel = [k, Math.min(d[k].length, (k === 'deck' ? F.deckMax : F.towMax)(d.best) - 1)]; } h.expand(); hash = ''; paint(); }
   // ── 명령 단추
   const CI = { focus: '<circle cx="18" cy="18" r="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 3v8m0 14v8M3 18h8m14 0h8" stroke="#ffd23e" stroke-width="3.4"/>', bolt: '<path d="M21 3 7 21h9l-2 12 15-18H20z" fill="#ffd23e" stroke="#3a2116" stroke-width="2"/>', fix: '<path d="M22 4a9 9 0 0 0-8 12L4 26l6 6 10-10a9 9 0 0 0 12-9l-6 4-5-5z" fill="#8fe8b0" stroke="#3a2116" stroke-width="2"/>' };

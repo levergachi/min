@@ -1,13 +1,13 @@
 // 길잡이 화면: 얇은 퀘스트 줄, 눌러야 할 곳을 가리키는 손가락, 자물쇠, 도움말. 규칙은 shared/path.js.
 // host = { $, load, save, modal, close, say, play, icon, ricon, root:()=>러시 그림자 뿌리, view:()=>상태, cost:()=>값, give(보상), go(자리), tab:()=>탭, dv:()=>'fort'|'nest', battling:()=>bool, deck(n), readonly:()=>bool, reduced, isNew, onOpen() }
-import * as P from '../../shared/path.js?v=m2-15';
+import * as P from '../../shared/path.js?v=m2-16';
 /** 기능 → 잠글 곳. H 는 숨기기만, 나머지는 곧 열릴 때 자물쇠로 보인다. nav 는 늘 자물쇠로 보인다 */
 const LOCK = {
   rush: ['nav:#t-rush'], plaza: ['nav:#t-plaza'], signal: ['nav:#t-signal', 'H:#seed'],
-  up: ['R:#quick [data-p=up]', 'R:#tabs [data-p=up]'], gear: ['R:#quick [data-p=gear]', 'R:#tabs [data-p=gear]'], pull: ['R:#moreB', 'R:#tabs [data-p=pull]'], pet: ['R:#tabs [data-p=pet]', '#r-hall', '#l-hall'], dun: ['R:#tabs [data-p=dun]', 'RH:#goL', 'RH:#goR', 'RH:#powB'], miss: ['R:#tabs [data-p=miss]', 'RH:#rMore', 'RH:#rEtc', 'RH:#rNext', 'RH:.bt2.x'],
-  job: ['R:#shB [data-v="up|job"]'], rooms: ['H:#den .hdl', 'H:#dbody'], fort: ['H:#fview', 'H:#wave', '#r-atk', '#r-wall', '#l-atk', '#l-wall'], fput: ['H:#app[data-dv=fort] #dbody', 'H:#app[data-dv=fort] .hdl', '#ftab [data-ft=put]'], fcmd: ['H:#fcmd'],
+  up: ['R:#quick [data-p=up]'], gear: ['R:#quick [data-p=gear]'], pull: ['R:#quick [data-p=pull]'], pet: ['R:#quick [data-p=pet]', 'RH:#quick [data-p="pet:pet"]', 'RH:#quick [data-p=fuse]', '#r-hall', '#l-hall'], dun: ['R:#quick [data-p=dun]', 'RH:#goL', 'RH:#goR', 'RH:#powB'], miss: ['R:#quick [data-p=miss]', 'RH:#rMore', 'RH:#rEtc', 'RH:#rNext', 'RH:.bt2.x'],
+  job: ['RH:#quick [data-p="up:job"]', 'R:#shB [data-v="up|job"]'], rooms: ['H:#den .hdl', 'H:#dbody'], fort: ['H:#fview', 'H:#wave', '#r-atk', '#r-wall', '#l-atk', '#l-wall'], fput: ['H:#app[data-dv=fort] #dbody', 'H:#app[data-dv=fort] .hdl', '#ftab [data-ft=put]'], fcmd: ['H:#fcmd'],
   cal: ['#menu [data-m=cal]', 'H:#newsig'], camp: ['R:#shB [data-v="dun|trip"]', '#r-camp', '#l-camp', ...['mine', 'farm', 'lab', 'smith', 'play', 'queen'].flatMap(k => ['H:#r-' + k, 'H:#l-' + k])], fup: ['#ftab [data-ft=up]', 'H:#auto', 'H:#den #dall'], brick: ['H:#fpan .fbrick'], deco: ['#ftab [data-ft=deco]'],
-  pal: ['#menu [data-m=pal]'], book: ['#menu [data-m=book]'], loop: ['R:#hLoop', 'RH:#hPick', 'RH:#pLoop', 'RH:#pPick'], plus: ['RH:#forge .odds', 'RH:#forge .two', 'RH:#forge .cost', 'RH:#forge .pot', 'RH:#tidyBtn'], invest: ['#sigseg [data-s=invest]'],
+  pal: ['#menu [data-m=pal]'], book: ['#menu [data-m=book]'], loop: ['RH:#moreB', 'R:#hLoop', 'RH:#hPick', 'RH:#pLoop', 'RH:#pPick'], plus: ['RH:#forge .odds', 'RH:#forge .two', 'RH:#forge .cost', 'RH:#forge .pot', 'RH:#tidyBtn'], invest: ['#sigseg [data-s=invest]'],
   wk_mine: ['H:#r-ore', 'H:#l-ore'], wk_merc: ['H:#r-hire', 'H:#l-hire'], wk_train: ['H:#r-drill', 'H:#l-drill'], wk_dig: ['H:#r-dig', 'H:#l-dig'],
   all: ['H:#menu [data-m=cup]', 'H:#menu [data-m=tv]', 'H:#menu [data-m=gift]', 'H:#viewb', 'R:#shB [data-v="dun|raid"]', 'RH:#shB [data-v="miss|ach"]', 'RH:#overtimeBtn']
 };
@@ -41,6 +41,7 @@ export function createPath(h) {
   // ── 뼈대
   const el = document.createElement('div'); el.id = 'coach'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="cring"></i><span class="chand">' + HAND + '</span><b class="csay"></b>'; document.body.appendChild(el);
   const [ring, hand, bub] = el.children, bar = document.createElement('div'); bar.id = 'pq'; bar.hidden = true; bar.innerHTML = '<button id="pqT" aria-label="지금 할 일 자세히"><i></i><span></span></button><button id="pqG">가기</button><button id="pqF" aria-label="할 일 접기"></button>'; app.appendChild(bar);
+  const skp = document.createElement('button'); skp.id = 'pqS'; skp.type = 'button'; skp.hidden = true; skp.textContent = '튜토리얼 건너뛰기'; app.appendChild(skp);
   const line = document.createElement('div'); line.id = 'pbt'; line.setAttribute('role', 'status'); line.hidden = true; line.innerHTML = '<span></span><i>' + HAND + '</i>'; document.body.appendChild(line);
 
   // ── 자물쇠
@@ -102,18 +103,28 @@ export function createPath(h) {
 
   // ── 퀘스트 줄
   function paint(t) {
-    const q = P.now(p), hide = !q || h.battling() || !$('#shade').hidden || app.classList.contains('rsheet') || !$('#menu').hidden || (q.id === 'run1' && h.tab() === 'den'); bar.hidden = hide; app.classList.toggle('pqon', !hide && !p.mini); if (!q) return;
+    const q = P.now(p), hide = !q || h.battling() || !$('#shade').hidden || app.classList.contains('rsheet') || !$('#menu').hidden || (q.id === 'run1' && h.tab() === 'den'); bar.hidden = hide; skp.hidden = !q || !on() || h.readonly() || h.battling() || !$('#shade').hidden || app.classList.contains('rsheet') || !$('#menu').hidden || (h.tab() !== 'den' && h.tab() !== 'rush') || !!p.mini; app.classList.toggle('pqon', !hide && !p.mini); if (!q) return;
     if (!hide && h.tab() === 'rush') { const d = root?.getElementById('dock'), r = d && d.getBoundingClientRect(); if (r && r.height && r.top < $('#top').getBoundingClientRect().bottom + 54) bar.hidden = true; }   // 작은 화면에서 더 보기를 펼치면 자리를 비켜 준다
     const wk = !!h.view().works, opn = q.open.filter(f => wk || !P.FEATS[f].wk).map(f => P.FEATS[f].n)[0] || '', at = P.place(p, h.view()), wait = !t && (q.wait || ''), key = q.id + wait + p.mini + (t ? 1 : 0); if (bar.dataset.k !== key) { bar.dataset.k = key; bar.classList.toggle('mini', !!p.mini); $('#pqT').firstElementChild.textContent = at.n; $('#pqT').lastElementChild.innerHTML = '<b>' + esc(wait || q.t) + '</b><small>' + (opn ? '마치면 ' + opn + ' 열려요' : P.CHAPS[q.ch][0] + ' ' + at.n + '/' + at.all) + '</small>'; $('#pqG').hidden = !!wait || p.mini; $('#pqG').textContent = q.id === 'grad' ? '졸업' : '가기'; $('#pqF').innerHTML = p.mini ? '' : '<svg viewBox="0 0 20 20" width="18" height="18"><path d="m5 12 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
-    const a = app.getBoundingClientRect(), s = $('#scene').getBoundingClientRect(), tb = $('#top').getBoundingClientRect(), c = $('#ctl').hidden ? null : $('#ctl').getBoundingClientRect(), left = (h.tab() === 'rush' || h.tab() === 'signal' ? a.left : s.left) - a.left + 8, wide = (h.tab() === 'den' || h.tab() === 'plaza' ? s.width : a.width) - 16, w = Math.min(330, c && c.width && c.top < tb.bottom + 60 ? c.left - a.left - left - 8 : wide); bar.style.left = left + 'px'; bar.style.top = Math.round(tb.bottom - a.top + 6) + 'px'; bar.style.width = p.mini ? '' : Math.max(180, w) + 'px'; bar.classList.toggle('nar', !p.mini && w < 236 && q.id !== 'grad');
+    const a = app.getBoundingClientRect(), s = $('#scene').getBoundingClientRect(), tb = $('#top').getBoundingClientRect(), c = $('#ctl').hidden ? null : $('#ctl').getBoundingClientRect(), left = (h.tab() === 'rush' || h.tab() === 'signal' ? a.left : s.left) - a.left + 8, wide = (h.tab() === 'den' || h.tab() === 'plaza' ? s.width : a.width) - 16, w = Math.min(330, c && c.width && c.top < tb.bottom + 60 ? c.left - a.left - left - 8 : wide); bar.style.left = left + 'px'; bar.style.top = Math.round(tb.bottom - a.top + 6) + 'px'; bar.style.width = p.mini ? '' : Math.max(180, w) + 'px'; bar.classList.toggle('nar', !p.mini && w < 236 && q.id !== 'grad'); skp.style.left = left + 'px'; skp.style.top = Math.round(tb.bottom - a.top + (bar.hidden ? 6 : h.tab() === 'den' ? 104 : 58)) + 'px';
   }
   $('#pqT').onclick = () => { if (p.mini) { p.mini = 0; save(); h.play('tap'); tick(); return; } detail(); }; $('#pqF').onclick = () => { p.mini = 1; save(); h.play('tap'); tick(); };
   const grad = () => { P.ev(p, 'grad'); save(); tick(); };
   $('#pqG').onclick = () => { if (P.now(p)?.id === 'grad') { h.play('jack'); grad(); return; } check(); if (pend.length) { cheer(); return; } const t = target(); h.play('tap'); if (!t) { homeWay(); nudge(); return; } if (t.last || performance.now() - busyGo < 300) { nudge(); return; } busyGo = performance.now(); t.e.click(); };
   function detail() {
-    const q = P.now(p); if (!q) return help(); h.play('tap'); h.modal('지금 할 일', '<div class="pnow"><b>' + esc(q.t) + '</b><p>' + q.why + '</p><p class="phow">' + HAND.replace(/width="40" height="44"/, 'width="22" height="24"') + '<span>' + q.how + '</span></p></div>' + (q.open.length ? '<p class="mid">마치면 <b>' + q.open.map(f => P.FEATS[f].n).join(', ') + '</b> 열려요.</p>' : '') + '<button class="go wide" id="pgo">하러 가기</button><div class="row"><button class="sub" id="pskip">나중에 할래요</button><button class="sub" id="phlp">도움말</button></div>');
-    $('#pgo').onclick = goNow; $('#phlp').onclick = () => help(); $('#pskip').onclick = () => { if (h.readonly()) return; P.skip(p); save(); apply(); h.onOpen(); h.close(); h.say('넘어갔어요. 다음 기능은 그대로 열려요'); tick(); };
+    const q = P.now(p); if (!q) return help(); h.play('tap'); h.modal('지금 할 일', '<div class="pnow"><b>' + esc(q.t) + '</b><p>' + q.why + '</p><p class="phow">' + HAND.replace(/width="40" height="44"/, 'width="22" height="24"') + '<span>' + q.how + '</span></p></div>' + (q.open.length ? '<p class="mid">마치면 <b>' + q.open.map(f => P.FEATS[f].n).join(', ') + '</b> 열려요.</p>' : '') + '<button class="go wide" id="pgo">하러 가기</button><div class="row"><button class="sub" id="pskip">건너뛰기</button><button class="sub" id="phlp">도움말</button></div>');
+    $('#pgo').onclick = goNow; $('#phlp').onclick = () => help(); $('#pskip').onclick = skipSheet;
   }
+
+  // ── 건너뛰기: 이번 단계만 · 모두. 누르기 전에 무엇이 달라지는지 보여 준다
+  function skipSheet() {
+    const q = P.now(p); if (!q || h.readonly()) return; const at = P.place(p, h.view()), left = P.QUESTS.slice(p.i).filter(x => P.avail(x, h.view())).length, op = q.open.map(f => P.FEATS[f].n).join(', '); h.play('tap');
+    h.modal('튜토리얼 건너뛰기', '<div class="psk"><button id="pk1"><b>이번 단계만 건너뛰기</b><span>「' + esc(q.t) + '」을(를) 넘기고 다음으로 가요.' + (op ? ' ' + op + '도 바로 열려요.' : '') + '</span></button><button id="pkA"><b>모든 단계 건너뛰기</b><span>남은 ' + left + '단계를 모두 넘겨요. 모든 기능이 바로 열리고 손가락 안내가 사라져요.</span></button></div><p class="tiny">건너뛴 단계의 연습 선물은 받지 않아요. 이미 받은 것은 그대로예요.<br>메뉴의 도움말 → 내 여정에서 언제든 다시 켤 수 있어요.</p><button class="go wide" id="pkN">계속 배울래요</button>');
+    $('#pk1').onclick = () => { h.taught && h.taught(); P.skip(p); save(); apply(); h.onOpen(); h.close(); h.play('ok'); const n = P.now(p); h.say(n ? '넘어갔어요. 다음은 「' + n.t + '」이에요' : '모두 끝났어요. 모든 기능이 열렸어요', 2600); if (p.end) h.grad(); tick(); };
+    let arm = 0; $('#pkA').onclick = () => { const b = $('#pkA'); if (!arm) { arm = 1; b.classList.add('arm'); b.querySelector('b').textContent = '정말 모두 건너뛸까요? 한 번 더 누르면 끝나요'; h.play('tap'); return; } h.taught && h.taught(); off(); h.close(); h.play('ok'); h.say('모든 기능을 열었어요. 도움말은 메뉴에 있어요', 3000); };
+    $('#pkN').onclick = () => { h.close(); tick(); };
+  }
+  skp.onclick = skipSheet;
 
   // ── 도움말
   function help(tab = 'here') {
@@ -135,7 +146,7 @@ export function createPath(h) {
   // ── 0.2초마다
   function tick() {
     if (dead) return; if (!root) { root = h.root(); if (root) { const st = document.createElement('style'); st.textContent = RSTYLE; root.appendChild(st); const mo = new MutationObserver(apply); for (const e of [root.getElementById('shB'), $('#ftab'), $('#fpan')]) if (e) mo.observe(e, { childList: true }); for (const n of ['click', 'pointerdown', 'touchstart']) root.addEventListener(n, trap, { capture: true, passive: false }); } else return; }
-    if (!on()) { if (app.classList.contains('learn') || !bar.hidden || el.classList.contains('on')) { apply(); bar.hidden = true; app.classList.remove('pqon'); el.classList.remove('on'); } if (pend.length) cheer(); return; } if (document.hidden) return;
+    if (!on()) { skp.hidden = true; if (app.classList.contains('learn') || !bar.hidden || el.classList.contains('on')) { apply(); bar.hidden = true; app.classList.remove('pqon'); el.classList.remove('on'); } if (pend.length) cheer(); return; } if (document.hidden) return;
     check(); apply(); cheer(); if (!on()) return; const q = P.now(p), dk = q ? q.id + h.tab() + h.dv() : ''; if (q && dk !== deckKey && h.tab() === 'den') { deckKey = dk; h.deck(q.deck || 0); if (q.dv && q.dv !== h.dv() && !shown($('#fview [data-v=' + q.dv + ']'))) h.look(q.dv); } if (h.tab() !== 'den') deckKey = ''; if (!h.battling() || (seen('result') && line.dataset.k !== 'lose')) line.hidden = true;
     // 성을 실제로 6초는 본 다음에 넘어간다(뒤에서 이긴 파도로 지나가지 않게)
     if (q?.id === 'fort1' && h.tab() === 'den' && h.dv() === 'fort' && $('#shade').hidden) { if (++sees === 30) { P.ev(p, 'see'); save(); } }

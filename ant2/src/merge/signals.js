@@ -1,5 +1,5 @@
 // 합친 판용: 시장 기록 화면. 신호 웹페이지가 쓰는 /data.json 을 읽지만, 여기서는 기준 거래일·시장 분위기·용어 풀이만 보여 준다.
-// 선별된 종목 목록과 등급·점수는 화면에 내지 않는다(자료는 지우지 않으며, 굴 손님이 누구인지 정하는 데만 쓴다).
+// 등급과 점수는 '신호봇' 칸(sigbot.js)이 맡는다. 여기서는 뜻풀이만 한다.
 const TERMS = [
   ['종가', '정규장이 끝날 때 마지막으로 거래된 가격이에요. 모의투자에서 사고파는 기준이 돼요.'],
   ['등락률', '어제 종가와 비교해 오늘 가격이 얼마나 움직였는지 나타내요. 100달러가 102달러가 되면 +2%예요.'],
@@ -39,5 +39,5 @@ export function createSignals(ctx) {
     if ($('#sigre')) $('#sigre').onclick = load; if ($('#mkb')) $('#mkb').onclick = basis; if ($('#mkm')) $('#mkm').onclick = mood; $('#termq').oninput = e => { q = e.target.value; $('#terms').innerHTML = terms(); };
   }
   function open() { render(); if (!data || Date.now() - at > 600000) load(); }
-  return { load, open, stale: ms => Date.now() - at > ms, list: () => data && data.signals, state: () => ({ n: data ? data.signals.length : -1, err, scan: data?.scan_id }) };
+  return { data: () => data, failed: () => err, load, open, stale: ms => Date.now() - at > ms, list: () => data && data.signals, state: () => ({ n: data ? data.signals.length : -1, err, scan: data?.scan_id }) };
 }
