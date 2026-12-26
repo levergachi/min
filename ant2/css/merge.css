@@ -107,12 +107,12 @@ html,body{font-size:16px}small,.who small,.pill span,.sys,.msg b,.when,.when.whe
 /* 지갑: 받은 것이 날아가고 숫자가 올라간다 */
 .fly{position:fixed;left:0;top:0;z-index:99;pointer-events:none;width:22px;height:22px}.fly svg{width:22px;height:22px}#top .chip.rise b{color:#1f7a50}
 
-/* m2-13 */
+/* m2-14 */
 #app:not([data-tab=signal]) #seed small{margin-left:4px}#seed small{font-size:12px;font-weight:800;color:#1f6b46;white-space:nowrap;line-height:1}#app[data-tab=signal] #seed{display:grid;grid-template-columns:auto auto;column-gap:5px;align-content:center;align-items:center;padding-block:0}#app[data-tab=signal] #seed>svg{grid-row:1/3}#app[data-tab=signal] #seed>b{line-height:1.1}.bigtx #seed small{display:none}.gtip{display:grid;text-align:left;gap:2px;padding:8px 14px;height:auto;min-height:52px;margin-top:8px}.gtip small{font-weight:600;color:var(--dim)}
 #btags{padding-right:18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),#0000)}
 #app[data-tab=signal] #seed[hidden]{display:none}
 
-/* m2-13 쉬는 상자 */
+/* m2-14 쉬는 상자 */
 #bxd{position:absolute;right:8px;top:116px;z-index:6;width:48px;min-height:52px;padding:3px 0 2px;border-radius:15px;background:#FFE79B;box-shadow:0 3px 10px #2b211840;display:grid;justify-items:center;font-size:14px;font-weight:900;color:#2B2118;animation:bxd 1.5s ease-in-out infinite}#bxd[hidden]{display:none}#bxd b{line-height:1}@keyframes bxd{50%{box-shadow:0 0 0 6px #ffd86aa0,0 3px 10px #2b211840}}
 .rbx{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:4px 0 12px;border-radius:16px;background:#FFF3CF;text-align:left}.rbx p{margin:0;display:grid;gap:2px}.rbx b{font-size:16px}.rbx small{font-size:14px;color:var(--dim)}.bxo{display:grid;justify-items:center;gap:4px;margin:4px 0 8px}.bxo img{animation:bxo .55s cubic-bezier(.3,1.6,.5,1)}.bxm{font-size:24px;color:#A4372B;animation:bxo .5s .15s cubic-bezier(.3,1.8,.5,1) both}@keyframes bxo{0%{transform:scale(.3) rotate(-8deg);opacity:0}}#sheet .go.wide+.sub.wide{margin-top:8px}
 @media(prefers-reduced-motion:reduce){#bxd,.bxo img,.bxm{animation:none}}
