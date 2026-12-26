@@ -1,34 +1,34 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-18';
-import * as STAM from '../../shared/stam.js?v=m2-18';
-import * as GW from '../../shared/grow.js?v=m2-18';
-import * as CURV from '../../shared/curve.js?v=m2-18';
+import * as FO from './foes.js?v=m2-19';
+import * as STAM from '../../shared/stam.js?v=m2-19';
+import * as GW from '../../shared/grow.js?v=m2-19';
+import * as CURV from '../../shared/curve.js?v=m2-19';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-18';
-import * as U_ from '../../shared/unit.js?v=m2-18';
-import { loadSamples, playSample } from './samples.js?v=m2-18';
-import { CSS, HTML } from './rush_ui.js?v=m2-18';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-18';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-18';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-18';
+import * as JB from '../../shared/jobs.js?v=m2-19';
+import * as U_ from '../../shared/unit.js?v=m2-19';
+import { loadSamples, playSample } from './samples.js?v=m2-19';
+import { CSS, HTML } from './rush_ui.js?v=m2-19';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-19';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-19';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-19';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-18';
-import { makeSpecies, SPN } from './species.js?v=m2-18';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-18';
-import * as Y from './style.js?v=m2-18';
-import { deadAudio } from './sound.js?v=m2-18';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-18';
+import { UNI } from './universe.js?v=m2-19';
+import { makeSpecies, SPN } from './species.js?v=m2-19';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-19';
+import * as Y from './style.js?v=m2-19';
+import { deadAudio } from './sound.js?v=m2-19';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-19';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-18';
-import { share100 } from './safe.js?v=m2-18';
-import * as QU from './quest.js?v=m2-18';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-18';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-18';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-18';
-import * as KL from '../../shared/skills.js?v=m2-18';
+import * as X from '../../shared/rpg.js?v=m2-19';
+import { share100 } from './safe.js?v=m2-19';
+import * as QU from './quest.js?v=m2-19';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-19';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-19';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-19';
+import * as KL from '../../shared/skills.js?v=m2-19';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-18'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-18'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-19'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-19'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -849,7 +849,7 @@ const mk = max => ({ a: [], f: [], max });
 const addBE = () => { const o = add(BE); if (o) { o.src = SRC; o.col = 0; } return o; }, add = p => { if (p.a.length >= p.max) return null; const o = p.f.pop() || {}; p.a.push(o); return o; };
 const del = (p, i) => { const o = p.a[i], l = p.a.pop(); if (o !== l) p.a[i] = l; p.f.push(o); };
 const wipe = p => { while (p.a.length) p.f.push(p.a.pop()); };
-const EN = mk(420), BU = mk(300), EB = mk(130), GE = mk(280), PA = mk(420), NU = mk(64), ZO = mk(46), TR = mk(90), BO = mk(46), BE = mk(14), RI = mk(30), DL = mk(60), BM = mk(30), CF = mk(150), OB = mk(22), PK = mk(10), BL = mk(16), CN = mk(26), LZ = mk(28);
+const EN = mk(560), BU = mk(300), EB = mk(130), GE = mk(280), PA = mk(420), NU = mk(64), ZO = mk(46), TR = mk(90), BO = mk(46), BE = mk(14), RI = mk(30), DL = mk(60), BM = mk(30), CF = mk(150), OB = mk(22), PK = mk(10), BL = mk(16), CN = mk(26), LZ = mk(28);
 const ALLP = [EN, BU, EB, GE, PA, NU, ZO, TR, BO, BE, RI, DL, BM, CF, OB, PK, BL, CN];
 let allies = [], clouds = [];
 
@@ -931,10 +931,10 @@ function kill(e) {
   G.kills++; G.combo++; G.comboT = 1.5; if (G.combo > G.maxCombo) G.maxCombo = G.combo;
   tally('kill', 1); if (!G.demo) stat('kills', 1); const mult = Math.min(4, 1 + G.combo / 100) * (G.combo >= 100 ? 1.5 : 1) * ST.xpm;
   G.score += (e.el >= 0 ? 400 : 10) * mult; const def = e.el >= 0 ? ELITES[e.el] : MOBS[e.mi]; const key = (e.el >= 0 ? 'e' + e.el : 'm' + e.mi); G.foes[key] = (G.foes[key] || 0) + 1;
-  if (e.pig) return pigDown(e); G.ult = Math.min(100, G.ult + (e.el >= 0 ? 5 : .1) * (1 + M.ult) * (TN.joy || 1) * (G.ultT > 0 ? 0 : 1));
+  if (e.pig) return pigDown(e); G.ult = Math.min(100, G.ult + (e.el >= 0 ? 5 : .1 / (G.rage || 1)) * (1 + M.ult) * (TN.joy || 1) * (G.ultT > 0 ? 0 : 1));
   puff(e.x, e.y, def.c, e.el >= 0 ? 22 : 6, e.el >= 0 ? 300 : 190, e.el >= 0 ? 1.5 : 1); AU.popk();
   if (e.el >= 0) { boomFx(e.x, e.y, 62); FX.pillar('magic', e.x, e.y + 24, 34, .45); FX.bits('magic', e.x, e.y, 10, 320, 1.2); shake(8); AU.boom(1); for (let i = 0; i < 12; i++) gem(e.x, e.y, 2, 220); for (let i = 0; i < (e.cap ? 2 : 5); i++) gem(e.x, e.y, 9, 240); if (R() < .45) dropPick(e.x, e.y); }
-  else { boomFx(e.x, e.y, 23); const q = R(), gr = G.ev && G.ev.k === 'boom' ? .5 : .13 / taleC(); if (e.spl) taleSplit(e); if (q < gr) gem(e.x, e.y, 9, 130); else if (q < .66) gem(e.x, e.y, R() < .16 ? 2 : 1, 120); }
+  else { boomFx(e.x, e.y, 23); const q = R(), rg = G.rage || 1, gr = (G.ev && G.ev.k === 'boom' ? .5 : .13 / taleC()) / rg; if (e.spl) taleSplit(e); if (q < gr) gem(e.x, e.y, 9, 130); else if (q < gr + .53 / rg) gem(e.x, e.y, R() < .16 ? 2 : 1, 120); }
   if (e.af) { boomFx(e.x, e.y, 50); shake(5); for (let i = 0; i < 6; i++) gem(e.x, e.y, 2, 190); const n = e.af === 5 ? 22 : 4; for (let i = 0; i < n; i++) gem(e.x, e.y, 9, 260); if (e.af === 3) for (let i = 0; i < 4; i++) { const q = spawn(e.mi, e.x + rnd(-26, 26), e.y + rnd(-26, 26)); if (q) { q.sz = .8; q.af = 0; } } if (e.af === 4) zone(e.x, e.y, 62, .7); if (R() < .3) dropPick(e.x, e.y); }
   const av = at('AVGO', [.2, .35, .5]) + M.blast + SY.blast; if (av && R() < av) as(raw('AVGO') ? 'AVGO' : 'me', () => delay(.07, e.x, e.y, at('AVGO', [46, 52, 72]) || 46, ST.dmg * 1.6, 2));
   if (G.combo === 100 || (G.combo > 100 && G.combo % 200 === 0)) comboPop();
@@ -991,21 +991,24 @@ function revEnd(k) {
 /* ───────────────────────── 12. 스폰 ───────────────────────── */
 function edge0(s, u) { const hw = VW / 2 + 26, hh = VH / 2 + 26; u = u * 2 - 1; return s === 0 ? [P.x + u * hw, P.y - hh] : s === 1 ? [P.x + hw, P.y + u * hh] : s === 2 ? [P.x + u * hw, P.y + hh] : [P.x - hw, P.y + u * hh]; }
 /* 싸움터의 끝: 울타리 안에서만 싸운다. 멀리 데려가는 미션 동안에는 울타리가 따라오고, 끝나면 그 자리에 다시 선다 */
-const AR = { x: 0, y: 0, w: 700, h: 860, on: false }, arIn = (x, y, m) => Math.abs(x - AR.x) < AR.w - m && Math.abs(y - AR.y) < AR.h - m;
-function edge(s, u) { if (AR.on) { for (let i = 0; i < 4; i++) { const p = edge0((s + i) & 3, u); if (arIn(p[0], p[1], 0)) return p; } const p = edge0(s, u); p[0] = clamp(p[0], AR.x - AR.w + 20, AR.x + AR.w - 20); p[1] = clamp(p[1], AR.y - AR.h + 20, AR.y + AR.h - 20); return p; } return edge0(s, u); }
+const AR = { x: 0, y: 0, w: 700, h: 860, on: false, a: 1 }, arIn = (x, y, m) => Math.abs(x - AR.x) < AR.w - m && Math.abs(y - AR.y) < AR.h - m;
+/** 울타리 안으로. 미션으로 멀리 다니는 동안(QS)에는 울타리를 걷어 두므로 그대로 둔다 */
+const arPut = (o, m) => { if (AR.on && !QS) { o.x = clamp(o.x, AR.x - AR.w + m, AR.x + AR.w - m); o.y = clamp(o.y, AR.y - AR.h + m, AR.y + AR.h - m); } return o; };
+function edge(s, u) { if (AR.on && !QS) { for (let i = 0; i < 4; i++) { const p = edge0((s + i) & 3, u); if (arIn(p[0], p[1], 0)) return p; } const p = edge0(s, u); p[0] = clamp(p[0], AR.x - AR.w + 20, AR.x + AR.w - 20); p[1] = clamp(p[1], AR.y - AR.h + 20, AR.y + AR.h - 20); return p; } return edge0(s, u); }
 function arenaStep() {
-  AR.on = !G.demo && !G.dun; if (!AR.on) return; if (QS) { AR.x = clamp(AR.x, P.x - AR.w * .55, P.x + AR.w * .55); AR.y = clamp(AR.y, P.y - AR.h * .55, P.y + AR.h * .55); }
+  AR.on = !G.demo && !G.dun; if (!AR.on) return; AR.a = clamp(AR.a + (QS ? -.05 : .05), 0, 1); if (QS) { AR.x = clamp(AR.x, P.x - AR.w * .55, P.x + AR.w * .55); AR.y = clamp(AR.y, P.y - AR.h * .55, P.y + AR.h * .55); }
   const L = AR.x - AR.w, R_ = AR.x + AR.w, T_ = AR.y - AR.h, B_ = AR.y + AR.h, m = 20; if (P.x < L + m || P.x > R_ - m) { P.x = clamp(P.x, L + m, R_ - m); P.vx *= .2; } if (P.y < T_ + m || P.y > B_ - m) { P.y = clamp(P.y, T_ + m, B_ - m); P.vy *= .2; }
   const b = G.boss; if (b && !b.dead) { b.x = clamp(b.x, L + b.r * .8, R_ - b.r * .8); b.y = clamp(b.y, T_ + b.r * .8, B_ - b.r * .8); }
   if (G.fr % 6 === 0 && !QS) { for (const o of OB.a) { o.x = clamp(o.x, L + 30, R_ - 30); o.y = clamp(o.y, T_ + 30, B_ - 30); if (o.ox != null) { o.ox = clamp(o.ox, L + 30, R_ - 30); o.oy = clamp(o.oy, T_ + 30, B_ - 30); } } for (const P_ of [PK, GE]) for (const o of P_.a) { o.x = clamp(o.x, L + 24, R_ - 24); o.y = clamp(o.y, T_ + 24, B_ - 24); } }
 }
 /** 울타리와 바깥 그늘 */
 function drawArena() {
-  if (!AR.on) return; const L = AR.x - AR.w, R_ = AR.x + AR.w, T_ = AR.y - AR.h, B_ = AR.y + AR.h, x0 = camX - VW / 2 - 60, x1 = camX + VW / 2 + 60, y0 = viewY - VH / 2 - 60, y1 = viewY + VH / 2 + 60; if (x0 > L && x1 < R_ && y0 > T_ && y1 < B_) return;
-  cx.fillStyle = 'rgba(46,30,24,.62)'; if (x0 < L) cx.fillRect(x0, y0, L - x0, y1 - y0); if (x1 > R_) cx.fillRect(R_, y0, x1 - R_, y1 - y0); const cl = clamp(x0, L, R_), cr = clamp(x1, L, R_); if (y0 < T_) cx.fillRect(cl, y0, cr - cl, T_ - y0); if (y1 > B_) cx.fillRect(cl, B_, cr - cl, y1 - B_);
+  if (!AR.on || AR.a <= 0) return; const L = AR.x - AR.w, R_ = AR.x + AR.w, T_ = AR.y - AR.h, B_ = AR.y + AR.h, x0 = camX - VW / 2 - 60, x1 = camX + VW / 2 + 60, y0 = viewY - VH / 2 - 60, y1 = viewY + VH / 2 + 60; if (x0 > L && x1 < R_ && y0 > T_ && y1 < B_) return;
+  cx.save(); cx.globalAlpha = AR.a; cx.fillStyle = 'rgba(46,30,24,.62)'; if (x0 < L) cx.fillRect(x0, y0, L - x0, y1 - y0); if (x1 > R_) cx.fillRect(R_, y0, x1 - R_, y1 - y0); const cl = clamp(x0, L, R_), cr = clamp(x1, L, R_); if (y0 < T_) cx.fillRect(cl, y0, cr - cl, T_ - y0); if (y1 > B_) cx.fillRect(cl, B_, cr - cl, y1 - B_);
   const post = spr('arp', 26, 46, 1, () => { rr(-6, -16, 12, 34, 4, '#D9B588', 2.8); el(0, -17, 7.5, 5.5, '#E8523F', 2.6); rr(-6, -4, 12, 6, 0, '#FFFCF4', 0); }), rope = (ax, ay, bx, by) => { cx.beginPath(); cx.moveTo(ax, ay); cx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 12, bx, by); }, st = 70;
   const side = (a, b, f) => { const i0 = Math.floor(a / st), i1 = Math.ceil(b / st); for (let i = i0; i < i1; i++) { const p = f(i * st), q = f((i + 1) * st); rope(p[0], p[1] - 10, q[0], q[1] - 10); cx.lineWidth = 7; cx.strokeStyle = O; cx.stroke(); cx.lineWidth = 3.4; cx.strokeStyle = '#F4C553'; cx.stroke(); } for (let i = i0; i <= i1; i++) { const p = f(i * st); cx.drawImage(post.c, p[0] - post.w / 2, p[1] - post.h / 2 - 4, post.w, post.h); } };
   if (y0 < T_) side(cl - AR.x, cr - AR.x, d => [clamp(AR.x + d, L, R_), T_]); const vt = clamp(y0, T_, B_), vb = clamp(y1, T_, B_); if (x0 < L) side(vt - AR.y, vb - AR.y, d => [L, clamp(AR.y + d, T_, B_)]); if (x1 > R_) side(vt - AR.y, vb - AR.y, d => [R_, clamp(AR.y + d, T_, B_)]); if (y1 > B_) side(cl - AR.x, cr - AR.x, d => [clamp(AR.x + d, L, R_), B_]);
+  cx.restore();
 }
 /** 새 흐름을 쓰는 판(보통 단계). 던전·레이드·준비 화면·연장전은 예전 흐름 */
 const flowOn = () => !G.demo && !G.dun && !G.raid && !G.over, prog = () => clamp((G.t - G.qT) / Math.max(1, G.T - G.qT), 0, 1), ageOf = () => flowOn() ? prog() * FO.OLD(G.stage) : G.t - G.qT;
@@ -1016,8 +1019,8 @@ function champ(e, k) { e.af = k; e.sz = 1.42; e.r = 24; e.hp = e.mh = e.mh * (k 
 function spawn(mi, x, y, eli) {
   const e = add(EN); if (!e) return null; const el_ = eli == null ? -1 : eli, m = el_ >= 0 ? null : MOBS[mi];
   e.x = x; e.y = y; e.mi = mi; e.el = el_; e.boss = 0; e.dead = false; e.in = 0; e.kx = e.ky = 0; e.fl = 0; e.sq = 0; e.ph = R() * TAU; e.id = uid++; e.qk = ''; e.qi = 0; e.slow = 0; e.tk = 0; e.tk2 = 0; e.wu = 0; e.wk = ''; e.ab = rnd(1.2, 2.2); e.ch = 0; e.cx = e.cy = 0; e.cap = e.shd = e.spl = e.life = 0;
-  if (el_ >= 0) { e.r = 29; e.hp = e.mh = 190 * hard() * G.EASE; e.sp = 58; e.mv = 0; } else { e.r = 17; e.hp = e.mh = 9.5 * m.hp * hard() * G.EASE * (1 - .06 * G.big) * (flowOn() ? FO.duelHp(prog(), G.stage) : 1); e.sp = rnd(88, 110) * m.sp * ((flowOn() ? FO.foeSpd(prog()) : 1 + Math.min(.4, (G.t - G.qT) * .005)) + (G.ev && G.ev.k === 'crash' ? .35 : 0)); e.mv = m.mv; }
-  e.sz = el_ >= 0 ? 1 : rnd(.86, 1.02); e.pig = 0; e.af = 0; if (el_ < 0 && !G.demo && G.running && G.stage > 3 && R() < Math.min(.022, .008 + G.stage * .0007)) champ(e, ri(1, 6)); if (el_ < 0 && taleOn()) taleMob(e); return e;
+  if (el_ >= 0) { e.r = 29; e.hp = e.mh = 190 * hard() * G.EASE; e.sp = 58; e.mv = 0; } else { e.r = 17; e.hp = e.mh = 9.5 * m.hp * hard() * G.EASE * (1 - .06 * G.big) * (flowOn() ? FO.duelHp(prog(), G.stage) / FO.rageHp(prog(), G.stage) : 1); e.sp = rnd(88, 110) * m.sp * ((flowOn() ? FO.foeSpd(prog()) : 1 + Math.min(.4, (G.t - G.qT) * .005)) + (G.ev && G.ev.k === 'crash' ? .35 : 0)); e.mv = m.mv; }
+  e.sz = el_ >= 0 ? 1 : rnd(.86, 1.02); e.pig = 0; e.af = 0; if (el_ < 0 && !G.demo && G.running && G.stage > 3 && R() < Math.min(.022, .008 + G.stage * .0007)) champ(e, ri(1, 6)); if (el_ < 0 && taleOn()) taleMob(e); return arPut(e, 18);
 }
 function wave(few) {
   const mi = G.order[G.wave % G.order.length], t = ageOf(), pt = few && few < 8 ? 2 + G.wave % 2 : G.wave % 5, n = few || Math.max(5, Math.round(Math.min(66 + 30 * G.big, 20 + ((t * (.5 + .4 * G.big) + Math.min(14, G.stage * .8)) | 0)) * G.DEN)); G.wave++;
@@ -1165,7 +1168,7 @@ function step(dt) {
   /* 진행 */
   if (G.dun) dunStep(dt);
   if (!end && G.dun) { const b_ = G.boss ? 'fever' : 'play'; if (G.phase !== b_) G.phase = b_; } else if (!end) {
-    const base = G.demo ? 'title' : G.over ? 'overtime' : G.boss ? 'fever' : 'play'; if (G.phase !== base) G.phase = base; const fl = flowOn(), u = prog(), top = (Math.min(245 + 100 * G.big, 95 + (fl ? FO.OLD(G.stage) : G.t - G.qT) * (1.35 + 1.5 * G.big) + G.stage * 3) + (G.war ? 30 : 0)) * (quality < 1 ? .75 : 1) * G.DEN * (G.demo ? 1 : capK), cap = G.demo ? 90 : fl ? Math.max(QS ? 12 : 1, Math.min(370, FO.crowdAt(u, top, G.stage) * taleCrowd(u)) * (QS ? .6 : G.boss || G.pk ? .4 : 1)) : top * (QS ? .5 : 1);
+    const base = G.demo ? 'title' : G.over ? 'overtime' : G.boss ? 'fever' : 'play'; if (G.phase !== base) G.phase = base; const fl = flowOn(), u = prog(), top = (Math.min(245 + 100 * G.big, 95 + (fl ? FO.OLD(G.stage) : G.t - G.qT) * (1.35 + 1.5 * G.big) + G.stage * 3) + (G.war ? 30 : 0)) * (G.rage = fl ? FO.rage(u, G.stage) : 1) * (quality < 1 ? .75 : 1) * G.DEN * (G.demo ? 1 : capK), cap = G.demo ? 90 : fl ? Math.max(QS ? 12 : 1, Math.min(520, FO.crowdAt(u, top, G.stage) * taleCrowd(u)) * (QS ? .6 : G.boss || G.pk ? .4 / (1 + (G.rage - 1) * .7) : 1)) : top * (QS ? .5 : 1);
     G.waveT -= dt * (G.ev && G.ev.k === 'crash' ? 1.7 : 1); const alive = EN.a.length;
     if (fl) { if ((G.waveT <= 0 || (alive < cap * .45 && G.waveT < 2)) && alive < cap) { wave(Math.max(1, Math.round((cap - alive) * (u < .3 ? 1 : .6)))); G.waveT = FO.waveGap(u, G.stage) * (G.boss ? 1.6 : 1); } if (!QS) foeAct(dt, u); }
     else if ((G.waveT <= 0 || (alive < 20 * G.DEN && G.waveT < 1)) && alive < cap) { wave(); G.waveT = (G.boss ? 2.6 : G.war ? 1.15 : 1.6) * (1.5 - .5 * G.DEN); }
@@ -1216,6 +1219,7 @@ function enemyStep(dt) {
     if (bt) { if (d < e.r + bt.r) { e.x -= dx / d * v * dt; e.y -= dy / d * v * dt; } } else if (d < e.r + 11) { harm(e.pig ? 0 : e.cap ? 13 : e.el >= 0 ? 17 : 9, e.el >= 0 ? 'elite' : 'mob'); if (d < e.r + 6) { e.x -= dx / d * 40 * dt; e.y -= dy / d * 40 * dt; } }
     for (const o of walls) { const qx = e.x - o.x, qy = e.y - o.y, m = o.r + e.r * .7, dd = qx * qx + qy * qy; if (dd < m * m && dd > 1) { const q = m / Math.sqrt(dd); e.x = o.x + qx * q; e.y = o.y + qy * q; } }
     if (!e.pig && !G.dun && !e.qk && (Math.abs(dx) > hw || Math.abs(dy) > hh)) { const s = Math.abs(P.vx) > Math.abs(P.vy) ? (P.vx > 0 ? 1 : 3) : (P.vy > 0 ? 2 : 0), p = edge(s, R()); e.x = p[0]; e.y = p[1]; }
+    if (!e.qk) arPut(e, 16);
   }
 }
 function ebul(x, y, a, v, hm) { const b = add(EB); if (b) { AU.foe(); b.x = x; b.y = y; b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.l = hm ? 4.6 : 460 / Math.max(80, v) + 1.4; b.hm = hm ? 1 : 0; b.nm = 0; b.c = hm ? '#7C4DB8' : EC[0]; b.s = hm ? 0 : EC[1]; } }
@@ -1697,11 +1701,11 @@ const taleBoss = () => { const s = (G.stage - 1) * 3, last_ = G.bn >= 3; return 
 function taleSpawn(b) {
   if (b.mid) return; const F = TL.FIN[G.tale.fin], c = G.ch3 || (G.ch3 = { i: 0 }), h = F.hp[c.i] || 1, z = (F.sz || 1) + (F.grow || 0) * c.i; b.hp = b.mh = b.mh * h; b.sz = Math.min(2.05, 1.68 * z); b.r = Math.min(117, 96 * z); b.goal = Math.max(6, 14 * h); if (F.hp.length > 1 && !F.tw) $('bossName').textContent = BOSSES[b.boss - 1].n + ' · ' + (c.i + 1) + '/' + F.hp.length;
   if (G.slp) { const q = G.slp; if (Math.abs(q.x - camX) < VW / 2 - 30 && Math.abs(q.y - viewY) < VH / 2 - 120) { b.x = q.x; b.y = q.y; } b.in = .5; puff(b.x, b.y, q.egg ? '#FFF3D6' : '#C9B294', 26, 320, 1.7); G.slp = null; }
-  if (F.tw && !c.i) { const e = capAdd(b.boss, b.x + 110, b.y + 20, b.mh / F.hp[0] * F.hp[1], .82); if (e) { G.tw = e; e.sp = 50; b.x -= 60; } }
+  if (F.tw && !c.i) { const e = capAdd(b.boss, b.x + 110, b.y + 20, b.mh / F.hp[0] * F.hp[1], .82); if (e) { G.tw = e; G.twId = e.id; e.sp = 50; b.x -= 60; } }
 }
 /** 보스가 쓰러졌는데 다음이 남았으면 잇는다. 보상과 승리는 마지막 하나에서 */
 function taleNext(b) {
-  const F = TL.FIN[G.tale.fin], c = G.ch3; if (!c || !F || c.i >= F.hp.length - 1) return false; const w = F.tw ? G.tw : null; if (F.tw && (!w || w.dead)) return false; c.i++; const left = w ? w.hp / w.mh : 1, x = w ? w.x : b.x, y = w ? w.y : b.y; if (w) { w.dead = true; G.tw = null; }
+  const F = TL.FIN[G.tale.fin], c = G.ch3; if (!c || !F || c.i >= F.hp.length - 1) return false; const w = F.tw ? G.tw : null; if (F.tw && (!w || w.dead || w.id !== G.twId || !w.cap)) { G.tw = null; return false; }   /* 짝이 먼저 쓰러지면 그 자리(재사용되는 칸)에 다른 적이 들어올 수 있어 번호까지 본다 */ c.i++; const left = w ? w.hp / w.mh : 1, x = w ? w.x : b.x, y = w ? w.y : b.y; if (w) { w.dead = true; G.tw = null; }
   G.kills++; shake(14); flash(.55); AU.mega(); puff(b.x, b.y, BOSSES[b.boss - 1].c, 34, 420, 2); ring(b.x, b.y, 20, 320, .45, '#F28537', 13); for (let i = 0; i < 10; i++) gem(b.x, b.y, i % 3 ? 2 : 9, 320); wipe(EB); wipe(ZO); wipe(LZ); G.boss = null; G.slow = .4;
   G.bossIdx = w ? w.cap - 1 : (G.bossIdx + 5) % BOSSES.length; spawnBoss(); const n = G.boss; n.hp *= left; if (F.tw || F.grow) { n.x = x; n.y = y; n.in = .45; } P.inv = Math.max(P.inv, .8); toast(F.tw ? '하나 남았어요!' : F.grow ? '더 커졌어요!' : (c.i + 1) + '번째 보스!', BOSSES[G.bossIdx].n, 1200); return true;
 }
@@ -1787,7 +1791,7 @@ function power() { const m = meta(), p = crewSum(m); return Math.round(100 * (m.
 /* 난이도 곡선은 shared/curve.js 에 있다 */
 let LOSE = { s: 0, n: 0 }; // 같은 스테이지에서 이어 진 횟수(저장 안 함)
 const needPower = CURV.needPower, gateLose = s => (S.gl && S.gl[0] === s ? S.gl[1] : 0), cheer = s => CURV.cheerOf(s, CURV.isGate(s) ? gateLose(s) : LOSE.s === s ? LOSE.n : 0), HSof = CURV.foeHp, DMof = CURV.foeDmg, GBof = s => 1.7 * Math.pow(1.13, W_(s) - 1), stageT = s => s === 1 ? 40 : s < 3 ? 50 : s < 6 ? 62 : s < 10 ? 76 : 90, bossTimes = (s, T) => s === 1 ? [T] : s < 4 ? [T / 2, T] : [T / 3, T * 2 / 3, T], themeOf = s => MP.idx(TL.story(s).map), stageName = s => THEMES[themeOf(s)].n;
-/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-18.md) */
+/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-19.md) */
 function oddsOf(s) { const m = meta(), O_ = m.atk * (1 + m.rate) * (1 + (.09 + m.crit) * (1 + m.critd)) / 1.09 * (1 + crewSum(m)), H_1 = m.hp / (1 - m.arm), c = cheer(s); return 1 / (1 + Math.exp(-(7.64 - 4.35 * Math.log(HSof(s) * c / O_) - 1.01 * Math.log(DMof(s) * c / H_1)))); }
 const tierOf = () => { const s = S.stage; return s > 24 ? 4 : s > 14 ? 3 : s > 7 ? 2 : s > 3 ? 1 : 0; };
 const LOOKS = [{}, { hat: 'cap', hc: '#28766A', cape: '#28766A' }, { hat: 'helm', hc: '#3C79C4', cape: '#3C79C4' }, { hat: 'top', hc: '#1E2A4A', cape: '#8A5BC7' }, { hat: 'crown', cape: '#E8523F', su: '#F4C553' }], antsL = [HERO, Object.assign({}, HERO, LOOKS[1])], sty = () => S.sty ||= Y.freshSty(), leadOn = () => !!(CH[S.lead] && S.ch[S.lead]) && !S.set.me, baseLook = () => leadOn() ? CH[S.lead].a : Y.formLook(sty(), Y.formOf(sty(), S.stage), PAL, antsL);
@@ -1971,7 +1975,7 @@ function nextStep() {
   if (S.gear.some(it => { const b = eq[GEAR[it.i].s]; return !b || gVal(it) > gVal(b); })) return ['더 좋은 장비로 바꾸기', '가방에 더 강한 장비가 있어요', 'gear']; if (S.free.c || S.free.g || S.free.p) return [S.stat.pulls ? '오늘의 무료 뽑기' : '첫 무료 뽑기', S.stat.pulls ? '각설탕을 쓰지 않아요' : '오늘은 여기서 한 번 무료로 뽑을 수 있어요', 'pull']; const camp = host.room('camp'); if (S.stage >= 5 && tripDone()) return ['원정 보상 받기', '개미들이 돌아왔어요', 'dun:trip']; if (camp && S.ex.length < X.tripSlots(camp) && freeCh().length >= 3) return ['쉬는 개미 원정 보내기', '기다리는 동안 각설탕과 강화석을 가져와요', 'dun:trip']; if (boxOk() && GW.boxNow(S.bx, Date.now()).i >= 0) return ['쉬는 상자 열기', GW.BOX[GW.boxNow(S.bx, Date.now()).i].n + '가 기다리고 있어요', 'box']; if (sweepPlan().L.length) return ['던전 소탕하기', '깬 던전 보상을 바로 받아요', 'dun:dun']; if (S.stage >= 4 && !S.stat.dun) return ['던전 한 번 가 보기', '실패해도 입장 횟수가 줄지 않아요', 'dun:dun']; if (S.stage >= 4 && !camp && S.gold >= 260) return ['원정 캠프 짓기', '쉬는 개미를 보내 재료를 모을 수 있어요', 'den']; if (S.gold >= c) return ['공격 훈련 한 번', short(c) + '골드를 쓰면 공격이 6% 세져요', 'up:up']; if ((S.day.n.clear || 0) >= 10) return ['오늘은 여기까지 해도 괜찮아요', '쉬는 동안 굴에 골드가 쌓여요', 'den']; return ['한 판 더 하며 골드 모으기', '다음 공격 훈련까지 ' + short(c - S.gold) + '골드 남았어요', ''];
 }
 function nextPaint() { const n = nextStep(); $('rNext').hidden = false; $('rNext').dataset.go = n[2]; $('rNext').innerHTML = '<small>다음에 바꿀 한 가지</small><b>' + n[0] + '</b><small>' + n[1] + '</small>'; }
-function runLog(end, src, pay) { host.log && host.log({ id: G.rid, kind: G.dun ? 'dun:' + G.dun.k : G.raid ? 'raid' : 'stage', st: G.stage, job: S.job, auto: G.auto ? 1 : 0, pick: S.set.pick ? 1 : 0, spd: S.set.spd, seed: 'none', win: end === 'win' ? 1 : 0, end, hp: Math.round(clamp(P.hp / ST.maxhp, 0, 1) * 100), t: Math.round(G.t), lv: G.level, kills: G.kills, run: { gold: Math.round(G.gold), sugar: G.sugar }, src, pay, first: G.fa, save: G.save }); }
+function runLog(end, src, pay) { host.log && host.log({ id: G.rid, kind: G.dun ? 'dun:' + G.dun.k : G.raid ? 'raid' : 'stage', st: G.stage, job: S.job, auto: G.auto ? 1 : 0, pick: S.set.pick ? 1 : 0, spd: STAM.capSpeed(S.set.spd), seed: 'none', win: end === 'win' ? 1 : 0, end, hp: Math.round(clamp(P.hp / ST.maxhp, 0, 1) * 100), t: Math.round(G.t), lv: G.level, kills: G.kills, run: { gold: Math.round(G.gold), sugar: G.sugar }, src, pay, first: G.fa, save: G.save }); }
 const STAGE_MAX = 9999, nextOf = () => G.win && !G.over && !G.dead ? Math.min(S.stage, G.stage + 1) : G.stage; let loopArm = false, loopN = 0, pz = false;
 function showResult() {
   for (const i of ['gp', 'pause', 'tip']) $(i).hidden = true;
@@ -2058,7 +2062,7 @@ function togglePause(on) {
 /* 첫 전투 안내: 한 번에 한 줄, 4초씩 */
 let tipQ = [], tipT = 0, tipOn = false;
 function tipStep(dt) { if (!tipQ.length && !tipOn) return; tipT -= dt; if (tipT > 0) return; if (tipOn) { tipOn = false; $('tip').hidden = true; tipT = .4; return; } $('tip').firstElementChild.textContent = tipQ.shift(); $('tip').hidden = false; tipOn = true; tipT = 4; }
-function autoUI() { const b = $('autoToggle'); b.textContent = '자동'; b.setAttribute('aria-label', '자동 이동 ' + (G.auto ? '켜짐' : '꺼짐')); b.setAttribute('aria-pressed', G.auto); $('spdBtn').textContent = '×' + S.set.spd; $('spdBtn').setAttribute('aria-label', '배속 ' + S.set.spd + '배'); $('spdBtn').setAttribute('aria-pressed', S.set.spd > 1); muteUI(); }
+function autoUI() { const b = $('autoToggle'); b.textContent = '자동'; b.setAttribute('aria-label', '자동 이동 ' + (G.auto ? '켜짐' : '꺼짐')); b.setAttribute('aria-pressed', G.auto); { const v = STAM.capSpeed(S.set.spd); $('spdBtn').textContent = '×' + v; $('spdBtn').setAttribute('aria-label', '배속 ' + v + '배'); $('spdBtn').setAttribute('aria-pressed', v > 1); } muteUI(); }
 
 /* ───────────────────────── 20. 광장(로비) ───────────────────────── */
 // 광장 전체가 늘 한 화면에 들어온다. 화면 모양에 맞춰 넓이(HW)를 정하고, 건물은 뒤 4채·앞 3채 두 줄로 놓는다. 다른 이용자의 자리는 0~100 비율로 주고받아 화면 모양이 달라도 맞는다
@@ -2502,7 +2506,7 @@ function frame(now) {
   if (G.phase === 'hub') { hubStep(real); hubRender(); }
   else {
     if (idle()) idleStep(Math.min(real, .05)); else if (!G.paused && G.phase !== 'result') {
-      let d = real * (G.running ? S.set.spd * (GR.tempo * TN.spd) * (flowOn() ? FO.tempo(prog()) : .9 + .16 * Math.min(1, G.t / G.T)) : .7); if (G.stop > 0) { G.stop -= real; d = 0; } else if (G.slow > 0) { G.slow -= real; d *= .2; } else if (bal && bal.hold && !G.raid) d *= .3; /* 설명을 읽는 동안은 천천히 */
+      let d = real * (G.running ? STAM.capSpeed(S.set.spd) * (GR.tempo * TN.spd) * (flowOn() ? FO.tempo(prog()) : .9 + .16 * Math.min(1, G.t / G.T)) : .7); if (G.stop > 0) { G.stop -= real; d = 0; } else if (G.slow > 0) { G.slow -= real; d *= .2; } else if (bal && bal.hold && !G.raid) d *= .3; /* 설명을 읽는 동안은 천천히 */
       if (d > 0) { const n = Math.ceil(d / .0225); for (let i = 0; i < n && !G.paused; i++) step(d / n); } if (G.wantChest && !G.ending) openRoul(); levelCheck(); if (G.ending) { if (QS) questOff(); G.ending.t -= real; if (G.ending.t <= 0) showResult(); }
     } else if (G.phase === 'result') { fxStep(real); if (CF.a.length < 40 && G.win && !G.dead) confetti(2); if (nextT > 0) { nextT -= real; put('loopT', Math.ceil(nextT) + '초 뒤 ' + nextOf() + '단계 출격 · 눌러서 멈추기'); if (nextT <= 0) { nextT = 0; launch(nextOf(), null, true); } } }
     else if (G.phase === 'route') routeTick(real);
@@ -2532,7 +2536,7 @@ const api = {
   box: () => ({ ok: boxOk(), ...GW.boxNow(S.bx, Date.now()) }), boxOpen: () => boxOpen(),
   /** 설정이 바뀌면 바로 적용한다 */
   opts(k) { AU.size(); if (!k || k === 'gfx' || k === 'all') { quality = 1; slowF = okF = 0; const d = dprOf(2.5); if (Math.abs(d - DPR) > .01 || k) resize(); } const c = $('app').classList; c.toggle('lh', OPT.hand === 'l'); for (const z of ['s', 'l']) c.toggle('bk' + z, OPT.btn === z); c.toggle('tx1', OPT.text === 1); c.toggle('tx2', OPT.text === 2); c.toggle('nodot', !OPT.nDot); if (k) { muteUI(); autoUI(); } },
-  setOpt(k, v) { S.set[k] = v; if (k === 'auto' && mode === 'battle') G.auto = !!v; autoUI(); if (mode === 'prep') hubUI(); persist(); },
+  speedUI: autoUI, setOpt(k, v) { S.set[k] = v; if (k === 'auto' && mode === 'battle') G.auto = !!v; autoUI(); if (mode === 'prep') hubUI(); persist(); },
   big: v => $('app').classList.toggle('bigtx', v), show, talk, heard, hello, emote, emotes: EMO.map(m => m[0]), peers, count: () => allPeers().length, peerIn, peerOut: id => { delete hub.peer[id]; }, power, refresh: () => { if (mode !== 'off' && mode !== 'battle') hubUI(); },
   layout(b) { const s = $('stage').style; for (const k of ['left', 'top', 'width', 'height']) s[k] = b[k] + 'px'; el0.style.setProperty('--top', b.headH + 'px'); el0.style.setProperty('--nav', b.navH + 'px'); if (mode !== 'off') resize(); },
   pres: () => { const p = mode === 'plaza'; return { x: Math.round(pctX(hub.x)), y: Math.round(pctY(hub.y)), dir: hub.f < 0 ? 'l' : 'r', mv: p && Math.hypot(hub.tx - hub.x, hub.ty - hub.y) > 4, pet: String(S.peq[0] || 'none').slice(0, 8), lk: tierOf(), pose: pose.slice(0, 12), gr: 'm2~' + (leadOn() ? CHARS.indexOf(CH[S.lead]).toString(36) : '') + '~' + (S.set.wear === 0 ? '' : S.eq.map(id => { const it = gById(id); return it ? (it.i * 7 + it.g).toString(36).padStart(2, '0') : '--'; }).join('') + X.plusTier(Math.max(0, ...S.eq.map(id => (gById(id) || {}).p | 0)))) + '~' + Y.styCode(sty(), S.stage) }; },
@@ -2546,6 +2550,6 @@ api.pathInfo = () => { dayCheck(); return { gears: S.gear.length, claim: claimab
 api.pathCost = () => { const q = S.eq.map(gById).filter(Boolean), L = q.map(it => X.plusCost(it.g, it.p | 0)); return { atk: upCost(UPS[0]), plusGold: L.length ? Math.max(...L.map(c => c.gold)) * 3 : 0, plusStone: L.length ? Math.max(...L.map(c => c.stone)) * 3 : 0 }; };
 api.pathGift = o => { for (let i = 0; i < (o.gear | 0); i++) { const s = S.eq.findIndex(id => !gById(id)), L = GEAR.map((q, k) => k).filter(k => GEAR[k].s === (s < 0 ? 0 : s)); addGear(1, L[0]); } const own = c => S.ch[c.id]; for (let i = 0; i < (o.ants | 0); i++) { const c = CPOOL[0].concat(CPOOL[1]).map(id => CH[id]).find(q => !own(q)); if (c) gainCh(c.id); } persist(); if (mode !== 'off' && mode !== 'battle') hubUI(); };
 api.dayKills = () => { dayCheck(); return S.day.n.kill | 0; };
-if (host.dev) api.dev = { S: () => S, FX, W: W_, umax: k => umax(UPS.find(u => u.k === k)), costUp: (k, l) => costUp(UPS.find(u => u.k === k), l), GBof, HSof, DMof, needPower, M: () => M, tally, metaOf: meta, crewSum: () => crewSum(), JB, AR, dunCap, setUp: o => { G.up = o; restat(); syncAllies(); drawSlots(); P.shield = ST.shield; }, sign: (k, act) => { const b = G.boss; if (!b) return; b.act = act; if (act) b.cry = G.t + 1.7; b.wu = 0; ecRun(b.boss - 1, () => bossDo(b, k || FO.SIGN[(b.boss - 1) % FO.SIGN.length].k, Math.atan2(P.y - b.y, P.x - b.x))); }, bossAt: i => { G.bossIdx = i; G.boss = null; for (const e of EN.a) if (e.boss) e.dead = true; spawnBoss(); }, FO, LZN: () => LZ.a.length, openSheet, KL, KO: () => KO, TSET: () => TSET, loadTeam, fuseGo, idle, step, ant, peerLook, SPL, SPN, TL, MP, THEMES, setTheme, tale: { ev: taleEv, pack: packIn, slot: taleSlot, cap: capAdd, say: taleSay }, shake, flash, puff, PA, NU, joy, render, spawnT: () => spawn(0, P.x + 90 + EN.a.length, P.y + 90), shot0: (x, y) => shot(x, y, 0, 100, 1, 0, {}), X, CHARS, GEAR, MOBS, ELITES, BOSSES, PETS, heroLook, mobPool, roomIn, flipOpen, plusOnce, gainCh, addGear, segs, icDraw, pull, mergeAll, power, meta, startStage, openLevel, openRoul, bestGear, petBest, loop: () => ({ loopArm, loopN, nextT }), commit, runLog, mergePlan, planAll, num, NU, ZO, EB, EN, harm, openRes: showResult, pickLeft: () => pickT, GW, STAM, CURV, oddsOf, skAuto, swpGo, boxTap, talOpen, talTake, dayCheck, G, P, ACT, OB, spawnObj, QU, quest: { on: () => QS, start: questStart, off: questOff, help: () => HELP, route: routeOpen, go: routeGo, joy }, startEvent, take, frame, buyUp, hub, openSheet, showResult, AU, H_, $, LG: () => LG };
+if (host.dev) api.dev = { S: () => S, qs: () => QS, FX, W: W_, umax: k => umax(UPS.find(u => u.k === k)), costUp: (k, l) => costUp(UPS.find(u => u.k === k), l), GBof, HSof, DMof, needPower, M: () => M, tally, metaOf: meta, crewSum: () => crewSum(), JB, AR, dunCap, setUp: o => { G.up = o; restat(); syncAllies(); drawSlots(); P.shield = ST.shield; }, sign: (k, act) => { const b = G.boss; if (!b) return; b.act = act; if (act) b.cry = G.t + 1.7; b.wu = 0; ecRun(b.boss - 1, () => bossDo(b, k || FO.SIGN[(b.boss - 1) % FO.SIGN.length].k, Math.atan2(P.y - b.y, P.x - b.x))); }, bossAt: i => { G.bossIdx = i; G.boss = null; for (const e of EN.a) if (e.boss) e.dead = true; spawnBoss(); }, FO, LZN: () => LZ.a.length, openSheet, KL, KO: () => KO, TSET: () => TSET, loadTeam, fuseGo, idle, step, ant, peerLook, SPL, SPN, TL, MP, THEMES, setTheme, tale: { ev: taleEv, pack: packIn, slot: taleSlot, cap: capAdd, say: taleSay }, shake, flash, puff, PA, NU, joy, render, spawnT: () => spawn(0, P.x + 90 + EN.a.length, P.y + 90), shot0: (x, y) => shot(x, y, 0, 100, 1, 0, {}), X, CHARS, GEAR, MOBS, ELITES, BOSSES, PETS, heroLook, mobPool, roomIn, flipOpen, plusOnce, gainCh, addGear, segs, icDraw, pull, mergeAll, power, meta, startStage, openLevel, openRoul, bestGear, petBest, loop: () => ({ loopArm, loopN, nextT }), commit, runLog, mergePlan, planAll, num, NU, ZO, EB, EN, harm, openRes: showResult, pickLeft: () => pickT, GW, STAM, CURV, oddsOf, skAuto, swpGo, boxTap, talOpen, talTake, dayCheck, G, P, ACT, OB, spawnObj, QU, quest: { on: () => QS, start: questStart, off: questOff, help: () => HELP, route: routeOpen, go: routeGo, joy }, startEvent, take, frame, buyUp, hub, openSheet, showResult, AU, H_, $, LG: () => LG };
 return api;
 }

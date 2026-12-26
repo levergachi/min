@@ -1,8 +1,8 @@
 // 시장 탭 첫 화면: 지수 띠 → 인기 종목 → 지표 요약(누르면 펼침) → 히트맵 → 뉴스 → 커뮤니티 → 순위 → 오늘의 분위기.
 // 읽기만 한다. 자료: 같은 주소의 heat·news·calendar·data.json, Firebase mkt/q·mkt/fg(REST GET), ant2/data/*.json.
 // 이 화면이 보일 때만 45초마다 시세를 새로 받는다. 바깥 글은 모두 글자로만 넣는다(textContent).
-import * as K from '../../shared/mkt.js?v=m2-18';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-18', import.meta.url); document.head.append(l); }
+import * as K from '../../shared/mkt.js?v=m2-19';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-19', import.meta.url); document.head.append(l); }
 const OWN = n => new URL('../../data/' + n, import.meta.url).href, MIN = 6e4;
 
 /** 내 채널: [이름, 주소, 바탕, 그림] */
@@ -61,11 +61,12 @@ export function createMkt(ctx) {
     const sec = (id, title) => { const s = h('section', 'mkc'); s.id = 'mk-' + id; if (title) { const t = h('h3', 'mkh', title); t.id = 'mkh-' + id; s.setAttribute('aria-labelledby', t.id); s.append(t); } el.append(s); return s; };
     /* 채널 바로가기: 글자 있는 단추 + 직접 그린 그림(상표 그림은 쓰지 않는다) */
     { const s = sec('my'); s.setAttribute('aria-label', '레버가치 채널 바로가기'); const g = h('div', 'mych'); for (const [n, u, c, d] of MY) { const a = h('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; const i = h('i'); i.style.background = c; i.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; a.append(i, h('span', '', n)); g.append(a); } s.append(g); }
-    { const s = sec('jump'), g = h('div', 'mkj'); s.setAttribute('aria-label', '빠른 메뉴'); for (const [n, f] of [['🤖 신호봇', () => ctx.bot()], ['📺 새 소식', 'lega'], ['🔥 이슈', 'issue'], ['🗺️ 지도', 'heat'], ['📰 뉴스', 'news'], ['💬 인기글', 'com'], ['▶️ 유튜브', 'yt'], ['📊 순위', 'rank'], ['📅 일정', () => { exp = true; R.ind(); go('ind'); }], ['🧮 계산기', 'tool']]) g.append(B('', n, () => { play('tap'); typeof f === 'string' ? go(f) : f(); })); s.append(g); }
+    { const s = sec('jump'), g = h('div', 'mkj'); s.setAttribute('aria-label', '빠른 메뉴'); for (const [n, f] of [['💬 토론방', () => ctx.talk.all()], ['🤖 신호봇', () => ctx.bot()], ['📺 새 소식', 'lega'], ['🔥 이슈', 'issue'], ['🗺️ 지도', 'heat'], ['📰 뉴스', 'news'], ['🌐 바깥 인기글', 'com'], ['▶️ 유튜브', 'yt'], ['📊 순위', 'rank'], ['📅 일정', () => { exp = true; R.ind(); go('ind'); }], ['🧮 계산기', 'tool']]) g.append(B('', n, () => { play('tap'); typeof f === 'string' ? go(f) : f(); })); s.append(g); }
     { const s = sec('strip'); s.setAttribute('aria-label', '지수와 환율과 코인'); const g = h('div', 'stp'); g.id = 'stp'; for (const [k, n, , , sym] of K.STRIP) { const b = B('', null, () => tap(k, sym)); b.dataset.k = k; b.append(h('small', '', n), h('b', '', '…'), h('i', '', ' ')); g.append(b); } const t = h('p', 'mks'); t.id = 'stt'; s.append(g, t); }
     { const s = sec('pop'); s.setAttribute('aria-label', '인기 종목'); const g = h('div', 'mkp'); g.append(h('span', '', '인기 종목')); for (const x of K.POPULAR) { const b = B('', null, () => ctx.openStock(x)); b.dataset.p = x; b.append(h('span', '', x)); b.setAttribute('aria-label', ctx.nameOf(x) + ' 모의투자 열기'); g.append(b); } s.append(g); }
     { const s = sec('ind'); s.setAttribute('aria-label', '지표 요약'); const b = B('mind', null, () => { exp = !exp; play('tap'); R.ind(); }); b.id = 'indb'; const m = h('div', 'indx'); m.id = 'indx'; b.setAttribute('aria-controls', 'indx'); s.append(b, m); }
     { const s = sec('bot'); s.setAttribute('aria-label', '저점매수 신호봇 순위'); const u = h('div'); u.id = 'bot5'; s.append(u); }
+    { const s = sec('talk'); s.setAttribute('aria-label', '주식 토론방'); const u = h('div'); u.id = 'tk3'; s.append(u); }
     { const s = sec('lega', '📺 레버가치 새 소식'), u = h('div'); u.id = 'lgn'; s.append(u); }
     { const s = sec('issue', '🔥 지금 이슈'); const u = h('div'); u.id = 'isl'; s.append(u); }
     { const s = sec('heat', '🗺️ 시장 히트맵'), t = h('div', 'mkt2'); for (const [k, n] of [['us', '🇺🇸 미국장'], ['kr', '🇰🇷 국장']]) { const b = B('', null, () => { mk = k; pick = null; R.heat(); }); b.dataset.h = k; b.append(h('span', '', n)); t.append(b); } s.firstChild.after(t); const hd = h('div', 'mkhd'); hd.append(s.firstChild, t); s.append(hd); const w = h('div'); w.id = 'heatw'; s.append(w); }
@@ -109,6 +110,12 @@ export function createMkt(ctx) {
     const L = K.foreignOf(list, fs).slice(0, 4); if (L.length) { w.append(h('b', 'hst', '관련 기사')); for (const i of L) w.append(row(i)); }
   }
   const R = {
+    /** 주식 토론방: 지금 뜨거운 글 셋. 누르면 그 글이, 모두 보기를 누르면 광장 게시판이 열린다 */
+    talk() {
+      const w = $('#tk3'), L = ctx.talk.hot(3); w.replaceChildren(); $('#mk-talk').hidden = !L.length; if (!L.length) return; const hd = B('bhd', null, () => ctx.talk.all()); hd.append(h('b', '', '💬 지금 뜨거운 토론'), h('small', '', '토론방 가기 ›')); w.append(hd);
+      for (const p of L) { const b = B('tkr', null, () => { play('tap'); ctx.talk.view(p.id); }), i = h('span', 'av'), t = h('span', 't'), l = p.com[p.com.length - 1]; i.innerHTML = p.face; t.append(h('b', '', p.text), h('small', '', p.who + ' · 댓글 ' + p.com.length + ' · ♥ ' + p.like)); if (l) t.append(h('em', '', l.who + ': ' + l.text)); b.append(i, t); w.append(b); }
+      w.append(h('p', 'mks', '봇 식구들이 시세와 기사를 보고 나누는 이야기예요 · 나도 댓글을 달 수 있어요 · 투자 권유 아님'));
+    },
     strip() {
       const q = Q(); for (const [k, n, d, pre] of K.STRIP) { const b = el.querySelector('[data-k="' + k + '"]'), v = q[k], [, x, y] = b.children; x.textContent = v ? K.fmt(v.p, d, pre) : S.q || bad.q || !SRC.q[0] ? '—' : '…'; y.textContent = v ? K.pct(v.chg) : ' '; b.dataset.t = v ? K.tone(v.chg) : ''; b.setAttribute('aria-label', K.FULL[k] + ' ' + (v ? x.textContent + ', 전일보다 ' + y.textContent + (v.ts ? ', ' + K.stamp(v.ts) + ' 기준' : '') : '값 없음')); }
       const t = $('#stt'), l = K.stampLine(q); t.textContent = l ? '지연·전일 종가일 수 있음 · ' + l + ' 기준' : bad.q || !SRC.q[0] ? '지금 값을 받지 못했어요. 연결되면 저절로 나와요.' : '값을 받는 중…';
@@ -143,7 +150,7 @@ export function createMkt(ctx) {
       const ft = h('div', 'hft'); ft.append(h('small', '', big ? '칸 크기는 시가총액 순서(작은 회사 이름도 보이게 차이를 줄였어요), 빨강 오름 · 파랑 내림. 야후 파이낸스 시세(지연·종가 포함) · 기준 ' + (K.stamp(S.heat.updated) || '확인 못 함') + ' KST' : '칸을 누르면 등락 · 야후 파이낸스 · 기준 ' + (K.stamp(S.heat.updated) || '확인 못 함')), B('sub', big ? '작게' : '크게 보기', () => { big = !big; R.heat(); })); w.replaceChildren(cv, line, ft); if (big) { const X = K.sectors(rows), mx = Math.max(1, ...X.map(q => Math.abs(q.chg))), s = h('div', 'hsec'); s.append(h('b', 'hst', '분야별 평균 등락')); for (const q of X) { const r = h('div', 'hsr'), i = h('i'), v = h('b', '', K.pct(q.chg)); i.style.setProperty('--w', Math.max(3, Math.abs(q.chg) / mx * 100) + '%'); i.dataset.t = v.dataset.t = K.tone(q.chg); r.append(h('span', '', q.g), i, v, h('small', '', '오름 ' + q.up + ' · 내림 ' + q.dn)); s.append(r); } s.append(h('p', 'mks', '이 지도에 있는 회사만, 시가총액이 클수록 무겁게 센 평균이에요.')); w.append(s); }
     },
     bot() {
-      const w = $('#bot5'), D = K.sigBoard(S.data); w.replaceChildren(); const hd = h('button', 'bhd'); hd.type = 'button'; hd.onclick = () => ctx.bot(); hd.append(h('b', '', '🤖 저점매수 신호봇 순위'), h('small', '', D ? D.day.slice(5).replace('-', '/') + ' 종가 · 모두 보기 ›' : '모두 보기 ›')); w.append(hd); if (!D) { w.append(h('p', 'mk0', bad.data ? '신호봇 자료를 불러오지 못했어요.' : '불러오는 중…')); return; }
+      const w = $('#bot5'), D = K.sigBoard(S.data); w.replaceChildren(); const hd = h('button', 'bhd'); hd.type = 'button'; hd.onclick = () => ctx.bot(); hd.append(h('b', '', '🤖 저점매수 신호봇 순위'), h('small', '', D ? D.day.slice(5).replace('-', '/') + ' 종가 ›' : '모두 보기 ›')); w.append(hd); if (!D) { w.append(h('p', 'mk0', bad.data ? '신호봇 자료를 불러오지 못했어요.' : '불러오는 중…')); return; }
       const L = D.rows.filter(r => r.box === 'signals').slice(0, 5); if (!L.length) { w.append(h('p', 'mk0', '오늘은 신호가 켜진 종목이 없어요.')); return; } const g = h('div', 'b5'); L.forEach((r, i) => { const b = B('', null, () => ctx.bot()), t = h('b', 'gb', r.g); t.style.setProperty('--g', K.GCOL[r.g]); b.append(h('i', '', i + 1 + ''), t, h('span', '', r.n), h('em', '', r.s.toFixed(1))); b.setAttribute('aria-label', (i + 1) + '위 ' + r.n + ' ' + r.g + '등급 ' + r.s.toFixed(1) + '점'); g.append(b); }); w.append(g, h('p', 'mks', '신호 ' + D.count.signals + ' · 문턱 ' + D.count.near + ' · 보류 ' + D.count.hold + ' · 매수 권유가 아니에요'));
     },
     /** 내 유튜브(공식 재생기, 누를 때만 불러온다) + 내 블로그 새 글 */
@@ -203,7 +210,8 @@ export function createMkt(ctx) {
   { let t = 0; $('#signal').addEventListener('scroll', () => { if (!on) return; clearTimeout(t); t = setTimeout(pump, 250); }, { passive: true }); }
   document.addEventListener('visibilitychange', tick);
   return {
-    open() { on = true; if (!made) make(); else R.heat(); tick(); clearInterval(timer); timer = setInterval(tick, 5000); },
+    talk() { if (made) R.talk(); },
+    open() { on = true; if (!made) make(); else R.heat(); ctx.talk.ready(); R.talk(); tick(); clearInterval(timer); timer = setInterval(tick, 5000); },
     close() { on = live = false; clearInterval(timer); },
     /** 종목 창의 관련 뉴스. 받아 둔 것이 있으면 그것을 쓴다 */
     async newsFor(sym) { if (!S.news && !bad.news) await get('news'); return K.newsFor(list, sym, ctx.nameOf(sym)).map(i => ({ ...i, ko: i.en ? koOf(i) : '' })); },
