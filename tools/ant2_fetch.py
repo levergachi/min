@@ -209,13 +209,13 @@ def ppomppu():
     return out.get('stock', [])[:12] + out.get('money', [])[:5]
 
 
-TOPIC = re.compile(r"\b(stocks?|stock market|wall street|nasdaq|s&p ?500|earnings|shares|ipo|invest(ors?|ing|ment)|hedge funds?|etfs?|fed|interest rates?|inflation|tariffs?|nvidia|tsmc|intel|amd|micron|broadcom|tesla|bitcoin|semiconductors?|chip(maker)?s?|market cap|valuation|bubble|quarter(ly)?|revenue)\b", re.I)
+TOPIC = re.compile(r"\b(stocks?|stock market|wall street|nasdaq|s&p ?500|earnings|shares|ipo|invest(ors?|ing|ment)|hedge funds?|etfs?|fed|interest rates?|inflation|tariffs?|nvidia|tsmc|micron|broadcom|tesla|spacex|bitcoin|semiconductors?|chipmakers?|market cap|valuation|bubble|revenue|layoffs?|recession|acquires?|acquisition|antitrust|downgrades?|upgrades? .*rating)\b", re.I)
 
 
 def hackernews():
     """해커뉴스 공식 검색 API(Algolia, 열쇠 없음): 지난 7일 증시·기술주 글을 추천 많은 순서로"""
     since = int(time.time()) - 7 * 86400; out = {}
-    for q in ('stocks', 'stock market', 'Nvidia', 'investors', 'earnings', 'Intel', 'chips', 'Federal Reserve', 'IPO'):
+    for q in ('stocks', 'stock market', 'Nvidia', 'investors', 'earnings', 'Federal Reserve', 'IPO', 'Tesla', 'layoffs', 'acquires', 'bubble', 'antitrust'):
         try:
             j = json.loads(get('https://hn.algolia.com/api/v1/search?' + urllib.parse.urlencode({'tags': 'story', 'query': q, 'numericFilters': f'points>25,created_at_i>{since}', 'hitsPerPage': 20}), tries=1))
             for h in j.get('hits', []):
