@@ -27,3 +27,17 @@
 #sheet #dfav{text-decoration:none}#stock.finding.kr #session{display:block}
 .qi:has(>.qf){position:relative}.qi>.qf{position:absolute;inset:0;width:auto;height:auto}
 .utag{row-gap:12px}.utag button{position:relative;min-width:44px}.utag button::before{content:"";position:absolute;inset:-9px 0}
+
+/* m2-9: 위쪽을 한 줄씩으로. 자산 줄은 늘 붙어 있고 목록이 빨리 보인다 */
+#stock #stbar{position:sticky;top:-10px;z-index:4;margin:0 -4px;padding:4px 4px 3px;background:var(--paper,#fffaf0);gap:5px}#sigseg.seg{margin-bottom:2px}
+#stock #book.asset{display:flex;justify-content:space-between;gap:6px;min-height:44px;padding:3px 10px;border-radius:12px}#stock #book.asset>span{display:grid;line-height:1.2}#stock #book.asset>span:nth-child(2){grid-template-columns:auto auto;column-gap:5px;align-items:baseline}#stock #book.asset>span:nth-child(2) small{grid-column:1/-1}#stock #book.asset small{font-size:12px}#stock #book.asset strong,#stock #book.asset b{font-size:15px}#stock #book.asset i{font-size:12px;font-weight:800}
+#stock #seg,#stock #x3b{width:44px}#stock #x3b{min-height:44px;border-radius:12px}#stock #x3b b{font-size:14px;line-height:1.2}#stock #x3b small{font-size:12px;line-height:1.2}
+#stln{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;padding:1px 2px}#stock #session.note{margin:0;padding:0;background:none;font-size:13px;line-height:1.4}#stock #stno{margin:0;padding:0;background:none;font-size:12px;line-height:1.4;font-weight:600;text-align:right;color:var(--dim,#6b5a48)}#stock .filters{margin-top:3px}
+#stock.finding #stln #session{display:none}#stock.finding.kr #stln #session{display:block}
+#stfind{top:37px}#stock.finding #stfind{top:-10px}@media(max-height:700px){#stfind{position:static}#stock.finding #stfind{position:sticky}}
+#stock .qord{flex:none;display:grid;place-items:center;min-width:54px;height:52px;padding:0;border:0;background:none;box-shadow:none}#stock .qord span{padding:5px 8px;border-radius:9px;background:#1f7a50;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
+.bigtx #stock #book.asset{flex-direction:column}.bigtx #stock #stbar{position:static}
+@media(max-height:700px){#stock #stbar{top:-6px}#stfind{margin-top:-3px}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:700px){#stfind{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}#stfind .chips+.chips,#fcnt{margin-top:0}#stock #stbar,#stln{display:flex}#stock .filters{margin-top:0}}
+#stock .qord{margin-left:6px}
+.bigtx #stock #seg,.bigtx #stock #x3b{width:auto;min-width:44px;padding:0 4px}
