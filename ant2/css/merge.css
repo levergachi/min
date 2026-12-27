@@ -107,18 +107,18 @@ html,body{font-size:16px}small,.who small,.pill span,.sys,.msg b,.when,.when.whe
 /* 지갑: 받은 것이 날아가고 숫자가 올라간다 */
 .fly{position:fixed;left:0;top:0;z-index:99;pointer-events:none;width:22px;height:22px}.fly svg{width:22px;height:22px}#top .chip.rise b{color:#1f7a50}
 
-/* m2-22 */
+/* m2-23 */
 #app:not([data-tab=signal]) #seed small{margin-left:4px}#seed small{font-size:12px;font-weight:800;color:#1f6b46;white-space:nowrap;line-height:1}#app[data-tab=signal] #seed{display:grid;grid-template-columns:auto auto;column-gap:5px;align-content:center;align-items:center;padding-block:0}#app[data-tab=signal] #seed>svg{grid-row:1/3}#app[data-tab=signal] #seed>b{line-height:1.1}.bigtx #seed small{display:none}.gtip{display:grid;text-align:left;gap:2px;padding:8px 14px;height:auto;min-height:52px;margin-top:8px}.gtip small{font-weight:600;color:var(--dim)}
 #btags{padding-right:18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),#0000)}
 #app[data-tab=signal] #seed[hidden]{display:none}
 
-/* m2-22 쉬는 상자 */
+/* m2-23 쉬는 상자 */
 #bxd{position:absolute;right:8px;top:116px;z-index:6;width:48px;min-height:52px;padding:3px 0 2px;border-radius:15px;background:#FFE79B;box-shadow:0 3px 10px #2b211840;display:grid;justify-items:center;font-size:14px;font-weight:900;color:#2B2118;animation:bxd 1.5s ease-in-out infinite}#bxd[hidden]{display:none}#bxd b{line-height:1}@keyframes bxd{50%{box-shadow:0 0 0 6px #ffd86aa0,0 3px 10px #2b211840}}
 .rbx{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:4px 0 12px;border-radius:16px;background:#FFF3CF;text-align:left}.rbx p{margin:0;display:grid;gap:2px}.rbx b{font-size:16px}.rbx small{font-size:14px;color:var(--dim)}.bxo{display:grid;justify-items:center;gap:4px;margin:4px 0 8px}.bxo img{animation:bxo .55s cubic-bezier(.3,1.6,.5,1)}.bxm{font-size:24px;color:#A4372B;animation:bxo .5s .15s cubic-bezier(.3,1.8,.5,1) both}@keyframes bxo{0%{transform:scale(.3) rotate(-8deg);opacity:0}}#sheet .go.wide+.sub.wide{margin-top:8px}
 @media(prefers-reduced-motion:reduce){#bxd,.bxo img,.bxm{animation:none}}
 html,body{touch-action:manipulation;overflow-x:hidden;overscroll-behavior:none}input,select,textarea{font-size:16px}
 
-/* m2-22: 방장 관리 메뉴(한눈에 보이는 칸 + 앞뒤 단추), 전체 선물 */
+/* m2-23: 방장 관리 메뉴(한눈에 보이는 칸 + 앞뒤 단추), 전체 선물 */
 #app .htabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;margin:0 0 12px;padding:0}#app .htabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:5px 2px;border-radius:14px;font-size:13px;line-height:1.15;word-break:keep-all}.htabs i{font-style:normal;font-size:20px;line-height:1.1}.hnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.hquick{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.hquick .sub{flex:1 1 auto;min-height:44px;margin:0;padding:0 12px}.hquick .on,.hgrid .on{background:#2b2118;color:#fff}.hgrid.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.nlk{display:grid!important;place-items:center;text-decoration:none;text-align:center;margin-bottom:8px}
 .gmail{text-align:center;padding:6px 0 12px}.gmail i{display:block;font-style:normal;font-size:64px;line-height:1.2;animation:gbx .7s ease-out}.gmail b{display:block;font-size:24px;font-weight:900}.gmail p{margin:6px 0 0}@keyframes gbx{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}@media(prefers-reduced-motion:reduce){.gmail i{animation:none}}
 #hih{margin:0 0 6px;padding:9px 13px;border-radius:13px;background:#fff1cf;border:1.5px solid #e3b84f;font-size:15px;font-weight:800;line-height:1.4}#hih[hidden]{display:none}.bigtx .htabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
