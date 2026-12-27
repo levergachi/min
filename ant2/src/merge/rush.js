@@ -1,34 +1,34 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-21';
-import * as STAM from '../../shared/stam.js?v=m2-21';
-import * as GW from '../../shared/grow.js?v=m2-21';
-import * as CURV from '../../shared/curve.js?v=m2-21';
+import * as FO from './foes.js?v=m2-22';
+import * as STAM from '../../shared/stam.js?v=m2-22';
+import * as GW from '../../shared/grow.js?v=m2-22';
+import * as CURV from '../../shared/curve.js?v=m2-22';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-21';
-import * as U_ from '../../shared/unit.js?v=m2-21';
-import { loadSamples, playSample } from './samples.js?v=m2-21';
-import { CSS, HTML } from './rush_ui.js?v=m2-21';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-21';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-21';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-21';
+import * as JB from '../../shared/jobs.js?v=m2-22';
+import * as U_ from '../../shared/unit.js?v=m2-22';
+import { loadSamples, playSample } from './samples.js?v=m2-22';
+import { CSS, HTML } from './rush_ui.js?v=m2-22';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-22';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-22';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-22';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-21';
-import { makeSpecies, SPN } from './species.js?v=m2-21';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-21';
-import * as Y from './style.js?v=m2-21';
-import { deadAudio } from './sound.js?v=m2-21';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-21';
+import { UNI } from './universe.js?v=m2-22';
+import { makeSpecies, SPN } from './species.js?v=m2-22';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-22';
+import * as Y from './style.js?v=m2-22';
+import { deadAudio } from './sound.js?v=m2-22';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-22';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-21';
-import { share100 } from './safe.js?v=m2-21';
-import * as QU from './quest.js?v=m2-21';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-21';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-21';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-21';
-import * as KL from '../../shared/skills.js?v=m2-21';
+import * as X from '../../shared/rpg.js?v=m2-22';
+import { share100 } from './safe.js?v=m2-22';
+import * as QU from './quest.js?v=m2-22';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-22';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-22';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-22';
+import * as KL from '../../shared/skills.js?v=m2-22';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-21'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-21'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-22'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-22'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -1791,7 +1791,7 @@ function power() { const m = meta(), p = crewSum(m); return Math.round(100 * (m.
 /* 난이도 곡선은 shared/curve.js 에 있다 */
 let LOSE = { s: 0, n: 0 }; // 같은 스테이지에서 이어 진 횟수(저장 안 함)
 const needPower = CURV.needPower, gateLose = s => (S.gl && S.gl[0] === s ? S.gl[1] : 0), cheer = s => CURV.cheerOf(s, CURV.isGate(s) ? gateLose(s) : LOSE.s === s ? LOSE.n : 0), HSof = CURV.foeHp, DMof = CURV.foeDmg, GBof = s => 1.7 * Math.pow(1.13, W_(s) - 1), stageT = s => s === 1 ? 40 : s < 3 ? 50 : s < 6 ? 62 : s < 10 ? 76 : 90, bossTimes = (s, T) => s === 1 ? [T] : s < 4 ? [T / 2, T] : [T / 3, T * 2 / 3, T], themeOf = s => MP.idx(TL.story(s).map), stageName = s => THEMES[themeOf(s)].n;
-/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-21.md) */
+/** 지금 힘으로 이길 가능성(0~1). 진짜 전투를 수백 판 돌려 얻은 식이다(qa/phase-18-m2-22.md) */
 function oddsOf(s) { const m = meta(), O_ = m.atk * (1 + m.rate) * (1 + (.09 + m.crit) * (1 + m.critd)) / 1.09 * (1 + crewSum(m)), H_1 = m.hp / (1 - m.arm), c = cheer(s); return 1 / (1 + Math.exp(-(7.64 - 4.35 * Math.log(HSof(s) * c / O_) - 1.01 * Math.log(DMof(s) * c / H_1)))); }
 const tierOf = () => { const s = S.stage; return s > 24 ? 4 : s > 14 ? 3 : s > 7 ? 2 : s > 3 ? 1 : 0; };
 const LOOKS = [{}, { hat: 'cap', hc: '#28766A', cape: '#28766A' }, { hat: 'helm', hc: '#3C79C4', cape: '#3C79C4' }, { hat: 'top', hc: '#1E2A4A', cape: '#8A5BC7' }, { hat: 'crown', cape: '#E8523F', su: '#F4C553' }], antsL = [HERO, Object.assign({}, HERO, LOOKS[1])], sty = () => S.sty ||= Y.freshSty(), leadOn = () => !!(CH[S.lead] && S.ch[S.lead]) && !S.set.me, baseLook = () => leadOn() ? CH[S.lead].a : Y.formLook(sty(), Y.formOf(sty(), S.stage), PAL, antsL);
@@ -1986,7 +1986,7 @@ function showResult() {
   if (S.paid === G.rid && G.rid) G.counted = true;
   const rw = [], first = win && !G.counted && G.stage === S.stage && S.stage < STAGE_MAX, was = G.counted; let gold = Math.round(G.gold) - (G.paid || 0), sug = G.sugar - (G.paidS || 0); const src = { gold: { run: gold, clear: 0 }, sugar: { run: sug, clear: 0 } }; G.paid = Math.round(G.gold); G.paidS = G.sugar;
   if (!G.raid && !G.dun && !G.counted) { if (win) LOSE = { s: 0, n: 0 }; else if (G.dead && !G.over) S.wn >>= 1; if (!win && G.dead) { LOSE = { s: G.stage, n: LOSE.s === G.stage ? LOSE.n + 1 : 1 }; if (CURV.isGate(G.stage)) S.gl = [G.stage, gateLose(G.stage) + 1]; } }
-  if (win && !G.counted) { src.gold.clear = Math.round(90 * GBr(G.stage) * (1 + M.gold) * FO.LOOT(G.stage)); gold += src.gold.clear; if (!G.over) S.wn++; { const b = Math.round(gold * (GW.winMul(S.wn - 1) - 1)); src.gold.clear += b; gold += b; } src.sugar.clear = Math.round((first ? (G.stage % 5 === 0 ? 700 : 220) : 60) * (first ? .5 + .5 * FO.LOOT(G.stage) : FO.LOOT(G.stage))); sug += src.sugar.clear; tally('clear', 1); const it = addGear(Math.min(4, rollRate(RATEG, 0) + (G.stage % 5 === 0 ? 1 : 0))); rw.push(['gear:' + it.i, PG[it.g].n, PG[it.g].c]); if (FO.LOOT(G.stage) > 1.5) { const i2 = addGear(Math.min(4, rollRate(RATEG, 0))); rw.push(['gear:' + i2.i, PG[i2.g].n, PG[i2.g].c]); } if (first) { S.stage++; S.sel = S.stage; } } const ex = G.counted ? null : host.onResult({ win, first, stage: G.stage, kills: G.kills }); G.counted = true; S.paid = G.rid; S.gold += gold; S.sugar += sug; rw.unshift(['gold', '+' + short(gold)], ['sugar', '+' + sug]); if (ex && ex.seed) rw.push(['usd', '+$' + ex.seed]); const lvT = ex && ex.lv ? ' · ' + ex.lv : '';
+  if (win && !G.counted) { src.gold.clear = Math.round(90 * GBr(G.stage) * (1 + M.gold) * FO.LOOT(G.stage)); gold += src.gold.clear; if (!G.over) S.wn++; { const b = Math.round(gold * (GW.winMul(S.wn - 1) - 1)); src.gold.clear += b; gold += b; } src.sugar.clear = Math.round((first ? (G.stage % 50 === 0 ? 2000 : G.stage % 10 === 0 ? 1300 : G.stage % 5 === 0 ? 700 : 220) : 60) * (first ? .5 + .5 * FO.LOOT(G.stage) : FO.LOOT(G.stage))); sug += src.sugar.clear; tally('clear', 1); const it = addGear(Math.min(4, rollRate(RATEG, 0) + (G.stage % 5 === 0 ? 1 : 0))); rw.push(['gear:' + it.i, PG[it.g].n, PG[it.g].c]); if (FO.LOOT(G.stage) > 1.5) { const i2 = addGear(Math.min(4, rollRate(RATEG, 0))); rw.push(['gear:' + i2.i, PG[i2.g].n, PG[i2.g].c]); } if (first) { S.stage++; S.sel = S.stage; } } const ex = G.counted ? null : host.onResult({ win, first, stage: G.stage, kills: G.kills }); G.counted = true; S.paid = G.rid; S.gold += gold; S.sugar += sug; rw.unshift(['gold', '+' + short(gold)], ['sugar', '+' + sug]); if (ex && ex.seed) rw.push(['usd', '+$' + ex.seed]); const lvT = ex && ex.lv ? ' · ' + ex.lv : '';
   { const n = was ? 0 : enBack({ win, first, stage: G.stage }); if (n) rw.push(['en', '번개 +' + n]); if (first && G.stage % 5 === 0) { S.en.p++; rw.push(['en', '물약 +1']); } }
   if (first) { const q = Y.giftAt(G.stage), t = q && Y.giveSty(sty(), q[1], q[2]); if (t) { LOOK = heroLook(); rw.splice(2, 0, ['form:' + Y.formOf(sty(), S.stage) + '|' + q[1] + '|' + q[2], t, '#8A5BC7']); if (G.stage < 9) { const c = gainCh(pick(CPOOL[Math.min(4, 1 + (G.stage >> 1))])); rw.splice(3, 0, [c.ic, c.n, PG[c.g].c]); } } }
   if (first && CURV.isGate(G.stage)) { S.cube += 5; S.rvc = (S.rvc | 0) + 1; delete S.gl; rw.push(['cube', '관문 돌파 +5', '#C98A12'], ['rvc', '부활 부적 +1', '#C9507E']); confetti(160); }
@@ -2298,10 +2298,11 @@ function giftEnd() { if ($('gft').hidden) return; $('gft').hidden = true; AU.coi
 /* 레벨 카드: 레벨이 오른 만큼 세 장 가운데 한 장씩 고른다. 보여 준 석 장은 저장돼서 나갔다 와도 그대로다 */
 function talOpen() { const n = GW.talLeft(S.tl, host.level()); if (!n || !$('gft').hidden) return; if (S.tl.o.length !== 3) { S.tl.o = GW.talDeal(R); persist(); } talDraw(); if ($('lvc').hidden) { $('lvc').hidden = false; AU.level(); } }
 function talDraw() {
-  const n = GW.talLeft(S.tl, host.level()), lv = S.tl.n + 2, gf = GW.lvGift(lv); $('lcT').textContent = '레벨 ' + lv + '! 카드를 한 장 골라요'; $('lcS').textContent = '한 번 고르면 계속 세져요' + (n > 1 ? ' · ' + n + '장 남았어요' : ''); $('lcC').innerHTML = S.tl.o.map(([k, g_], i) => { const t = GW.TAL[k], q = GW.TG[g_], h = (S.tl.p[k] | 0) * t[2]; return '<button type="button" class="tcard t' + g_ + '" style="--g:' + q[2] + '" data-i="' + i + '"><i>' + q[0] + '</i><b>' + t[0] + '</b><strong>' + t[1] + ' ' + GW.pct(t[2] * q[1]).replace('+', k === 'arm' || k === 'cd' ? '-' : '+') + '</strong><small>' + (h ? '지금까지 ' + GW.pct(h).slice(1) : '처음 받아요') + '</small></button>'; }).join('');
-  $('lcG').innerHTML = '함께 받아요 ' + Object.entries(gf).map(([k, v]) => k === 'ch' ? '개미 ' + v : k === 'en' ? '번개 +' + v : RN[k] + ' +' + v).join(' · '); $('lcR').textContent = '다시 섞기 · 각설탕 ' + GW.REROLL; $('lcR').disabled = S.sugar < GW.REROLL; for (const b of $('lcC').children) b.addEventListener('click', () => talTake(+b.dataset.i));
+  const n = GW.talLeft(S.tl, host.level()), lv = S.tl.n + 2, gf = lvG(GW.lvGift(lv)); $('lcT').textContent = '레벨 ' + lv + '! 카드를 한 장 골라요'; $('lcS').textContent = '한 번 고르면 계속 세져요' + (n > 1 ? ' · ' + n + '장 남았어요' : ''); $('lcC').innerHTML = S.tl.o.map(([k, g_], i) => { const t = GW.TAL[k], q = GW.TG[g_], h = (S.tl.p[k] | 0) * t[2]; return '<button type="button" class="tcard t' + g_ + '" style="--g:' + q[2] + '" data-i="' + i + '"><i>' + q[0] + '</i><b>' + t[0] + '</b><strong>' + t[1] + ' ' + GW.pct(t[2] * q[1]).replace('+', k === 'arm' || k === 'cd' ? '-' : '+') + '</strong><small>' + (h ? '지금까지 ' + GW.pct(h).slice(1) : '처음 받아요') + '</small></button>'; }).join('');
+  $('lcG').innerHTML = '함께 받아요 ' + Object.entries(gf).map(([k, v]) => k === 'ch' ? '개미 ' + v : k === 'en' ? '번개 +' + v : RN[k] + ' +' + short(v)).join(' · '); $('lcR').textContent = '다시 섞기 · 각설탕 ' + GW.REROLL; $('lcR').disabled = S.sugar < GW.REROLL; for (const b of $('lcC').children) b.addEventListener('click', () => talTake(+b.dataset.i));
 }
-function talTake(i) { const b = power(), r = GW.talPick(S.tl, i, host.level()); if (!r) return; give(r.gift, []); AU.take(r.g > 0); confetti(r.g === 2 ? 120 : r.g ? 60 : 30); if (r.g === 2) { flash(.7, '#FFE79B'); AU.mega(); } { const t = GW.TAL[r.k], n = power(), tx_ = t[0] + ' · ' + (n > b ? '전투력 ' + short(b) + ' → ' + short(n) : t[1] + (r.k === 'arm' || r.k === 'cd' ? ' -' : ' +') + GW.pct(t[2] * GW.TG[r.g][1]).slice(1)); note(tx_); if (host.changed) host.changed('레벨 카드 ' + tx_); } persist(); if (GW.talLeft(S.tl, host.level())) { S.tl.o = GW.talDeal(R); persist(); talDraw(); } else talClose(); hubUI(); }
+const lvG = o => ({ ...o, gold: Math.round((o.gold || 0) * GBr(S.stage)) });
+function talTake(i) { const b = power(), r = GW.talPick(S.tl, i, host.level()); if (!r) return; give(lvG(r.gift), []); AU.take(r.g > 0); confetti(r.g === 2 ? 120 : r.g ? 60 : 30); if (r.g === 2) { flash(.7, '#FFE79B'); AU.mega(); } { const t = GW.TAL[r.k], n = power(), tx_ = t[0] + ' · ' + (n > b ? '전투력 ' + short(b) + ' → ' + short(n) : t[1] + (r.k === 'arm' || r.k === 'cd' ? ' -' : ' +') + GW.pct(t[2] * GW.TG[r.g][1]).slice(1)); note(tx_); if (host.changed) host.changed('레벨 카드 ' + tx_); } persist(); if (GW.talLeft(S.tl, host.level())) { S.tl.o = GW.talDeal(R); persist(); talDraw(); } else talClose(); hubUI(); }
 function talClose() { $('lvc').hidden = true; }
 /* 전직 갈림길 */
 let jobTry = ''; const forkTx = q => '<div class="g"><b>' + q[0] + '</b><span>' + q[1] + '</span></div>';
@@ -2534,6 +2535,7 @@ function back() {
 const api = {
   back, closeSheet: () => { if (sheet) closeSheet(); }, start: s => launch(s), energy: () => { dayCheck(); return S.en; }, enAdd: n => { dayCheck(); return STAM.add(S.en, n); }, sweepTop: () => GW.sweepTop(S.stage), talLeft: () => GW.talLeft(S.tl, host.level()),
   /** 쉬는 상자: 지금 상태와 열기(내 성 화면에서도 쓴다) */
+  unit: () => GBr(S.stage), missN: () => { dayCheck(); return [MISS.filter(q => S.day.got[q.k]).length, MISS.length]; },
   box: () => ({ ok: boxOk(), ...GW.boxNow(S.bx, Date.now()) }), boxOpen: () => boxOpen(),
   /** 설정이 바뀌면 바로 적용한다 */
   opts(k) { AU.size(); if (!k || k === 'gfx' || k === 'all') { quality = 1; slowF = okF = 0; const d = dprOf(2.5); if (Math.abs(d - DPR) > .01 || k) resize(); } const c = $('app').classList; c.toggle('lh', OPT.hand === 'l'); for (const z of ['s', 'l']) c.toggle('bk' + z, OPT.btn === z); c.toggle('tx1', OPT.text === 1); c.toggle('tx2', OPT.text === 2); c.toggle('nodot', !OPT.nDot); if (k) { muteUI(); autoUI(); } },
