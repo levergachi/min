@@ -1,12 +1,9 @@
 name: ant2-talk-ai
-# 토론방 AI 식구가 하루 네 번 새 대화를 쓴다. 공개 언어 모델(Gemma 4 12B, Apache 2.0)을 이 작업 안에서 직접 돌리므로 열쇠와 요금이 없다.
+# 토론방 AI 식구가 두 시간마다 새 대화를 쓰고, 사람이 쓴 글에 댓글을 단다. 공개 언어 모델(Gemma 4 12B, Apache 2.0)을 이 작업 안에서 직접 돌리므로 열쇠와 요금이 없다.
 # 모델을 돌리는 작업(write)은 저장소를 읽을 수만 있고, 저장은 결과를 다시 검사하는 다음 작업(save)만 한다.
 on:
-  schedule:
-    - cron: '41 22 * * *'   # 한국 07:41
-    - cron: '41 3 * * *'    # 12:41
-    - cron: '41 8 * * *'    # 17:41
-    - cron: '41 12 * * *'   # 21:41
+  schedule:                # 두 시간마다. GitHub 예약은 늦거나 건너뛸 때가 있어 넉넉히 건다
+    - cron: '41 1-23/2 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +16,7 @@ env:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
