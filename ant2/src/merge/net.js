@@ -6,7 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
-import { codeOf, palRoom } from '../../shared/pals.js?v=m2-23';
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-24';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -134,15 +134,17 @@ export function createNet(cfg, h) {
   const grantPut = (uid, o) => st.D.set(R('grants/' + uid), o);
   function watchGrant(cb) { unsub.push(st.D.onValue(R('grants/' + st.uid), s => { const v = s.val(); if (v) st.D.remove(R('grants/' + st.uid)).then(() => cb(v)).catch(() => {}); }, () => {})); }
   let vRef = null, vOn = 0;
-  function visitStart(info) {                                 // 들어온 시각·나간 시각·어디까지 했는지
-    const D = st.D; vRef = D.push(R('visits')); const row = off => ({ u: st.uid, ...info(), on: vOn || D.serverTimestamp(), ...(off ? { off: D.serverTimestamp() } : {}) });
-    unsub.push(D.onValue(R('.info/connected'), async s => { if (s.val() !== true) return; try { await D.onDisconnect(vRef).update({ off: D.serverTimestamp() }); if (!vOn) { await D.set(vRef, row()); vOn = (await D.get(vRef)).val()?.on || 0; } else await D.update(vRef, { off: null }); } catch (e) { h.onError?.('visit', e); } }));
-  }
-  function visitTouch(info) { if (vRef && vOn && st.status === 'online' && !st.offline) st.D.update(vRef, info()).catch(() => {}); }
+  /** 들어온 시각·나간 시각·어디까지 했는지. 서버는 '연결이 끊기면 할 일'도 맡길 때 규칙을 보므로, 줄을 먼저 만들고 나서 맡긴다.
+   *  1분마다 off 를 지금으로 밀어 두면 갑자기 닫혀도 머문 시간이 남고, 방장 화면은 off 가 방금이면 접속 중으로 본다 */
+  let vAt = 0; const vRow = info => { const o = info(); return { ...o, n: String(o.n || '개미').slice(0, 12) || '개미', rm: String(o.rm || 'ac2').slice(0, 24) }; };
+  async function vNew(info) { const D = st.D; vOn = 0; vRef = D.push(R('visits')); await D.set(vRef, { u: st.uid, ...vRow(info), on: D.serverTimestamp(), off: D.serverTimestamp() }); vOn = 1; vAt = Date.now(); D.onDisconnect(vRef).update({ off: D.serverTimestamp() }).catch(() => {}); }
+  function visitStart(info) { unsub.push(st.D.onValue(R('.info/connected'), async s => { if (s.val() !== true) return; try { if (!vOn || Date.now() - vAt > 6e5) await vNew(info); else { await st.D.update(vRef, { ...vRow(info), off: st.D.serverTimestamp() }); vAt = Date.now(); st.D.onDisconnect(vRef).update({ off: st.D.serverTimestamp() }).catch(() => {}); } } catch (e) { h.onError?.('visit', e); } })); }
+  /** 화면을 보고 있는 동안 1분마다. 10분 넘게 떠났다 오면 새 방문으로 센다 */
+  function visitTouch(info) { if (st.status !== 'online' || st.offline) return; if (!vOn || Date.now() - vAt > 6e5) { vNew(info).catch(e => h.onError?.('visit', e)); return; } vAt = Date.now(); st.D.update(vRef, { ...vRow(info), off: st.D.serverTimestamp() }).catch(() => {}); }
   // 투자·러시 기간별 순위: rooms/ac2n-<갈래>-<기간>/users/{uid}. 이름 끝의 2 와 n 은 2026-12-26 초기화 뒤의 새 순위판이라는 뜻(예전 방은 읽지 않는다)
   async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`)); }
-  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, gr: String(r.gr || '').slice(0, 130), me: uid === st.uid })); }
+  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, gr: String(r.gr || '').slice(0, 130), ts: +r.ts || 0, me: uid === st.uid })); }
 
   // 친구: 기존 규칙의 fr(내 친구 목록)·freq(받은 요청)과, 공개 모습 한 줄(rooms/ac2m-pal-<코드>/users/{uid})만 쓴다. 우편은 쓰지 않는다
   const palRef = uid => R(`rooms/${palRoom(codeOf(uid))}/users/${uid}`), palPut = row => st.D.set(palRef(st.uid), { ...row, ts: st.D.serverTimestamp() }), palOff = () => st.D.remove(palRef(st.uid)), palGet = uid => st.D.get(palRef(uid)).then(s => s.val());

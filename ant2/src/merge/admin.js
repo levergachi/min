@@ -1,4 +1,5 @@
-import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-23';
+import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-24';
+import * as PG from '../../shared/progress.js?v=m2-24';
 // 방장 관리. 코드가 맞는지는 서버 보안 규칙(hosts/{uid})이 판정한다. 이 파일에는 코드가 들어 있지 않다.
 export const TUNE = {                                  // 게임 조절값: 이름, 최소, 최대, 한 칸
   spd: ['전투 속도', .5, 2, .1], hp: ['적 체력', .2, 5, .1], dmg: ['적 공격력', .2, 5, .1], cnt: ['적 수', .4, 2, .1], gold: ['러시 골드', .2, 10, .1], den: ['굴 골드', .2, 10, .1], xp: ['카드 뜨는 빠르기', .5, 3, .1], seed: ['달러 지급', 0, 10, .5]
@@ -28,7 +29,7 @@ export function visitStats(rows, now = Date.now()) {
     const d = days[day(v.on)] ||= { u: new Set(), n: 0, ms: 0, c: 0, nw: 0 }, w = who[v.u] ||= { u: v.u, n: v.n, cnt: 0, ms: 0, last: v.on, rm: v.rm || '' }, t = typeof v.off === 'number' && v.off >= v.on ? v.off - v.on : null;
     d.u.add(v.u); d.n++; w.cnt++; if (t != null) { d.ms += t; d.c++; w.ms += t; } if (first[v.u] === v.on) d.nw++; if (now - v.on < 7 * 864e5) hours[new Date(v.on + KST).getUTCHours()]++;
   }
-  const t = days[day(now)]; return { list: L, days, hours, who: Object.values(who).sort((a, b) => b.ms - a.ms), now: new Set(L.filter(v => typeof v.off !== 'number' && now - v.on < 864e5).map(v => v.u)).size, today: { u: t ? t.u.size : 0, n: t ? t.n : 0, nw: t ? t.nw : 0, avg: t && t.c ? dur(t.ms / t.c) : '-' } };
+  const t = days[day(now)]; return { list: L, days, hours, who: Object.values(who).sort((a, b) => b.ms - a.ms), now: new Set(L.filter(v => typeof v.off === 'number' && now - v.off < 15e4).map(v => v.u)).size, today: { u: t ? t.u.size : 0, n: t ? t.n : 0, nw: t ? t.nw : 0, avg: t && t.c ? dur(t.ms / t.c) : '-' } };
 }
 const when = ts => new Date(ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -36,7 +37,7 @@ const NOTES = [['🎉 공개 인사', '주식개미 월가정복 무료 베타�
 const LINKS = [['오카방', 'https://open.kakao.com/o/gq92qKDi'], ['유튜브', 'https://www.youtube.com/@lega_value'], ['블로그', 'https://blog.naver.com/leverage_expert'], ['저점신호', 'https://levergachi.github.io/']];
 
 export function createAdmin(ctx) {
-  const { $, $$, esc, modal, say, net, store, play, test } = ctx; let on = false, tab = 'now', rows = [], busy = false;
+  const { $, $$, esc, modal, say, net, store, play, test } = ctx; let on = false, tab = 'now', rows = [], ranks = [], busy = false, order = 'last', pick = '';
   const board = () => net.board() || {}, cfg = () => board().cfg?.ac2m || {}, KEY = 'ac2:m1:host';
   /** 전에 방장으로 들어온 기기면 서버에 다시 물어본다 */
   async function resume() { if (!store.get(KEY)) return; try { await net.visits(1); on = true; ctx.onHost?.(true); } catch { store.set(KEY, ''); } }
@@ -46,7 +47,7 @@ export function createAdmin(ctx) {
     const go = async () => { const v = $('#hcode').value.trim(); if (!v || busy) return; busy = true; $('#hmsg').textContent = '확인하는 중…'; try { await net.hostIn(v); on = true; store.set(KEY, '1'); play('jack'); ctx.onHost?.(true); panel(); } catch { if ($('#hmsg')) $('#hmsg').textContent = '코드가 맞지 않거나 연결이 끊겼어요.'; } finally { busy = false; } };
     $('#hgo').onclick = go; $('#hcode').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#hcode')?.focus(), 60);
   }
-  const TABS = [['now', '현황', '📊'], ['who', '접속자', '👥'], ['log', '이용 기록', '🕘'], ['tune', '게임 조절', '🎚️'], ['msg', '공지', '📣'], ['mail', '전체 선물', '🎁'], ['chat', '채팅 관리', '💬'], ['rep', '신고', '🚨'], ['test', '시험 도구', '🧪']];
+  const TABS = [['now', '현황', '📊'], ['who', '접속자', '👥'], ['log', '이용자', '📈'], ['tune', '게임 조절', '🎚️'], ['msg', '공지', '📣'], ['mail', '전체 선물', '🎁'], ['chat', '채팅 관리', '💬'], ['rep', '신고', '🚨'], ['test', '시험 도구', '🧪']];
   function panel() {
     modal('방장 관리', '<div class="htabs" role="tablist">' + TABS.map(([k, n, i]) => '<button data-h="' + k + '" role="tab" class="' + (k === tab ? 'on' : '') + '"><i aria-hidden="true">' + i + '</i>' + n + '</button>').join('') + '</div><div id="hbody"></div><div class="hnav"><button id="hPrev" class="sub"></button><button id="hNext" class="sub"></button></div>');
     const at = () => TABS.findIndex(t => t[0] === tab), turn = d => pickTab(TABS[(at() + d + TABS.length) % TABS.length][0]);
@@ -61,16 +62,31 @@ export function createAdmin(ctx) {
   const logged = s => [...(Array.isArray(cfg().log) ? cfg().log : []), { t: Date.now(), s: String(s).slice(0, 40) }].slice(-15);
   const put = async (o, msg, s) => { try { await net.cfgPut({ ...cfg(), ...o, ...(s ? { log: logged(s) } : {}), ts: Date.now() }); say(msg || '모두에게 바로 반영했어요'); play('ok'); } catch (e) { fail(e); } };
   const num = (b, l) => '<div><b>' + b + '</b><small>' + l + '</small></div>';
-  async function load() { const v = await net.visits(400); rows = Object.values(v || {}).filter(r => String(r.rm || '').startsWith('ac2')); return visitStats(rows); }
+  async function load() { const [v, k] = await Promise.all([net.visits(1500), ctx.ranks ? ctx.ranks().catch(() => []) : []]); rows = Object.values(v || {}).filter(r => String(r.rm || '').startsWith('ac2')); ranks = k; const s = visitStats(rows); s.people = PG.people(rows, ranks); const on_ = new Set([...net.st.peers.keys(), ...s.people.filter(p => p.live).map(p => p.u)]); if (net.st.status === 'online') on_.add(net.st.uid); s.now = on_.size; for (const p of s.people) p.live ||= on_.has(p.u); return s; }
+  const kr = n => n >= 1e12 ? (n / 1e12).toFixed(1) + '조' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e6 ? 0 : 1) + '만' : String(n);
+  /** 어디서 막히나: 단계 구간마다 있는 사람, 여러 번 진 단계 */
+  function wallHtml(P) {
+    const bar = (k, t) => { const B = PG.bands(P, k), mx = Math.max(1, ...B.map(q => q.n)); return '<h4>' + t + '</h4>' + (B.map(q => '<div class="hband"><b>' + q.a + (q.b > 1e8 ? '+' : '~' + q.b) + '</b><span><u style="width:' + q.n / mx * 100 + '%"></u></span><em>' + q.n + '명' + (q.hard ? ' · 막힘 ' + q.hard : '') + (q.quit ? ' · 떠남 ' + q.quit : '') + '</em></div>').join('') || '<p class="mid">아직 없어요.</p>'); }, W = PG.walls(P);
+    return '<h3>어디까지 왔나</h3>' + bar('st', '러시 단계') + bar('w', '성 대전 단계') + '<h3>자주 막히는 곳</h3>' + (W.map(([k, n, c]) => '<div class="hrow"><b>' + k + '단계</b><span>' + n + '명이 모두 ' + c + '번 졌어요</span></div>').join('') || '<p class="mid">두 번 넘게 이어서 진 사람이 아직 없어요.</p>');
+  }
+  /** 이용자 한 사람 */
+  function one(p) {
+    const r = (a, b) => b ? '<div class="hrow"><b>' + a + '</b><span>' + b + '</span></div>' : '';
+    return '<h3>' + (p.live ? '<i class="dot"></i>' : '') + esc(p.n || '이름 없음') + (p.live ? ' <small>접속 중 · ' + p.tab + '</small>' : '') + '</h3><div class="hnum">' + num(p.st || '-', '러시 단계') + num(p.w || '-', '성 단계') + num(p.lv || '-', '레벨') + num(p.pow > 1 ? kr(p.pow) : '-', '전투력') + num(dur(Math.max(p.ms, p.min * 6e4)), '모두 논 시간') + num(dur(p.today), '오늘 논 시간') + '</div>' + (p.stuck ? '<p class="hwarn">' + esc(p.stuck) + '</p>' : '') + r('직업', p.job) + r('출격', p.runs ? p.runs + '번' : '') + r('방문', p.cnt ? p.cnt + '번 · ' + p.nd + '일' : '') + r('처음', p.first ? when(p.first) : '') + r('마지막', p.last ? when(p.last) : '') + r('지금 단계 도전', p.loss ? '이어서 ' + p.loss + '번 짐' : '') + r('성 대전', p.cf ? '이어서 ' + p.cf + '번 짐' : '') + '<button class="sub wide" id="hgift">선물 보내기</button><h3>방문마다</h3>' + (p.log.slice(-40).reverse().map(v => '<div class="hrow"><b>' + when(v.on) + '</b><span>' + dur(v.t) + ' · 러시 ' + (v.st > v.st0 ? v.st0 + ' → ' + v.st : v.st) + '단계' + (v.w ? ' · 성 ' + v.w + '단계' : '') + '</span></div>').join('') || '<p class="mid">순위에 남은 단계만 알 수 있어요. 다음에 들어오면 여기부터 기록돼요.</p>');
+  }
   async function draw() {
     const el = $('#hbody'); if (!el) return; const t0 = tab, alive = () => $('#hbody') === el && tab === t0; el.innerHTML = '<p class="mid">불러오는 중…</p>';
     try {
       if (tab === 'now') {
         const s = await load(); if (!alive()) return; const mx = Math.max(1, ...s.hours);
-        el.innerHTML = '<div class="hnum">' + num(s.now, '지금 접속') + num(s.today.u, '오늘 방문자') + num(s.today.n, '오늘 입장') + num(s.today.nw, '오늘 처음') + num(s.today.avg, '평균 머문 시간') + num(s.who.length, '모두 온 사람') + '</div><div class="hquick">' + [['msg', '📣 공지 쓰기'], ['mail', '🎁 전체 선물'], ['tune', '🎉 이벤트 열기'], ['rep', '🚨 신고 보기']].map(([k, n]) => '<button class="sub" data-go="' + k + '">' + n + '</button>').join('') + '</div><h3>시간대별 입장 <small>최근 7일</small></h3><div class="hbars">' + s.hours.map((c, i) => '<i title="' + i + '시 ' + c + '회"><u style="height:' + c / mx * 100 + '%"></u><em>' + (i % 6 ? '' : i) + '</em></i>').join('') + '</div><h3>날짜별</h3>' + (Object.keys(s.days).sort().reverse().slice(0, 14).map(k => { const d = s.days[k]; return '<div class="hrow"><b>' + k.slice(5) + '</b><span>방문자 ' + d.u.size + '명 · 입장 ' + d.n + '회 · 처음 ' + d.nw + '명' + (d.c ? ' · 평균 ' + dur(d.ms / d.c) : '') + '</span></div>'; }).join('') || '<p class="mid">아직 기록이 없어요.</p>') + '<p class="tiny">최근 400건으로 계산해요. 3D 게임 방문은 빼고 이 게임만 셉니다.</p>'; $$('#hbody [data-go]').forEach(b => b.onclick = () => pickTab(b.dataset.go));
+        el.innerHTML = '<div class="hnum">' + num(s.now, '지금 접속') + num(s.today.u, '오늘 방문자') + num(s.today.n, '오늘 입장') + num(s.today.nw, '오늘 처음') + num(s.today.avg, '평균 머문 시간') + num(s.people.length, '모두 온 사람') + '</div><div class="hquick">' + [['msg', '📣 공지 쓰기'], ['mail', '🎁 전체 선물'], ['tune', '🎉 이벤트 열기'], ['rep', '🚨 신고 보기']].map(([k, n]) => '<button class="sub" data-go="' + k + '">' + n + '</button>').join('') + '</div>' + wallHtml(s.people) + '<h3>시간대별 입장 <small>최근 7일</small></h3><div class="hbars">' + s.hours.map((c, i) => '<i title="' + i + '시 ' + c + '회"><u style="height:' + c / mx * 100 + '%"></u><em>' + (i % 6 ? '' : i) + '</em></i>').join('') + '</div><h3>날짜별</h3>' + (Object.keys(s.days).sort().reverse().slice(0, 14).map(k => { const d = s.days[k]; return '<div class="hrow"><b>' + k.slice(5) + '</b><span>방문자 ' + d.u.size + '명 · 입장 ' + d.n + '회 · 처음 ' + d.nw + '명' + (d.c ? ' · 평균 ' + dur(d.ms / d.c) : '') + '</span></div>'; }).join('') || '<p class="mid">아직 기록이 없어요.</p>') + '<p class="tiny">최근 1,500건으로 계산해요. 3D 게임 방문은 빼고 이 게임만 셉니다. 12월 27일 오후 전에는 방문 기록이 저장되지 않아서, 그전 이용자는 순위에 남은 단계만 보여요.</p>'; $$('#hbody [data-go]').forEach(b => b.onclick = () => pickTab(b.dataset.go));
       } else if (tab === 'log') {
         const s = await load(); if (!alive()) return;
-        el.innerHTML = '<h3>사람별 이용 시간</h3>' + (s.who.slice(0, 40).map(w => '<div class="hrow"><b>' + esc(w.n) + '</b><span>모두 ' + dur(w.ms) + ' · ' + w.cnt + '번 방문 · 마지막 ' + when(w.last) + '<br>' + esc(w.rm.replace(/^ac2:/, '')) + '</span></div>').join('') || '<p class="mid">아직 기록이 없어요.</p>') + '<h3>접속 기록</h3>' + s.list.slice(0, 100).map(v => '<div class="hrow"><b>' + esc(v.n) + '</b><span>' + when(v.on) + ' 입장 · ' + (typeof v.off === 'number' ? when(v.off) + ' 퇴장 (' + dur(v.off - v.on) + ')' : '접속 중') + '</span></div>').join('');
+        const P = s.people, S = { last: ['최근 접속', p => p.last], ms: ['오래 한 순', p => Math.max(p.ms, p.min * 6e4)], st: ['러시 단계', p => p.st], w: ['성 단계', p => p.w], pow: ['전투력', p => p.pow], stuck: ['막힌 사람', p => p.stuck ? p.loss + p.cf + 1 : 0] }, q = P.find(p => p.u === pick);
+        if (q) { el.innerHTML = '<button class="sub" id="hback">‹ 이용자 목록</button>' + one(q); $('#hback').onclick = () => { pick = ''; draw(); }; $('#hgift').onclick = () => gift([q.u], q.n || '개미'); return; }
+        const L = P.filter(p => order !== 'stuck' || p.stuck).sort((a, b) => S[order][1](b) - S[order][1](a)).slice(0, 120);
+        el.innerHTML = '<div class="hquick">' + Object.entries(S).map(([k, v]) => '<button class="sub' + (k === order ? ' on' : '') + '" data-or="' + k + '">' + v[0] + '</button>').join('') + '</div><p class="mid">모두 ' + P.length + '명. 이름을 누르면 진행 기록이 나와요.</p>' + (L.map(p => '<button class="hman" data-pu="' + esc(p.u) + '"><b>' + (p.live ? '<i class="dot"></i>' : '') + esc(p.n || '이름 없음') + '</b><span>러시 <u>' + (p.st || '?') + '</u> · 성 <u>' + (p.w || '?') + '</u>' + (p.lv ? ' · Lv.' + p.lv : '') + (p.pow > 1 ? ' · 전투력 ' + kr(p.pow) : '') + '</span><span>' + (p.ms || p.min ? '놀이 ' + dur(Math.max(p.ms, p.min * 6e4)) + ' · ' + p.cnt + '번 방문 · ' : '') + (p.last ? when(p.last) : '') + '</span>' + (p.stuck ? '<em>' + esc(p.stuck) + '</em>' : '') + '</button>').join('') || '<p class="mid">해당하는 사람이 없어요.</p>');
+        $$('#hbody [data-or]').forEach(b => b.onclick = () => { order = b.dataset.or; play('tap'); draw(); }); $$('#hbody [data-pu]').forEach(b => b.onclick = () => { pick = b.dataset.pu; play('tap'); $('#sheet').scrollTop = 0; draw(); });
       } else if (tab === 'who') {
         const P = [...net.st.peers.values()], B = Object.entries(board().ban || {}).filter(([, v]) => v && v.u > Date.now());
         el.innerHTML = '<p class="mid">채팅 금지는 글만 못 쓰고, 강퇴는 광장에 못 들어와요. 게임 기록은 지워지지 않아요.</p>' + (P.length ? '<button class="sub wide" id="gall">접속한 ' + P.length + '명 모두에게 선물</button>' : '') + (P.map(p => '<div class="hrow act"><b>' + esc(p.nick) + '</b><span>' + esc(p.title || '') + '</span><div><button data-g="' + p.uid + '">선물</button><button data-m="mute" data-u="' + p.uid + '">채팅 금지 10분</button><button data-m="kick" data-u="' + p.uid + '">강퇴 30분</button></div></div>').join('') || '<p class="mid">지금 다른 사람이 없어요.</p>') + '<h3>제재 중</h3>' + (B.map(([k, v]) => '<div class="hrow act"><b>' + esc(v.n || k) + '</b><span>' + (v.m === 'kick' ? '강퇴' : '채팅 금지') + ' · ' + Math.ceil((v.u - Date.now()) / 60000) + '분 남음</span><div><button data-un="' + esc(k) + '">풀기</button></div></div>').join('') || '<p class="mid">없어요.</p>');

@@ -1,34 +1,34 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-23';
-import * as STAM from '../../shared/stam.js?v=m2-23';
-import * as GW from '../../shared/grow.js?v=m2-23';
-import * as CURV from '../../shared/curve.js?v=m2-23';
+import * as FO from './foes.js?v=m2-24';
+import * as STAM from '../../shared/stam.js?v=m2-24';
+import * as GW from '../../shared/grow.js?v=m2-24';
+import * as CURV from '../../shared/curve.js?v=m2-24';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-23';
-import * as U_ from '../../shared/unit.js?v=m2-23';
-import { loadSamples, playSample } from './samples.js?v=m2-23';
-import { CSS, HTML } from './rush_ui.js?v=m2-23';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-23';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-23';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-23';
+import * as JB from '../../shared/jobs.js?v=m2-24';
+import * as U_ from '../../shared/unit.js?v=m2-24';
+import { loadSamples, playSample } from './samples.js?v=m2-24';
+import { CSS, HTML } from './rush_ui.js?v=m2-24';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-24';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-24';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-24';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-23';
-import { makeSpecies, SPN } from './species.js?v=m2-23';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-23';
-import * as Y from './style.js?v=m2-23';
-import { deadAudio } from './sound.js?v=m2-23';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-23';
+import { UNI } from './universe.js?v=m2-24';
+import { makeSpecies, SPN } from './species.js?v=m2-24';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-24';
+import * as Y from './style.js?v=m2-24';
+import { deadAudio } from './sound.js?v=m2-24';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-24';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-23';
-import { share100 } from './safe.js?v=m2-23';
-import * as QU from './quest.js?v=m2-23';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-23';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-23';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-23';
-import * as KL from '../../shared/skills.js?v=m2-23';
+import * as X from '../../shared/rpg.js?v=m2-24';
+import { share100 } from './safe.js?v=m2-24';
+import * as QU from './quest.js?v=m2-24';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-24';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-24';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-24';
+import * as KL from '../../shared/skills.js?v=m2-24';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-23'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-23'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-24'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-24'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -2025,7 +2025,7 @@ function showResult() {
   // 보상. 판 번호(rid)에 한 번만 준다: 결과를 다시 열거나 두 번 눌러도 늘어나지 않는다
   if (S.paid === G.rid && G.rid) G.counted = true;
   const rw = [], first = win && !G.counted && G.stage === S.stage && S.stage < STAGE_MAX, was = G.counted; let gold = Math.round(G.gold) - (G.paid || 0), sug = G.sugar - (G.paidS || 0); const src = { gold: { run: gold, clear: 0 }, sugar: { run: sug, clear: 0 } }; G.paid = Math.round(G.gold); G.paidS = G.sugar;
-  if (!G.raid && !G.dun && !G.counted) { if (win) LOSE = { s: 0, n: 0 }; else if (G.dead && !G.over) S.wn >>= 1; if (!win && G.dead) { LOSE = { s: G.stage, n: LOSE.s === G.stage ? LOSE.n + 1 : 1 }; if (CURV.isGate(G.stage)) S.gl = [G.stage, gateLose(G.stage) + 1]; } }
+  if (!G.raid && !G.dun && !G.counted) { if (!win && G.dead && !G.over) S.fs = [G.stage, Array.isArray(S.fs) && S.fs[0] === G.stage ? Math.min(999, S.fs[1] + 1) : 1]; if (win) LOSE = { s: 0, n: 0 }; else if (G.dead && !G.over) S.wn >>= 1; if (!win && G.dead) { LOSE = { s: G.stage, n: LOSE.s === G.stage ? LOSE.n + 1 : 1 }; if (CURV.isGate(G.stage)) S.gl = [G.stage, gateLose(G.stage) + 1]; } }
   if (win && !G.counted) { src.gold.clear = Math.round(90 * GBr(G.stage) * (1 + M.gold) * FO.LOOT(G.stage)); gold += src.gold.clear; if (!G.over) S.wn++; { const b = Math.round(gold * (GW.winMul(S.wn - 1) - 1)); src.gold.clear += b; gold += b; } src.sugar.clear = Math.round((first ? (G.stage % 50 === 0 ? 2000 : G.stage % 10 === 0 ? 1300 : G.stage % 5 === 0 ? 700 : 220) : 60) * (first ? .5 + .5 * FO.LOOT(G.stage) : FO.LOOT(G.stage))); sug += src.sugar.clear; tally('clear', 1); const it = addGear(Math.min(4, rollRate(RATEG, 0) + (G.stage % 5 === 0 ? 1 : 0))); rw.push(['gear:' + it.i, PG[it.g].n, PG[it.g].c]); if (FO.LOOT(G.stage) > 1.5) { const i2 = addGear(Math.min(4, rollRate(RATEG, 0))); rw.push(['gear:' + i2.i, PG[i2.g].n, PG[i2.g].c]); } if (first) { S.stage++; S.sel = S.stage; } } const ex = G.counted ? null : host.onResult({ win, first, stage: G.stage, kills: G.kills }); G.counted = true; S.paid = G.rid; S.gold += gold; S.sugar += sug; rw.unshift(['gold', '+' + short(gold)], ['sugar', '+' + sug]); if (ex && ex.seed) rw.push(['usd', '+$' + ex.seed]); const lvT = ex && ex.lv ? ' · ' + ex.lv : '';
   { const n = was ? 0 : enBack({ win, first, stage: G.stage }); if (n) rw.push(['en', '번개 +' + n]); if (first && G.stage % 5 === 0) { S.en.p++; rw.push(['en', '물약 +1']); } }
   if (first) { const q = Y.giftAt(G.stage), t = q && Y.giveSty(sty(), q[1], q[2]); if (t) { LOOK = heroLook(); rw.splice(2, 0, ['form:' + Y.formOf(sty(), S.stage) + '|' + q[1] + '|' + q[2], t, '#8A5BC7']); if (G.stage < 9) { const c = gainCh(pick(CPOOL[Math.min(4, 1 + (G.stage >> 1))])); rw.splice(3, 0, [c.ic, c.n, PG[c.g].c]); } } }
@@ -2417,8 +2417,8 @@ function oddsHtml(k) {
   if (k === 'tal') return '<b>레벨 카드</b>' + tb(GW.TODD.map(([i, v]) => [GW.TG[i][0] + ' (효과 ×' + GW.TG[i][1] + ')', v, GW.TG[i][2]]).reverse()) + '<p>능력 종류는 모두 같은 확률이에요.</p>';
   return '<b>재탕 대박</b>' + tb(GW.JACK.map(([m, v]) => [GW.JN[m] + (m > 1 ? ' ×' + m : ''), v, m > 4 ? '#D49A12' : m > 1 ? '#8A5BC7' : '']).reverse()) + '<p>한 번마다 따로 뽑아요.</p>';
 }
-function oddsPop(k, el) { const p = $('odp'), c = $('odC'), A = $('app').getBoundingClientRect(), b = el.getBoundingClientRect(); c.innerHTML = oddsHtml(k); p.hidden = false; c.scrollTop = 0; const h = c.offsetHeight, w = c.offsetWidth, up = b.top - A.top - h - 8; c.style.left = clamp(b.left - A.left + b.width / 2 - w / 2, 8, A.width - w - 8) + 'px'; c.style.top = (up > 8 ? up : Math.min(A.height - h - 8, b.bottom - A.top + 8)) + 'px'; }
-let odBy = ''; const oddsOff = () => { $('odp').hidden = true; };
+function oddsPop(k, el) { const p = $('odp'), c = $('odC'), A = $('app').getBoundingClientRect(), b = el.getBoundingClientRect(); c.innerHTML = oddsHtml(k); p.hidden = false; c.scrollTop = 0; const h = c.offsetHeight, w = c.offsetWidth, up = b.top - A.top - h - 8; c.style.left = clamp(b.left - A.left + b.width / 2 - w / 2, 8, A.width - w - 8) + 'px'; c.style.top = (up > 8 ? up : Math.min(A.height - h - 8, b.bottom - A.top + 8)) + 'px'; clearInterval(odT); odT = setInterval(() => { if (!el.isConnected || !el.offsetParent) oddsOff(); }, 120); }
+let odBy = '', odT = 0; const oddsOff = () => { clearInterval(odT); $('odp').hidden = true; };
 function ask10() { const pt = pullKind === 'g' ? S.pg : pullKind === 'c' ? S.pc : S.pp; if (S.sugar < GW.PULL10) { note('각설탕이 부족해요'); return; } ask((pullKind === 'g' ? '장비' : pullKind === 'c' ? '종목 친구' : '펫') + ' 10회 뽑기', kv([['가진 각설탕', fmt(S.sugar) + '개'], ['쓸 각설탕', GW.PULL10 + '개'], ['남을 각설탕', fmt(S.sugar - GW.PULL10) + '개'], ['유니크 이상 확정까지', (PITY - pt) + '회']]), '10회 뽑기', () => pullGo(10)); }
 const ACT = {
   seg: v => { const [a, b] = v.split('|'); segs[a] = b; AU.ui(); $('shB').scrollTop = 0; draw(); }, wear: () => { S.set.wear = S.set.wear === 0 ? 1 : 0; LOOK = heroLook(); AU.ui(); redraw(); }, goden: () => host.go('den'),
@@ -2590,7 +2590,7 @@ on('loopT', () => { if (nextT > 0) { nextT = 0; loopArm = false; H_.loopT = null
 resize(); setTheme(0); startDemo(); icPaint(root); $('stage').hidden = true;
 /** 뒤로 한 단계. 닫은 것이 있으면 true */
 function back() {
-  if (mode === 'off') return false; if (!$('ask').hidden) { askEnd(false); return true; } if (!$('gft').hidden) { giftEnd(); return true; } if (!$('lvc').hidden) { talClose(); return true; } if (!$('odp').hidden) { oddsOff(); return true; } if (!$('jup').hidden) { jupClose(); return true; } if (!$('pull').hidden) { if (chain && !chain.done) { chain.end = chain.end || '여기서 멈췄어요'; chain.t = 0; } else if ($('pullB').hidden) pullSkip(); else $('pullOk').click(); return true; }
+  if (mode === 'off') return false; if (!$('ask').hidden) { askEnd(false); return true; } if (!$('gft').hidden) { giftEnd(); return true; } if (!$('lvc').hidden) { talClose(); return true; } if (!$('odp').hidden) { const tap = odBy === 'c'; oddsOff(); if (tap) return true; } if (!$('jup').hidden) { jupClose(); return true; } if (!$('pull').hidden) { if (chain && !chain.done) { chain.end = chain.end || '여기서 멈췄어요'; chain.t = 0; } else if ($('pullB').hidden) pullSkip(); else $('pullOk').click(); return true; }
   if (mode === 'battle') {
     if (!$('gp').hidden) { gpClose(); return true; } if (!$('pause').hidden) { togglePause(false); return true; } if (G.phase === 'levelup' && !$('lvD').hidden) { lvMore(false); return true; }
     if (G.phase === 'result') { if (!$('rTab').hidden) moreOn(false); else if ($('app').classList.contains('xtra')) xtra(false); else if (!$('app').classList.contains('side') && !$('rRw').hidden) etcOn(false); else $('homeBtn').click(); return true; }
@@ -2608,7 +2608,7 @@ const api = {
   speedUI: autoUI, setOpt(k, v) { S.set[k] = v; if (k === 'auto' && mode === 'battle') G.auto = !!v; autoUI(); if (mode === 'prep') hubUI(); persist(); },
   big: v => $('app').classList.toggle('bigtx', v), show, talk, heard, hello, emote, emotes: EMO.map(m => m[0]), peers, count: () => allPeers().length, peerIn, peerOut: id => { delete hub.peer[id]; }, power, refresh: () => { if (mode !== 'off' && mode !== 'battle') hubUI(); },
   layout(b) { const s = $('stage').style; for (const k of ['left', 'top', 'width', 'height']) s[k] = b[k] + 'px'; el0.style.setProperty('--top', b.headH + 'px'); el0.style.setProperty('--nav', b.navH + 'px'); if (mode !== 'off') resize(); },
-  pres: () => { const p = mode === 'plaza'; return { x: Math.round(pctX(hub.x)), y: Math.round(pctY(hub.y)), dir: hub.f < 0 ? 'l' : 'r', mv: p && Math.hypot(hub.tx - hub.x, hub.ty - hub.y) > 4, pet: String(S.peq[0] || 'none').slice(0, 8), lk: tierOf(), pose: pose.slice(0, 12), gr: 'm2~' + (leadOn() ? CHARS.indexOf(CH[S.lead]).toString(36) : '') + '~' + (S.set.wear === 0 ? '' : S.eq.map(id => { const it = gById(id); return it ? (it.i * 7 + it.g).toString(36).padStart(2, '0') : '--'; }).join('') + X.plusTier(Math.max(0, ...S.eq.map(id => (gById(id) || {}).p | 0)))) + '~' + Y.styCode(sty(), S.stage) }; },
+  power: () => power(), pres: () => { const p = mode === 'plaza'; return { x: Math.round(pctX(hub.x)), y: Math.round(pctY(hub.y)), dir: hub.f < 0 ? 'l' : 'r', mv: p && Math.hypot(hub.tx - hub.x, hub.ty - hub.y) > 4, pet: String(S.peq[0] || 'none').slice(0, 8), lk: tierOf(), pose: pose.slice(0, 12), gr: 'm2~' + (leadOn() ? CHARS.indexOf(CH[S.lead]).toString(36) : '') + '~' + (S.set.wear === 0 ? '' : S.eq.map(id => { const it = gById(id); return it ? (it.i * 7 + it.g).toString(36).padStart(2, '0') : '--'; }).join('') + X.plusTier(Math.max(0, ...S.eq.map(id => (gById(id) || {}).p | 0)))) + '~' + Y.styCode(sty(), S.stage) }; },
   duty: id => ({ role: roleOf(id), g: cg(id), s: chStar(id) }),
   slotN: k => SLOTS[k].n, slotOf: i => GEAR[i].s, chars: CHARS, pets: PETS, label, tagName, brief, sname, cg, nameOf, title: () => S.ttl, hero: () => heroLook(), kit: { prop: (k, c) => (PROP[k] || PROP.none)(c), with(c, f) { const p = g; g = c; FL = false; LW = 2.8; try { f(); } finally { g = p; } }, ant, el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, MOBS, BOSSES, PET, GEAR, HERO, CH }, icon: (k, p) => icDraw(k, p), dressKey: () => S.lead + (S.set.me | 0) + S.eq.join() + S.set.wear + Y.styCode(sty(), S.stage) + S.gear.reduce((a, q) => a + (q.p | 0), 0), openSheet, gainCh: id => gainCh(id), tripDone, stat,
   antArt(k) { const id = 'art' + k + '_' + (k ? 0 : api.dressKey()); let q = icons.get(id); if (!q) { q = document.createElement('canvas'); q.width = q.height = 264; const p = g; g = q.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.scale(3, 3); g.translate(42, 50); FL = false; LW = 2.8; ant(k ? Object.assign({}, HERO, k === 1 ? { cape: '#D86BB0', hc: '#D86BB0', hat: 'cap' } : GUEST) : heroLook(), .6); g = p; icons.set(id, q); } return q; }, save: flushSave, mode: () => mode, battling: () => mode === 'battle', stage: () => S.stage, data: S, calm: v => { if (v != null) { S.set.calm = v; persist(); } return S.set.calm; }

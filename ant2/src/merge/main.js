@@ -1,57 +1,58 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-23';
-import * as M from '../../shared/merge.js?v=m2-23';
-import * as F from '../../shared/duel.js?v=m2-23';
-import { createDuel } from './duel.js?v=m2-23';
-import { createRealm } from './realm_ui.js?v=m2-23';
-import * as X from '../../shared/rpg.js?v=m2-23';
-import { createGifts } from './gifts.js?v=m2-23';
-import * as GW from '../../shared/grow.js?v=m2-23';
-import * as JB from '../../shared/jobs.js?v=m2-23';
+import * as U from '../../shared/unit.js?v=m2-24';
+import * as M from '../../shared/merge.js?v=m2-24';
+import * as F from '../../shared/duel.js?v=m2-24';
+import { createDuel } from './duel.js?v=m2-24';
+import { createRealm } from './realm_ui.js?v=m2-24';
+import * as X from '../../shared/rpg.js?v=m2-24';
+import { createGifts } from './gifts.js?v=m2-24';
+import * as GW from '../../shared/grow.js?v=m2-24';
+import * as JB from '../../shared/jobs.js?v=m2-24';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-23';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-23';
-import { holdStart, heldJust } from './hold.js?v=m2-23';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-23';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-23';
-import { UNI_BY } from './universe.js?v=m2-23';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-23';
-import * as STAM from '../../shared/stam.js?v=m2-23';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-23';
-import * as GD from './guard.js?v=m2-23';
+import * as SV from './safe.js?v=m2-24';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-24';
+import { holdStart, heldJust } from './hold.js?v=m2-24';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-24';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-24';
+import { UNI_BY } from './universe.js?v=m2-24';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-24';
+import * as STAM from '../../shared/stam.js?v=m2-24';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-24';
+import * as GD from './guard.js?v=m2-24';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle as lvTitle0 } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-23';
-import * as SEA from '../../shared/season.js?v=m2-23';
-import { createNest, LIP } from './nest.js?v=m2-23';
-import { createHome } from './home.js?v=m2-23';
-import { createWorks, WICON } from './works_ui.js?v=m2-23';
-import * as WK from '../../shared/works.js?v=m2-23';
-import { createNet, newCode, weekId } from './net.js?v=m2-23';
-import { createHello } from './hello.js?v=m2-23';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-23';
-import { createBoard, BOTS } from './board.js?v=m2-23';
-import { crew, CREW } from './crew.js?v=m2-23';
-import * as BG from '../../shared/botgame.js?v=m2-23';
-import { createNotice, RELEASES } from './notice.js?v=m2-23';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-23';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-23';
+import { createSeason } from './season.js?v=m2-24';
+import * as SEA from '../../shared/season.js?v=m2-24';
+import { createNest, LIP } from './nest.js?v=m2-24';
+import { createHome } from './home.js?v=m2-24';
+import { createWorks, WICON } from './works_ui.js?v=m2-24';
+import * as WK from '../../shared/works.js?v=m2-24';
+import { createNet, newCode, weekId } from './net.js?v=m2-24';
+import { createHello } from './hello.js?v=m2-24';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-24';
+import { createBoard, BOTS } from './board.js?v=m2-24';
+import { crew, CREW } from './crew.js?v=m2-24';
+import * as BG from '../../shared/botgame.js?v=m2-24';
+import * as PG from '../../shared/progress.js?v=m2-24';
+import { createNotice, RELEASES } from './notice.js?v=m2-24';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-24';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-24';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-23';
+import { createStock } from './stock.js?v=m2-24';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-23';
-import { createBgm } from './bgm.js?v=m2-23';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-23';
-import { createSignals } from './signals.js?v=m2-23';
-import { createPath } from './path.js?v=m2-23';
-import * as IO from './save_io.js?v=m2-23';
-import { createSaveUi } from './save_ui.js?v=m2-23';
+import { createSound, IOS } from './sound.js?v=m2-24';
+import { createBgm } from './bgm.js?v=m2-24';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-24';
+import { createSignals } from './signals.js?v=m2-24';
+import { createPath } from './path.js?v=m2-24';
+import * as IO from './save_io.js?v=m2-24';
+import { createSaveUi } from './save_ui.js?v=m2-24';
 
 const levelTitle = l => GW.lvTitle(l, lvTitle0);
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
@@ -516,7 +517,7 @@ async function publishInvest(force) {
 }
 const killsToday = () => rush.dayKills();
 async function publishRush() { if (readonly || acc.adm || net.st.status !== 'online') return; const K = M.periodKeys(Date.now()), row = pts => ({ nick: pubNick(), title: rushData.ttl || levelTitle(acc.level), pts }); await Promise.all([net.putBoardRank('rs', K.d, row(killsToday())), net.putBoardRank('rs', K.m, row(rushData.stage)), net.putBoardRank('rs', K.a, row(rushData.stage))].map(p => p.catch(() => {}))); }
-let dlAt = 0;
+let dlAt = 0, rsN = 0;
 /** 성 대전 순위: 전체 방에는 가장 멀리 간 단계와 부대 한 줄, 이번 주 방에는 승점 */
 async function publishDuel(force) { if (readonly || acc.adm || net.st.status !== 'online' || !rushReady || (!force && Date.now() - dlAt < 300000)) return; const K = M.periodKeys(Date.now()), q = realm.row(), b = { nick: pubNick(), title: rushData.ttl || levelTitle(acc.level) }; if (q.best < 4) return; dlAt = Date.now(); await Promise.all([net.putBoardRank('dl', K.a, { ...b, pts: q.best, gr: q.gr }), q.p > 0 ? net.putBoardRank('dl', K.w, { ...b, pts: q.p, stv: q.best, gr: q.log }) : null].map(p => p?.catch?.(() => {}))); }
 async function rankSheet(kind) {
@@ -529,7 +530,7 @@ async function rankSheet(kind) {
   try {
     if (inv) await publishInvest(true); else { publishDen(true); await publishRush(); } await new Promise(r => setTimeout(r, 300));
     const K = M.periodKeys(Date.now()), bz = inv ? [] : botRank(rkPer === 'd' ? 'kills' : 'st'), l = inv ? (await net.readBoardRank('iv', K[rkPer])).sort((a, b) => b.stv - a.stv) : rkPer === 'w' ? await net.readDen() : (await net.readBoardRank('rs', K[rkPer])).filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts); if (bz.length) { l.push(...bz); l.sort((a, b) => b.pts - a.pts); } if ($('#rk') !== box) return;
-    const mine = l.findIndex(r => r.me), row = (r, i) => '<div class="rank' + (r.me ? ' me' : '') + '"' + (r.bot ? ' data-pb="' + r.id + '"' : '') + '><b>' + (i + 1) + '</b><span>' + (r.bot ? '<i class="bt">봇</i> ' : '') + esc(r.nick) + ' <small>' + (r.bot ? BG.PLAY[BG.SOUL[r.id][0]] : esc(r.title)) + '</small></span>' + (inv ? bpT(r.stv) : '<b>' + r.pts.toLocaleString('ko-KR') + (rkPer === 'd' ? '마리' : '스테이지') + '</b>') + '</div>';
+    const mine = l.findIndex(r => r.me), row = (r, i) => '<div class="rank' + (r.me ? ' me' : '') + '"' + (r.bot ? ' data-pb="' + r.id + '"' : '') + '><b>' + (i + 1) + '</b><span>' + (r.bot ? '<i class="bt">봇</i> ' : '') + esc(r.nick) + ' <small>' + (r.bot ? BG.mindOf(r.id).a[0] + ' · ' + BG.PLAY[BG.SOUL[r.id][0]] : esc(r.title)) + '</small></span>' + (inv ? bpT(r.stv) : '<b>' + r.pts.toLocaleString('ko-KR') + (rkPer === 'd' ? '마리' : '스테이지') + '</b>') + '</div>';
     box.innerHTML = (inv && !acc.invest.rankOptIn ? '<div class="rank me"><b>-</b><span>내 수익률 <small>아직 나만 보여요</small></span>' + bpT(mk.bp) + '</div><button id="optin" class="go wide">이름과 수익률을 순위에 올리기</button>' : '') + (l.map((r, i) => i < 50 || bz.length && !r.bot && i < 144 ? row(r, i) : '').join('') || '<p class="mid">첫 번째 주인공이 되어 보세요.</p>') + (mine >= (bz.length ? 144 : 50) ? row(l[mine], mine) : '') + (inv && acc.invest.rankOptIn ? (acc.invest.book.trades > 0 ? '' : '<p class="mid">한 번이라도 사고팔면 순위에 올라가요.</p>') + '<button id="optout" class="sub wide">순위에서 내리기</button>' : '') + (acc.adm ? '<p class="mid">' + (acc.adm === 2 ? '다른 곳에서 만든 세이브를 가져온 기록이라' : '방장 시험 도구를 쓴 계정이라') + ' 순위에 올라가지 않아요.</p>' : '') + '<p class="tiny">각자 기기에서 계산한 기록이라 참고용이에요.</p>';
     $$('#rk [data-pb]').forEach(q => q.onclick = () => board.prof(q.dataset.pb)); if ($('#optin')) $('#optin').onclick = () => { acc.invest.rankOptIn = true; save(); rankSheet(); }; if ($('#optout')) $('#optout').onclick = async () => { acc.invest.rankOptIn = false; save(); await Promise.all(Object.values(K).map(k => net.dropBoardRank('iv', k).catch(() => {}))); say('순위에서 내렸어요'); rankSheet(); };
   } catch { if ($('#rk') === box) box.innerHTML = '<p class="mid">순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; }
@@ -559,7 +560,7 @@ setInterval(() => { if (!document.hidden && net.board?.()) onBoard(); }, 5000); 
 const pubNick = () => GD.checkNick(acc.nick, admin.isHost()) ? '개미' + String([...String(net.st.uid || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 9000 + 1000) : acc.nick;
 function onGrant(v) { const k = String(v.note || '').replace(/^ac2:/, ''), n = Math.floor(+v.pts || 0); if (!/^ac2:/.test(v.note || '') || !(n > 0) || readonly) return; if (k === 'gold') D.gain(acc, n, 'gift'); else if (k === 'usd') M.giftSeed(acc.invest, n); else if (['sugar', 'stone', 'cube'].includes(k)) rushData[k] = (rushData[k] || 0) + n; else return; save(); refresh(); play('jack'); say('방장 선물이 왔어요! ' + admin.GIFT[k][0] + ' +' + n.toLocaleString('ko-KR')); }
 const useTest = f => () => { if (readonly) return; if (!acc.adm) { acc.adm = 1; } f(); save(); refresh(); rush.refresh?.(); play('ok'); say('적용했어요'); };
-const admin = createAdmin({ $, $$, esc, modal, closeSheet, say, net, play, store: { get: k => { try { return raw.getItem(k); } catch { return ''; } }, set: (k, v) => { try { v ? raw.setItem(k, v) : raw.removeItem(k); } catch { /* 저장 막힘 */ } } },
+const admin = createAdmin({ ranks: async () => { const [a, b] = await Promise.all([net.readBoardRank('rs', 'all').catch(() => []), net.readBoardRank('dl', 'all').catch(() => [])]); return [...a.map(r => ({ uid: r.uid, nick: r.nick, st: r.pts, ts: r.ts })), ...b.map(r => ({ uid: r.uid, nick: r.nick, w: r.pts, ts: r.ts }))]; }, $, $$, esc, modal, closeSheet, say, net, play, store: { get: k => { try { return raw.getItem(k); } catch { return ''; } }, set: (k, v) => { try { v ? raw.setItem(k, v) : raw.removeItem(k); } catch { /* 저장 막힘 */ } } },
   test: [['스테이지 +1', useTest(() => { rushData.stage++; rushData.sel = rushData.stage; })], ['스테이지 +10', useTest(() => { rushData.stage += 10; rushData.sel = rushData.stage; })], ['스테이지 1로', useTest(() => { rushData.stage = rushData.sel = 1; })], ['골드 ×10', useTest(() => D.gain(acc, Math.max(1000, acc.gold * 9), 'test'))], ['각설탕 +5,000', useTest(() => { rushData.sugar += 5000; })], ['강화석 +500', useTest(() => { rushData.stone = (rushData.stone || 0) + 500; })], ['큐브 +50', useTest(() => { rushData.cube = (rushData.cube || 0) + 50; })], ['달러 +$10,000', useTest(() => M.giftSeed(acc.invest, 10000))], ['던전 횟수 채우기', useTest(() => { rushData.dun.n = {}; if (rushData.raid) rushData.raid.n = 0; })], ['굴 방 모두 +5', useTest(() => { for (const k of D.KINDS) acc.den.up[k] += 5; for (const k of X.RX) acc.den.rx[k] = Math.min(X.ROOM_MAX, (acc.den.rx[k] || 0) + 5); buildSkills(); })]] });
 
 // ── 채널·초대·설정
@@ -954,7 +955,7 @@ if (Object.keys(acc.invest.book.pos || {}).length) loadCity();       // 보유 �
   if (await net.connect()) {
     net.joinRoom(() => ({ nick: pubNick(), ...rush.pres(), title: rush.battling() ? '출격 중 St' + rushData.sel : rushData.ttl || levelTitle(acc.level) }));
     net.watchQuotes(WATCHM.map(w => w.sym)); setInterval(() => { if (!$('#stock').hidden) quotes.refreshTick(hotSyms()); }, 5000);
-    net.watchBoard(onBoard); net.watchGrant(onGrant); admin.resume(); const vi = () => ({ n: acc.nick, rm: ('ac2:' + ({ den: '굴', rush: '러시', plaza: '광장', signal: '시장' }[ui.tab] || '') + ' 스테이지 ' + rushData.stage + ' Lv' + acc.level).slice(0, 24) }); net.visitStart(vi); setInterval(() => { if (!document.hidden) { net.visitTouch(vi); publishInvest(); } }, 60000);
+    net.watchBoard(onBoard); net.watchGrant(onGrant); admin.resume(); const vi = () => ({ n: acc.nick, rm: PG.pack({ tab: ui.tab, job: rushData.job, st: rushData.stage, w: ft().du.best, lv: acc.level, pow: rushReady ? rush.power?.() || 1 : 1, min: rushData.stat?.pm, loss: Array.isArray(rushData.fs) && rushData.fs[0] === rushData.stage ? rushData.fs[1] : 0, cf: ft().du.fail, runs: rushData.rec?.runs }) }); net.visitStart(vi); setInterval(() => { if (!document.hidden) { if (!readonly && rushData.stat) { rushData.stat.pm = (rushData.stat.pm | 0) + 1; dirty = true; } net.visitTouch(vi); publishInvest(); if (++rsN % 5 === 1 && rushData.stage > 1) publishRush(); } }, 60000);
     $('#chatsys').textContent = '모두에게 보이는 광장이에요. 이름을 누르면 차단하거나 신고할 수 있어요.'; cloudSave(true); publishDen(); publishDuel(); const pull = () => net.readNews().then(setNews).catch(() => {}); pull(); setInterval(pull, 900000);
   } else {
     $('#chatsys').textContent = '서버에 연결되지 않아 봇과 이야기하는 연습 광장이에요.';
