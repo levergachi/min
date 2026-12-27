@@ -6,6 +6,7 @@
 import datetime as dt, hashlib, json, os, random, re, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ant2_talk_lines as LN
+from email.utils import parsedate_to_datetime as parsedate
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'ant2', 'data'); ROOT = 'https://levergachi.github.io/'
 KST = dt.timezone(dt.timedelta(hours=9)); MIN, HOUR, DAY = 60_000, 3_600_000, 86_400_000
 KEEP_DAY, KEEP_N, SEEN_DAY, AHEAD = 5, 90, 5, 8
