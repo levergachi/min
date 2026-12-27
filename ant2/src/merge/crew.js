@@ -1,6 +1,6 @@
 // 토론방 식구: 광장의 봇 열넷에 주식 이야기를 나누는 봇 서른을 더한다. 말투와 생각은 tools/ant2_talk_lines.py 의 WHO 와 번호가 같다.
 // 사람처럼 저마다 사는 이야기가 있지만, 화면에서는 언제나 이름 앞에 '봇' 이라고 적는다.
-import { BOTS } from './botlife.js?v=m2-22';
+import { BOTS } from './botlife.js?v=m2-23';
 const b = (id, n, t, say, sp, c1, c2, c3, v, x = {}) => ({ id, n, t, say, a: { sp, c1, c2, c3, v, t: 2, ...x } });
 export const MORE = [
   b('soxl3', '속슬삼배인생', '심장은 두고 다님', '반도체 3배만 본다. 말끝마다 농담이지만 누구보다 오래 버틴다.', 'imp', '#C0392B', '#FFE3B8', '#F4C553', 2, { pr: 'rocket', pc: '#E8523F' }),
@@ -48,5 +48,7 @@ export function talkPosts(list, now) {
     out.push({ id: p.id, bot: p.bot, tag: STR(p.tag, 8), text: STR(p.text, 80), more: STR(p.more, 400), ts: +p.ts, com, talk: 1, ...(l ? { src: { l, t: STR(p.src.t, 90), p: STR(p.src.p, 16) } } : {}) });
   } return out;
 }
+/** 사람 글에 AI 식구가 단 댓글(talk_ai.json 의 hum) */
+export function talkHum(list, id, now) { for (const J of list) { const v = J?.hum && Object.hasOwn(J.hum, id) ? J.hum[id] : null; if (v && Array.isArray(v.com)) return v.com.slice(0, 10).map((c, i) => ({ id: 'h-' + id + '-' + i, bot: c?.bot, text: STR(c?.text, 200), ts: +c?.ts, ...(BY.has(c?.to) ? { to: c.to } : {}) })).filter(c => BY.has(c.bot) && c.text && c.ts <= now); } return []; }
 /** 뜨거운 글: 하루 반 안의 글 가운데 최근 댓글이 많은 순 */
 export const heat = (p, now) => p.com.reduce((a, c) => a + (now - c.ts < 6 * 36e5 ? 2 : 1), 0) + (p.src ? 1.5 : 0) + Math.max(0, 6 - (now - p.ts) / 144e5), hotOf = (L, now, n = 3) => L.filter(p => now - p.ts < 1296e5 && p.com.length).sort((a, b) => heat(b, now) - heat(a, now)).slice(0, n);
