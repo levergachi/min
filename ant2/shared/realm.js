@@ -1,6 +1,7 @@
 // 킹덤(내 땅)과 도전(다른 사람의 성). 규칙만 있고 그림은 src/merge/realm_ui.js.
 // 저장은 den.ft.du 안의 kt(세금을 마지막으로 거둔 때)·kf(덜 찬 몫)·lg(도전 기록). 새 보안 규칙이나 새 저장 자리는 쓰지 않는다.
-import * as U from './duel.js?v=m2-22';
+import * as U from './duel.js?v=m2-23';
+import * as PV from './pvp.js?v=m2-23';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const seedOf = s => { let a = 2166136261; for (const c of String(s)) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0; return h32(a); };
 
@@ -21,7 +22,8 @@ export function tick(d, now = Date.now()) { if (!d.kt || d.kt > now + 6e4) { d.k
 export const TRY = 5, freshLg = () => ({ d: '', n: 0, w: '', p: 0, lp: 0, cup: 0, t: null });
 export function ensureLg(d, day, week) {
   const g = d.lg && typeof d.lg === 'object' && !Array.isArray(d.lg) ? d.lg : d.lg = freshLg(); g.n = int(g.n, 0, TRY); g.p = int(g.p, 0, 1e6); g.lp = int(g.lp, 0, 1e6); g.cup = int(g.cup, 0, 1e6); g.d = String(g.d || ''); g.w = String(g.w || '');
-  if (week && g.w !== week) { g.lp = g.p; g.p = 0; g.w = week; } if (day && g.d !== day) { g.d = day; g.n = 0; g.t = null; } if (g.t && (!Array.isArray(g.t.f) || g.t.f.length !== 3 || !g.t.f.every(Array.isArray))) g.t = null; if (g.t) { g.t.r = int(g.t.r, 0, 3); g.t.s = ['on', 'out', 'win'].includes(g.t.s) ? g.t.s : 'on'; } return g;
+  g.log = PV.fixLog(g.log); g.wl = Array.isArray(g.wl) ? [int(g.wl[0], 0, 1e6), int(g.wl[1], 0, 1e6)] : [0, 0]; g.dn = int(g.dn, 0, PV.DEF_MAX); g.ds = int(g.ds, 0, 1e15); g.rv = Array.isArray(g.rv) ? g.rv.map(String).slice(0, 12) : [];
+  if (week && g.w !== week) { g.lp = g.p; g.p = 0; g.w = week; g.wl = [0, 0]; } if (day && g.d !== day) { g.d = day; g.n = 0; g.t = null; g.dn = 0; g.rv = []; } if (g.t && (!Array.isArray(g.t.f) || g.t.f.length !== 3 || !g.t.f.every(Array.isArray))) g.t = null; if (g.t) { g.t.r = int(g.t.r, 0, 3); g.t.s = ['on', 'out', 'win'].includes(g.t.s) ? g.t.s : 'on'; } return g;
 }
 // 부대 한 줄: 'a:NVDA|zap;grunt|grunt' (순위 줄에 함께 올린다)
 export const deckText = (deck, roleOf) => { let s = ''; for (const k of deck.slice(0, 6)) { const q = k + '|' + (k.startsWith('a:') ? roleOf(k.slice(2)) : k); if ((s + ';' + q).length > 128) break; s += (s ? ';' : '') + q; } return s; };
@@ -45,7 +47,7 @@ export function bracket(rows, best, seed, known) {
 export const roundFoe = (f, r, known) => { const q = f[r]; return foeOf({ uid: q[0], nick: q[1], pts: q[2], bot: q[3], gr: q[4] }, known); };
 export const prize = (r, best) => ({ part: Math.round(U.partOf(best, true) * PRIZE[r].part), cube: PRIZE[r].cube || 0 });
 /** 도전 결과 정산. kind: 'duel' 순위 도전 | 'cup' 토너먼트 → { win, pts, part, cube, champ } */
-export function settle(ft, kind, r) {
-  const d = ft.du, g = d.lg, win = !!r.win, lv = r.plan.rival.lv, o = { win, pts: ptsOf(lv, d.best, win), part: 0, cube: 0, champ: false }; if (kind === 'cup') { const t = g.t; if (!t || t.s !== 'on') return o; if (win) { const p = prize(t.r, d.best); o.part = p.part; o.cube = p.cube; o.pts += t.r * 5; if (t.r >= 2) { t.s = 'win'; g.cup++; o.champ = true; } else t.r++; } else t.s = 'out'; }
+export function settle(ft, kind, r, now = Date.now()) {
+  const d = ft.du, g = d.lg, win = !!r.win, lv = r.plan.rival.lv, o = { win, pts: ptsOf(lv, d.best, win), part: 0, cube: 0, champ: false }; if (kind === 'fr') { o.pts = 0; return o; } if (kind !== 'cup') { PV.add(g.log ||= [], r.plan.rival.uid || r.plan.rival.nick, win, now); (g.wl ||= [0, 0])[win ? 0 : 1]++; } if (kind === 'cup') { const t = g.t; if (!t || t.s !== 'on') return o; if (win) { const p = prize(t.r, d.best); o.part = p.part; o.cube = p.cube; o.pts += t.r * 5; if (t.r >= 2) { t.s = 'win'; g.cup++; o.champ = true; } else t.r++; } else t.s = 'out'; }
   else if (win) o.part = Math.max(2, Math.round(U.partOf(Math.min(lv, d.best), true) * .5)); g.p += o.pts; ft.part += o.part; return o;
 }
