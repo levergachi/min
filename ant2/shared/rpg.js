@@ -1,6 +1,6 @@
 // 합친 판 RPG 규칙: 장비 강화·잠재능력·세트, 전직, 던전, 원정, 업적, 굴 방. 순수 함수만(난수는 r 로 받는다).
-import { price, capRoom, capPlus, L as LG } from './curve.js?v=m2-23';
-import { skMax, skEff } from './jobs.js?v=m2-23';
+import { price, capRoom, capPlus, L as LG } from './curve.js?v=m2-24';
+import { skMax, skEff } from './jobs.js?v=m2-24';
 export { skMax };
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), int = v => Math.max(0, Math.floor(Number(v) || 0));
 

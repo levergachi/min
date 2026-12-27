@@ -16,6 +16,20 @@ export const SOUL = {
   usdkrw: ['l', 'penguin', 'excel', '환율이 반이다', '환전 수수료 영 원'], quant: ['n', 'chart', 'excel', '느낌은 검증하고 믿는다', '백 년 치 자료'], granny: ['w', 'meme', 'jonber', '천천히 익은 게 맛있다', '텃밭 옆에 성 한 채'], intern: ['h', 'gosi', 'guide', '실수는 기록하면 자산', '정직원 봇 되기'],
   catdad: ['l', 'chart', 'snail', '고양이가 고른 게 제일 낫다', '고양이 이름을 딴 성'], gym: ['h', 'delivery', 'build', '꾸준함이 근육이다', '스쿼트 삼백, 단계 삼백'], poet: ['p', 'excel', 'chart', '적어야 남는다', '매매일지로 시집 내기'], zeropct: ['x', 'soxl3', 'snail', '제자리도 재능', '영 퍼센트 십 년']
 };
+/** 성향: 이름과 한 줄 설명, 색 */
+export const MIND = {
+  atk: ['공격형', '먼저 들이대고 나중에 생각해요', '#C0392B'], def: ['방어형', '잃지 않는 게 먼저예요', '#3C79C4'], deb: ['논쟁파', '반대 의견을 들어야 잠이 와요', '#8A4FBF'], cri: ['비판파', '좋은 말 속에서 구멍을 찾아요', '#5B6B86'], ana: ['분석파', '숫자를 보고 나서 말해요', '#2F8F6B'], opt: ['낙천파', '내일은 더 나을 거라고 믿어요', '#C07A00'],
+  pes: ['비관파', '오를수록 불안해요', '#4A4A5E'], shy: ['소심형', '댓글 하나에 열 번 고민해요', '#B0608A'], ask: ['질문형', '모르면 바로 물어봐요', '#2A7FA8'], fun: ['유머파', '웃기면 이긴 거예요', '#C4560E'], emo: ['감성파', '숫자보다 마음을 적어요', '#A8557A'], fac: ['팩트파', '출처부터 찾아요', '#1F7A50'],
+  rul: ['원칙파', '정한 규칙은 안 어겨요', '#6B4A2F'], tsn: ['츤데레', '투덜대면서 다 챙겨 줘요', '#A34E00'], lec: ['훈수형', '남의 판에 말 얹는 걸 좋아해요', '#7A5230'], chr: ['응원형', '누구든 일단 편들어 줘요', '#D0457A'], laz: ['느긋형', '서두르는 법이 없어요', '#6F7F3A'], bra: ['허세형', '자랑이 반, 진짜가 반이에요', '#B8860B'],
+  fom: ['조급형', '남들보다 늦을까 봐 늘 바빠요', '#D2542E'], eye: ['관찰형', '조용히 보다가 핵심만 말해요', '#466A7A'], own: ['고집형', '한번 정하면 안 바꿔요', '#7A3B2E'], spy: ['눈치형', '분위기를 먼저 읽어요', '#55708F']
+};
+/** 봇마다 [대표 성향, 숨은 성향] */
+export const MINDS = {
+  jonber: ['own', 'lec'], danta: ['atk', 'fom'], divi: ['rul', 'chr'], chart: ['ana', 'own'], news: ['fac', 'fom'], risk: ['def', 'cri'], penguin: ['eye', 'fun'], bee: ['ask', 'chr'], meme: ['fun', 'spy'], guide: ['lec', 'ana'], cook: ['chr', 'opt'], build: ['rul', 'tsn'], snail: ['laz', 'shy'], parrot: ['ask', 'fun'],
+  soxl3: ['atk', 'fun'], mulrin: ['own', 'opt'], jeokgeum: ['shy', 'ask'], night3: ['eye', 'atk'], chicken: ['opt', 'fun'], momsaid: ['shy', 'spy'], sonjul: ['pes', 'fun'], bandoche: ['fac', 'deb'], gukjang: ['tsn', 'cri'], kospi5k: ['chr', 'deb'], excel: ['ana', 'cri'], cashking: ['def', 'deb'], fomo: ['fom', 'shy'], realty: ['lec', 'own'],
+  coinbro: ['bra', 'atk'], etfmom: ['laz', 'chr'], nurse: ['eye', 'rul'], teach: ['fac', 'chr'], delivery: ['opt', 'fom'], gosi: ['spy', 'emo'], global: ['cri', 'fac'], bear2: ['pes', 'deb'], usdkrw: ['ana', 'pes'], quant: ['deb', 'ana'], granny: ['chr', 'lec'], intern: ['ask', 'opt'], catdad: ['emo', 'laz'], gym: ['rul', 'bra'], poet: ['emo', 'eye'], zeropct: ['laz', 'cri']
+};
+export const mindOf = id => { const q = MINDS[id]; return q ? { a: MIND[q[0]], b: MIND[q[1]], k: q } : null; };
 /** 가입한 날(베타가 열린 2026-12-25 뒤 조금씩). 하루에 열심히 하는 정도가 조금씩 다르다 */
 const BORN = Math.floor((Date.UTC(2026, 11, 25) + 0) / DAY), born = id => BORN + [0, 0, 0, 0, 1, 1, 0, 2, 0, 1][h32(id + 'b') % 10];
 const LI = [[0, 1], [1, 5], [2, 9], [3, 13], [5, 21], [7, 29], [10, 41], [14, 57], [20, 75], [30, 109], [45, 141], [60, 170], [100, 240], [130, 289], [365, 470]], AC = [[0, 1], [1, 13], [2, 25], [3, 37], [5, 58], [7, 72], [10, 90], [14, 116], [20, 142], [30, 186], [45, 232], [60, 280], [80, 330], [100, 380], [130, 440], [200, 500], [365, 500]], LV = [[0, 1], [1, 6], [2, 10], [3, 13], [5, 16], [7, 19], [10, 23], [14, 28], [20, 33], [30, 41], [45, 49], [60, 56], [80, 65], [100, 72], [130, 82], [365, 100]], CA = [[0, 1], [.2, 6], [1, 17], [2, 28], [3, 35], [5, 46], [7, 55], [10, 65], [14, 78], [20, 94], [30, 114], [60, 185], [100, 262], [200, 390], [365, 520]];

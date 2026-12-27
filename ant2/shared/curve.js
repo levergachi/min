@@ -17,7 +17,7 @@ const at = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) i = T.len
 export const GATE = [.52, .54, .56, .58, .68, .58, .61, .64, .67, 1.3], GATE_FROM = 20;
 export const isGate = s => s >= GATE_FROM && s % 10 === 0, wave = s => s < GATE_FROM ? 1 : GATE[(s - 1) % 10];
 /** flat 이면 관문 물결 없이(던전·레이드) */
-/* 전직 차수 능력(m2-23)으로 늘어난 힘만큼 150단계 뒤를 조금 단단하게 */
+/* 전직 차수 능력(m2-24)으로 늘어난 힘만큼 150단계 뒤를 조금 단단하게 */
 const LATE = s => s > 150 ? (s / 150) ** .28 : 1;
 export const foeHp = (s, flat) => at(HP, s) * LATE(s) * (flat ? 1 : wave(s)), foeDmg = (s, flat) => at(DM, s) * (flat ? 1 : 1 + (wave(s) - 1) * .5);
 /** 권장 전투력: 이만하면 열 번에 일곱 번쯤 이긴다 */
