@@ -1,6 +1,6 @@
 // 합친 판 RPG 규칙: 장비 강화·잠재능력·세트, 전직, 던전, 원정, 업적, 굴 방. 순수 함수만(난수는 r 로 받는다).
-import { price, capRoom, capPlus, L as LG } from './curve.js?v=m2-20';
-import { skMax, skEff } from './jobs.js?v=m2-20';
+import { price, capRoom, capPlus, L as LG } from './curve.js?v=m2-21';
+import { skMax, skEff } from './jobs.js?v=m2-21';
 export { skMax };
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), int = v => Math.max(0, Math.floor(Number(v) || 0));
 
@@ -50,7 +50,7 @@ export function dunReward(k, l0, goldUnit) { const l = dl(l0), q = 1 + (l - 1) *
 export const FLIP = [['stone', 6], ['sugar', 30], ['cube', 2], ['gold', 1], ['stone', 14], ['sugar', 80], ['cube', 5]], flipSet = r => { const a = FLIP.map((x, i) => [r(), i]).sort((x, y) => x[0] - y[0]).slice(0, 4).map(x => x[1]); return a; };
 
 // ── 원정: 싸우지 않는 종목 개미를 보낸다
-export const TRIPS = [{ k: 'short', n: '동네 증권사', h: 1, sugar: 12, stone: 3, gold: 4 }, { k: 'mid', n: '여의도 탐방', h: 4, sugar: 30, stone: 8, gold: 11 }, { k: 'long', n: '월가 원정', h: 8, sugar: 50, stone: 15, gold: 18, cube: 1 }];
+export const TRIPS = [{ k: 'short', n: '동네 증권사', h: 1, sugar: 20, stone: 3, gold: 4 }, { k: 'mid', n: '여의도 탐방', h: 4, sugar: 50, stone: 8, gold: 11 }, { k: 'long', n: '월가 원정', h: 8, sugar: 90, stone: 15, gold: 18, cube: 1 }];
 export const tripSlots = camp => camp ? Math.min(3, 1 + Math.floor(camp / 5)) : 0;
 export const tripMul = (gs, camp) => 1 + gs.reduce((a, g) => a + g * .12, 0) + camp * .03;
 

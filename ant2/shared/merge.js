@@ -1,19 +1,19 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { W, price, capDen } from './curve.js?v=m2-20';
-import { NUM_MAX } from './unit.js?v=m2-20';
-import * as X from './rpg.js?v=m2-20';
-import * as EN from './stam.js?v=m2-20';
-import * as GW from './grow.js?v=m2-20';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-20';
-import { ORDER } from '../src/merge/roster.js?v=m2-20';
+import { W, price, capDen } from './curve.js?v=m2-21';
+import { NUM_MAX } from './unit.js?v=m2-21';
+import * as X from './rpg.js?v=m2-21';
+import * as EN from './stam.js?v=m2-21';
+import * as GW from './grow.js?v=m2-21';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-21';
+import { ORDER } from '../src/merge/roster.js?v=m2-21';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
 export const REST_RATE = 0.3, REST_CAP_H = 8, REST_MIN_SEC = 300, SUGAR_MIN = 12;
 export const CARRY = 20000;                   // 예전 굴 골드를 그대로 가져오는 한도. 넘는 몫은 각설탕으로
-export const LOGIN = [200, 100, 150, 200, 250, 300, 700];
+export const LOGIN = [300, 200, 250, 300, 400, 500, 1200];
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
 /* 러시 한 판에 보통 버는 골드(모의 진행 900여 판의 가운데 값). 굴 수입은 이 값의 몇 판어치인지로 정한다 */
 const RUN = [[1, 260], [3, 470], [6, 2100], [10, 7500], [16, 30000], [25, 120000]], AFTER = [[25, 1], [40, 1.36], [61, 1.93], [80, 2.1], [500, 2.2]], unit = s => 1.13 ** (W(s) - 1);
