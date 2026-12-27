@@ -1,55 +1,56 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-20';
-import * as M from '../../shared/merge.js?v=m2-20';
-import * as F from '../../shared/duel.js?v=m2-20';
-import { createDuel } from './duel.js?v=m2-20';
-import { createRealm } from './realm_ui.js?v=m2-20';
-import * as X from '../../shared/rpg.js?v=m2-20';
-import * as GW from '../../shared/grow.js?v=m2-20';
+import * as U from '../../shared/unit.js?v=m2-21';
+import * as M from '../../shared/merge.js?v=m2-21';
+import * as F from '../../shared/duel.js?v=m2-21';
+import { createDuel } from './duel.js?v=m2-21';
+import { createRealm } from './realm_ui.js?v=m2-21';
+import * as X from '../../shared/rpg.js?v=m2-21';
+import * as GW from '../../shared/grow.js?v=m2-21';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-20';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-20';
-import { holdStart, heldJust } from './hold.js?v=m2-20';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-20';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-20';
-import { UNI_BY } from './universe.js?v=m2-20';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-20';
-import * as STAM from '../../shared/stam.js?v=m2-20';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-20';
-import * as GD from './guard.js?v=m2-20';
+import * as SV from './safe.js?v=m2-21';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-21';
+import { holdStart, heldJust } from './hold.js?v=m2-21';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-21';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-21';
+import { UNI_BY } from './universe.js?v=m2-21';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-21';
+import * as STAM from '../../shared/stam.js?v=m2-21';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-21';
+import * as GD from './guard.js?v=m2-21';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
-import { levelTitle } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-20';
-import * as SEA from '../../shared/season.js?v=m2-20';
-import { createNest, LIP } from './nest.js?v=m2-20';
-import { createHome } from './home.js?v=m2-20';
-import { createWorks, WICON } from './works_ui.js?v=m2-20';
-import * as WK from '../../shared/works.js?v=m2-20';
-import { createNet, newCode, weekId } from './net.js?v=m2-20';
-import { createHello } from './hello.js?v=m2-20';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-20';
-import { createBoard, BOTS } from './board.js?v=m2-20';
-import { crew } from './crew.js?v=m2-20';
-import { createNotice, RELEASES } from './notice.js?v=m2-20';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-20';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-20';
+import { levelTitle as lvTitle0 } from '../../shared/themes.js?v=p2-9';
+import { createSeason } from './season.js?v=m2-21';
+import * as SEA from '../../shared/season.js?v=m2-21';
+import { createNest, LIP } from './nest.js?v=m2-21';
+import { createHome } from './home.js?v=m2-21';
+import { createWorks, WICON } from './works_ui.js?v=m2-21';
+import * as WK from '../../shared/works.js?v=m2-21';
+import { createNet, newCode, weekId } from './net.js?v=m2-21';
+import { createHello } from './hello.js?v=m2-21';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-21';
+import { createBoard, BOTS } from './board.js?v=m2-21';
+import { crew } from './crew.js?v=m2-21';
+import { createNotice, RELEASES } from './notice.js?v=m2-21';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-21';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-21';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-20';
+import { createStock } from './stock.js?v=m2-21';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-20';
-import { createBgm } from './bgm.js?v=m2-20';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-20';
-import { createSignals } from './signals.js?v=m2-20';
-import { createPath } from './path.js?v=m2-20';
-import * as IO from './save_io.js?v=m2-20';
-import { createSaveUi } from './save_ui.js?v=m2-20';
+import { createSound, IOS } from './sound.js?v=m2-21';
+import { createBgm } from './bgm.js?v=m2-21';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-21';
+import { createSignals } from './signals.js?v=m2-21';
+import { createPath } from './path.js?v=m2-21';
+import * as IO from './save_io.js?v=m2-21';
+import { createSaveUi } from './save_ui.js?v=m2-21';
 
+const levelTitle = l => GW.lvTitle(l, lvTitle0);
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -269,7 +270,7 @@ function endWave() {
   if (fight.rival) { const r = fight; newWave(); realm.done(r); dirty = true; save(); cloudSave(); return; }
   const d = acc.den, lost = !fight.win, r = F.settle(ft(), fight), g = harvest(); d.best = Math.max(d.best, d.ft.best, d.ft.du.best); d.hold = d.ft.du.back;      // 옛 기록은 줄지 않는다. hold 는 자동 키우기가 망루·성벽을 먼저 키우게 한다
   if (g && ui.tab === 'den') { field.coin(U.short(g)); play('coin'); }
-  if (fight.win && E.addXp(acc, 3, dayKey())) { if (!rush.battling()) say('레벨 ' + acc.level + '! ' + levelTitle(acc.level)); play('level'); }
+  if (fight.win && GW.addXp(acc, 3, dayKey())) { if (!rush.battling()) say('레벨 ' + acc.level + '! ' + levelTitle(acc.level)); play('level'); }
   if (fight.win && rushReady) { rush.did('fort'); SEA.record(rushData, 'duel', fight.wave); }
   if (r.boss) {
     const sd = M.seedFor(acc.invest, 'boss', dayKey(), tune().seed);
@@ -453,8 +454,8 @@ function newRoom() {
   const L = SPOTS.filter(k => unlocked(k) && WK.fromOf(k) > ui.wk), k = L[L.length - 1]; ui.wk = rushData.stage; saveUi(); if (!k) return; $('#fview [data-v=nest]').classList.add('new'); say('땅속에 새 방이 열렸어요 · ' + WK.nameOf(k) + '. ' + WK.HINT[k], 4200); $('#toast').style.top = $('#top').offsetHeight + 62 + 'px'; play('level');
 }
 function refresh() {
-  const d = acc.den, on = acc.level < E.MAX_LEVEL;
-  $('#nickv').textContent = acc.nick; $('#lvv').textContent = 'Lv.' + acc.level + (innerWidth < 375 ? '' : ' ' + (rushData.ttl || levelTitle(acc.level))); $('#xpb').style.width = (on ? acc.xp / E.xpNeed(acc.level) * 100 : 100) + '%';
+  const d = acc.den, on = acc.level < GW.LV_MAX;
+  $('#nickv').textContent = acc.nick; $('#lvv').textContent = 'Lv.' + acc.level + (innerWidth < 375 ? '' : ' ' + (rushData.ttl || levelTitle(acc.level))); $('#xpb').style.width = (on ? acc.xp / GW.xpNeed(acc.level) * 100 : 100) + '%';
   purse(); { const f = ui.tab === 'plaza' || ui.tab === 'rush'; $('#sugar').hidden = ui.tab === 'signal' || guideOn('new'); $('#seed').hidden = f || (ui.tab === 'den' && innerWidth < 700); }
   myFace(); $('#seed').setAttribute('aria-label', '모의 달러. 누르면 모의투자로 가요'); $('#seed').innerHTML = icon('usd', 22) + '<b>$' + Math.floor(Number(BigInt(S3.mark3x(acc.invest.book, quotes.live, USD_F).equity) / 10000n) / 100).toLocaleString('en-US') + '</b><small>모의투자 →</small>';
   if (ui.tab !== 'den') return;
@@ -562,7 +563,7 @@ async function invite() {
 }
 function meSheet() {
   const d = acc.den;
-  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < E.MAX_LEVEL ? (E.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', U.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('성 대전 최고 단계', F.ensure(d).du.best) + pair('굴이 1분에 버는 골드', U.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
+  modal(esc(acc.nick), '<div class="box">' + pair('레벨', acc.level + ' · ' + levelTitle(acc.level)) + pair('다음 레벨까지', acc.level < GW.LV_MAX ? (GW.xpNeed(acc.level) - acc.xp) + ' 경험치' : '최고 레벨') + pair('직업', rushData.job ? X.JOBS[rushData.job][rushData.stage >= X.AWAKE ? 'n2' : 'n'] : '스테이지 ' + X.JOB_STAGE + '에 전직') + pair('종목 개미 도감', Object.keys(rushData.ch).length + ' / ' + rush.chars.length) + pair('러시 최고 스테이지', rushData.stage) + pair('전투력', U.short(rush.power())) + pair('최다 처치', rushData.rec.kills.toLocaleString('ko-KR')) + pair('성 대전 최고 단계', F.ensure(d).du.best) + pair('굴이 1분에 버는 골드', U.short(M.perMin(d, rushData.stage))) + '</div><div class="row"><button class="sub" id="toset">이름·저장 설정</button><button class="go" id="torank">순위 보기</button></div><button class="sub wide" id="topal">친구 ' + pals.data().list.length + '명 보기</button>');
   $('#topal').onclick = () => pals.open(); $('#toset').onclick = settingSheet; $('#torank').onclick = rankSheet;
 }
 /** 골드 칩: 지금 버는 속도와 더 버는 방법. 누르면 그 자리로 바로 간다 */
@@ -587,7 +588,7 @@ const setg = createSettings({ $, $$, modal, say, play, ui, rset: k => k === 'sha
   test: k => { snd.unlock(); if (k === 'fx') { play('win'); return; } if (!ui.bgm) { say('배경음악이 꺼져 있어요'); return; } const hot = k === 'hot'; bgm.duck(false); bgm.scene(hot ? 'battle' : 'home'); bgm.level(hot ? 1 : 0); clearTimeout(setg.t); setg.t = setTimeout(() => { if (ui.tab !== 'rush') musicNow(); }, 9000); },
   acct: { html: acctHtml, bind: acctBind }, noti: { html: () => '<h3>광장</h3><button id="botB" class="sub wide" aria-pressed="' + !settings.nobot + '">' + botText() + '</button><button id="blkL" class="sub wide">차단한 사람 ' + settings.blocked.length + '명</button>', bind: notiBind }, help: { html: helpHtml, bind: helpBind } });
 /** 세이브 내보내기·가져오기(save_ui.js). 고치는 일은 게임이 늘 쓰는 고치기 함수에 맡긴다 */
-const fixSave = (a, r) => { if (!a || typeof a !== 'object' || a.schema !== SCHEMA_VERSION || !r || typeof r !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number.isFinite(+v) ? +v : lo))); a.uid = acc.uid; a.nick = String(a.nick || '').replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 12) || acc.nick; a.level = n(a.level, 1, E.MAX_LEVEL); a.xp = n(a.xp, 0, 1e7); a.gold = n(a.gold, 0, U.NUM_MAX); const o = upgrade(a); M.ensure(o); F.ensure(o.den); WK.ensure(o.den); return { acc: o, rush: M.fixRush(r) }; };
+const fixSave = (a, r) => { if (!a || typeof a !== 'object' || a.schema !== SCHEMA_VERSION || !r || typeof r !== 'object') return null; const n = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number.isFinite(+v) ? +v : lo))); a.uid = acc.uid; a.nick = String(a.nick || '').replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 12) || acc.nick; a.level = n(a.level, 1, GW.LV_MAX); a.xp = n(a.xp, 0, 1e7); a.gold = n(a.gold, 0, U.NUM_MAX); const o = upgrade(a); M.ensure(o); F.ensure(o.den); WK.ensure(o.den); return { acc: o, rush: M.fixRush(r) }; };
 const saveUi_ = createSaveUi({ $, modal, close: closeSheet, say, esc, pair, store, now: () => ({ acc, rush: rushData }), fix: fixSave, back: () => settingSheet('acct'), flush: () => { save(); saveUi(); }, freeze: (on = true) => { readonly = on; },
   can: () => readonly && !frozen ? '다른 탭에서 하는 중이에요' : clash ? '먼저 서버 기록과 비교해 하나를 골라 주세요' : rush.battling() ? '전투를 마친 뒤 해 주세요' : frozen && !thaw() ? '원본을 보관하지 못했어요' : '',
   put: (a, r) => { a.uid = acc.uid; a.cloud = { code: acc.cloud.code, rev: acc.cloud.rev, at: 0, reset: true }; putAll(a, r); cloudSave(true); } });   // 서버에 있던 기록은 덮기 전에 이 기기에 남는다(cloudCheck 의 reset)
@@ -880,9 +881,9 @@ const rush = createRush($('#rush'), {
   helps: () => M.helps(acc.den), nick: () => acc.nick, short: U.short, say, refresh, sfx: () => ui.sfx, bgm: () => ui.bgm, toggleSound: () => $('#sndb').onclick(), music: rushMusic, settings: () => setg.open('', true), blocked: () => settings.blocked, news: () => newsTitle && '새 소식: ' + newsTitle,
   dot: v => $('#t-rush').classList.toggle('dot', v), openNews: channelSheet, openPeer: peerSheet, go: (t, sub) => rush.battling() && t !== 'den' && path && !path.can(t) ? selectTab('den') : selectTab(t, sub),   // 싸우다 나갈 때 갈 곳이 아직 잠겨 있으면 내 성으로
   sheet: on => $('#app').classList.toggle('rsheet', on), battle: () => { closeSheet(); $('#app').classList.add('fight'); $('nav').inert = true; guideTo('play'); layout(); },
-  level: () => acc.level, xp: n => { if (!readonly && E.addXp(acc, n, dayKey())) { dirty = true; refresh(); } },
+  level: () => acc.level, xp: n => { if (!readonly && GW.addXp(acc, n, dayKey())) { dirty = true; refresh(); } },
   onResult: r => {
-    const o = { seed: '' }; if (readonly) return o; if (E.addXp(acc, r.win ? 24 : 8, dayKey())) o.lv = '레벨 ' + acc.level + '이 됐어요';
+    const o = { seed: '' }; if (readonly) return o; if (GW.addXp(acc, r.win ? 24 : 8, dayKey())) o.lv = '레벨 ' + acc.level + '이 됐어요';
     if (oddRun) { oddRun = false; const q = SEA.oddDone(rushData, Date.now()); if (q) say('엉뚱한 규칙을 즐겼어요 · 각설탕 +' + q.sugar); }
     if (r.win) { const sd = M.seedFor(acc.invest, 'clear', dayKey(), tune().seed); if (sd > 0) o.seed = String(sd); }
     return o;

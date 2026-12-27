@@ -1,5 +1,5 @@
 // 효과음 틀기: snd/fx.mp3 한 파일을 첫 소리 때 한 번만 받아, 이름으로 잘라 쓴다. 아직 못 받았으면 false 를 돌려주고 예전 합성음이 대신한다.
-import { SFX_MAP } from './sfxmap.js?v=m2-20';
+import { SFX_MAP } from './sfxmap.js?v=m2-21';
 const URL_ = new URL('../../snd/fx.mp3?v=s1', import.meta.url).href; let buf = null, off = 0, busy = false, dead = 0, turn = {}, live = 0;
 /** 앞머리의 자리 맞추기 신호를 찾는다(브라우저마다 mp3 앞 여백이 다르다) */
 export function findMark(d, sr) { const n = Math.min(d.length, Math.floor(sr * .5)); let m = 0, at = 0; for (let i = 0; i < n; i++) if (d[i] > m) { m = d[i]; at = i; } if (m < .2) return -1; let i = at; while (i > 0 && d[i] > m * .5) i--; return Math.max(0, i - 7) / sr; }
