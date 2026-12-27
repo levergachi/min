@@ -24,3 +24,14 @@ test('저장: 옛 기록은 빈 칸으로 시작하고, 깨진 값은 고치고,
   const b = M.fixRush({ v: 3, stage: 12, job: 'value', bx: 'x', wn: -4, jp: [9, 'a'], tl: { n: 2.7, p: { atk: 1e9, zzz: 4 }, o: [1, 2] } }); assert.deepEqual([b.bx, b.wn, b.jp, b.tl], [0, 0, [2, ...Array(9).fill(0)], { n: 2, p: { atk: G.TMAX }, o: [] }]);
   const r = M.freshRush(5e12); Object.assign(r, { stage: 22, sel: 22, job: 'lever', jp: [2, 1, 1, 2, 0, 0, 0, 0, 0, 0], wn: 4, tl: { n: 3, p: { hp: 5 }, o: [['atk', 0], ['hp', 2], ['xp', 1]] } }); const q = M.unpackRush(M.packRush(r)); for (const k of ['jp', 'wn', 'tl', 'bx']) assert.deepEqual(q[k], r[k]);
 });
+
+test('새 친구 우대: 적은 확률대로 고르고, 다 모으면 고르게', () => {
+  const L = Array.from({ length: 100 }, (_, i) => 'c' + i), own = new Set(L.slice(0, 50)), has = i => own.has(i); let a = 7, n = 0; const R = () => { a = (a * 48271) % 2147483647; return a / 2147483647; };
+  for (let i = 0; i < 40000; i++) if (!has(G.pickOne(L, has, R))) n++; assert.ok(Math.abs(n / 40000 - (.35 + .5 * .5)) < .015, String(n));
+  for (let i = 0; i < 500; i++) assert.ok(!has(G.pickOne(L, has, R, true))); assert.ok(L.includes(G.pickOne(L, () => true, R, true))); assert.ok(L.includes(G.pickOne(L, () => false, R)));
+  assert.ok(G.PULL10 < G.PULL1 * 10);
+});
+test('레벨은 100까지, 하루 한도, 예전 레벨은 그대로', () => {
+  const a = { level: 50, xp: 0, day: { key: 'x', xp: 0, issued: 0 } }; assert.equal(G.addXp(a, 530, 'd1'), 1); assert.equal(a.level, 51); let d = 1; while (a.level < 100 && d < 400) G.addXp(a, 9999, 'd' + ++d); assert.equal(a.level, 100); assert.equal(a.xp, 0); assert.equal(G.addXp(a, 10, 'z'), 0);
+  assert.equal(G.lvTitle(11, () => '예전'), '예전'); assert.equal(G.lvTitle(70, () => '예전'), '월가의 큰손'); assert.ok(G.lvGift(10).sugar > G.lvGift(5).sugar && G.lvGift(5).sugar > G.lvGift(4).sugar); assert.equal(G.goldUp(1), 1); assert.ok(Math.abs(G.goldUp(500) - 1.2) < 1e-9);
+});

@@ -3,8 +3,9 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
 import { ORDER, ROSTER, NAMES, SECTORS, nameOf } from '../src/merge/roster.js';
 import { UNI } from '../src/merge/universe.js'; import { dressAll } from '../src/merge/skins.js'; import { LOOKS, PAL } from '../src/merge/looks.js'; import { SPN, makeSpecies } from '../src/merge/species.js';
-import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-20';
+import * as Y from '../src/merge/style.js'; import * as M from '../shared/merge.js?v=m2-21';
 const G = ['일반', '고급', '정예', '영웅', '유니크', '레전드', '신화'], sum = L => createHash('sha256').update(L.join('\n')).digest('hex').slice(0, 16);
+import * as GW from '../shared/grow.js';
 test('저장 번호: 예전 698명과 이번에 더한 친구의 순서가 그대로다', () => { assert.equal(ORDER.length, 1326); assert.equal(new Set(ORDER).size, ORDER.length); assert.equal(sum(ORDER.slice(0, 698)), '73011624c0e63912'); assert.equal(sum(ORDER), 'b9fff23408848ac1'); });
 test('찾을 수 있는 종목마다 캐릭터가 하나씩 있다', () => { const h = new Set(ORDER), miss = UNI.filter(u => !h.has(u.m === 'KR' ? u.n : u.s)).map(u => u.s); assert.deepEqual(miss, ['BRK-B']); });
 test('명부의 분야·등급·이름이 모두 있다', () => { for (const c of ROSTER) { assert.ok(SECTORS[c.sec], c.id); assert.ok(G.includes(c.gr), c.id); assert.ok(nameOf(c.id)); } });
@@ -22,4 +23,4 @@ test('모두 가진 저장도 서버 한 칸(6000자)에 들어가고 그대로 
   const r = M.freshRush(1); ORDER.forEach((id, i) => { r.ch[id] = 1 + i * 7 % 60; }); r.stage = 200; r.gear = Array.from({ length: 150 }, (_, i) => ({ id: i + 1, i: i % 41, g: i % 7, p: i % 18, t: 3, o: [[0, 9], [1, 9], [2, 9]], l: 1 })); r.eq = [1, 2, 3, 4, 5, 6, 7, 8]; r.sty.o = Y.KEYS.flatMap(k => Y.KINDS[k][1].map((_, i) => i > Y.KINDS[k][3] ? k + i.toString(36) : '')).join('');
   const s = M.packRush(M.fixRush(r)), b = M.unpackRush(s); console.log('# 저장', s.length, '자(러시)', M.packRush({ ...M.fixRush(r), gear: [], eq: [0, 0, 0, 0, 0, 0, 0, 0] }).length); assert.ok(s.length <= 4700, s.length); assert.equal(Object.keys(b.ch).length, ORDER.length); assert.ok(b.ch.NVDA > 0); assert.equal(b.sty.o, M.fixRush(r).sty.o); });
 test('예전 저장에는 꾸미기 칸이 없어도 된다', () => { const f = M.fixRush({ v: 3, stage: 30, ch: { NVDA: 4, KO: 2 }, lead: 'NVDA' }); assert.equal(f.ch.NVDA, 4); assert.equal(f.lead, 'NVDA'); assert.deepEqual(f.sty, Y.freshSty()); });
-test('화면에 적은 확률과 뽑는 규칙이 같다', () => { const s = readFileSync(new URL('../src/merge/rush.js', import.meta.url), 'utf8'); const rt = JSON.parse('[' + s.match(/RATEC = \[([^\]]+)\]/)[1].replace(/(^|[ ,])\./g, '$10.') + ']'); assert.deepEqual(rt, [24, 30, 24, 14, 6, 1.7, .3]); assert.match(s, /OWNP = \.15/); assert.match(s, /30%는 오늘 손님 가운데에서, 나머지의 15%는 이미 만난 친구/); });
+test('화면에 적은 확률과 뽑는 규칙이 같다', () => { const s = readFileSync(new URL('../src/merge/rush.js', import.meta.url), 'utf8'); const rt = JSON.parse('[' + s.match(/RATEC = \[([^\]]+)\]/)[1].replace(/(^|[ ,])\./g, '$10.') + ']'); assert.deepEqual(rt, [24, 30, 24, 14, 6, 1.7, .3]); assert.deepEqual([GW.NEWP, GW.OWNP], [.35, .15]); assert.match(s, /30%는 오늘 손님 가운데에서, 나머지의 ' \+ GW\.NEWP \* 100 \+ '%는 아직 못 만난 친구 가운데에서, ' \+ GW\.OWNP \* 100/); assert.match(s, /R\(\) < \.3\) id = pick\(hot\); else id = GW\.pickOne/); });
