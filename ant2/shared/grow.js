@@ -1,7 +1,7 @@
 // 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 전직 갈림길 · 연승. 순수 규칙만 둔다(난수는 0~1 을 돌려주는 rnd 로 받는다)
 // 저장: rush.bx = 마지막으로 상자를 연 때(ms) · rush.tl = { n: 고른 장수, p: { 능력: 점수 }, o: 지금 보여 준 세 장 } · rush.jp = [첫 갈림길, 둘째 갈림길] · rush.wn = 연승
-import { L as LG } from './curve.js?v=m2-21';
-import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-21';
+import { L as LG } from './curve.js?v=m2-22';
+import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-22';
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 확률표에서 하나. 화면에 적는 확률과 실제 추첨이 같은 표를 쓴다 */
 export const roll = (T, r) => { let a = r * T.reduce((s, q) => s + q[1], 0); for (const q of T) { a -= q[1]; if (a < 0) return q[0]; } return T[0][0]; };
@@ -36,8 +36,8 @@ export const TG = [['일반', 1, '#5B6B86'], ['희귀', 2, '#3C79C4'], ['전설'
 export const freshTal = () => ({ n: 0, p: {}, o: [] });
 export const talLeft = (tl, level) => Math.max(0, level - 1 - tl.n);
 export function talDeal(rnd) { const K = Object.keys(TAL), o = []; while (o.length < 3) { const k = K[Math.min(K.length - 1, Math.floor(rnd() * K.length))]; if (!o.some(q => q[0] === k)) o.push([k, roll(TODD, rnd())]); } return o; }
-/** 레벨마다 함께 받는 것. 다섯 레벨마다 크게 */
-export const lvGift = lv => lv % 10 ? lv % 5 ? { sugar: 100, en: 2 } : { sugar: 400, en: 6, cube: 2, ch: 1 } : { sugar: 1000, en: 10, cube: 4, ch: 3 };
+/** 레벨마다 함께 받는 것. 다섯·열 레벨마다 크게. gold 는 골드 단위의 배수 */
+export const lvGift = lv => lv % 10 ? lv % 5 ? { sugar: 1000, gold: 300, en: 2 } : { sugar: 1500, gold: 600, en: 6, cube: 2, ch: 1 } : { sugar: 3000, gold: 1200, en: 10, cube: 4, ch: 3 };
 /** 한 장 고르기. 고른 카드와 함께 받는 선물(몇 레벨 몫인지 lv) */
 export function talPick(tl, i, level) { const q = tl.o[i]; if (!q || talLeft(tl, level) < 1) return null; tl.p[q[0]] = int((tl.p[q[0]] | 0) + TG[q[1]][1], 0, TMAX); tl.n++; tl.o = []; return { k: q[0], g: q[1], lv: tl.n + 1, gift: lvGift(tl.n + 1) }; }
 export const talStats = tl => { const m = {}; for (const k in tl?.p || {}) if (TAL[k]) m[k] = TAL[k][2] * tl.p[k]; return m; };
