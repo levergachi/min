@@ -1,4 +1,4 @@
-// 성장 곡선(m2-22): 1~700단계에서 숫자가 폭발하지 않고, 관문 물결·한도·권장 전투력·전직 차수가 약속대로 움직인다
+// 성장 곡선(m2-23): 1~700단계에서 숫자가 폭발하지 않고, 관문 물결·한도·권장 전투력·전직 차수가 약속대로 움직인다
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as C from '../shared/curve.js'; import * as J from '../shared/jobs.js'; import * as X from '../shared/rpg.js'; import * as M from '../shared/merge.js'; import * as GW from '../shared/grow.js';
 const S = Array.from({ length: 700 }, (_, i) => i + 1);
