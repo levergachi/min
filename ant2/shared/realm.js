@@ -1,7 +1,7 @@
 // 킹덤(내 땅)과 도전(다른 사람의 성). 규칙만 있고 그림은 src/merge/realm_ui.js.
 // 저장은 den.ft.du 안의 kt(세금을 마지막으로 거둔 때)·kf(덜 찬 몫)·lg(도전 기록). 새 보안 규칙이나 새 저장 자리는 쓰지 않는다.
-import * as U from './duel.js?v=m2-24';
-import * as PV from './pvp.js?v=m2-24';
+import * as U from './duel.js?v=m2-25';
+import * as PV from './pvp.js?v=m2-25';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const seedOf = s => { let a = 2166136261; for (const c of String(s)) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0; return h32(a); };
 
@@ -33,7 +33,7 @@ const POOL = [['삼성전자', 'gun'], ['SK하이닉스', 'zap'], ['NVDA', 'zap'
 export function foeOf(row, known = () => true) { const lv = int(row.pts, 1, 3000), s = seedOf(row.uid || row.nick), D = readDeck(row.gr, known), L = D.length ? D : [['grunt', 'grunt'], ['shield', 'shield']]; for (let i = 0; !D.length && L.length < Math.min(6, 2 + Math.ceil(lv / 8)) && i < 30; i++) { const q = POOL[(s + i * 7) % POOL.length], k = 'a:' + q[0]; if (known(q[0]) && !L.some(x => x[0] === k)) L.push([k, q[1]]); } return { nick: String(row.nick || '이웃').slice(0, 12), lv, deck: L, bot: row.bot ? 1 : 0, uid: String(row.uid || '') }; }
 export const botOf = (seed, lv, known) => foeOf({ uid: 'bot' + seed, nick: BOTN[h32(seed) % BOTN.length], pts: Math.max(1, Math.round(lv)), bot: 1 }, known);
 /** 도전할 상대: 순위에 오른 사람 가운데 내 단계와 가까운 다섯. 모자라면 봇으로 채운다. 센 순서 */
-export function rivals(rows, best, seed, known, n = 5) { const L = rows.filter(r => !r.me && r.pts >= 1).sort((a, b) => Math.abs(Math.log(a.pts / best)) - Math.abs(Math.log(b.pts / best))).slice(0, n).map(r => foeOf(r, known)); for (let i = 0; L.length < n; i++) { const b = botOf(seed + i * 17, best * [.6, .75, .88, 1, 1.12][i % 5], known); if (!L.some(q => q.nick === b.nick)) L.push(b); if (i > 40) break; } return L.sort((a, b) => b.lv - a.lv); }
+export function rivals(rows, best, seed, known, n = 5) { const L = rows.filter(r => !r.me && r.pts >= 1).sort((a, b) => Math.abs(Math.log(a.pts / best)) + (a.bot ? .3 : 0) - Math.abs(Math.log(b.pts / best)) - (b.bot ? .3 : 0)).slice(0, n).map(r => foeOf(r, known)); for (let i = 0; L.length < n; i++) { const b = botOf(seed + i * 17, best * [.6, .75, .88, 1, 1.12][i % 5], known); if (!L.some(q => q.nick === b.nick)) L.push(b); if (i > 40) break; } return L.sort((a, b) => b.lv - a.lv); }
 /** 이겼을 때 승점: 나보다 센 상대일수록 많이(3~20). 져도 1점 */
 export const ptsOf = (lv, best, win) => win ? Math.max(3, Math.min(20, Math.round(10 * (lv / Math.max(1, best)) ** 1.5))) : 1;
 

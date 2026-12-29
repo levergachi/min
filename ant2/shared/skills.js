@@ -88,8 +88,8 @@ export const EFF = ['atk', 'rate', 'critd', 'arm', 'regen', 'gold', 'pet'];
 /** 켜진 팀 세트를 모아 → {더하는 능력…, mul:{엔진:배율}} */
 export function setSum(sets, pool) { const s = { mul: {} }; for (const k of EFF) s[k] = 0; for (const q of sets) if (q.on) { for (const k of EFF) s[k] += q.eff[k] || 0; for (const id in pool) { const p = pool[id]; if (!p.who) continue; if (q.eff.clan && p.clan === q.eff.clan[0]) s.mul[id] = (s.mul[id] || 1) * q.eff.clan[1]; if (q.eff.who && q.eff.who[0].includes(p.who)) s.mul[id] = (s.mul[id] || 1) * q.eff.who[1]; } } return s; }
 /** 가진 캐릭터로 가장 센 팀을 고른다: 센 순서로 뽑되 세트가 켜지는 쪽을 조금 더 좋게 본다. val(id) 힘 */
-export function bestTeam(all, n, val) {
-  const top = all.slice().sort((a, b) => val(b) - val(a)).slice(0, 40), T = []; const score = L => { let p = L.reduce((s, q) => s + val(q), 0), m = 1; for (const q of teamSets(L)) if (q.on) m += q.eff.clan ? (q.eff.clan[1] - 1) * .3 : q.eff.who ? .12 : q.id === 'mix' ? .15 : .06; return p * m; };
+export function bestTeam(all, n, val, seed = []) {
+  const top = all.slice().sort((a, b) => val(b) - val(a)).slice(0, 40), T = seed.slice(0, n); const score = L => { let p = L.reduce((s, q) => s + val(q), 0), m = 1; for (const q of teamSets(L)) if (q.on) m += q.eff.clan ? (q.eff.clan[1] - 1) * .3 : q.eff.who ? .12 : q.id === 'mix' ? .15 : .06; return p * m; };
   while (T.length < n) { let b = null, bs = -1; for (const q of top) if (!T.includes(q)) { const s = score([...T, q]); if (s > bs) { bs = s; b = q; } } if (!b) break; T.push(b); } return T;
 }
 

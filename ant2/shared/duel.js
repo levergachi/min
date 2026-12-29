@@ -1,9 +1,9 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-24';
-import * as FO from './foe.js?v=m2-24';
-export { FCMD, AGENT, ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-24';
+import * as F from './fort.js?v=m2-25';
+import * as FO from './foe.js?v=m2-25';
+export { FCMD, AGENT, ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-25';
 // 길은 예전의 두 배(1240). 성과 부대는 그대로 두고 길만 늘려서, 화면에서는 모두 작고 넓게 보인다. 걸음은 RUN 배, 멀리 쏘는 거리는 FAR 배.
 export const TICK = .1, LANE = 1240, HOME = 92, BASE = LANE - 92, MID = LANE / 2, RUN = 1.7, FAR = 1.35, KIT = F.KIT, MOBS = F.MOBS, BOSS = F.BOSS, DECO = F.DECO, CMD = {
   focus: { n: '돌격', cd: 16, t: '5초 동안 우리 부대가 빨라지고 세게 때려요' }, bolt: { n: '벼락', cd: 18, t: '나와 있는 적 모두에게 큰 피해를 주고 밀어내요' }, fix: { n: '수리', cd: 22, t: '성을 고치고 부대도 회복해요' },
