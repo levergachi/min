@@ -26,5 +26,5 @@ const LATE = s => s > 150 ? (s / 150) ** .28 : 1;
 export const foeHp = (s, flat) => { const d = flat ? s : depth(s); return at(HP, d) * LATE(d); }, foeDmg = (s, flat) => at(DM, flat ? s : depth(s));
 /** 권장 전투력: 이만하면 열 번에 일곱 번쯤 이긴다 */
 export const needPower = (s, flat) => Math.round(100 * (.72 * foeHp(s, flat) / 3.1 + .28 * foeDmg(s, flat) / 3));
-/** 져도 적은 약해지지 않는다. 대신 왜 졌는지와 푸는 법을 알려 준다 */
-export const cheerOf = () => 1;
+/** 다시 도전 힘: 아직 못 깬 단계에서 지면 다음 도전부터 적이 6%씩 약해진다(가장 많이 36%). 왜 졌는지와 푸는 법도 알려 준다 */
+export const CHEER = .06, CHEER_MIN = .64, cheerOf = (s, n) => Math.max(CHEER_MIN, 1 - CHEER * Math.max(0, n | 0));

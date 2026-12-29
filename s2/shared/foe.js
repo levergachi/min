@@ -31,5 +31,6 @@ export function staff(q, lap, w) {
 /** 우리 필살기: 적을 잡으면 차오르고, 가득 차면 쓴다. 하나를 골라 들고 간다 */
 export const ULT = {
   meteor: { n: '별똥별', from: 4, t: '적이 가장 많은 곳에 별 세 개가 떨어져요' }, call: { n: '지원군', from: 6, t: '편성한 부대 셋이 공짜로 달려 나와요' }, ice: { n: '얼음비', from: 9, t: '모든 적이 5초 동안 느려지고 다쳐요' },
-  shield: { n: '방패막', from: 13, t: '7초 동안 우리 부대와 성이 거의 안 다쳐요' }, bull: { n: '황소 떼', from: 18, t: '황소가 길을 달리며 모두 멀리 밀어내요' }, pump: { n: '떡상', from: 24, t: '8초 동안 자금이 쏟아지고 부대가 빨라져요' }
+  shield: { n: '방패막', from: 13, t: '7초 동안 우리 부대와 성이 거의 안 다쳐요' }, bull: { n: '황소 떼', from: 18, t: '황소가 길을 달리며 모두 멀리 밀어내요' }, pump: { n: '떡상', from: 24, t: '8초 동안 자금이 쏟아지고 부대가 빨라져요' },
+  zig: { n: '지그재그 번개', from: 11, t: '번개가 이리저리 꺾이며 아홉 번, 갈수록 세게 때려요' }, train: { n: '상승 열차', from: 28, t: '열차가 길 끝까지 달려 모두 밀어내고 상대 성을 들이받아요' }
 }, UK = Object.keys(ULT), ULT_FULL = 100, openUlt = (best, k) => !!ULT[k] && best >= ULT[k].from, ultOf = d => openUlt(d.best, d.ut) ? d.ut : openUlt(d.best, 'meteor') ? 'meteor' : '';
