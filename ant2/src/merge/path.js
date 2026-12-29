@@ -1,18 +1,18 @@
 // 길잡이 화면: 얇은 퀘스트 줄, 눌러야 할 곳을 가리키는 손가락, 자물쇠, 도움말. 규칙은 shared/path.js.
 // host = { $, load, save, modal, close, say, play, icon, ricon, root:()=>러시 그림자 뿌리, view:()=>상태, cost:()=>값, give(보상), go(자리), tab:()=>탭, dv:()=>'fort'|'nest', battling:()=>bool, deck(n), readonly:()=>bool, reduced, isNew, onOpen() }
-import * as P from '../../shared/path.js?v=m2-24';
+import * as P from '../../shared/path.js?v=m2-25';
 /** 기능 → 잠글 곳. H 는 숨기기만, 나머지는 곧 열릴 때 자물쇠로 보인다. nav 는 늘 자물쇠로 보인다 */
 const LOCK = {
   rush: ['nav:#t-rush'], plaza: ['nav:#t-plaza'], signal: ['nav:#t-signal', 'H:#seed'],
-  up: ['R:#quick [data-p=up]'], gear: ['R:#quick [data-p=gear]'], pull: ['R:#quick [data-p=pull]'], pet: ['R:#quick [data-p=pet]', 'RH:#quick [data-p="pet:pet"]', 'RH:#quick [data-p=fuse]', '#r-hall', '#l-hall'], dun: ['R:#quick [data-p=dun]', 'RH:#goL', 'RH:#goR', 'RH:#powB'], miss: ['R:#quick [data-p=miss]', 'RH:#rMore', 'RH:#rEtc', 'RH:#rNext', 'RH:.bt2.x'],
-  job: ['RH:#quick [data-p="up:job"]', 'R:#shB [data-v="up|job"]'], rooms: ['H:#den .hdl', 'H:#dbody'], fort: ['H:#fview', 'H:#wave', '#r-atk', '#r-wall', '#l-atk', '#l-wall'], fput: ['H:#app[data-dv=fort] #dbody', 'H:#app[data-dv=fort] .hdl', '#ftab [data-ft=put]'], fcmd: ['H:#fcmd'],
+  up: ['R:#quick [data-p=up]'], gear: ['R:#quick [data-p=team]'], pull: ['R:#quick [data-p=pull]'], pet: ['#r-hall', '#l-hall'], dun: ['R:#quick [data-p=dun]', 'RH:#goL', 'RH:#goR', 'RH:#powB'], miss: ['R:#quick [data-p=miss]', 'RH:#rMore', 'RH:#rEtc', 'RH:#rNext', 'RH:.bt2.x'],
+  job: ['R:#shB [data-v="up|job"]'], rooms: ['H:#den .hdl', 'H:#dbody'], fort: ['H:#fview', 'H:#wave', '#r-atk', '#r-wall', '#l-atk', '#l-wall'], fput: ['H:#app[data-dv=fort] #dbody', 'H:#app[data-dv=fort] .hdl', '#ftab [data-ft=put]'], fcmd: ['H:#fcmd'],
   cal: ['#menu [data-m=cal]', 'H:#newsig'], camp: ['R:#shB [data-v="dun|trip"]', '#r-camp', '#l-camp', ...['mine', 'farm', 'lab', 'smith', 'play', 'queen'].flatMap(k => ['H:#r-' + k, 'H:#l-' + k])], fup: ['#ftab [data-ft=up]', 'H:#auto', 'H:#den #dall'], brick: ['H:#fpan .fbrick'], deco: ['#ftab [data-ft=deco]'],
   pal: ['#menu [data-m=pal]'], book: ['#menu [data-m=book]'], loop: ['RH:#moreB', 'R:#hLoop', 'RH:#hPick', 'RH:#pLoop', 'RH:#pPick'], plus: ['RH:#forge .odds', 'RH:#forge .two', 'RH:#forge .cost', 'RH:#forge .pot', 'RH:#tidyBtn'], invest: ['#sigseg [data-s=invest]'],
   wk_mine: ['H:#r-ore', 'H:#l-ore'], wk_merc: ['H:#r-hire', 'H:#l-hire'], wk_train: ['H:#r-drill', 'H:#l-drill'], wk_dig: ['H:#r-dig', 'H:#l-dig'],
   all: ['H:#menu [data-m=cup]', 'H:#menu [data-m=tv]', 'H:#menu [data-m=gift]', 'H:#viewb', 'R:#shB [data-v="dun|raid"]', 'RH:#shB [data-v="miss|ach"]', 'RH:#overtimeBtn']
 };
 /** 러시 판 이름 → 기능 */
-const SHEET = { up: 'up', 'up:job': 'job', gear: 'gear', pull: 'pull', pet: 'pet', dun: 'dun', 'dun:trip': 'camp', 'dun:raid': 'all', miss: 'miss', 'miss:ach': 'all' };
+const SHEET = { up: 'up', 'up:job': 'job', team: 'gear', gear: 'gear', pull: 'pull', pet: 'pet', fuse: 'pet', dun: 'dun', 'dun:trip': 'camp', 'dun:raid': 'all', miss: 'miss', 'miss:ach': 'all' };
 const HAND = '<svg viewBox="0 0 40 44" width="40" height="44" aria-hidden="true"><path d="M14 4q4-3 6 2l3 12 9 3q5 2 4 8l-2 8q-1 5-6 5H18q-4 0-6-3L4 27q-1-4 3-5 3 0 5 3l1 1z" fill="#fffaf0" stroke="#3a2116" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 18v7M28 20v6" stroke="#3a2116" stroke-width="2" stroke-linecap="round"/></svg>';
 const PAD = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#3a2116" stroke-width="2.6"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="#ffc53e" stroke="#3a2116" stroke-width="2.2"/></svg>';
 const RSTYLE = '.phd{display:none!important}.learn #tip{display:none!important}.stgr:has(>.ar.phd){grid-template-columns:minmax(0,1fr)!important}.learn .dot:not(.plk)::after,.learn .rd{display:none!important}.seg:has(>.phd){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.seg:has(>.phd):not(:has(>:not(.phd)~:not(.phd))){display:none}.plk{position:relative;filter:grayscale(.85);opacity:.72}.plk::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;background:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#3a2116" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="#ffc53e" stroke="#3a2116" stroke-width="2.2"/></svg>') + '") center/contain no-repeat}';
@@ -22,7 +22,7 @@ const BATTLE = { start: ['누른 채 끌면 움직여요', 2, 7], moved: ['잘�
 const HELP = {
   nest: ['내 굴', [['earn', '금고', '가만히 있어도 골드가 쌓여요', 'rooms'], ['atk', '망루와 성벽', '성의 공격과 체력이 올라요', 'fort'], ['camp', '새 방', '단계를 깨면 지을 수 있는 방이 늘어요', 'camp'], ['rush', '주황색 단추', '러시로 싸우러 가요', '']]],
   fort: ['성 대전', [['wall', '왼쪽은 내 성', '부대를 보내 오른쪽 상대 가게를 무너뜨려요', 'fort'], ['atk', '아래 카드', '자금이 모이면 켜져요. 눌러서 보내면 15% 더 세요', 'fput'], ['bolt', '돌격·벼락·수리·대장', '급할 때만 눌러도 돼요', 'fcmd'], ['hall', '가운데 깃발', '혼자 서 있으면 차지해요. 자금이 30% 빨리 모여요', 'fput'], ['smith', '알아서 편성·강화', '켜 두면 모의 전투로 가장 잘 이기는 편성을 골라요', 'fput'], ['hall', '킹덤과 도전', '이긴 곳은 내 땅이 되어 세금이 쌓이고, 다른 사람 성에도 도전해요', 'fup']]],
-  rush: ['러시', [['rush', '출격', '한 단계를 깨면 다음 단계가 열려요', ''], ['R:bld:forge', '성장', '골드로 공격과 체력을 올려요', 'up'], ['R:gear:7', '장비', '추천 장착을 누르면 좋은 것을 골라 줘요', 'gear'], ['R:bld:gacha', '뽑기', '각설탕으로 새 개미를 만나요', 'pull'], ['R:boss:3', '모험', '던전은 강화 재료를, 원정은 쉬는 동안 선물을 줘요', 'dun']]],
+  rush: ['러시', [['rush', '출격', '한 단계를 깨면 다음 단계가 열려요', ''], ['R:bld:forge', '성장', '골드로 공격과 체력을 올려요', 'up'], ['R:ant:NVDA', '내 팀', '골고루를 누르면 동료, 장비, 펫을 한 번에 맞춰 줘요', 'gear'], ['R:bld:gacha', '뽑기', '각설탕으로 새 개미를 만나요', 'pull'], ['R:boss:3', '모험', '던전은 강화 재료를, 원정은 쉬는 동안 선물을 줘요', 'dun']]],
   battle: ['싸우는 동안', [['rush', '움직이기', '화면을 누른 채 끌어요. 쏘는 건 저절로 돼요', ''], ['mine', '초록 보석', '모으면 기술을 하나 골라요', ''], ['bolt', '떡상', '다 차면 잠깐 아주 세져요', '']]],
   plaza: ['광장', [['plaza', '채팅', '다른 개미와 이야기해요. 봇에는 봇 표시가 있어요', 'plaza'], ['book', '게시판', '글과 댓글을 남겨요', 'plaza'], ['pal', '친구', '하루 한 번 응원하면 둘 다 각설탕을 받아요', 'pal']]],
   signal: ['시장', [['signal', '시장', '지수·히트맵·뉴스를 한눈에 봐요. 칸을 누르면 자세히 나와요', 'signal'], ['book', '배우기', '주식에서 쓰는 말을 쉽게 알려 줘요', 'signal'], ['usd', '모의투자', '가짜 달러로 하는 연습이에요. 투자 권유가 아니에요', 'invest']]]

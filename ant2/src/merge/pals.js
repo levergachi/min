@@ -1,12 +1,12 @@
 // 친구: 코드·게시판·광장에서 친구를 맺고, 하루 한 번 응원하고, 도움 개미를 부르고, 한 주 동안 함께 파도를 막는다.
 // 규칙은 shared/pals.js. 서버에는 이름·단계·성 파도·대표 개미만 올리고, 친구를 쓰기로 한 사람만 올린다.
-import * as P from '../../shared/pals.js?v=m2-24';
-import { BOTS, fill } from './botlife.js?v=m2-24';
+import * as P from '../../shared/pals.js?v=m2-25';
+import { BOTS, fill } from './botlife.js?v=m2-25';
 export const FIRST = ['bee', 'guide', 'divi'], EVERY = 10 * 6e4;
 
 export function createPals(h) {
   const { $, $$, esc, modal, closeSheet, say, play, net } = h; let p = null, req = {}, busy = false, syncAt = 0, putKey = '', putAt = 0, open = '', tried = false;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/pals.css?v=m2-24'; document.head.appendChild(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/pals.css?v=m2-25'; document.head.appendChild(css);
   const on = () => net.st.status === 'online', botOf = id => BOTS.find(b => b.id === id), num = n => Number(n).toLocaleString('ko-KR'), save = () => h.save(p);
   const isNew = !h.load(); p = P.ensure(h.load(), h.blocked()); if (isNew) for (const id of FIRST) P.add(p, { u: 'bot:' + id, n: botOf(id).n, bot: 1 }, Date.now());
   /** 일주일 가운데 얼마나 지났나(한국 시각 월요일 0시부터) */
@@ -91,5 +91,5 @@ export function createPals(h) {
   /** 글·이웃 창에 붙이는 단추. 이미 친구면 친구 보기 */
   function button(uid, nick) { if (!uid || uid === 'me' || uid === net.st.uid || h.blocked().includes(uid)) return null; const f = p.list.some(q => q.u === uid), b = document.createElement('button'); b.type = 'button'; b.className = 'sub wide palq'; b.textContent = f ? '친구 보기' : p.out[uid] ? '친구 요청 보냄' : '친구 요청 보내기'; b.disabled = !f && !!p.out[uid]; b.onclick = () => { if (f) view(uid); else { ask(uid, nick); b.disabled = true; } }; return b; }
   setInterval(() => { if (!document.hidden && !h.battling()) sync(); }, 6e4);   // 러시가 준비된 뒤 start() 에서 처음 맞춘다
-  return { open: () => { list.y = 0; list(); sync(); }, start, sync, guard, button, ask, data: () => p, dot, blockedNow: u => { remove(u); }, view, friendsOf: () => p.list.map(q => q.u) };
+  return { open: () => { list.y = 0; list(); sync(); }, start, sync, guard, button, ask, data: () => p, dot, blockedNow: u => { remove(u); }, view, friendsOf: () => p.list.map(q => q.u), reqs: () => Object.keys(req).length, befriend: id => { if (h.readonly()) return false; const n = h.botName(id), e = P.add(p, { u: 'bot:' + id, n, bot: 1 }, Date.now()); say(e || '봇 ' + n + ', 친구가 됐어요'); if (!e) { save(); play('ok'); dot(); } return !e; } };
 }

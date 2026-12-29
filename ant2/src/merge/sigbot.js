@@ -1,6 +1,6 @@
 // 시장 탭 › 신호: 저점매수 신호봇이 매긴 등급표. 루트 data.json 을 읽기만 한다(등급·점수·설명은 봇이 쓴 그대로).
 // 순위 → 누르면 점수 네 칸 · 쉬운 설명 · 원문. 성적표는 좋은 것만 고르지 않고 전체 평균을 그대로 적는다.
-import * as K from '../../shared/mkt.js?v=m2-24';
+import * as K from '../../shared/mkt.js?v=m2-25';
 export const SITE = 'https://levergachi.github.io/', BOT = 'https://t.me/lever_stock_bot?start=web';
 const BOX = { signals: ['신호', '네 가지 조건이 모두 켜진 종목이에요'], near: ['문턱', '한 가지만 더 채우면 신호가 돼요'], hold: ['보류', '조건은 맞지만 봇이 알림을 미루고 있어요'] };
 /** ctx: { $, el, data:()=>data.json, reload(), modal, close, say, play, has(sym), openStock(sym) } */
