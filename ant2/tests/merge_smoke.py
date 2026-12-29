@@ -37,7 +37,8 @@ def menu(g, k):
     if k == 'gear': g.click('#optabs [data-st=acct]')
 def rp(g, k):
     """러시 준비에서 메뉴 열기: 성장·장비는 바로, 나머지는 더 보기 안"""
-    g.click(f'#rush #quick [data-p="{k}"]')
+    if k in ('gear', 'pet', 'pet:pet', 'fuse', 'up:job'): g.evaluate("k => __ac2.rush.dev.openSheet(k)", k)   # 내 팀·성장 안으로 옮긴 화면
+    else: g.click(f'#rush #quick [data-p="{k}"]')
 def ok(g): g.wait_for_timeout(420); g.click('#rush #askOk')
 def rule(g): g.evaluate("(()=>{const b=document.querySelector('#agY');if(b)b.click()})()")      # 광장 약속에 동의
 def fresh(g, v='nest'): g.evaluate("v=>{__ac2.guideTo('done');__ac2.view(v,1);__ac2.deck.set(1,true)}", v); g.wait_for_timeout(150)      # 새 기록의 첫 안내를 끝낸 상태로(성 화면은 f_smoke.py 가 본다)

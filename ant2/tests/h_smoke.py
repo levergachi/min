@@ -1,4 +1,4 @@
-"""m2-24 화면 시험: 첫 인사(이름·이어하기) · 튜토리얼 건너뛰기 · 연속 뽑기 · 기술 풍선 · 내 팀 기술만 · 보스 필살기 · 대기 화면"""
+"""m2-25 화면 시험: 첫 인사(이름·이어하기) · 튜토리얼 건너뛰기 · 연속 뽑기 · 기술 풍선 · 내 팀 기술만 · 보스 필살기 · 대기 화면"""
 import os, sys, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); FX = os.environ['FIXTURES']; res = [0, 0]; SH = os.environ.get('SHOTS')

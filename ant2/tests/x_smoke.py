@@ -1,34 +1,27 @@
-"""아무 단추나 누르는 사람 시험: 처음 온 사람이 길잡이를 따르다 말다 해도 멈추거나 막히지 않는지. CHROME · FIXTURES · SEED · STEPS"""
-import os, random, sys
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge_smoke.py'), encoding='utf-8').read(); exec(src[:src.index('OLD = {')])
-SEED = int(os.environ.get('SEED', '1')); STEPS = int(os.environ.get('STEPS', '260')); rnd = random.Random(SEED)
-BAD = '삭제|초기화|내보내|가져오|본편|신고|처음부터|끄고|길잡이 끄|모두 지|새로 시작|다시 시작|차단|이어하기|코드|안내 그만'
-LIST = """bad=>{const o=[],R=document.querySelector('#rush').shadowRoot,B=new RegExp(bad),add=(e,sh)=>{const r=e.getBoundingClientRect();if(r.width<6||r.height<6||e.disabled||B.test(e.textContent+(e.getAttribute('aria-label')||''))||e.closest('a')||e.id==='readonly')return;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return;const t=sh?R.elementFromPoint(x,y):document.elementFromPoint(x,y);if(!t||!(e===t||e.contains(t)))return;if(sh){const h=document.elementFromPoint(x,y);if(!h||h.id!=='rush')return}o.push([x,y,(sh?'R:':'')+(e.id||e.dataset.a||e.dataset.k||e.dataset.v||e.className||e.textContent.trim().slice(0,12))])};document.querySelectorAll('button').forEach(e=>add(e,0));R.querySelectorAll('button').forEach(e=>add(e,1));return o}"""
-ST = """()=>{const D=__ac2.rush.dev,G=D.G,v=i=>!D.$(i).hidden,p=__ac2.path,q=p&&p.now(),b=__ac2.rush.mode()==='battle';return {b,ph:G.phase,pa:!!G.paused,t:G.t,over:['pause','levelup','gp','rev','roul','result','pull','ask','gft','lvc'].some(v),q:q?q.id:'',on:p?p.on():false,tg:!!(p&&p.target()),shade:!document.querySelector('#shade').hidden,oops:!!document.querySelector('#oops')}}"""
+"""내 팀 · 프로필 · 팔로우 · 알림. CHROME · FIXTURES · EMU · SHOTS"""
+import os
+_s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge_smoke.py'), encoding='utf-8').read(); exec(_s[:_s.index('OLD = {')])
+FILL = "()=>{const D=__ac2.rush.dev,S=D.S();__ac2.guideTo('done');S.stage=S.sel=32;S.sugar=6000;S.gold=5e6;S.stone=800;S.job=S.job||'chart';D.CHARS.forEach((c,i)=>{if(i%9===0)S.ch[c.id]=1+i%7});D.PETS.forEach((p,i)=>{if(i%2===0)S.pets[p.id]=1+i%5});for(let i=0;i<26;i++)D.addGear(i%5,i%18)}"
+FIT = "()=>{const r=document.querySelector('#rush').shadowRoot,b=r.querySelector('#shB'),B=b.getBoundingClientRect(),q=[...b.querySelectorAll('*')].filter(e=>e.offsetParent&&!e.closest('.fils,.odq')&&(e.getBoundingClientRect().right>B.right+2||e.scrollWidth>e.clientWidth+3&&getComputedStyle(e).overflowX==='visible'&&e.clientWidth>0&&!['CANVAS','svg'].includes(e.tagName)));return b.scrollWidth<=b.clientWidth+1&&!q.length||q.slice(0,4).map(e=>(e.className||e.tagName)+':'+e.textContent.slice(0,12))}"
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox']); c = b.new_context(viewport={'width': 390, 'height': 780}, has_touch=False)
-    def r(x):
-        u = x.request.url.split('?')[0]
-        for n in ['data', 'charts', 'stocks']:
-            if u.endswith(f':{P}/{n}.json'): return x.fulfill(path=f'{FX}/{n}.json', content_type='application/json')
-        x.continue_() if '127.0.0.1' in u else x.abort()
-    c.route('**/*', r); g = page(c); g.set_default_timeout(20000); log = []; frozen = 0; lost = 0; seen = []; maxlost = 0; maxfr = 0; quits = 0
-    for i in range(STEPS):
-        s = g.evaluate(ST)
-        if s['oops']: ck('오류 화면이 뜨지 않음', False, (log[-6:], g.errs[:2])); break
-        if s['q'] and (not seen or seen[-1] != s['q']): seen.append(s['q'])
-        # 판은 빨리 끝낸다: 대부분 이기고 가끔 진다
-        if s['b'] and s['ph'] in ('play', 'fever') and rnd.random() < .5: g.evaluate("w=>{const D=__ac2.rush.dev,G=D.G;if(G.running&&!G.ending&&!G.paused){if(w){G.win=true;G.ending={t:.2,win:true}}else{G.rev=0;D.P.inv=0;D.P.shield=0;D.P.hp=1;D.harm(1e9,'mob')}}}", rnd.random() < .8)
-        f = s['b'] and s['pa'] and not s['over'] and not s['shade'] and s['ph'] in ('paused', 'levelup', 'revive'); frozen = frozen + 1 if f else 0; maxfr = max(maxfr, frozen)
-        n = s['on'] and s['q'] and not s['b'] and not s['shade'] and not s['tg']; lost = lost + 1 if n else 0; maxlost = max(maxlost, lost)
-        L = g.evaluate(LIST, BAD); go = [q for q in L if q[2] in ('pqG', 'pgo', 'gob', 'okb')]
-        if s['b'] and rnd.random() < .35: L = [q for q in L if q[2] in ('R:pauseBtn', 'R:pQuit', 'R:pResume', 'R:homeBtn', 'R:retryBtn')] or L
-        if rnd.random() < .45 and s['on'] and not s['b']:
-            t = g.evaluate("()=>{const t=__ac2.path&&__ac2.path.target();if(!t)return null;const r=t.e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,'손가락:'+(t.e.id||t.e.dataset.a||t.e.dataset.c||'')]}"); L = [t] if t else go or L
-        elif go and rnd.random() < .25: L = go
-        if L: q = rnd.choice(L); log.append(q[2]); quits += q[2] == 'R:pQuit'; g.mouse.click(q[0], q[1])
-        elif rnd.random() < .5: g.keyboard.press('Escape'); log.append('Esc')
-        g.wait_for_timeout(rnd.choice([120, 200, 420]))
-    print('   지나온 퀘스트', len(seen), ' '.join(seen)); print('   그만두기', quits, '· 멈춤 이어짐', maxfr, '· 손가락 없음 이어짐', maxlost, '· 마지막', log[-8:])
-    ck('전투가 멈춘 채 남지 않음', maxfr < 12, (maxfr, log[-14:])); ck('손가락이 오래 사라지지 않음', maxlost < 60, (maxlost, log[-14:])); ck('퀘스트가 앞으로 나아감', len(seen) >= 4, seen); ck('스크립트 오류 없음', not g.errs, g.errs[:3]); SH and g.screenshot(path=f'{SH}/x_last.png'); b.close()
-print('X E2E:', res); sys.exit(1 if res[1] else 0)
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
+    for w, h in [(390, 780), (360, 640), (320, 568), (844, 390)]:
+        T = f'{w} '; c = ctx(b, w, h); g = page(c); G = g.evaluate; G("()=>{document.querySelector('#okb')?.click();__ac2.guideTo('done');__ac2.tab('rush')}"); g.wait_for_timeout(700); G(FILL); R = lambda q: G("q=>{const e=document.querySelector('#rush').shadowRoot.querySelector(q);if(!e)throw Error(q);e.click()}", q); S = lambda x: G('()=>{const D=__ac2.rush.dev,S=D.S();return ' + x + '}'); t_ = lambda q: G("q=>document.querySelector('#rush').shadowRoot.querySelector(q).innerText", q)
+        R('#quick [data-p=team]'); g.wait_for_timeout(300); ck(T + '내 팀: 무대에 아홉 자리', G("document.querySelector('#rush').shadowRoot.querySelectorAll('.tst .tm').length") == 9); ck(T + '넘침 없음(내 팀)', G(FIT) is True, G(FIT))
+        p0 = S('D.power()'); R('#tp_bal'); g.wait_for_timeout(200); ck(T + '골고루: 동료 다섯·펫 셋·전투력 오름', S('S.duo.length') == 5 and S('S.peq.length') == 3 and S('D.power()') > p0 and S('S.set.tk') == 'bal'); before = S('JSON.stringify([S.lead,S.duo,S.peq,S.eq])')
+        R('#tp_def'); g.wait_for_timeout(200); ck(T + '방어형: 방어 셋 이상', t_('.tst').count('방어') >= 3, t_('.tst')); ck(T + '받는 피해가 줄어든다', S('D.metaOf().arm') > 0); R('[data-a=tundo]'); g.wait_for_timeout(200); ck(T + '되돌리기', S('JSON.stringify([S.lead,S.duo,S.peq,S.eq])') == before)
+        R('.tst [data-v=a1]'); g.wait_for_timeout(200); n = G("document.querySelector('#rush').shadowRoot.querySelectorAll('.tca').length"); ck(T + '바꾸기: 후보는 여섯까지', 0 < n <= 6, n); ck(T + '넘침 없음(바꾸기)', G(FIT) is True, G(FIT)); d0 = S('S.duo[0]'); R('.tca'); g.wait_for_timeout(200); ck(T + '누르면 그 자리만 바뀐다', S('S.duo[0]') != d0 and S('S.duo.length') == 5 and S('S.set.tk') == '')
+        R('.tgr .tgi'); g.wait_for_timeout(200); ck(T + '장비 자리도 바꿀 수 있음', '무기 바꾸기' in t_('#shB')); R('.tsw .tq button'); R('#quick [data-p=pull]'); g.wait_for_timeout(300); ck(T + '넘침 없음(뽑기)', G(FIT) is True, G(FIT)); R('#pull0a'); g.wait_for_timeout(3200); ck(T + '무료 셋을 한 번에', S('S.free.c+S.free.g+S.free.p') == 0 and G("document.querySelector('#rush').shadowRoot.querySelectorAll('#pullG .pc').length") == 3); R('#pullOk'); R('#shX')
+        # 프로필과 알림
+        G("()=>{__ac2.duelSet(20);__ac2.tab('plaza')}"); g.wait_for_timeout(300); G("document.querySelector('#plseg [data-v=board]').click()"); g.wait_for_timeout(900); G("document.querySelector('#blist [data-bot]').click()"); g.wait_for_timeout(300); FS = "()=>{const s=document.querySelector('#sheet');return s.scrollWidth<=s.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth}"
+        t = g.inner_text('#sheet'); ck(T + '이름을 누르면 프로필', all(x in t for x in ['팔로우', '친구 추가', '말 걸기', '쓴 글', '봇']), t[:200]); ck(T + '넘침 없음(프로필)', G(FS)); f0 = int(g.inner_text('#spF')); G("document.querySelector('#spFol').click()"); g.wait_for_timeout(400); ck(T + '팔로우하면 수가 하나 오른다', int(g.inner_text('#spF')) == f0 + 1 and '팔로잉' in g.inner_text('#spFol')); G("document.querySelector('#spTk').click()"); [G(f"document.querySelector('[data-ak={k}]').click()") for k in ['how', 'tip', 'rival', 'dream']]; ck(T + '말 걸기: 물음마다 답', G("document.querySelectorAll('.tkL .yo').length") >= 2 and 'undefined' not in g.inner_text('.tkL')); G("document.querySelector('#spFr').click()"); g.wait_for_timeout(300); ck(T + '친구 추가', '친구예요' in g.inner_text('#spFr'))
+        g.click('#close'); G("document.querySelector('#plseg [data-v=alarm]').click()"); g.wait_for_timeout(500); t = g.inner_text('#alarm'); ck(T + '알림: 도전장이 와 있다', '도전장' in t and '내 프로필' in t, t[:200]); ck(T + '넘침 없음(알림)', G("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('#alarm'))")); G("document.querySelector('#alMe').click()"); g.wait_for_timeout(200); ck(T + '내 프로필: 팔로잉 1', '내 프로필' in g.inner_text('#heading') and '내가 팔로우한 사람' in g.inner_text('#sheet')); g.click('#close'); G("document.querySelector('#plseg [data-v=board]').click()"); G("document.querySelector('#btags [data-t=팔로잉]').click()"); g.wait_for_timeout(300); ck(T + '팔로잉 글만 모아 보기', G("[...document.querySelectorAll('#blist .post')].every(e=>e.querySelector('.fm'))")); ck(T + '오류 없음', not g.errs, g.errs[:3]); c.close()
+    if EMU:
+        on = lambda k: k.wait_for_function("__ac2.snap().net==='online'", timeout=20000); api('_reset'); L = []
+        for u, n in [('uidX1', '하나개미'), ('uidX2', '둘개미')]: c = ctx(b, 390, 780, u); g = page(c, ''); on(g); g.is_visible('#okb') and g.click('#okb'); g.evaluate("n=>{__ac2.guideTo('done');{const d=__ac2.accTest().den.ft.du;d.w=d.best=12;d.got=11}__ac2.accTest().nick=n;__ac2.tab('plaza')}", n); g.wait_for_timeout(500); L.append(g)
+        a, z = L; a.evaluate("()=>{const A=__ac2.agreeTest;A&&A();document.querySelector('#plseg [data-v=board]').click()}"); a.wait_for_timeout(600)
+        def yes(g): g.evaluate("(()=>{const b=document.querySelector('#agY');if(b)b.click()})()")
+        a.evaluate("__ac2.board.send({tag:'수다',text:'둘이서 시험하는 글'},true,true)"); z.evaluate("document.querySelector('#plseg [data-v=board]').click()"); z.wait_for_function("[...document.querySelectorAll('#blist .post')].some(e=>e.innerText.includes('둘이서 시험하는'))", timeout=15000)
+        z.evaluate("[...document.querySelectorAll('#blist .post')].find(e=>e.innerText.includes('둘이서 시험하는')).querySelector('[data-man]').click()"); z.wait_for_timeout(500); ck('사람 프로필: 팔로우·친선 대결·차단·신고', all(x in z.inner_text('#sheet') for x in ['팔로우', '친선 대결', '차단', '신고', '둘이서 시험하는'])); z.click('#spFol'); z.wait_for_timeout(300); yes(z); z.wait_for_timeout(1200); d = json.loads(api('_dump')); ck('사람 팔로우: 서버가 거절하지 않음', not d['log']['deny'], d['log']['deny'][:3])
+        a.evaluate("document.querySelector('#plseg [data-v=alarm]').click()"); a.wait_for_timeout(4000); ck('상대 알림에 팔로우가 보인다', '나를 팔로우해요' in a.inner_text('#alarm'), a.inner_text('#alarm')[:300]); ck('오류 없음(둘)', not a.errs and not z.errs, a.errs + z.errs)
+    b.close()

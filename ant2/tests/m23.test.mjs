@@ -1,4 +1,4 @@
-// m2-24: 상대 지휘관·필살기 · 전직 능력 · 봇의 성장 · 유저 대결 · 사람 글 댓글
+// m2-25: 상대 지휘관·필살기 · 전직 능력 · 봇의 성장 · 유저 대결 · 사람 글 댓글
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as U from '../shared/duel.js'; import * as FO from '../shared/foe.js'; import * as J from '../shared/jobs.js'; import * as B from '../shared/botgame.js'; import * as P from '../shared/pvp.js'; import * as R from '../shared/realm.js'; import * as RE from '../src/merge/react.js'; import { CREW, talkHum } from '../src/merge/crew.js'; import * as GD from '../src/merge/guard.js'; import * as PG from '../shared/progress.js';
 const rng = a => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
