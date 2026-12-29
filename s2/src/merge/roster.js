@@ -208,6 +208,10 @@ RFHIC 3
 한일시멘트 1|코오롱인더 1|한솔케미칼 1|HS효성첨단소재 2|롯데정밀화학 3|대한유화 1|영풍 2|세아제강지주 1|TKG휴켐스 3|태광산업 4|LX하우시스 3|KCC글라스 3|한국카본 2
 @원자재,1
 KODEX 골드선물(H) 2|ACE KRX금현물 4
+@우주방산,0
+SPCX 스페이스X 5
+@신화,0
+레버가치전문가 레버가치전문가 6
 `;
 const FIX = { NVDA: '엔비디아', TSLA: '테슬라', AAPL: '애플', MSFT: '마이크로소프트', AMZN: '아마존', AVGO: '브로드컴', TSM: 'TSMC', ASML: 'ASML', QQQ: '나스닥100', SOXL: '반도체3배', SCHD: '배당다우존스', TQQQ: '나스닥3배', GLD: '금', SPY: 'S&P500', TLT: '장기국채', JEPQ: '나스닥프리미엄', VOO: 'S&P500 저비용', DIA: '다우존스', IWM: '러셀2000', QLD: '나스닥2배', UPRO: 'S&P3배', KORU: '한국3배', TSLL: '테슬라2배', NVDL: '엔비디아2배', SQQQ: '나스닥인버스3배', JEPI: 'S&P프리미엄', SGOV: '초단기국채', TMF: '장기국채3배', PLTR: '팔란티어', META: '메타', GOOGL: '알파벳', AMD: 'AMD', COIN: '코인베이스', MSTR: '스트래티지', NFLX: '넷플릭스', IONQ: '아이온큐', RKLB: '로켓랩', LLY: '일라이릴리', COST: '코스트코', BTC: '비트코인', KO: '코카콜라', JNJ: '존슨앤드존슨', JPM: 'JP모건', V: '비자', WMT: '월마트', XOM: '엑슨모빌', NKE: '나이키', MCD: '맥도날드', SBUX: '스타벅스', BA: '보잉', UNH: '유나이티드헬스', BRKB: '버크셔', SMH: '반도체ETF', ARKK: '혁신ETF', SLV: '은', USO: '원유', ETH: '이더리움', UVXY: '공포지수', XMAS: '산타 랠리' };
 export const NAMES = { ...FIX };

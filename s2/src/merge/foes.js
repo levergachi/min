@@ -54,8 +54,12 @@ export const SIGN = [
   { k: 'spin', n: '자동 매도 광선', say: '광선보다 앞서 돌아요' }, { k: 'stomp', n: '리밸런싱 지진', say: '고리와 고리 사이가 안전해요' }, { k: 'coins', n: '동전 폭격', say: '그림자가 진 곳을 벗어나요' }, { k: 'strike', n: '번개 매매', say: '한 방향으로 쭉 움직여요' },
   { k: 'clone', n: '시간외 분신술', say: '나타난 곳에서 멀어져요' }, { k: 'claw', n: '반대매매 발톱', say: '세 줄기 사이로 들어가요' },
   { k: 'bomb', n: '관세 폭탄 투하', say: '큰 동그라미 사이로 빠져나가요' }, { k: 'volley', n: '깡통 화살비', say: '줄마다 있는 틈을 찾아요' }, { k: 'quake', n: '부채 눈사태', say: '갈라지는 길 옆으로 비켜요' }, { k: 'tri', n: '밈 돌격', say: '세 번 달려와요. 화살표 옆으로 피해요' }, { k: 'claw', n: '대공황의 낫', say: '세 줄기 사이로 들어가요' }, { k: 'tide', n: '유동성 밀물', say: '밀려오는 물결마다 틈이 하나 있어요' }];
-Object.assign(TELE, { quake: .7, march: .5, meteor: .5, cage: .8, flower: .8, gyre: .8, volley: .5, tri: .3, spin: .5, stomp: .6, coins: .5, strike: .4, clone: .4, claw: .5, bomb: .5, tide: .5 });
+Object.assign(TELE, { quake: .7, march: .5, meteor: .5, cage: .8, flower: .8, gyre: .8, volley: .5, tri: .3, spin: .5, stomp: .6, coins: .5, strike: .4, clone: .4, claw: .5, bomb: .5, tide: .5, zig: .5, weave: .6, boomer: .6, grid: .3, hoop: .6, snake: .5, bounce: .7, split: .6 });
+/** 기업 대장만 쓰는 필살기 꼴(위 표에는 넣지 않는다. 옛 대장의 차례가 바뀐다) */
+export const SIGN2 = ['zig', 'weave', 'boomer', 'grid', 'hoop', 'snake', 'bounce', 'split'];
 export function bossList(at, i, act, s, sg) { const L = act === 0 ? at.slice(0, 2) : at.slice(); if (act >= 1 && s >= 2) L.unshift((sg || SIGN[(i - 1) % SIGN.length]).k); if (act >= 1 && s >= 3) L.push(EXTRA[i % 5]); if (act === 2 && s >= 6) L.push(EXTRA[(i + 2) % 5]); return L; }
+/** 도시 작전의 대장: 작은 공격 둘 → 필살기 → (지침). 칸이 깨질 때마다 하나씩 는다. 차례가 정해져 있어 외울 수 있다 */
+export function cityList(at, i, act, s, sg) { const a = at[0], b = at[1] || at[0], x = EXTRA[i % 5], y = EXTRA[(i + 2) % 5]; return s < 2 ? act ? [a, b, sg.k] : [a, sg.k] : act === 0 ? [a, b, sg.k] : act === 1 ? [a, x, sg.k] : s < 12 ? [b, x, sg.k] : [a, x, y, sg.k]; }
 export const bossGap = (act, mid, late) => (act === 0 ? 1.7 : act === 1 ? 1.35 : 1.05) * (mid ? 1.15 : 1) * (late ? .75 : 1);
 export const BOSS_HP = s => s === 1 ? 1.2 : s < 4 ? 1.5 : 1.9;
 
