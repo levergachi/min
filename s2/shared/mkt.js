@@ -80,9 +80,10 @@ export function redditOf(list, com, chk) {
   for (const i of Array.isArray(com?.reddit?.items) ? com.reddit.items : []) { const l = https(i?.l, h => HOSTS.rd.test(h)); if (!l || seen.has(i.l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(i.l); L.push({ s: 'rd', g: 'com', en: isEn(String(i.t)), t: String(i.t).trim().slice(0, 220), l: i.l, d: Date.parse(i.d), tk: '', co: '', pub: 'r/' + String(i.sub || 'stocks').slice(0, 24) }); }
   return L;
 }
+const PP_AD = /할인|특가|핫딜|추천인|무료\s?나눔|이벤트|구독권|공구|판매|삽니다|팝니다/;   // 주식 이야기가 아닌 장터 글
 /** 뽐뿌 공식 RSS 의 새 글(community.json 의 kr) */
 export function ppomppuOf(com, chk) {
-  const seen = new Set(), L = []; for (const i of Array.isArray(com?.kr?.items) ? com.kr.items : []) { const l = https(i?.l, h => HOSTS.pp.test(h)); if (!l || seen.has(l) || isNaN(Date.parse(i.d)) || !cleanPost(i.t, chk)) continue; seen.add(l); L.push({ s: 'pp', g: 'com', en: false, t: String(i.t).trim().slice(0, 220), l, d: Date.parse(i.d), tk: '', co: '', pub: String(i.pub || '뽐뿌').slice(0, 24) }); }
+  const seen = new Set(), L = []; for (const i of Array.isArray(com?.kr?.items) ? com.kr.items : []) { const l = https(i?.l, h => HOSTS.pp.test(h)); if (!l || seen.has(l) || isNaN(Date.parse(i.d)) || PP_AD.test(i.t) || !cleanPost(i.t, chk)) continue; seen.add(l); L.push({ s: 'pp', g: 'com', en: false, t: String(i.t).trim().slice(0, 220), l, d: Date.parse(i.d), tk: '', co: '', pub: String(i.pub || '뽐뿌').slice(0, 24) }); }
   return L;
 }
 /** 해커뉴스 인기글(community.json 의 hn). 추천 많은 순서 그대로 */
@@ -101,7 +102,7 @@ export const koTitle = (i, ko) => '(번역)' + (FROM[i.s] ? '(' + FROM[i.s] + ')
 /** 번역기에 보내기 전 다듬기: 종목 꼬리표는 살리고 주소와 줄바꿈은 뺀다 */
 export const forKo = t => String(t).replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
 /** 외국인 매매를 다룬 국내 기사. side: 'buy'(사는 쪽) | 'sell'(파는 쪽) */
-export const foreignOf = (list, side) => list.filter(i => /외국인|외인/.test(i.t) && (/krj|krn/.test(i.s)) && (side === 'sell' ? /순매도|팔자|팔았|팔아|매도|이탈|던[져졌]/ : /순매수|사자|샀|사들|매수|담았|담은|쓸어/).test(i.t));
+export const foreignOf = (list, side) => list.filter(i => /외국인|외인/.test(i.t) && /^(krj|krn|pr)$/.test(i.s) && (side === 'sell' ? /순매도|팔자|팔았|팔아|매도|이탈|던[져졌지]/ : /순매수|사자|샀|사들|매수|담았|담은|쓸어/).test(i.t));
 /** 종목 창의 관련 뉴스: 코드가 낱말로 들어 있거나 한국 이름이 제목에 있을 때만(짧은 코드는 $·괄호가 있거나 자료에 꼬리표가 있을 때) */
 export function newsFor(list, sym, name, max = 2) {
   const code = String(sym).replace(/\.K[SQ]$/, ''), e = code.replace(/[^A-Za-z0-9]/g, '\\$&'), kr = /\.K[SQ]$/.test(sym), re = kr ? null : new RegExp(code.length < 3 ? '(\\$' + e + '|[(:]\\s*' + e + ')(?![A-Za-z0-9])' : '(^|[^A-Za-z0-9])' + e + '(?![A-Za-z0-9])'), nm = String(name || '').replace(/\s*(ETF|2배|3배).*$/, '').trim(), ko = /^[가-힣A-Za-z0-9&·]*[가-힣]{2,}/.test(nm) && nm.length >= 3 ? nm : '';
