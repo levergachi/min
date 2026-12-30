@@ -34,6 +34,7 @@ const LIST = [
   'shared/account.js?v=p2-9',
   'shared/apartment.js?v=p2-9',
   'shared/botgame.js?v=m2-26',
+  'shared/cal27.js?v=m2-26',
   'shared/codex_bonus.js?v=p2-9',
   'shared/combo.js?v=m2-26',
   'shared/curve.js?v=m2-26',
