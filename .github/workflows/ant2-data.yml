@@ -1,5 +1,5 @@
 name: ant2-data
-# 개미시티 2D 시험판의 거래량 순위·커뮤니티·종가 자료를 한 시간에 두 번 모은다. 바뀐 것이 있을 때만 커밋한다.
+# 개미시티 2D 시험판의 거래량 순위·커뮤니티·종가 자료를 한 시간에 한 번 모은다. 바뀐 것이 있을 때만 커밋한다.
 on:
   schedule:
     - cron: '23,53 * * * *'   # 깃허브가 예약을 자주 건너뛰어서 두 번씩 건다
@@ -12,19 +12,24 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -q yfinance
-      - run: python tools/ant2_fetch.py
-      - name: 토론방 봇 글
-        run: python tools/ant2_talk.py || echo "토론방은 다음에"
-      - name: 바뀐 자료만 커밋
+      - name: 모으고 올리기를 한 시간마다 되풀이
+        # 깃허브가 예약을 자주 건너뛰어 하루 서너 번만 켜진다. 한 번 켜지면 다섯 시간 동안 스스로 되풀이해서 빈틈을 줄인다.
         run: |
           git config user.name "ant2-data-bot"
           git config user.email "ant2-data-bot@users.noreply.github.com"
-          git add ant2/data
-          if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -m "ant2 자료 갱신" && git pull --rebase && git push; fi
+          for n in 1 2 3 4 5 6; do
+            git pull -q --rebase || true
+            timeout 15m python tools/ant2_fetch.py || echo "이번 모으기는 실패, 예전 자료를 둔다"
+            timeout 5m python tools/ant2_talk.py || echo "토론방은 다음에"
+            git add ant2/data
+            if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -q -m "ant2 자료 갱신" && git pull -q --rebase && git push -q || echo "올리기 실패, 다음에 다시"; fi
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ $n -eq 6 ]; then break; fi   # 손으로 켠 것은 한 번만
+            sleep 55m
+          done
