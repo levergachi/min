@@ -36,7 +36,7 @@ export const GO = [
   ['디시 국내주식', '주식 갤러리 추천글', 'https://gall.dcinside.com/board/lists/?id=neostock&exception_mode=recommend'], ['디시 미국주식', '미국 주식 갤러리 추천글', 'https://gall.dcinside.com/mgallery/board/lists/?id=stockus&exception_mode=recommend'],
   ['네이버 증권', '많이 본 뉴스', 'https://finance.naver.com/news/news_list.naver?mode=RANK'], ['네이버 인기 검색', '많이 찾은 종목', 'https://finance.naver.com/sise/lastsearch2.naver'],
   ['루리웹 주식 글', '주식 말머리 모아 보기', 'https://bbs.ruliweb.com/hashtag/%EC%A3%BC%EC%8B%9D'], ['뽐뿌 증권포럼', '새 글 모아 보기', 'https://www.ppomppu.co.kr/zboard/zboard.php?id=stock'], ['레딧 월스트리트벳츠', '미국 인기글', 'https://www.reddit.com/r/wallstreetbets/hot/'],
-  ['인베스팅닷컴', '지수·원자재·환율', 'https://kr.investing.com/'], ['핀비즈 지도', '미국장 전체 지도', 'https://finviz.com/map.ashx']];
+  ['한국거래소 데이터', '국장 공식 통계', 'https://data.krx.co.kr/contents/MMC/MAIN/main/index.cmd'], ['인베스팅닷컴', '지수·원자재·환율', 'https://kr.investing.com/'], ['핀비즈 지도', '미국장 전체 지도', 'https://finviz.com/map.ashx']];
 const won = v => Math.round(v).toLocaleString('ko-KR'), dec = v => v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }), sg = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%', tn = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
 /** 계산기: [번호, 이름, 설명, 칸 [id, 이름, 처음 값, 단위], 셈, 도움말] */
 export const TOOLS = [
