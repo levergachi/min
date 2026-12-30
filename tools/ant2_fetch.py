@@ -230,14 +230,14 @@ def hackernews():
     return sorted(out.values(), key=lambda i: -i['n'])[:12]
 
 
-BS_OK = re.compile(r'코스피|코스닥|나스닥|S&P|미국\s?주식|미장|국장|증시|주가|주식|ETF|실적|배당|반도체|금리|환율|상승|하락|급등|급락|매수|매도')
+BS_OK = re.compile(r'코스피|코스닥|나스닥|S&P|미국\s?주식|미장|국장|증시|주가|(?<!제)주식|ETF|실적|배당|반도체|금리|환율|상승|하락|급등|급락|매수|매도')
 BS_NO = re.compile(r'대통령|이재명|윤석열|한동훈|이준석|트럼프|민주당|국민의힘|국힘|총선|대선|탄핵|계엄|페미|섹[트스블]|#건|노출|성인|무료\s?체험|리딩|콜라보|애셋|애니|게임|카톡|텔레그램|문의|https?:|\.com|채용|이벤트|병신|새끼|씨발|ㅅㅂ|ㅂㅅ|지랄|자살|죽')
 
 
 def bluesky(raw=None):
-    """블루스카이 공식 공개 검색(열쇠 없음): 사흘 안의 한국어 주식 글. 정치·광고·거친 말은 뺀다. 앞부분과 원문 링크만, 글쓴이 이름은 담지 않는다"""
-    out, since = {}, utc(now() - dt.timedelta(days=3))
-    for q in ('코스피', '코스닥', '나스닥', '미국주식', '하이닉스', '엔비디아', '배당주'):
+    """블루스카이 공식 공개 검색(열쇠 없음): 닷새 안의 한국어 주식 글. 정치·광고·거친 말은 뺀다. 앞부분과 원문 링크만, 글쓴이 이름은 담지 않는다"""
+    out, since = {}, utc(now() - dt.timedelta(days=5))
+    for q in ('코스피', '코스닥', '나스닥', '미국주식', '미장', '증시', '주식', '하이닉스', '삼성전자', '엔비디아', '테슬라', 'ETF', '배당주'):
         try:
             j = raw or json.loads(get('https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?' + urllib.parse.urlencode({'q': q, 'sort': 'latest', 'limit': 40, 'lang': 'ko'}), tries=1))
             for x in j.get('posts', []):
