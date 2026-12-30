@@ -5,6 +5,9 @@
 - closes.json    모의투자 종목의 일별 종가 70일. charts.json(루트 사이트)에 없는 종목만 담는다.
 - rank.json      거래량·거래대금 상위 10과 '평소보다 거래가 몰린' 상위 10(미국·한국), 사람들이 많이 이야기하는 종목(StockTwits 공개 목록),
                  레버가치 공탐지수(lg: 미국·한국, 0 공포 ~ 100 탐욕, 아래 greed 참고)
+- tube.json      인기 주식 유튜브 채널들의 새 영상(유튜브 공식 채널 RSS, 채널 목록은 tools/ant2_tubes.json)
+- press.json     연합뉴스·한국경제·매일경제가 공식으로 내주는 증권 RSS 의 제목과 링크, 그날의 '외국인·기관 순매수 상위' 표 기사 링크
+- value.json     시가총액 상위 종목의 PER·PBR·배당수익률(야후 파이낸스)
 - community.json 뽐뿌 공식 RSS(증권포럼·재테크포럼), 해커뉴스 공식 검색 API, 레딧 공개 RSS 의 글 제목과 링크. 막히면 '못 가져옴'으로 적고 우회하지 않는다.
 
 지키는 것: 공개된 주소만, 정직한 이름표(User-Agent), 로그인·차단 우회 없음, 비밀키 없음, Firebase 쓰기 없음.
@@ -180,7 +183,7 @@ def trending(uni, B):
 # ── 커뮤니티 ───────────────────────────────────────────
 def reddit():
     A = '{http://www.w3.org/2005/Atom}'; items, fail = [], []
-    for sub in ('stocks', 'wallstreetbets', 'investing'):
+    for sub in ('stocks', 'wallstreetbets', 'investing', 'StockMarket', 'LETFs'):
         try:
             root = ET.fromstring(get(f'https://www.reddit.com/r/{sub}/hot.rss?limit=15', 'application/atom+xml', 1))
             for e in root.iter(A + 'entry'):
@@ -235,6 +238,15 @@ def blog(raw=None):
     return L[:8]
 
 
+def tube(raw=None):
+    """레버가치 유튜브 채널이 공식으로 내주는 RSS. 제목·링크·시각만 옮긴다(봇들이 새 영상을 이야기할 때 쓴다)"""
+    raw = raw or get('https://www.youtube.com/feeds/videos.xml?channel_id=UCxgpU_0d-Pz1O2hPhERD_1w', '*/*', 2); L = []; a, y = '{http://www.w3.org/2005/Atom}', '{http://www.youtube.com/xml/schemas/2015}'
+    for e in ET.fromstring(raw).iter(a + 'entry'):
+        t, i, d = html.unescape(e.findtext(a + 'title') or '').strip(), e.findtext(y + 'videoId') or '', e.findtext(a + 'published') or ''
+        if t and re.fullmatch(r'[\w-]{11}', i): L.append({'t': t[:120], 'l': 'https://www.youtube.com/watch?v=' + i, 'd': dt.datetime.fromisoformat(d).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')})
+    return L[:6]
+
+
 def trends(raw=None):
     """구글이 공개로 내주는 한국 '지금 뜨는 검색어' RSS. 검색어·대략의 횟수·대표 기사 하나(제목과 링크)만 쓴다"""
     raw = raw or get('https://trends.google.com/trending/rss?geo=KR', '*/*', 2); H = '{https://trends.google.com/trending/rss}'; L = []
@@ -249,16 +261,96 @@ def side():
     for name, f in (('blog.json', blog), ('issue.json', trends)):
         try:
             L = f(); print(name, len(L))
-            if L and (load(name) or {}).get('items') != L: save(name, {'v': 1, 'updated': iso(), 'items': L})
+            if L and (load(name) or {}).get('items') != L: save(name, {**(load(name) or {}), 'v': 1, 'updated': iso(), 'items': L})
         except Exception as e: print(name, '실패', type(e).__name__, str(e)[:80])
+    try:
+        L, J = tube(), load('blog.json') or {}; print('blog.json yt', len(L))
+        if L and J.get('items') and J.get('yt') != L: save('blog.json', {**J, 'yt': L})
+    except Exception as e: print('yt', '실패', type(e).__name__, str(e)[:80])
+
+
+A_, Y_ = '{http://www.w3.org/2005/Atom}', '{http://www.youtube.com/xml/schemas/2015}'
+utc = lambda d: d.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def tubes(raw=None):
+    """인기 주식 유튜브: 채널마다 새 영상 셋까지. 쇼츠는 뺀다. 한 채널이 막히면 그 채널의 예전 것을 둔다"""
+    with open(os.path.join(HERE, 'ant2_tubes.json'), encoding='utf-8') as f: CH = json.load(f)
+    old = {}; [old.setdefault(i['c'], []).append(i) for i in (load('tube.json') or {}).get('items', [])]; out, bad = [], []; since = utc(now() - dt.timedelta(days=21))
+    for name, c, _ in CH:
+        try:
+            L = []
+            for e in ET.fromstring((raw or (lambda i: get('https://www.youtube.com/feeds/videos.xml?channel_id=UC' + i, '*/*', 2)))(c)).iter(A_ + 'entry'):
+                t, i, d = html.unescape(e.findtext(A_ + 'title') or '').strip(), e.findtext(Y_ + 'videoId') or '', utc(dt.datetime.fromisoformat(e.findtext(A_ + 'published'))); k = e.find(A_ + 'link')
+                if t and re.fullmatch(r'[\w-]{11}', i) and d > since and '/shorts/' not in (k.get('href') if k is not None else ''): L.append({'c': c, 't': re.sub(r'\s+', ' ', t)[:120], 'i': i, 'd': d})
+            out += sorted(L, key=lambda x: x['d'], reverse=True)[:3]
+        except Exception as e: bad.append(name); out += old.get(c, []); print('유튜브', name, type(e).__name__, str(e)[:60])
+        if not raw: time.sleep(1)
+    if len(bad) == len(CH): raise RuntimeError('모두 못 받음')
+    return sorted(out, key=lambda x: x['d'], reverse=True)
+
+
+PRESS = (('연합뉴스', 'https://www.yna.co.kr/rss/market.xml', r'https://www\.yna\.co\.kr/view/\w+'), ('한국경제', 'https://www.hankyung.com/feed/finance', r'https://www\.hankyung\.com/article/\w+'), ('매일경제', 'https://www.mk.co.kr/rss/50200011/', r'https://www\.mk\.co\.kr/news/\w+/\d+'))
+
+
+def press(raw=None):
+    """언론사가 공식으로 내주는 증권 RSS: 제목·링크·시각만. 표 기사는 따로 모은다(표 내용은 옮기지 않고 원문으로 잇는다)"""
+    out, tbl = [], []; new, wk = utc(now() - dt.timedelta(hours=36)), utc(now() - dt.timedelta(days=5))
+    for pub, u, ok in PRESS:
+        try:
+            n = 0
+            for e in ET.fromstring((raw or (lambda x: get(x, '*/*', 2)))(u)).iter('item'):
+                t, l = html.unescape(e.findtext('title') or '').strip(), (e.findtext('link') or '').strip().split('?')[0]; d = utc(parsedate_to_datetime(e.findtext('pubDate')))
+                if not t or not re.fullmatch(ok, l): continue
+                if t.startswith('[표]'):
+                    if re.search(r'(외국인|기관).*순매수', t) and d > wk: tbl.append({'t': t[3:].strip()[:80], 'l': l, 'd': d})
+                elif d > new and n < 30 and not re.match(r'\[(인사|부고|게시판|사진|그래픽|동정)', t): n += 1; out.append({'t': t[:160], 'l': l, 'd': d, 'pub': pub})
+            print(pub, n)
+        except Exception as e: print(pub, type(e).__name__, str(e)[:80])
+        if not raw: time.sleep(1)
+    return sorted(out, key=lambda x: x['d'], reverse=True), sorted(tbl, key=lambda x: x['d'], reverse=True)[:16]
+
+
+def value(uni, ask=None):
+    """PER·PBR·배당: 야후의 여러 종목 한꺼번에 묻기. 시가총액이 큰 순서로 시장마다 150개. 줄: [종목, 가격, PER, PBR, 배당률%, 시가총액]"""
+    if not ask:
+        from yfinance.data import YfData
+        ask = lambda L: YfData().get_raw_json('https://query1.finance.yahoo.com/v7/finance/quote', params={'symbols': ','.join(L), 'formatted': 'false'})['quoteResponse']['result']
+    num = lambda v, lo, hi: round(float(v), 2) if isinstance(v, (int, float)) and lo < v < hi else None; res = {'us': [], 'kr': []}
+    for mk in res:
+        S = [s for s, m in uni if m == mk]
+        for k in range(0, len(S), 80):
+            for q in ask(S[k:k + 80]):
+                p, c = num(q.get('regularMarketPrice'), 0, 1e9), q.get('marketCap')
+                if q.get('quoteType') != 'EQUITY' or not p or not isinstance(c, (int, float)) or c <= 0 or q.get('symbol') not in S: continue
+                y = q.get('trailingAnnualDividendRate'); res[mk].append([q['symbol'], p, num(q.get('trailingPE'), 0, 2000), num(q.get('priceToBook'), 0, 500), num(y / p * 100, 0, 30) if isinstance(y, (int, float)) else None, int(c)])
+            time.sleep(1)
+        res[mk] = sorted(res[mk], key=lambda r: -r[5])[:150]; print('가치 지표', mk, len(res[mk]), 'PER', sum(r[2] is not None for r in res[mk]), 'PBR', sum(r[3] is not None for r in res[mk]))
+    return res
+
+
+def more(uni):
+    """국장 자료실·유튜브·언론사. 하나가 막혀도 나머지와 예전 것은 그대로 둔다"""
+    def tb():
+        L = tubes(); print('유튜브', len(L)); save('tube.json', {'v': 1, 'updated': iso(), 'items': L})
+    def pr():
+        L, T = press()
+        if L or T: save('press.json', {'v': 1, 'updated': iso(), 'items': L, 'tbl': T or (load('press.json') or {}).get('tbl', [])})
+    def va():
+        r = value(uni)
+        if len(r['kr']) < 30 or len(r['us']) < 30: raise RuntimeError('너무 적음')
+        save('value.json', {'v': 1, 'updated': iso(), **r})
+    for n, f in (('유튜브', tb), ('언론사', pr), ('가치 지표', va)):
+        try: f()
+        except Exception as e: print(n, '실패', type(e).__name__, str(e)[:120])
 
 
 def main():
-    ok = 0; side(); uni = symbols(); print('종목', len(uni))
+    ok = 0; side(); uni = symbols(); print('종목', len(uni)); more(uni)
     try:
         items, fail = reddit(); old = (load('community.json') or {}).get('reddit') or {}
         if items:   # 게시판마다 고르게 섞는다
-            by = {}; [by.setdefault(i['sub'], []).append(i) for i in items]; mix = [i for k in range(8) for L in by.values() for i in L[k:k + 1]]; rd = {'ok': True, 'at': iso(), 'items': mix[:15]}
+            by = {}; [by.setdefault(i['sub'], []).append(i) for i in items]; mix = [i for k in range(8) for L in by.values() for i in L[k:k + 1]]; rd = {'ok': True, 'at': iso(), 'items': mix[:24]}
             if [i['l'] for i in old.get('items', [])] == [i['l'] for i in rd['items']]: rd['at'] = old.get('at', rd['at'])
         else: rd = {**old, 'ok': False} if old.get('items') else {'ok': False, 'items': []}
         pp = ppomppu(); o2 = (load('community.json') or {}).get('kr') or {}; kr = {'ok': True, 'items': pp} if pp else {**o2, 'ok': False} if o2.get('items') else {'ok': False, 'items': []}
