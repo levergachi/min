@@ -230,8 +230,8 @@ def hackernews():
     return sorted(out.values(), key=lambda i: -i['n'])[:12]
 
 
-BS_OK = re.compile(r'코스피|코스닥|나스닥|S&P|미국\s?주식|미장|국장|증시|주가|주식|ETF|실적|배당|반도체|하이닉스|삼성전자|엔비디아|테슬라|금리|환율')
-BS_NO = re.compile(r'대통령|이재명|윤석열|한동훈|이준석|트럼프|민주당|국민의힘|국힘|총선|대선|탄핵|계엄|페미|섹[트스블]|#건|노출|성인|무료\s?체험|리딩|카톡|텔레그램|문의|https?:|\.com|채용|이벤트|병신|새끼|씨발|ㅅㅂ|ㅂㅅ|지랄|자살|죽')
+BS_OK = re.compile(r'코스피|코스닥|나스닥|S&P|미국\s?주식|미장|국장|증시|주가|주식|ETF|실적|배당|반도체|금리|환율|상승|하락|급등|급락|매수|매도')
+BS_NO = re.compile(r'대통령|이재명|윤석열|한동훈|이준석|트럼프|민주당|국민의힘|국힘|총선|대선|탄핵|계엄|페미|섹[트스블]|#건|노출|성인|무료\s?체험|리딩|콜라보|애셋|애니|게임|카톡|텔레그램|문의|https?:|\.com|채용|이벤트|병신|새끼|씨발|ㅅㅂ|ㅂㅅ|지랄|자살|죽')
 
 
 def bluesky(raw=None):
@@ -354,24 +354,31 @@ def value(uni, ask=None):
     return res
 
 
-def value_kr(rows, info=None, most=110):
-    """국장은 묶음 묻기에 PER·PBR 이 없어서 종목마다 묻는다. 하루 한 번이면 되니 같은 날 받은 것이 있으면 그 값을 다시 쓴다"""
-    old = load('value.json') or {}; day = dt.datetime.now(MK['kr'][0]).strftime('%y%m%d'); have = {r[0]: r for r in old.get('kr', [])} if old.get('krd') == day else {}
-    if sum(r[2] is not None or r[3] is not None for r in have.values()) >= 30: return [[r[0], r[1], *have.get(r[0], r)[2:5], r[5]] for r in rows], day
-    if not info:
-        import yfinance as yf
-        info = lambda s: yf.Ticker(s).info
-    num = lambda v, lo, hi: round(float(v), 2) if isinstance(v, (int, float)) and lo < v < hi else None; out, t0, bad = [], time.time(), 0
-    for n, r in enumerate(rows):
-        if n < most and time.time() - t0 < 420 and bad < 8:
+def value_kr(rows, ask=None, most=120, divs=None):
+    """국장은 묶음 묻기에 PER·PBR 이 없어서 재무 자료로 셈한다: PER = 시가총액 ÷ 최근 네 분기 순이익, PBR = 시가총액 ÷ 가장 최근 자기자본,
+    배당 = 지난 1년에 실제로 준 주당 배당금 ÷ 지금 가격.
+    재무는 석 달에 한 번 바뀌므로 하루 한 번만 묻고, 같은 날에는 시가총액만 새 값으로 다시 나눈다. 우선주는 뺀다."""
+    old = load('value.json') or {}; day = dt.datetime.now(MK['kr'][0]).strftime('%y%m%d'); fin = old.get('fin', {}) if old.get('krd') == day else {}; rows = [r for r in rows if re.match(r'\d{5}0\.', r[0])]
+    if len(fin) < 30:
+        if not ask:
+            from yfinance.data import YfData
+            z = int(time.time()); ask = lambda s: YfData().get_raw_json(f'https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{s}', params={'symbol': s, 'type': 'trailingNetIncomeCommonStockholders,quarterlyStockholdersEquity', 'period1': z - 420 * 86400, 'period2': z}); divs = lambda s: YfData().get_raw_json(f'https://query2.finance.yahoo.com/v8/finance/chart/{s}', params={'range': '1y', 'interval': '1d', 'events': 'div'})
+        fin, t0, bad = {}, time.time(), 0
+        for r in rows[:most]:
+            if time.time() - t0 > 300 or bad >= 8: break
             try:
-                q = info(r[0]) or {}; p = r[1]; eps, bv, dv = q.get('trailingEps'), q.get('bookValue'), q.get('dividendRate') or q.get('trailingAnnualDividendRate'); div = lambda a, b: a / b if isinstance(b, (int, float)) and b > 0 else None
-                r = [r[0], p, num(q.get('trailingPE') or div(p, eps), 0, 2000), num(q.get('priceToBook') or div(p, bv), 0, 500), num(dv / p * 100, 0, 30) if isinstance(dv, (int, float)) else None, r[5]]; bad = 0
-                if n < 3: print(r)
-            except Exception as e: bad += 1; print('국장 가치', r[0], type(e).__name__, str(e)[:60])
+                v = {}
+                for x in ask(r[0])['timeseries']['result']:
+                    k = x['meta']['type'][0]; L = [q for q in x.get(k) or [] if q and (q.get('currencyCode') or 'KRW') == 'KRW']
+                    if L: v[k[:1]] = float(max(L, key=lambda q: q['asOfDate'])['reportedValue']['raw'])
+                D = ((divs(r[0])['chart']['result'][0].get('events') or {}).get('dividends') or {}).values()
+                fin[r[0]] = [v.get('t'), v.get('q'), round(sum(float(x['amount']) for x in D if time.time() - x['date'] < 366 * 86400), 2)]; bad = 0
+            except Exception as e: bad += 1; print('국장 재무', r[0], type(e).__name__, str(e)[:60])
             time.sleep(.3)
-        out.append(r)
-    print('국장 PER', sum(r[2] is not None for r in out), 'PBR', sum(r[3] is not None for r in out), '배당', sum(r[4] is not None for r in out), round(time.time() - t0), '초'); return out, day
+        print('국장 재무', len(fin), round(time.time() - t0), '초')
+    d = lambda c, v, hi: round(c / v, 2) if v and v > 0 and c / v < hi else None
+    out = [[r[0], r[1], d(r[5], (fin.get(r[0]) or [None])[0], 2000), d(r[5], (fin.get(r[0]) or [None, None])[1], 500), (lambda y: y if y and y < 30 else None)(round(((fin.get(r[0]) or [0, 0, 0])[2] or 0) / r[1] * 100, 2)), r[5]] for r in rows]
+    print('국장 PER', sum(r[2] is not None for r in out), 'PBR', sum(r[3] is not None for r in out), '배당', sum(r[4] is not None for r in out)); return out, day, fin
 
 
 def more(uni):
@@ -384,7 +391,7 @@ def more(uni):
     def va():
         r = value(uni)
         if len(r['kr']) < 30 or len(r['us']) < 30: raise RuntimeError('너무 적음')
-        r['kr'], day = value_kr(r['kr']); save('value.json', {'v': 1, 'updated': iso(), 'krd': day, **r})
+        r['kr'], day, fin = value_kr(r['kr']); save('value.json', {'v': 1, 'updated': iso(), 'krd': day, **r, 'fin': fin})
     for n, f in (('유튜브', tb), ('언론사', pr), ('가치 지표', va)):
         try: f()
         except Exception as e: print(n, '실패', type(e).__name__, str(e)[:120])
