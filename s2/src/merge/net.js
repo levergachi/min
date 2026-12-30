@@ -119,7 +119,7 @@ export function createNet(cfg, h) {
 
   // 게시판: 글·댓글은 chat(수정·삭제 불가), 좋아요는 votes(본인 칸만). 규칙은 그대로 쓴다
   const BOARD = 'ac2-board-01';
-  function boardOpen(cb) { const D = st.D, q = D.query(R(`rooms/${BOARD}/chat`), D.orderByChild('ts'), D.limitToLast(200)); unsub.push(D.onChildAdded(q, s => { const v = s.val(), t = (k, n) => typeof v[k] === 'string' ? v[k].slice(0, n) : undefined; if (v && typeof v.text === 'string') cb({ id: s.key, uid: String(v.uid || ''), nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || Date.now(), more: t('more', 400), tag: t('tag', 8), re: t('re', 60), del: t('del', 60), ttl: t('ttl', 12), ch: t('ch', 24), st: +v.st || 0 }); })); }
+  function boardOpen(cb) { const D = st.D, q = D.query(R(`rooms/${BOARD}/chat`), D.orderByChild('ts'), D.limitToLast(400)); unsub.push(D.onChildAdded(q, s => { const v = s.val(), t = (k, n) => typeof v[k] === 'string' ? v[k].slice(0, n) : undefined; if (v && typeof v.text === 'string') cb({ id: s.key, uid: String(v.uid || ''), nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || Date.now(), more: t('more', 400), tag: t('tag', 8), re: t('re', 60), del: t('del', 60), ed: t('ed', 60), ttl: t('ttl', 12), ch: t('ch', 24), st: +v.st || 0 }); })); }
   async function boardSend(row) { const D = st.D; await D.set(D.push(R(`rooms/${BOARD}/chat`)), { ...row, uid: st.uid, ts: D.serverTimestamp() }); }
   function watchVotes(topic, cb) { unsub.push(st.D.onValue(R(`rooms/${BOARD}/votes/${topic}`), s => cb(s.val()), () => {})); }
   async function vote(topic, on) { const r = R(`rooms/${BOARD}/votes/${topic}/${st.uid}`); if (on) await st.D.set(r, 'up'); else await st.D.remove(r); }

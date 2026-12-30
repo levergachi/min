@@ -1,5 +1,7 @@
 // 기업 대장과 쫄병. 대장은 그 회사 개미가 커진 모습이고, 쫄병은 그 회사 하면 떠오르는 물건이다(로고·실제 인물 없음). 그리기 도구(kit)는 rush.js 가 넘겨준다.
-export function firms(kit, TRIAL) {
+import { REGA, drawRega } from './rega.js?v=m2-26';
+export function firms(kit_, TRIAL) {
+  const kit = kit_;
   const { el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, O, ant, CH, nameOf } = kit, g = new Proxy({}, { get: (_, k) => { const c = kit.g(), v = c[k]; return typeof v === 'function' ? v.bind(c) : v; }, set: (_, k, v) => { kit.g()[k] = v; return true; } });
   const legs = (y = 17, w = 7) => { for (const k of [-1, 1]) { ln([k * w, y - 3, k * (w + 1), y + 4], 3.4); el(k * (w + 2), y + 5, 4, 2.6, O, 0); } }, arms = (x, y) => { for (const k of [-1, 1]) ln([k * x, y, k * (x + 7), y - 5], 3.2); }, face = (y = 0, s = 4.2, gp = 6, m = 1, q = 2) => { ey(0, y, gp, s, m); mo(0, y + s * 2, s, q); };
   /** 모양: [이름, 색, 걸음(0 직진 1 통통 2 비행 3 지그재그 4 돌진), 빠르기, 체력, 그림] */
@@ -83,9 +85,9 @@ export function firms(kit, TRIAL) {
   /** 대장: 그 회사 개미를 크게, 뒤에는 뾰족한 기세, 앞에는 이름판, 손에는 그 회사 물건 */
   const BOSSES = [], ix = {}, col = id => { const a = CH[id]?.a || {}; return a.c1 || a.hc || a.cape || a.sk || '#A4372B'; };
   const add = (key, id, o, foe) => {
-    if (ix[key] != null) return; ix[key] = BOSSES.length; const F = String(foe[0] === '@' || !foe ? holdOf(id) : foe).split(',').filter(k => S[k]), c = col(id);
-    BOSSES.push({ n: nameOf(id), c, at: o.at, sg: o.sg, tag: o.tag, id, shot: F[0] || '', d() {
-      if (id === TRIAL.ONLY) { star(0, 0, 14, 82, 64, 'rgba(255,215,96,.55)', 0); [[-62, 40, 14, '#4F7FD0'], [-40, 30, 20, '#4F7FD0'], [-18, 34, 26, '#E4482E'], [6, 18, 40, '#E4482E'], [30, 0, 54, '#E4482E'], [54, -22, 74, '#E4482E']].forEach(([x, y, h, k]) => { ln([x + 6, y - 9, x + 6, y + h + 5], 3); rr(x, y, 13, h, 2, k, 2.4); }); pg([-70, 22, -20, 12, 46, -52, 38, -60, 70, -74, 64, -42, 55, -48, -14, 24, -70, 32], '#F4C553', 3); }
+    if (ix[key] != null) return; ix[key] = BOSSES.length; const rg = id === TRIAL.ONLY && key[0] === 'p' ? +key.split('_')[1] : 0; const F = String(foe[0] === '@' || !foe ? holdOf(id) : foe).split(',').filter(k => S[k]), c = col(id);
+    BOSSES.push({ n: id === TRIAL.ONLY ? REGA[rg][0] : nameOf(id), c, at: o.at, sg: o.sg, tag: o.tag, id, shot: F[0] || '', d() {
+      if (id === TRIAL.ONLY) { drawRega({ g: kit_.g(), el, sm, rr, ln, ar, star, pg, tx }, rg); return; }
       for (let i = 0; i < 9; i++) { const a = -Math.PI + i * Math.PI / 8, r = i % 2 ? 72 : 82; pg([Math.cos(a - .16) * 48, Math.sin(a - .16) * 44 + 6, Math.cos(a) * r, Math.sin(a) * r * .94 + 4, Math.cos(a + .16) * 48, Math.sin(a + .16) * 44 + 6], i % 2 ? '#3A2440' : '#A4372B', 2.4); }
       if (F[1]) { g.save(); g.translate(-53, 4); g.rotate(-.25); g.scale(1.15, 1.15); S[F[1]][5](); g.restore(); } g.save(); g.translate(0, -6); const z = CH[id]?.a.sp ? 1.85 : 2.25; g.scale(z, z); if (CH[id]) ant(CH[id].a, .6); g.restore();
       for (const k of [-1, 1]) ln([k * 25, -34, k * 7, -26], 5.5); if (F[0]) { g.save(); g.translate(52, 14); g.rotate(.2); g.scale(1.3, 1.3); S[F[0]][5](); g.restore(); }
