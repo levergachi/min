@@ -1,7 +1,7 @@
 // 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 전직 갈림길 · 연승. 순수 규칙만 둔다(난수는 0~1 을 돌려주는 rnd 로 받는다)
 // 저장: rush.bx = 마지막으로 상자를 연 때(ms) · rush.tl = { n: 고른 장수, p: { 능력: 점수 }, o: 지금 보여 준 세 장 } · rush.jp = [첫 갈림길, 둘째 갈림길] · rush.wn = 연승
-import { L as LG } from './curve.js?v=m2-25';
-import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-25';
+import { L as LG0, depth, tOf } from './curve.js?v=m2-26';
+import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-26';
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 확률표에서 하나. 화면에 적는 확률과 실제 추첨이 같은 표를 쓴다 */
 export const roll = (T, r) => { let a = r * T.reduce((s, q) => s + q[1], 0); for (const q of T) { a -= q[1]; if (a < 0) return q[0]; } return T[0][0]; };
@@ -44,7 +44,7 @@ export const talStats = tl => { const m = {}; for (const k in tl?.p || {}) if (T
 export const pct = v => '+' + String(Math.round(v * 1000) / 10) + '%';
 
 // ── 전직 갈림길: 10단계에 고유 기술의 모양이, 20단계에 몸의 성격이 갈라진다. 35단계에는 두 길을 모두 걷는다
-export const FORK = [10, 20], MASTER = 35, FORK_COST = 100;
+export const FORK = [8, 13], MASTER = 18, FORK_COST = 100;
 export const PATHS = {
   value: [[['회오리 참격', '앞만 베던 칼이 온 사방을 베요', 'spin'], ['방패 참격', '벨 때마다 막아 주는 방패가 생겨요', 'ward']], [['대장 킬러', '보스 피해 +25%, 공격력 +8%', { boss: .25, atk: .08 }], ['강철 존버', '체력 +25%, 받는 피해 -4%', { hp: .25, arm: .04 }]]],
   chart: [[['캔들 폭풍', '캔들이 세 개 더 떨어져요', 'storm'], ['거대 캔들', '가장 센 적에게 커다란 캔들이 떨어져요', 'giant']], [['불장 마법', '공격력 +12%, 처치 폭발 +6%', { atk: .12, blast: .06 }], ['주문 연사', '기술 대기 -9%, 공격속도 +6%', { cd: .09, rate: .06 }]]],
@@ -74,6 +74,7 @@ export const PULL1 = 60, PULL10 = 500, NEWP = .35, OWNP = .15;
 /** 등급을 정한 뒤 누구를 고를까. L 은 그 등급 전체, has 는 만났는지. sure 면(10회째까지 새 친구가 없을 때) 남아 있는 새 친구 가운데에서 */
 export function pickOne(L, has, rnd, sure) { const one = A => A[Math.min(A.length - 1, Math.floor(rnd() * A.length))], x = rnd(), neu = sure || x < NEWP ? L.filter(i => !has(i)) : [], own = !sure && x >= NEWP && x < NEWP + OWNP ? L.filter(has) : []; return one(neu.length ? neu : own.length ? own : L); }
 /** 높은 단계일수록 전투·재탕·상자·던전 골드를 더 준다. 10단계까지 그대로, 60단계부터 1.2배 */
+const LG = t => LG0(depth(t));
 export const goldUp = s => 1 + .2 * Math.min(1, Math.max(0, (s - 10) / 50));
 
 // ── 계정 레벨: 100까지. 다음 레벨에 드는 경험치는 한 레벨마다 10씩 늘어난다

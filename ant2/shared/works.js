@@ -1,6 +1,7 @@
 // 땅속 일터(합친 판 전용): 자원 캐기 · 용병 굴리기 · 훈련장 · 보물 파기. 순수 규칙만 있고 그림과 글은 src/merge/works_ui.js 에 있다.
 // 저장은 acc.den.wk 한 칸. 모두 저절로 굴러가고, 며칠 쉬어도 잃는 것이 없다. 하루에 다 해도 하루 벌이의 20%를 넘지 않는다(dailyWorks 와 시험으로 확인).
-import { ROOMS } from './rpg.js?v=m2-25';
+import { ROOMS } from './rpg.js?v=m2-26';
+import { tOf } from './curve.js?v=m2-26';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, H = 3600000;
 
 // ── 열리는 차례: 러시 스테이지마다 하나씩. t 는 처음 열릴 때 보여 주는 한 줄 설명
@@ -34,7 +35,7 @@ export function ensure(den) {
 
 // ── 자원 캐기: 고른 자원 하나를 시간으로 캔다. 바구니는 8시간이면 차고, 하루에 16시간어치까지
 export const ORES = { sugar: { n: '각설탕', per: 1 }, stone: { n: '강화석', per: .12 }, gold: { n: '골드', per: .7 } }, BAG_H = 8, DAY_H = 16;   // per: 힘 1로 한 시간에. 골드는 굴이 버는 몇 분어치인지
-const WGT = [1, .6, .4], SLOT_AT = [5, 15, 25];
+const WGT = [1, .6, .4], SLOT_AT = [5, tOf(15), tOf(25)];
 export const oreSlots = stage => SLOT_AT.filter(s => stage >= s).length, nextSlot = stage => SLOT_AT.find(s => stage < s) || 0;
 /** ants: [{g}] 등급이 높을수록 조금 더 캔다 */
 export const orePower = ants => ants.slice(0, 3).map(a => 1 + .08 * (a?.g || 0)).sort((a, b) => b - a).reduce((s, p, i) => s + p * WGT[i], 0);

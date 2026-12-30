@@ -2,7 +2,7 @@
 // 생각: 하루 30개를 다 쓰면 넉넉히 한 시간. 레벨·퀘스트·미션·쉬는 상자에서 조금씩 더 나오고, 30을 넘겨 60까지 모을 수 있다.
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 이 단계부터 중수: 부활에 값이 든다 */
-export const PRO = 15;
+export const PRO = 6;
 /** 고를 수 있는 빠르기. 2배부터는 방장이 풀어 줄 때만 나온다(cfg.fast = 2 또는 3) */
 export const SPEEDS = [1, 1.25, 1.5], FAST = [2, 3], ALLSPD = [...SPEEDS, ...FAST]; let top = 1.5;
 export const setTop = v => (top = FAST.includes(+v) ? +v : 1.5), speeds = () => ALLSPD.filter(v => v <= top), capSpeed = v => Math.min(top, ALLSPD.includes(+v) ? +v : 1), nextSpeed = v => { const L = speeds(); return L[(L.indexOf(capSpeed(v)) + 1) % L.length]; };

@@ -1,0 +1,89 @@
+// 시련 50단계. 단계마다 푸는 문제(k: src/merge/gim.js 의 이름)·지도·대장이 다르다. 숫자와 글만 둔다(시험: tests/trial.test.mjs)
+export const LAST = 50, CAPK = 1.7, FREE_AUTO = 5, ONLY = '레버가치전문가';   // 여기까지는 처음 깰 때도 자동을 쓸 수 있다
+// 이름|한 줄|문제들|세기(1~3)|지도|대장 기업|중간 대장 기업|쫄병(firms.js 의 모양, @는 기업 개미 떼)|보통 공격|필살기 꼴:이름:피하는 법|따라다니는 말|아픔 배율(모의전으로 맞춘 값)
+// 대장은 그 회사의 특징으로 만든 장난스러운 패러디다. 로고와 실제 인물은 쓰지 않는다.
+const R = `매운 라면 소동|움직이고, 피하고, 모아 봐요||1|street|농심|오리온|ramen,cookie|slam,radial|volley:라면 면발 폭우:줄 사이 빈틈으로 빠져나가요|매운맛|0.31
+응원봉 콘서트|조명 안에서 싸우면 훨씬 세져요|light|1|park|하이브|JYP|stick,music|radial,zone|flower:앙코르 불꽃:날개 사이로 같이 돌아요|떼창|0.39
+블록 탑 쌓기|블록 탑 셋을 부숴야 보호막이 풀려요|totem|1|dream|RBLX|크래프톤|block,headset|zone,slam|stomp:블록 와르르:고리와 고리 사이가 안전해요|조립|0.48
+새벽 배송 카트|앞은 방패, 등 뒤가 약점이에요|back|1|vault|CPNG|이마트|cart,box|charge,slam|zig:지그재그 배송길:꺾이는 길 사이로 들어가요|새벽|0.88
+빨간 끈 파란 끈|대장과 같은 색 발판을 밟아요|color|1|candy|NKE|DECK|shoe,ball|radial,zone|tri:삼단 점프:세 번 달려와요. 화살표 옆으로|한정판|1.26
+기름 가득이요|드럼통을 대장 옆에서 터뜨려요|keg|1|factory|S-Oil|SK이노베이션|barrel,drop|zone,slam|meteor:기름 불꽃비:동그라미 밖으로 계속 움직여요|휘발유|1.23
+주문 번호를 불러 드려요|1번부터 차례로 쓰러뜨려요|order|1|library|SBUX|DPZ|cup,donut|radial,minion|tide:뜨거운 라떼 물결:물결 사이 틈으로 지나가요|샷 추가|0.64
+친구 추가와 차단|빨강은 멀리, 파랑은 가까이|stance|1|apt|카카오|네이버|talk,lens|pull,radial|weave:말풍선 물결:꼬불꼬불한 틈을 따라가요|읽음|2.4
+활주로를 비워라|돌진하는 대장을 바위에 박아요|lure|1|cloud|BA|대한항공|plane,bag|charge,breath|boomer:돌아오는 비행기:지나간 비행기가 되돌아와요|이륙|2.4
+유령의 집|빨간 눈이 뜨면 멈춰요|eye|1|palace|DIS|WBD|balloon,ticket|radial,spiral|hoop:불꽃놀이 고리:고리의 빈 곳으로 지나가요|야간 개장|0.55
+정전 주의보|등불을 켜야 때릴 수 있어요|lamp|1|server|한국전력|두산에너빌리티|bolt,bulb|zone,radial|zig:고압 전류:꺾이는 전기 사이로 들어가요|고압|0.79
+배달 왔어요|회복약 배달부를 막아요|courier|1|subway|UBER|DASH|car,pin|charge,radial|snake:배달 오토바이 꼬리:꼬리를 끊지 말고 바깥으로 돌아요|배차|2.4
+조준, 발사|멈춰서 모으고, 움직여서 쏴요|charge|1|roof|한화에어로스페이스|LMT|rocket,gear|breath,zone|strike:유도 로켓:한 방향으로 쭉 움직여요|조준|0.48
+에어컨이 너무 세요|서 있을 땅이 점점 좁아져요|shrink|1|glacier|LG전자|CARR|fan,flake|breath,radial|gyre:냉방 소용돌이:총알이 모이기 전에 옆으로|18도|1.25
+복사하고 붙여넣기|땀 흘리는 진짜를 찾아요|clone|1|dream|ADBE|ADSK|brush,doc|blink,radial|clone:레이어 분신술:나타난 곳에서 멀어져요|Ctrl+V|0.98
+터지는 전파|도는 빛줄기를 피하며 싸워요|beam|1|beach|T|SK텔레콤|phone,wave|spiral,radial|spin:5G 전파 광선:광선보다 앞서 돌아요|통화 중|2.4
+감자튀김 대포|빛나는 공을 대포까지 옮겨요|cannon|1|street|MCD|YUM|fries,burger|slam,charge|split:감자튀김 와르르:갈라지기 전에 멀리 떨어져요|바삭|0.45
+오르내리는 코인|가격이 바닥일 때만 크게 들어가요|price|1|nasdaq|COIN|MSTR|coin,rocket|radial,spiral|coins:코인 폭포:그림자가 진 곳을 벗어나요|24시간|2.4
+금융가의 양봉|초록 봉 위에서만 잘 들어가요|candle|1|floor|GS|MS|bar,bag|zone,breath|march:황금 기둥 행진:줄마다 빈 곳이 하나 있어요|수수료|1.5
+금고를 가둬라|지나온 길로 원을 그려 가둬요|fence|1|gold|BAC|WFC|safe,coin|slam,radial|cage:은행 금고 감옥:좁혀 오기 전에 빈 곳으로 나가요|이자|2.4
+만년 라이벌 콜라|둘을 함께 쓰러뜨려요|twin|1|oasis|KO|PEP|can,bottle|zone,radial|split:탄산 폭발:거품이 갈라지기 전에 멀어져요|톡 쏘는|0.62
+굴착기 철퇴|사슬 철퇴를 휘둘러 맞혀요|tether|1|volcano|CAT|두산밥캣|gear,rock|slam,zone|quake:공사장 지진:갈라지는 길 옆으로 비켜요|공사 중|2.4
+다음 화 이어 보기|빛난 순서대로 발판을 밟아요|plate|1|apt|NFLX|SPOT|popcorn,play|radial,spiral|cage:다음 화 감옥:좁혀 오기 전에 빈 곳으로 나가요|몰아 보기|1.66
+수정구슬 세상|방향이 반대로 바뀌는 시간이 와요|mirror|1|library|PLTR|CRWD|orb,doc|blink,spiral|weave:예언의 물결:꼬불꼬불한 틈을 따라가요|예측|2.4
+환불 대작전|날아오는 상자를 굴러서 돌려보내요|parry|1|vault|COST|TGT|cart,box|spiral,radial|bounce:대용량 상자 튕기기:벽에 맞고 돌아오는 상자를 봐요|묶음 할인|0.55
+욕심 많은 유전|금화를 들수록 세지고 느려져요|greed|1|factory|XOM|CVX|barrel,ingot|slam,zone|bomb:유전 폭발:큰 동그라미 사이로 빠져나가요|배럴당|1.43
+벤치마크 저울|체력이 많은 쪽만 맞아요|scale|1|chip|AMD|INTC|chip,fan|radial,charge|flower:코어 폭주:날개 사이로 같이 돌아요|오버클럭|0.52
+할부 폭탄 돌리기|내게 붙은 폭탄을 넘겨요|pass|1|subway|V|MA|card,coin|charge,blink|boomer:돌아오는 카드값:지나간 카드가 되돌아와요|할부|2.08
+카트 대행진|철퇴로 배달부부터 쓸어요|tether,courier|2|floor|WMT|HD|cart,bag|slam,charge|snake:카트 기차:꼬리를 끊지 말고 바깥으로 돌아요|최저가|2.4
+메모리 탑|탑을 부순 뒤 색까지 맞춰요|totem,color|2|chip|SK하이닉스|MU|chip,disk|zone,spiral|grid:메모리 칸 폭격:꺼진 칸으로 한 칸씩 옮겨요|8단 적층|2.4
+별빛 플래시|조명 안에서, 등 뒤를 노려요|back,light|2|roof|삼성전자|삼성전기|phone,watch|breath,zone|hoop:접히는 화면 고리:고리의 빈 곳으로 지나가요|찰칵|0.84
+자율주행 돌진|바위에 박고 배터리 폭탄을 넘겨요|lure,pass|2|volcano|TSLA|현대차|car,battery|charge,slam|zig:급커브 드리프트:꺾이는 길 사이로 들어가요|자율주행|2.4
+웨이퍼 궤도|울타리와 블랙홀로 가둬요|fence,hole|2|moon|TSM|ASML|disk,chip|spiral,pull|gyre:웨이퍼 회전:총알이 모이기 전에 옆으로|2나노|0.94
+거울 속 아바타|거꾸로 움직이며 진짜를 찾아요|mirror,clone|2|dream|META|SNAP|vr,heart|blink,radial|weave:좋아요 물결:꼬불꼬불한 틈을 따라가요|좋아요|0.54
+발사 십 초 전|과거의 나를 피해 연료를 날라요|cannon,ghost|2|space|SPCX|RKLB|rocket,star|breath,charge|boomer:돌아오는 로켓:쏘아 올린 로켓이 되돌아와요|발사|1.04
+당일 배송 정글|배달을 막고 드럼통을 터뜨려요|courier,keg|3|jungle|AMZN|EBAY|box,drone|minion,zone|coins:상자 산더미:그림자가 진 곳을 벗어나요|당일 배송|2.4
+세 개의 GPU|광선을 피하며 GPU 셋을 부숴요|totem,beam|3|chip|NVDA|SMCI|chip,fan|spiral,breath|spin:GPU 광선:광선보다 앞서 돌아요|연산 중|1.24
+엑셀의 방|초록 칸 위에서 순서를 외워요|candle,plate|3|server|MSFT|CRM|cell,doc|zone,breath|grid:엑셀 셀 폭격:꺼진 칸으로 한 칸씩 옮겨요|=SUM(A1)|0.51
+검색 순위 전쟁|조명 안에서 1위부터 쓰러뜨려요|order,light|3|library|GOOGL|RDDT|play,lens|minion,spiral|volley:쇼츠 총돌진:세 줄 모두 틈이 있어요|검색 1위|0.6
+한밤의 신제품 발표|멈출 때와 쏠 때를 가려요|charge,eye|3|apt|AAPL|DELL|phone,watch|breath,radial|cage:생태계 감옥:좁혀 오기 전에 빈 곳으로 나가요|신제품|1.6
+반도체 총집합|칩 대장 다섯이 차례로 나와요|beam|3|chip|AVGO|QCOM|@semi|radial,spiral|grid:회로 폭격:꺼진 칸으로 한 칸씩 옮겨요|반도체|2.4
+배당 가치주 총집합|느리지만 단단한 대장 넷이에요|totem|3|oasis|SCHD|O|@div|zone,slam|snake:배당금 행렬:꼬리를 끊지 말고 바깥으로 돌아요|배당|1.25
+바이오 헬스케어 총집합|약과 치료의 대장 다섯이에요|stance|3|jungle|LLY|PFE|@bio|radial,breath|split:알약 쪼개기:갈라지기 전에 멀리 떨어져요|임상|1.85
+금융의 킹|왕의 금고를 지키는 넷을 넘어요|scale|3|palace|BRKB|AXP|@fin|slam,radial|stomp:복리의 발걸음:고리와 고리 사이가 안전해요|복리|0.92
+나스닥 기술주 총집합|빅테크 일곱이 차례로 나와요|courier|3|space|QQQ|ORCL|@big7|radial,zone|bomb:빅테크 합동 폭격:큰 동그라미 사이로 빠져나가요|나스닥|1.84
+S&P 500 총집합|업종 대장이 모두 몰려와요|lure,shrink|3|floor|SPY|DIA|@spx|radial,spiral|flower:오백 기업 총공세:날개 사이로 같이 돌아요|S&P 500|2.4
+한국 총집합|한국 대표 여섯이 차례로 나와요|lamp|3|street|코스피200|코스닥150|@kr|charge,radial|hoop:상한가 고리:고리의 빈 곳으로 지나가요|국가 대표|2.4
+미국 종목 전집합|미국 시장 전체가 움직여요|price,beam|3|nasdaq|VTI|IWM|@us|spiral,zone|meteor:개장 종 유성우:동그라미 밖으로 계속 움직여요|미국 전체|0.98
+전 종목 전 졸병 출동|지금까지 만난 모두가 몰려와요|shrink|3|deep|KORU|SOXL|@all|minion,spiral|bounce:세 배 튕기기:벽에 맞고 돌아오는 총알을 봐요|세 배|1.57
+레버가치전문가|배운 것을 모두 써서 스승을 넘어요|price,shrink|3|beach|레버가치전문가|TQQQ|@all|radial,charge|zig:상승 전환 번개:꺾이는 번개 사이로 들어가요|저점 매수|1.99`.split('\n').map(l => l.split('|'));
+/** 대장의 마당이 바뀔 때마다 문제와 대장이 바뀌는 단계. [기업, 문제들, 공격, 필살기 꼴:이름:피하는 법, 따라다니는 말] */
+export const PHASE = {
+  41: [['SK하이닉스', ['color'], 'zone,spiral', 'grid:메모리 칸 폭격:꺼진 칸으로 한 칸씩 옮겨요', '적층'], ['삼성전자', ['back'], 'breath,zone', 'hoop:접히는 화면 고리:고리의 빈 곳으로 지나가요', '찰칵'], ['TSM', ['fence'], 'spiral,pull', 'gyre:웨이퍼 회전:총알이 모이기 전에 옆으로', '2나노'], ['AVGO', ['lamp'], 'zone,breath', 'march:신호 기둥:줄마다 빈 곳이 하나 있어요', '연결됨'], ['NVDA', ['beam'], 'spiral,breath', 'spin:GPU 광선:광선보다 앞서 돌아요', '연산 중']],
+  42: [['KO', ['totem'], 'zone,radial', 'split:탄산 폭발:거품이 갈라지기 전에 멀어져요', '톡 쏘는'], ['PG', ['color'], 'radial,zone', 'tide:거품 파도:물결 사이 틈으로 지나가요', '뽀득'], ['XOM', ['keg'], 'zone,slam', 'bomb:유전 폭발:큰 동그라미 사이로 빠져나가요', '배럴당'], ['SCHD', ['greed'], 'slam,radial', 'snake:배당금 행렬:꼬리를 끊지 말고 바깥으로 돌아요', '배당']],
+  43: [['셀트리온', ['order'], 'radial,minion', 'volley:주사기 화살비:세 줄 모두 틈이 있어요', '바이오'], ['삼성바이오로직스', ['cannon'], 'zone,breath', 'strike:배양 탱크 조준:한 방향으로 쭉 움직여요', '생산'], ['JNJ', ['totem'], 'radial,slam', 'hoop:반창고 고리:고리의 빈 곳으로 지나가요', '반창고'], ['UNH', ['courier'], 'zone,radial', 'march:보험 서류 기둥:줄마다 빈 곳이 하나 있어요', '보험'], ['LLY', ['stance'], 'radial,breath', 'split:알약 쪼개기:갈라지기 전에 멀리 떨어져요', '하루 한 번']],
+  44: [['V', ['pass'], 'charge,blink', 'boomer:돌아오는 카드값:지나간 카드가 되돌아와요', '할부'], ['GS', ['candle'], 'zone,breath', 'coins:황금 폭포:그림자가 진 곳을 벗어나요', '수수료'], ['JPM', ['fence'], 'slam,radial', 'cage:은행 금고 감옥:좁혀 오기 전에 빈 곳으로 나가요', '이자'], ['BRKB', ['scale'], 'slam,radial', 'stomp:복리의 발걸음:고리와 고리 사이가 안전해요', '복리']],
+  45: [['META', ['mirror'], 'blink,radial', 'weave:좋아요 물결:꼬불꼬불한 틈을 따라가요', '좋아요'], ['TSLA', ['lure'], 'charge,slam', 'zig:급커브 드리프트:꺾이는 길 사이로 들어가요', '자율주행'], ['AMZN', ['courier'], 'minion,zone', 'coins:상자 산더미:그림자가 진 곳을 벗어나요', '당일 배송'], ['NVDA', ['beam'], 'spiral,breath', 'spin:GPU 광선:광선보다 앞서 돌아요', '연산 중'], ['MSFT', ['candle'], 'zone,breath', 'grid:엑셀 셀 폭격:꺼진 칸으로 한 칸씩 옮겨요', '=SUM(A1)'], ['GOOGL', ['light'], 'minion,spiral', 'volley:쇼츠 총돌진:세 줄 모두 틈이 있어요', '검색 1위'], ['AAPL', ['eye'], 'breath,radial', 'cage:생태계 감옥:좁혀 오기 전에 빈 곳으로 나가요', '신제품']],
+  46: [['SPY', ['shrink'], 'radial,charge', 'stomp:오백 기업 행진:고리와 고리 사이가 안전해요', 'S&P 500'], ['CAT', ['tether'], 'slam,zone', 'quake:공사장 지진:갈라지는 길 옆으로 비켜요', '산업재'], ['WMT', ['back'], 'charge,slam', 'snake:카트 기차:꼬리를 끊지 말고 바깥으로 돌아요', '소비재'], ['NFLX', ['plate'], 'radial,spiral', 'weave:몰아 보기 물결:꼬불꼬불한 틈을 따라가요', '통신'], ['SPY', ['parry', 'shrink'], 'spiral,radial', 'flower:오백 기업 총공세:날개 사이로 같이 돌아요', 'S&P 500']],
+  47: [['카카오', ['stance'], 'pull,radial', 'weave:말풍선 물결:꼬불꼬불한 틈을 따라가요', '읽음'], ['LG에너지솔루션', ['keg'], 'zone,slam', 'bomb:배터리 폭발:큰 동그라미 사이로 빠져나가요', '충전'], ['현대차', ['lure'], 'charge,slam', 'tri:풀 가속 삼연격:세 번 달려와요. 화살표 옆으로', '가속'], ['한화에어로스페이스', ['charge'], 'breath,zone', 'strike:유도 로켓:한 방향으로 쭉 움직여요', '조준'], ['SK하이닉스', ['totem'], 'zone,spiral', 'grid:메모리 칸 폭격:꺼진 칸으로 한 칸씩 옮겨요', '적층'], ['삼성전자', ['light'], 'breath,zone', 'hoop:접히는 화면 고리:고리의 빈 곳으로 지나가요', '찰칵']],
+  48: [['DIA', ['candle'], 'slam,radial', 'march:다우 기둥 행진:줄마다 빈 곳이 하나 있어요', '다우'], ['IWM', ['clone'], 'blink,radial', 'clone:작은 기업 분신술:나타난 곳에서 멀어져요', '러셀'], ['QQQ', ['mirror'], 'spiral,zone', 'zig:나스닥 급등락:꺾이는 길 사이로 들어가요', '나스닥'], ['SPY', ['scale'], 'radial,charge', 'flower:오백 기업 총공세:날개 사이로 같이 돌아요', 'S&P 500'], ['VTI', ['price', 'beam'], 'spiral,zone', 'meteor:개장 종 유성우:동그라미 밖으로 계속 움직여요', '미국 전체']],
+  49: [['TQQQ', ['shrink'], 'charge,radial', 'tri:세 배 돌진:세 번 달려와요. 화살표 옆으로', '나스닥 세 배'], ['SOXL', ['lamp'], 'spiral,breath', 'spin:세 배 회로 광선:광선보다 앞서 돌아요', '반도체 세 배'], ['KORU', ['eye'], 'minion,spiral', 'bounce:세 배 튕기기:벽에 맞고 돌아오는 총알을 봐요', '한국 세 배'], ['곱버스', ['mirror'], 'blink,spiral', 'gyre:거꾸로 소용돌이:총알이 모이기 전에 옆으로', '거꾸로 두 배']],
+  50: [['레버가치전문가', ['light'], 'radial,zone', 'tide:모히토 파도:물결 사이 틈으로 지나가요', '모히토'], ['레버가치전문가', ['price'], 'zone,spiral', 'weave:파동 타기:꼬불꼬불한 틈을 따라가요', '파동'], ['레버가치전문가', ['back', 'shrink'], 'breath,zone', 'zig:상승 전환 번개:꺾이는 번개 사이로 들어가요', '지지선'], ['레버가치전문가', ['clone'], 'spiral,radial', 'tri:세 배 돌진:세 번 달려와요. 화살표 옆으로', '레버리지'], ['레버가치전문가', ['charge', 'beam'], 'spiral,radial', 'flower:황금 불꽃:날개 사이로 같이 돌아요', '황금']]
+};
+/** 한 판 길이(초)와 대장에게 쓸 시간 */
+export const LEN = s => s < 3 ? 60 : s < 11 ? 66 : s < 31 ? 72 : 78, LIMIT = (s, mid) => s < 6 ? 110 : mid ? s < 31 ? 60 : 65 : PHASE[s] ? 170 : s < 31 ? 80 : 95;
+/** 별 셋: 깨기 · 이 시간(초) 안에 · 이만큼만 맞고 */
+const HITL = '5,6,3,6,3,10,13,8,5,22,13,3,27,20,15,5,19,3,5,3,23,3,13,3,16,6,28,3,3,7,8,3,21,30,18,3,10,30,28,8,8,7,8,12,5,9,5,18,9,22'.split(',').map(Number);
+const PARS = '60,70,100,100,110,110,150,140,100,140,120,150,130,130,120,160,120,140,130,140,150,160,150,170,160,180,170,160,120,170,190,140,290,170,180,180,160,190,170,130,170,180,180,180,180,180,170,190,240,220'.split(',').map(Number);
+export const PAR = s => PARS[Math.min(LAST, Math.max(1, s | 0)) - 1], HITS = s => HITL[Math.min(LAST, Math.max(1, s | 0)) - 1];
+export const CHAP = [['개미, 시장에 가다', 1], ['금고의 비밀', 11], ['사라진 막차', 21], ['얼어붙은 시장', 31], ['월가의 꼭대기', 41]];
+export const chapOf = s => CHAP[Math.min(4, Math.floor((Math.max(1, s) - 1) / 10))][0];
+/** 대장 체력 배율(모든 단계 같음). 세기는 단계마다 맞을 때의 아픔으로 맞춘다 */
+export const BOSSK = 1;
+/** 총알 한 대가 내 체력의 몇 배인가(권장 힘일 때). 단계가 오를수록 아파지고, 단계마다 모의전으로 잰 배율을 곱한다 */
+export const hurtOf = s => (.075 + .105 * ((Math.min(LAST, s) - 1) / 49) ** .8) * Math.min(s === LAST ? 3 : 1.6 + .6 * (s / LAST) ** 2, at(s).hurt);
+/** 아픔만으로 모자라는 단계는 대장이 손을 더 자주 쓴다(1~1.5배) */
+export const pressOf = s => Math.min(s === LAST ? 1.7 : 1.5, 1 + Math.max(0, at(s).hurt - 1.6) * .42);
+/** 문제를 못 풀어도 들어가는 피해. 처음에는 넉넉하고 갈수록 줄어든다 */
+export const softOf = s => s <= 3 ? .45 : s <= 5 ? .36 : s <= 10 ? .26 : s <= 20 ? .17 : s <= 30 ? .12 : s <= 40 ? .08 : .05;
+const sg = t => { const [k, n, say] = t.split(':'); return { k, n, say }; }, C_ = [];
+export const at = s => { s = Math.min(LAST, Math.max(1, Math.floor(s) || 1)); if (C_[s]) return C_[s]; const q = R[s - 1]; return C_[s] = { s, n: q[0], p: q[1], k: q[2] ? q[2].split(',') : [], lv: +q[3], map: q[4], boss: q[5], mid: q[6], foe: q[7], at: q[8].split(','), sg: sg(q[9]), tag: q[10], hurt: +q[11], rule: 'none', ph: PHASE[s] ? PHASE[s].map(p => ({ boss: p[0], k: p[1], at: p[2].split(','), sg: sg(p[3]), tag: p[4] })) : null }; };
+/** 별 저장: {단계: 비트}. 1 깨기, 2 시간, 4 덜 맞기 */
+export const starBits = (s, t, hits) => 1 | (t <= PAR(s) ? 2 : 0) | (hits <= HITS(s) ? 4 : 0), countBits = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
+export function fixStars(o) { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { const s = +k, b = o[k] & 7; if (Number.isInteger(s) && s >= 1 && s <= LAST && b) r[s] = b | 1; } return r; }
+export const starSum = o => Object.values(o || {}).reduce((a, b) => a + countBits(b), 0);

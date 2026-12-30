@@ -1,6 +1,6 @@
 // 합친 판 RPG 규칙: 장비 강화·잠재능력·세트, 전직, 던전, 원정, 업적, 굴 방. 순수 함수만(난수는 r 로 받는다).
-import { price, capRoom, capPlus, L as LG } from './curve.js?v=m2-25';
-import { skMax, skEff } from './jobs.js?v=m2-25';
+import { price, capRoom, capPlus, L as LG, depth, tOf } from './curve.js?v=m2-26';
+import { skMax, skEff } from './jobs.js?v=m2-26';
 export { skMax };
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), int = v => Math.max(0, Math.floor(Number(v) || 0));
 
@@ -23,7 +23,7 @@ export const potText = ([k, t]) => POT[k][1] + ' +' + POT[k][2][t] + '%';
 export const setBonus = (gs) => { const has = g => gs.filter(x => x >= g).length; let atk = 0, hp = 0, best = null; for (let g = 6; g >= 2; g--) { const n = has(g); if (n >= 4 && !best) best = { g, n }; if (n >= 4) { atk = Math.max(atk, g * .03); } if (n >= 6) hp = Math.max(hp, g * .05); if (n >= 8) atk = Math.max(atk, g * .08); } return { atk, hp, best }; };
 
 // ── 전직
-export const JOB_STAGE = 5, AWAKE = 15;
+export const JOB_STAGE = 5, AWAKE = 10;
 export const JOBS = {
   value: { n: '가치 전사', n2: '우상향 검성', c: '#A4372B', t: '튼튼하고 묵직해요. 가까운 적을 크게 베요', act: '우상향 참격', sk: [['atk', '묵직한 검', .025, '공격력'], ['hp', '저평가 갑옷', .04, '체력'], ['arm', '안전마진', .008, '피해 감소'], ['boss', '대장 사냥', .03, '보스 피해'], ['act', '우상향 참격', 1, '기술 피해']] },
   chart: { n: '차트 마법사', n2: '캔들 대마도사', c: '#5E4384', t: '하늘에서 캔들을 떨어뜨려 무리를 태워요', act: '캔들 비', sk: [['atk', '패턴 해석', .03, '공격력'], ['cd', '주문 단축', .008, '기술 대기 감소'], ['blast', '연쇄 폭발', .01, '처치 폭발'], ['xp', '차트 공부', .03, '경험치'], ['act', '캔들 비', 1, '기술 피해']] },
@@ -31,7 +31,7 @@ export const JOBS = {
   divi: { n: '배당 성직자', n2: '배당 대주교', c: '#28766A', t: '오래 버티고 골드도 많이 벌어요', act: '배당의 축복', sk: [['regen', '꾸준한 배당', .003, '체력 재생'], ['gold', '재투자', .04, '골드 획득'], ['hp', '두둑한 현금', .04, '체력'], ['pet', '함께 성장', .03, '동료·펫 피해'], ['act', '배당의 축복', 1, '기술 효과']] },
   lever: { n: '레버리지 광전사', n2: '세 배 파괴신', c: '#E8523F', t: '공격력은 최고, 대신 맞으면 아파요', act: '풀매수', sk: [['atk', '풀레버리지', .045, '공격력'], ['critd', '변동성 사랑', .04, '치명타 피해'], ['ult', '떡상 체질', .04, '떡상 충전'], ['spd', '급발진', .008, '이동속도'], ['act', '풀매수', 1, '기술 피해']] }
 };
-export const SK_TOP = 150, skPoints = stage => Math.max(0, stage - 1), skUsed = sk => Object.values(sk || {}).reduce((a, b) => a + int(b), 0);
+export const SK_TOP = 150, SK_PER = 3, skPoints = stage => Math.max(0, stage - 1) * SK_PER, skUsed = sk => Object.values(sk || {}).reduce((a, b) => a + int(b), 0);
 export function jobStats(job, sk, stage) { const j = JOBS[job], m = {}; if (!j) return m; const w = stage >= AWAKE ? 1.5 : 1; j.sk.forEach((q, i) => { if (q[0] !== 'act') m[q[0]] = (m[q[0]] || 0) + q[2] * skEff(q[0], Math.min(skMax(stage), int(sk[i]))) * w; }); if (job === 'lever') m.arm = -.08; return m; }
 
 // ── 던전: 방 세 칸 + 대장. 단계는 깬 만큼 열린다
@@ -68,7 +68,7 @@ export function roomHelps(rx = {}) { const l = k => int(rx[k]); return { crit: l
 
 // ── 업적: 단계마다 각설탕
 export const ACHS = [
-  ['kills', '악재 청소부', '몬스터 처치', [500, 5000, 3e4, 2e5, 1e6, 5e6, 2e7]], ['boss', '대장 사냥꾼', '보스 격파', [3, 20, 80, 300, 1000, 3000, 10000]], ['stage', '정상을 향해', '스테이지', [5, 10, 20, 35, 50, 100, 150, 200, 300, 400, 500]], ['chars', '종목 수집가', '모은 종목 개미', [10, 50, 150, 300, 500]], ['pulls', '뽑기 중독', '뽑기', [20, 100, 500, 2000, 5000, 15000, 50000]],
+  ['kills', '악재 청소부', '몬스터 처치', [50, 500, 3000, 2e4, 1e5, 5e5, 2e6]], ['boss', '대장 사냥꾼', '보스 격파', [3, 20, 80, 300, 1000, 3000, 10000]], ['stage', '정상을 향해', '스테이지', [3, 5, 8, 12, 16, 20, 25, 30, 36, 43, 50]], ['chars', '종목 수집가', '모은 종목 개미', [10, 50, 150, 300, 500]], ['pulls', '뽑기 중독', '뽑기', [20, 100, 500, 2000, 5000, 15000, 50000]],
   ['plus', '망치의 달인', '장비 강화 성공', [5, 30, 100, 300, 1000, 3000, 10000]], ['dun', '던전 탐험가', '던전 클리어', [3, 20, 80, 200, 500, 1500, 4000]], ['trip', '여행 작가', '원정 완료', [3, 20, 80, 200, 500, 1500, 4000]], ['room', '굴 건축가', '굴 방 단계 합계', [10, 40, 100, 200, 400, 550, 700]], ['days', '개근 개미', '출석한 날', [3, 7, 30, 100, 200, 365, 730]]];
 export const ACH_SUGAR = [50, 100, 200, 400, 800, 1000, 1200, 1500, 2000, 2500, 5000], achLv = (a, v) => a[3].filter(x => v >= x).length;
 
@@ -82,4 +82,4 @@ export const packCount = (o, order) => order.map(id => C36(o[id] || 0)).join('')
 export function unpackCount(s, order) { const o = {}; [...String(s || '')].forEach((c, i) => { const n = parseInt(c, 36); if (n > 0 && order[i]) o[order[i]] = n; }); return o; }
 
 // 함께 싸우는 동료 자리: 스테이지를 깰수록 늘어난다
-export const DUO_MAX = 5, DUO_AT = [1, 1, 5, 10, 20], duoMax = s => DUO_AT.filter(q => s >= q).length, duoNext = s => DUO_AT.find(q => s < q) || 0;
+export const DUO_MAX = 5, DUO_AT = [1, 1, 5, tOf(10), tOf(20)], duoMax = s => DUO_AT.filter(q => s >= q).length, duoNext = s => DUO_AT.find(q => s < q) || 0;

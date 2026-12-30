@@ -1,18 +1,18 @@
 // 킹덤(내 땅)과 도전(다른 사람의 성). 규칙만 있고 그림은 src/merge/realm_ui.js.
 // 저장은 den.ft.du 안의 kt(세금을 마지막으로 거둔 때)·kf(덜 찬 몫)·lg(도전 기록). 새 보안 규칙이나 새 저장 자리는 쓰지 않는다.
-import * as U from './duel.js?v=m2-25';
-import * as PV from './pvp.js?v=m2-25';
+import * as U from './duel.js?v=m2-26';
+import * as PV from './pvp.js?v=m2-26';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const seedOf = s => { let a = 2166136261; for (const c of String(s)) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0; return h32(a); };
 
 // ── 킹덤
 export const TAX_H = 24, PERK = U.PERK;
-/** 동네마다 몇 곳을 차지했는지. 100곳을 다 돌면 별이 붙고 다시 1호점부터 채운다 */
-export const lands = d => U.TOWN.map((t, i) => { const n = Math.max(0, int(d.got, 0, 1e9) - i * 10), have = Math.min(10, n), star = Math.max(0, Math.floor((n - 10) / 100) + (n >= 10 ? 1 : 0) - 1); return { i, n: t.n, k: t.k, l: t.l, have, done: have >= 10, star }; });
-export const owned = d => Math.min(100, int(d.got, 0, 1e9)), doneN = d => Math.min(10, Math.floor(owned(d) / 10));
-export const rankName = d => { const n = owned(d); return n >= 100 ? '황제' : n >= 80 ? '대왕' : n >= 60 ? '왕' : n >= 40 ? '공작' : n >= 25 ? '백작' : n >= 10 ? '남작' : n >= 3 ? '촌장' : '새내기'; };
+/** 동네마다 몇 곳을 차지했는지(한 동네에 다섯 곳) */
+export const lands = d => U.TOWN.map((t, i) => { const n = Math.max(0, int(d.got, 0, 1e9) - i * 5), have = Math.min(5, n); return { i, n: t.n, k: t.k, l: t.l, have, done: have >= 5, star: 0 }; });
+export const owned = d => Math.min(50, int(d.got, 0, 1e9)), doneN = d => Math.min(10, Math.floor(owned(d) / 5));
+export const rankName = d => { const n = owned(d); return n >= 50 ? '황제' : n >= 40 ? '대왕' : n >= 30 ? '왕' : n >= 20 ? '공작' : n >= 12 ? '백작' : n >= 5 ? '남작' : n >= 2 ? '촌장' : '새내기'; };
 /** 하루치 세금. 골드는 금고 하루 벌이의 (땅 한 곳에 0.18%)만큼, 부품과 큐브는 땅 넓이만큼 */
-export const dayTax = (d, perMin) => { const n = owned(d); return { gold: Math.floor(perMin * 1440 * .0018 * n), part: Math.round((n ? 4 : 0) + n * .9), cube: Math.round(doneN(d) * .6 * 10) / 10 }; };
+export const dayTax = (d, perMin) => { const n = owned(d) * 2; return { gold: Math.floor(perMin * 1440 * .0018 * n), part: Math.round((n ? 4 : 0) + n * .9), cube: Math.round(doneN(d) * .6 * 10) / 10 }; };
 export function tax(d, perMin, now = Date.now()) { const t = int(d.kt, 0, now) || now, h = Math.min(TAX_H, (now - t) / 36e5), D = dayTax(d, perMin), k = h / 24, f = Array.isArray(d.kf) ? d.kf : [0, 0]; return { h, full: h >= TAX_H - .01, gold: Math.floor(D.gold * k), part: Math.floor(D.part * k + (f[0] || 0)), cube: Math.floor(D.cube * k + (f[1] || 0)), rest: [D.part * k + (f[0] || 0), D.cube * k + (f[1] || 0)].map(v => +(v % 1).toFixed(3)) }; }
 /** 세금 거두기. 한 시간은 쌓여야 거둘 수 있다 → 받은 것 또는 null */
 export function collect(ft, perMin, now = Date.now()) { const d = ft.du, r = tax(d, perMin, now); if (!owned(d) || r.h < 1) return null; d.kt = now; d.kf = r.rest; ft.part += r.part; return r; }

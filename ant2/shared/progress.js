@@ -1,5 +1,6 @@
 // 운영용 진행 기록: 방장만 읽을 수 있는 방문 기록(visits)의 24자 칸에 지금 어디까지 왔는지를 줄여 적는다.
 // 이름과 놀이 진행만 담고, 글·연락처·위치 같은 것은 담지 않는다. 서버 규칙은 그대로다.
+import { SEASON_AT } from './era.js?v=m2-26';
 const TABS = { d: '성', r: '러시', p: '광장', s: '시장' }, JOBS = { v: '가치 전사', c: '차트 마법사', s: '단타 도적', d: '배당 성직자', l: '레버리지 광전사' };
 const b36 = (n, w) => Math.min(36 ** w - 1, Math.max(0, Math.round(Number(n) || 0))).toString(36).padStart(w, '0');
 /** o = { tab, job, st, w, lv, pow, min, loss, cf, runs } → 'ac2:' + 20자 */
@@ -15,7 +16,7 @@ const DAY = 864e5;
 export function people(rows, ranks = [], now = Date.now()) {
   const P = new Map(), one = u => { let p = P.get(u); if (!p) P.set(u, p = { u, n: '', first: 0, last: 0, cnt: 0, ms: 0, today: 0, days: new Set(), log: [], st: 0, w: 0, lv: 0, pow: 0, min: 0, loss: 0, cf: 0, runs: 0, job: '', tab: '', since: 0, live: false }); return p; };
   for (const v of rows.filter(v => typeof v.on === 'number' && v.u).sort((a, b) => a.on - b.on)) {
-    const p = one(v.u), q = open(v.rm), end = typeof v.off === 'number' && v.off >= v.on ? v.off : v.on, t = end - v.on, d = Math.floor((v.on + 324e5) / DAY); p.n = v.n || p.n; p.first ||= v.on; p.last = Math.max(p.last, end); p.cnt++; p.ms += t; p.days.add(d); if (d === Math.floor((now + 324e5) / DAY)) p.today += t; p.live ||= now - end < 15e4 && now - end > -12e4;
+    const p = one(v.u), q = v.on < SEASON_AT ? null : open(v.rm), end = typeof v.off === 'number' && v.off >= v.on ? v.off : v.on, t = end - v.on, d = Math.floor((v.on + 324e5) / DAY); p.n = v.n || p.n; p.first ||= v.on; p.last = Math.max(p.last, end); p.cnt++; p.ms += t; p.days.add(d); if (d === Math.floor((now + 324e5) / DAY)) p.today += t; p.live ||= now - end < 15e4 && now - end > -12e4;
     if (q) { if (q.st > p.st || !p.since) p.since = v.on; p.log.push({ on: v.on, t, st0: p.st || q.st, st: q.st, w: q.w, tab: q.tab }); for (const k of ['st', 'w', 'lv', 'min', 'runs']) p[k] = Math.max(p[k], q[k]); for (const k of ['pow', 'job', 'tab']) if (q[k]) p[k] = q[k]; p.loss = q.loss; p.cf = q.cf; }
   }
   for (const r of ranks) { const p = one(r.uid); p.n ||= r.nick; p.st = Math.max(p.st, r.st || 0); p.w = Math.max(p.w, r.w || 0); if (r.ts) p.last = Math.max(p.last, r.ts); p.rank = 1; }
@@ -24,7 +25,7 @@ export function people(rows, ranks = [], now = Date.now()) {
 }
 /** 막힌 까닭 한 줄. 막히지 않았으면 '' */
 export function stuckOf(p, now) { if (p.loss >= 3) return '러시 ' + p.st + '단계에서 ' + p.loss + '번 짐'; if (p.cf >= 3) return '성 ' + (p.w || '?') + '단계에서 ' + p.cf + '번 짐'; if (p.since && p.cnt > 2 && p.last - p.since > 2 * DAY) return '러시 ' + p.st + '단계에 ' + Math.floor((p.last - p.since) / DAY) + '일째'; if (p.last && now - p.last > 2 * DAY) return Math.floor((now - p.last) / DAY) + '일째 안 옴'; return ''; }
-const BAND = [1, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500];
+const BAND = [1, 3, 6, 11, 16, 21, 26, 31, 36, 41, 46];
 /** 단계 구간마다 몇 명이 멈춰 있나 */
 export function bands(L, k = 'st') { const o = BAND.map((a, i) => ({ a, b: (BAND[i + 1] || 1e9) - 1, n: 0, quit: 0, hard: 0 })); for (const p of L) { if (!p[k]) continue; const q = o.find(x => p[k] >= x.a && p[k] <= x.b); if (!q) continue; q.n++; if (/안 옴/.test(p.stuck)) q.quit++; else if (p.stuck) q.hard++; } return o.filter(q => q.n); }
 /** 여러 사람이 걸린 단계. [단계, 사람 수, 진 횟수] */

@@ -1,14 +1,15 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { W, price, capDen } from './curve.js?v=m2-25';
-import { NUM_MAX } from './unit.js?v=m2-25';
-import * as X from './rpg.js?v=m2-25';
-import * as EN from './stam.js?v=m2-25';
-import * as GW from './grow.js?v=m2-25';
-import * as GF from './gift.js?v=m2-25';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-25';
-import { ORDER } from '../src/merge/roster.js?v=m2-25';
+import { fixStars } from './trial.js?v=m2-26';
+import { W, price, capDen, depth } from './curve.js?v=m2-26';
+import { NUM_MAX } from './unit.js?v=m2-26';
+import * as X from './rpg.js?v=m2-26';
+import * as EN from './stam.js?v=m2-26';
+import * as GW from './grow.js?v=m2-26';
+import * as GF from './gift.js?v=m2-26';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-26';
+import { ORDER } from '../src/merge/roster.js?v=m2-26';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
@@ -23,7 +24,7 @@ const pick = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) return 
 export const runGold = s => { s = Math.max(1, s); return s <= 25 ? pick(RUN, s) : 120000 * unit(s) / unit(25) * pick(AFTER, s); };
 /* 하루를 꽉 채워 쉬면 처음엔 약 12판, 10단계부터는 약 5판어치. 금고와 최고 파도가 그 단계의 보통값일 때 기준이다 */
 export const REST_RUNS = s => Math.max(5, 13 - 0.8 * Math.max(1, s)), usual = s => (1 + 0.06 * s) * (1 + 0.1 * Math.sqrt(5 * s));
-export const stageX = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s));
+export const stageX = t => stage0(depth(Math.min(STAGE_MAX, t))), stage0 = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s));
 
 // ── 굴: 시간으로 쌓인다. 창고 단계와 최고 파도는 배율, 러시 최고 스테이지는 단위
 let DENX = 1; export const setDenX = v => { DENX = Number(v) > 0 ? Number(v) : 1; };   // 방장 조절값(굴 골드)
@@ -87,7 +88,7 @@ export const GUEST_SUGAR = 30, guestGold = (den, stage) => Math.floor(perMin(den
 export function claimGuest(acc, rush, sym, dayKey) { const g = D.guestDay(acc.den, dayKey); if (g.done.includes(sym) || g.done.length >= D.GUEST_MAX) return 0; g.done.push(sym); const n = D.gain(acc, guestGold(acc.den, rush.stage), 'guest'); rush.sugar += GUEST_SUGAR; return n; }
 
 // ── 러시 저장
-export const STAGE_MAX = 9999;
+export const STAGE_MAX = 50;
 export const freshRush = now => ({ v: 3, sugar: 1000, up: {}, stage: 1, sel: 1, gear: [], eq: [0, 0, 0, 0, 0, 0, 0, 0], ch: {}, lead: '', duo: [], pc: 0, stone: 20, cube: 3, job: '', sk: {}, dun: { d: '', n: {}, best: {} }, raid: { w: 0, d: '', n: 0, best: 0 }, ex: [], ach: {}, stat: {}, ttl: '', bk: [], nid: 1, pets: {}, peq: [], pg: 0, pp: 0, free: { d: '', g: 0, p: 0, c: 0 }, day: { d: '', n: {}, got: {} }, rec: { kills: 0, combo: 0, runs: 0, best: 0 }, set: { pick: 1, loop: 0, spd: 1.25, sv: 3, calm: 0, wear: 1 }, sty: freshSty(), en: EN.fresh(), bx: now || 0, tl: GW.freshTal(), jp: [0, 0], wn: 0, gf: GF.fresh() });
 /** 저장값 보정: 모르는 값은 버리지 않고, 깨진 값만 안전하게 */
 export function fixRush(o, now = 0) {
@@ -100,7 +101,7 @@ export function fixRush(o, now = 0) {
   for (const k in f.up) f.up[k] = int(f.up[k], 0, 9999); for (const k in f.pets) f.pets[k] = int(f.pets[k], 0, 1e6); f.peq = f.peq.filter(x => f.pets[x] > 0).slice(0, 3);
   for (const k of ['kills', 'combo', 'runs', 'best']) f.rec[k] = int(f.rec[k], 0, 1e15);
   const ok = new Set(ORDER); for (const k in f.ch) { f.ch[k] = int(f.ch[k], 0, 1e6); if (!ok.has(k) || !f.ch[k]) delete f.ch[k]; } if (!f.ch[f.lead]) f.lead = ''; f.duo = f.duo.filter((x, i, a) => f.ch[x] && a.indexOf(x) === i).slice(0, X.DUO_MAX);
-  for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (f.rvc != null) f.rvc = int(f.rvc, 0, 999); if (f.gl) f.gl = Array.isArray(f.gl) && f.gl[0] === f.stage ? [f.stage, int(f.gl[1], 0, 99)] : null; if (!f.gl) delete f.gl; if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_TOP);
+  for (const k of ['stone', 'cube', 'pc']) f[k] = int(f[k], 0, 1e9); if (f.rvc != null) f.rvc = int(f.rvc, 0, 999); if (f.gl) f.gl = Array.isArray(f.gl) && f.gl[0] === f.stage ? [f.stage, int(f.gl[1], 0, 99)] : null; if (!f.gl) delete f.gl; if (f.sr) f.sr = fixStars(f.sr); if (!X.JOBS[f.job]) { f.job = ''; f.sk = {}; } for (const k in f.sk) f.sk[k] = int(f.sk[k], 0, X.SK_TOP);
   f.ex = f.ex.filter(e => e && Array.isArray(e.ids) && e.t0 > 0 && X.TRIPS[e.k]).slice(0, 3); for (const k in f.stat) f.stat[k] = int(f.stat[k], 0, NUM_MAX); f.ttl = String(f.ttl).slice(0, 12); f.sty = fixSty(f.sty); f.en = EN.fix(f.en); GW.fix(f); f.gf = GF.fix(o.gf, o.v === 3 && !o.gf ? f.tl?.n : 0);
   // 빠르기는 ×1 · ×1.25 · ×1.5 셋. 새로 온 사람은 ×1.25 로 시작한다. 예전 ×2·×3 은 ×1.5 로 한 번 내린다
   if (o.set && o.set.sv !== 3) { f.set.sv = 3; f.set.spd = +f.set.spd >= 1.5 ? 1.5 : 1; } f.set.spd = EN.ALLSPD.includes(+f.set.spd) ? +f.set.spd : 1; return f;

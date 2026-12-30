@@ -8,8 +8,8 @@ export const KST = 324e5, DAY = 864e5, dayNo = now => Math.floor((now + KST) / D
 export const mix = (n, seed) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = h32(seed * 131 + i * 7 + 11) % (i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ── 세는 것. 새 놀이(성·미션·친구)는 연결됐을 때만 목표로 나온다
-export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 대전 이기기', quest: '러시 미션 성공', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
-const wired = new Set(['clear', 'kill', 'boss', 'ult', 'dun', 'up', 'trip', 'goal']), ALT = { fort: ['kill', 220], quest: ['boss', 1], hi: ['clear', 1] };
+export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 대전 이기기', quest: '러시 할 일 해내기', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
+const wired = new Set(['clear', 'kill', 'boss', 'ult', 'dun', 'up', 'trip', 'goal']), ALT = { fort: ['kill', 22], quest: ['boss', .35], hi: ['clear', 1] };
 export const wire = (...k) => k.forEach(q => KINDS[q] && wired.add(q));
 const task = (k, n) => wired.has(k) ? [k, n] : [ALT[k][0], Math.max(1, Math.round(n * ALT[k][1]))], FROM = { dun: 4, trip: 5, quest: 4, fort: 2 };
 
@@ -44,7 +44,7 @@ export function pay(S, r) { for (const k of ['sugar', 'stone', 'cube']) if (r[k]
 
 // ── 1. 오늘 목표: 셋 가운데 둘만 하면 끝. 세 단계 모두 연구 점수는 같다
 export const LEVELS = [{ n: '가볍게', m: 5, x: .5, sugar: 20 }, { n: '보통', m: 10, x: 1, sugar: 40 }, { n: '넉넉히', m: 15, x: 1.7, sugar: 60 }], NEED = 2;
-const GOAL = [['clear', 1], ['kill', 1200], ['boss', 3], ['ult', 3], ['dun', 1], ['up', 4], ['fort', 4], ['quest', 2], ['trip', 1], ['hi', 1]];
+const GOAL = [['clear', 1], ['kill', 120], ['boss', 2], ['ult', 2], ['dun', 1], ['up', 4], ['fort', 4], ['quest', 5], ['trip', 1], ['hi', 1]];
 export function goals(S, now) { const s = S.sea, d = dayNo(now), st = S.stage || 1, L = GOAL.filter(q => st >= (FROM[q[0]] || 1)).map(q => task(...q)), out = []; for (const i of mix(L.length, d)) { const [k, n] = L[i]; if (out.some(q => q.k === k)) continue; const need = Math.max(1, Math.round(n * LEVELS[s.day.lv].x)), v = s.day.n[k] || 0; out.push({ k, need, v: Math.min(v, need), ok: v >= need }); if (out.length === 3) break; } return out; }
 export const dayDone = (S, now) => goals(S, now).filter(q => q.ok).length >= NEED;
 export function setLevel(S, lv, now) { const s = roll(S, now); if (s.day.got) return false; s.day.lv = int(lv, 0, 2); return true; }
@@ -56,14 +56,14 @@ export const enough = S => S.sea.day.got ? { t: '오늘은 여기까지!', s: '�
 
 // ── 2. 주간 놀이. mod 는 배율(1이 보통). rush: hp 몬스터 체력, n 수, spd 빠르기, gold, xp, dmg 내 공격, rate 내 연사, size 크기, joy 떡상 충전 / fort: hp, dps, brick / dun: hp, rw 보상
 export const THEMES = [
-  { n: '벚꽃 산책', t: '느긋한 몬스터, 넉넉한 경험치', c: '#E88FB0', rush: { spd: .88, xp: 1.15 }, goal: ['clear', 6] }, { n: '소나기 주간', t: '떡상이 빨리 차요', c: '#4F7FD0', rush: { joy: 1.3 }, goal: ['ult', 14] },
-  { n: '왕왕 곰 대회', t: '튼튼한 몬스터가 적게 와요. 골드는 조금 더', c: '#B5733F', rush: { hp: 1.35, n: .74, gold: 1.1 }, goal: ['boss', 16] }, { n: '개미 대이동', t: '약한 몬스터가 우르르', c: '#8A6334', rush: { hp: .72, n: 1.35 }, goal: ['kill', 7000] },
+  { n: '벚꽃 산책', t: '느긋한 몬스터, 넉넉한 경험치', c: '#E88FB0', rush: { spd: .88, xp: 1.15 }, goal: ['clear', 6] }, { n: '소나기 주간', t: '떡상이 빨리 차요', c: '#4F7FD0', rush: { joy: 1.3 }, goal: ['ult', 9] },
+  { n: '왕왕 곰 대회', t: '튼튼한 몬스터가 적게 와요. 골드는 조금 더', c: '#B5733F', rush: { hp: 1.35, n: .74, gold: 1.1 }, goal: ['boss', 9] }, { n: '개미 대이동', t: '약한 몬스터가 우르르', c: '#8A6334', rush: { hp: .72, n: 1.35 }, goal: ['kill', 700] },
   { n: '성벽 축제', t: '성 탑이 신나게 쏴요', c: '#C9503E', fort: { dps: 1.15 }, goal: ['fort', 24] }, { n: '광부의 노래', t: '던전 보상이 늘어요', c: '#5B6B86', dun: { rw: 1.15 }, goal: ['dun', 7] },
   { n: '번개 연습', t: '내 공격이 빨라져요', c: '#E0A21B', rush: { rate: 1.12, hp: 1.06 }, goal: ['clear', 6] }, { n: '달밤 소풍', t: '몬스터가 천천히, 골드는 조금 더', c: '#34406E', rush: { spd: .92, gold: 1.1 }, goal: ['trip', 5] },
-  { n: '길 찾기 주간', t: '러시 미션을 즐겨 보세요', c: '#3FA796', rush: { xp: 1.1 }, goal: ['quest', 10] }, { n: '단단한 주간', t: '모두 튼튼해요. 오래 버텨 봐요', c: '#7A8798', rush: { hp: 1.15, dmg: 1.1 }, fort: { brick: 1.2 }, goal: ['boss', 16] },
+  { n: '길 찾기 주간', t: '러시에서 할 일을 많이 해내 보세요', c: '#3FA796', rush: { xp: 1.1 }, goal: ['quest', 24] }, { n: '단단한 주간', t: '모두 튼튼해요. 오래 버텨 봐요', c: '#7A8798', rush: { hp: 1.15, dmg: 1.1 }, fort: { brick: 1.2 }, goal: ['boss', 9] },
   { n: '버섯 잔치', t: '던전 몬스터가 순해져요', c: '#8A5BC7', dun: { hp: .88 }, goal: ['dun', 7] }, { n: '이웃 사촌', t: '서로 인사하는 한 주', c: '#5FC98D', rush: { gold: 1.06 }, goal: ['hi', 6] },
-  { n: '한 방 승부', t: '나도 적도 세져요', c: '#D92F43', rush: { dmg: 1.25, hp: 1.12, spd: 1.08 }, goal: ['kill', 7000] }, { n: '첫눈 오는 날', t: '모두 살금살금', c: '#8FC4E0', rush: { spd: .85, n: 1.12 }, fort: { hp: .94 }, goal: ['clear', 6] },
-  { n: '별똥별 주간', t: '떡상 충전과 경험치가 조금씩', c: '#5E4384', rush: { joy: 1.15, xp: 1.08 }, goal: ['ult', 14] }, { n: '집수리 주간', t: '성 적이 조금 약해요', c: '#A97942', fort: { hp: .9 }, goal: ['fort', 24] }
+  { n: '한 방 승부', t: '나도 적도 세져요', c: '#D92F43', rush: { dmg: 1.25, hp: 1.12, spd: 1.08 }, goal: ['kill', 700] }, { n: '첫눈 오는 날', t: '모두 살금살금', c: '#8FC4E0', rush: { spd: .85, n: 1.12 }, fort: { hp: .94 }, goal: ['clear', 6] },
+  { n: '별똥별 주간', t: '떡상 충전과 경험치가 조금씩', c: '#5E4384', rush: { joy: 1.15, xp: 1.08 }, goal: ['ult', 9] }, { n: '집수리 주간', t: '성 적이 조금 약해요', c: '#A97942', fort: { hp: .9 }, goal: ['fort', 24] }
 ];
 const WEEK_RW = { sugar: 80, stone: 20, rp: 2 };
 /** 16주에 한 바퀴. 바퀴마다 순서가 다르고, 같은 놀이가 이어서 나오지 않는다 */
@@ -86,7 +86,7 @@ export const MAPS = [
   ['단풍 산길', '#C9703E', ['낙엽 산책로', '밤송이 고개', '산장 난로', '다람쥐 은행', '돌탑 길', '출렁다리', '약수터', '억새 들판', '노을 봉우리']], ['호박 장터', '#8A5BC7', ['호박 등불', '사탕 가게', '가면 골목', '마녀 솥', '고양이 지붕', '거울 방', '보름달 마당', '박쥐 우편', '유령 무도회']],
   ['안개 도서관', '#5B6B86', ['회전 계단', '속삭이는 책장', '잉크 연못', '지도 방', '부엉이 창구', '거미줄 다락', '모래시계 홀', '비밀 서가', '마지막 쪽']], ['불빛 시청', '#C9503E', ['트리 광장', '선물 공장', '썰매 언덕', '벽난로 가게', '눈송이 공방', '합창 무대', '코코아 노점', '편지 창고', '불꽃 시계탑']]
 ];
-const STOP = [['clear', 9], ['kill', 12000], ['boss', 18], ['dun', 10], ['ult', 24], ['fort', 45], ['trip', 8], ['quest', 16], ['goal', 9]];
+const STOP = [['clear', 9], ['kill', 1200], ['boss', 12], ['dun', 10], ['ult', 14], ['fort', 45], ['trip', 8], ['quest', 36], ['goal', 9]];
 export function mapOf(S, m) { const q = S.sea.map.m[m] || { n: {}, got: [] }, M = MAPS[m % 12], o = mix(9, m), seen = {}; const stops = M[2].map((n, i) => { let [k, need] = task(...STOP[o[i]]); if (seen[k]) need = Math.round(need * 1.5); seen[k] = 1; const v = q.n[k] || 0; const got = q.got.includes(i); return { i, n, k, need, v: got ? need : Math.min(v, need), ok: got || v >= need, got }; }); const lines = [0, 1, 2].map(r => { const L = stops.slice(r * 3, r * 3 + 3); return { r, ok: L.every(x => x.got), got: q.got.includes(10 + r) }; }); return { m, n: M[0], c: M[1], y: Math.floor(m / 12), mo: m % 12 + 1, stops, lines, full: stops.every(x => x.got), got: q.got.includes(99), done: stops.filter(x => x.got).length }; }
 export const maps = S => Object.keys(S.sea.map.m).map(Number).sort((a, b) => b - a);
 export function openMap(S, m, now) { const s = roll(S, now); if (!s.map.m[m]) return false; s.map.on = m; return true; }
@@ -143,7 +143,7 @@ export function mods(S, now, area = 'rush', oddOn = false) { const m = { ...(THE
 const DECK = [['꾸준한 정석', 'value', ['VOO', 'QQQ', 'SPY', 'TLT', 'SCHD']], ['번개 공장', 'chart', ['SOXL', 'NVDA', 'MSFT', 'GOOGL', 'QLD']], ['펑펑 폭죽', 'chart', ['TMF', 'RKLB', 'SPY', 'VOO', 'JEPI']], ['느긋한 배당', 'divi', ['SCHD', 'JEPI', 'JEPQ', 'GLD', 'TLT']], ['속도광', 'scalp', ['TSLA', 'QLD', 'QQQ', 'UPRO', 'GLD']], ['세 배의 심장', 'lever', ['UPRO', 'SOXL', 'TMF', 'QQQ', 'VOO']], ['철벽 수비', 'value', ['SGOV', 'TLT', 'SPY', 'GLD', 'VOO']], ['구름과 번개', 'chart', ['MSFT', 'GOOGL', 'NVDA', 'QQQ', 'JEPI']]];
 export function challenge(S, now) { const w = weekNo(now), d = DECK[mix(DECK.length, Math.floor(w / 8) + 3)[w % 8]], s = S.sea, h = Object.values(s.ch.h || {}), past = Math.max(0, ...h); return { w, n: d[0], job: d[1], cards: [...d[2]], seed: h32(w * 7919), stage: Math.max(1, Math.round((S.stage || 1) * .8)), best: s.ch.w === w ? s.ch.best : 0, past, got: !!s.ch.got }; }
 /** 점수 = 버틴 시간(초)×10 + 처치. 도전을 마치기만 해도 보상은 한 번 받는다 */
-export const chScore = r => Math.round((r.t || 0) * 10 + (r.kills || 0) + (r.win ? 500 : 0));
+export const chScore = r => Math.round((r.t || 0) * 10 + (r.kills || 0) * 10 + (r.win ? 500 : 0));
 export function chDone(S, r, now) { const s = roll(S, now), n = chScore(r), c = challenge(S, now), up = n > c.best, record = n > c.past && c.past > 0; if (up) s.ch.best = n; const first = !s.ch.got; if (first) { s.ch.got = 1; pay(S, { sugar: 40, rp: 1 }); } return { n, up, record, first }; }
 /** 내 기록장. 어제의 나와만 견준다 */
 export const RECS = { dmg: '한 판 최고 피해', kill: '한 판 최다 처치', fast: '가장 빠른 보스 처치(초)', combo: '최고 연속 처치', wave: '예전 성 최고 파도', duel: '성 대전 최고 단계' };

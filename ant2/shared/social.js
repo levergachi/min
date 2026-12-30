@@ -1,6 +1,6 @@
 // 프로필·팔로우·알림의 규칙. 화면과 서버를 모르는 순수 함수만 둔다(시험: tests/social.test.mjs)
 // 봇의 맞팔·도전장은 이용자 번호와 날짜를 씨앗으로 정한다: 다시 열어도 같은 봇이 같은 때에 같은 말을 한다.
-import * as BG from './botgame.js?v=m2-25';
+import * as BG from './botgame.js?v=m2-26';
 const h32 = s => { let k = 2166136261; for (let i = 0; i < s.length; i++) { k ^= s.charCodeAt(i); k = Math.imul(k, 16777619); } k = Math.imul(k ^ (k >>> 15), 2246822519); return (k ^ (k >>> 13)) >>> 0; };
 const MIN = 6e4, H = 36e5, DAY = 864e5, K = 9 * H;
 export const FOL_MAX = 200;
