@@ -11,7 +11,7 @@ import yfinance as yf
 
 API_KEY = "AIzaSyDQm1IcdcjItUlOufrY7jpkkU7In3bWzJY"   # 공개용 웹 키(사이트 config.js 와 같음)
 DB = "https://wonbok-gaekjang-default-rtdb.asia-southeast1.firebasedatabase.app"
-RUN_SEC = 55 * 60      # 한 번 실행에 최대 55분 (깃허브가 예약을 건너뛰어도 덜 끊기게. 새 실행이 켜지면 이전 실행을 이어받음)
+RUN_SEC = 330 * 60     # 한 번 실행에 최대 5시간 30분 (깃허브가 예약을 건너뛰어도 덜 끊기게. 새 실행이 켜지면 이전 실행을 이어받음)
 QUOTE_EVERY = 45       # 시세 갱신 간격(초)
 HIST_EVERY = 5 * 60    # 차트 기록 갱신 간격(초)
 T0 = 1767225600000     # 차트 분 단위 기준 (2026-01-01, 사이트와 같음)
