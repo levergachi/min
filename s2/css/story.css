@@ -11,3 +11,4 @@
 #rWhy{border-radius:14px;background:#FFF1C9;border:2px solid #321B15;padding:8px 12px;margin-bottom:8px;text-align:left;word-break:keep-all}#rWhy[hidden]{display:none}
 #rWhy.st{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 4px}#rWhy.st div{display:grid;justify-items:center;font-size:14px;font-weight:800;line-height:1.25;color:#8A765F;text-align:center}#rWhy.st i{font-style:normal;font-size:30px;line-height:1.1;color:#D9C6A2}#rWhy.st .on{color:#321B15}#rWhy.st .on i{color:#E8A21B;-webkit-text-stroke:1.5px #321B15}#rWhy.st small{font-size:14px;font-weight:700;color:#6B4A2A}
 #rWhy.no b{display:block;font-size:16px;font-weight:900}#rWhy.no p{margin:2px 0 6px;font-size:15px;font-weight:600;line-height:1.45}#rWhy.no u{text-decoration:none;font-weight:900;color:#A4372B}
+#app.fin #gmH,#app.fin #tip,#app.fin #hud,#app.fin #rollBtn,#app.fin #ultBtn,#app.fin #mtBtn,#app.fin #tale{visibility:hidden}
