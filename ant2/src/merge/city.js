@@ -1,7 +1,7 @@
 // 러시의 판. 단계마다 지도·할 일·우리 개미의 변신·대장 싸움이 모두 다르다(무엇이 나오는지는 stages.js 에 적는다).
 // 여기에는 판을 만드는 도구(Maker)와 할 일(TASK)의 규칙, 적의 움직임, 길 찾기, 자동 조종이 있다.
 // 화면(DOM)은 모른다. rush.js 가 io 로 알려 주는 것만 쓴다(시험: tests/city.test.mjs).
-import { STAGES } from './stages.js?v=m2-26';
+import { STAGES } from './stages.js?v=m2-27';
 const TAU = Math.PI * 2, hyp = Math.hypot, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** hp 는 대장 체력 자의 몇 배 · sp 걸음 · from 처음 나오는 단계 · say 처음 만났을 때 한 줄 */

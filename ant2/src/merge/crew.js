@@ -1,6 +1,6 @@
 // 토론방 식구: 광장의 봇 열넷에 주식 이야기를 나누는 봇 서른을 더한다. 말투와 생각은 tools/ant2_talk_lines.py 의 WHO 와 번호가 같다.
 // 사람처럼 저마다 사는 이야기가 있지만, 화면에서는 언제나 이름 앞에 '봇' 이라고 적는다.
-import { BOTS } from './botlife.js?v=m2-26';
+import { BOTS } from './botlife.js?v=m2-27';
 const b = (id, n, t, say, sp, c1, c2, c3, v, x = {}) => ({ id, n, t, say, a: { sp, c1, c2, c3, v, t: 2, ...x } });
 export const MORE = [
   b('soxl3', '속슬삼배인생', '심장은 두고 다님', '반도체 3배만 본다. 말끝마다 농담이지만 누구보다 오래 버틴다.', 'imp', '#C0392B', '#FFE3B8', '#F4C553', 2, { pr: 'rocket', pc: '#E8523F' }),

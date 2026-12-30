@@ -1,39 +1,39 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as FO from './foes.js?v=m2-26';
-import * as STAM from '../../shared/stam.js?v=m2-26';
-import * as GW from '../../shared/grow.js?v=m2-26';
-import * as CURV from '../../shared/curve.js?v=m2-26';
+import * as FO from './foes.js?v=m2-27';
+import * as STAM from '../../shared/stam.js?v=m2-27';
+import * as GW from '../../shared/grow.js?v=m2-27';
+import * as CURV from '../../shared/curve.js?v=m2-27';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-26';
-import * as U_ from '../../shared/unit.js?v=m2-26';
-import { loadSamples, playSample } from './samples.js?v=m2-26';
-import { CSS, HTML } from './rush_ui.js?v=m2-26';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-26';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-26';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-26';
+import * as JB from '../../shared/jobs.js?v=m2-27';
+import * as U_ from '../../shared/unit.js?v=m2-27';
+import { loadSamples, playSample } from './samples.js?v=m2-27';
+import { CSS, HTML } from './rush_ui.js?v=m2-27';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-27';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-27';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-27';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-26';
-import { makeSpecies, SPN } from './species.js?v=m2-26';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-26';
-import * as CT from './city.js?v=m2-26'; import { cityArt } from './city_art.js?v=m2-26'; import { STAGES } from './stages.js?v=m2-26'; import { createShow } from './show.js?v=m2-26'; import { REGA } from './rega.js?v=m2-26';
-import * as Y from './style.js?v=m2-26';
-import { deadAudio } from './sound.js?v=m2-26';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-26';
+import { UNI } from './universe.js?v=m2-27';
+import { makeSpecies, SPN } from './species.js?v=m2-27';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-27';
+import * as CT from './city.js?v=m2-27'; import { cityArt } from './city_art.js?v=m2-27'; import { STAGES } from './stages.js?v=m2-27'; import { createShow } from './show.js?v=m2-27'; import { REGA } from './rega.js?v=m2-27';
+import * as Y from './style.js?v=m2-27';
+import { deadAudio } from './sound.js?v=m2-27';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-27';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-26';
-import { share100 } from './safe.js?v=m2-26';
-import * as QU from './quest.js?v=m2-26';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-26';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-26';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-26';
-import * as KL from '../../shared/skills.js?v=m2-26';
-import * as TM from '../../shared/team.js?v=m2-26';
-import * as TRI from '../../shared/trial.js?v=m2-26';
-import * as GM from './gim.js?v=m2-26';
-import { firms } from './firms.js?v=m2-26';
+import * as X from '../../shared/rpg.js?v=m2-27';
+import { share100 } from './safe.js?v=m2-27';
+import * as QU from './quest.js?v=m2-27';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-27';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-27';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-27';
+import * as KL from '../../shared/skills.js?v=m2-27';
+import * as TM from '../../shared/team.js?v=m2-27';
+import * as TRI from '../../shared/trial.js?v=m2-27';
+import * as GM from './gim.js?v=m2-27';
+import { firms } from './firms.js?v=m2-27';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-26'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-26'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-27'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-27'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';

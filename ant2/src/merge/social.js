@@ -1,8 +1,8 @@
 // 프로필과 알림. 사람과 봇이 같은 화면을 쓴다(봇에는 늘 '봇' 표시). 규칙은 shared/social.js.
 // 팔로우는 이 기기에 적고, 서버에는 게시판의 좋아요 자리(fol-번호)에 한 표로만 남긴다. 새 보안 규칙은 쓰지 않는다.
-import * as SO from '../../shared/social.js?v=m2-26';
-import * as BG from '../../shared/botgame.js?v=m2-26';
-import { crew } from './crew.js?v=m2-26';
+import * as SO from '../../shared/social.js?v=m2-27';
+import * as BG from '../../shared/botgame.js?v=m2-27';
+import { crew } from './crew.js?v=m2-27';
 
 export function createSocial(h) {
   const { $, $$, esc, modal, closeSheet, say, play, net, settings, board } = h; settings.fol = SO.fixFol(settings.fol); if (!(settings.sborn > 0)) { settings.sborn = Date.now(); h.save(); }
