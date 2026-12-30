@@ -376,7 +376,7 @@ export const HTML = `
   <div id="foot">모의 게임 · 투자 권유 아님</div>
   </div>
   <div id="dock" hidden>
-    <button id="muB" type="button"></button><div id="chipL"><button id="bxB" type="button" hidden></button><button id="tlB" type="button" hidden><b id="tlN"></b></button></div><button id="enB" type="button" aria-label="번개"><canvas data-ic="en" width="44" height="44"></canvas><b></b><i>+</i></button>
+    <div id="chipL"><button id="bxB" type="button" hidden></button><button id="tlB" type="button" hidden><b id="tlN"></b></button></div><button id="enB" type="button" aria-label="번개"><canvas data-ic="en" width="44" height="44"></canvas><b></b><i>+</i></button>
     <button type="button" class="pow hide2" id="powB" aria-expanded="false" aria-controls="moodB"><span id="hChg"></span><span id="hPow"></span></button><div class="mood hide2" id="moodB" hidden><span id="hMood"></span><span id="hGear"></span><span id="hBest"></span></div>
     <div class="stgr"><button id="goL" class="ar" type="button" aria-label="이전 단계">◀</button><div><b id="goN"></b><span id="goP"></span></div><button id="goR" class="ar" type="button" aria-label="다음 단계">▶</button></div>
     <div id="dk2" hidden>
@@ -384,6 +384,7 @@ export const HTML = `
     <div id="goRow"><button id="goBtn" class="btn go" type="button"></button><button id="swB" class="btn" type="button" aria-label="깬 단계 재탕하기" hidden>재탕</button></div>
     <div id="quick" role="group" aria-label="키우기 메뉴"><button type="button" data-p="up"><canvas data-ic="bld:forge" width="56" height="56" aria-hidden="true"></canvas><span>성장</span><em hidden aria-label="키울 수 있어요">↑</em></button><button type="button" data-p="team"><canvas data-ic="ant:NVDA" width="56" height="56" aria-hidden="true"></canvas><span>내 팀</span><em hidden aria-label="키울 수 있어요">↑</em></button><button type="button" data-p="pull"><canvas data-ic="bld:gacha" width="56" height="56" aria-hidden="true"></canvas><span>뽑기</span><em hidden aria-label="키울 수 있어요">↑</em></button><button type="button" data-p="dun"><canvas data-ic="boss:3" width="56" height="56" aria-hidden="true"></canvas><span>모험</span><em hidden aria-label="키울 수 있어요">↑</em></button><button type="button" data-p="miss"><canvas data-ic="bld:board" width="56" height="56" aria-hidden="true"></canvas><span>미션</span><em hidden aria-label="키울 수 있어요">↑</em></button><button type="button" id="moreB" aria-expanded="false" aria-controls="dk2"><i aria-hidden="true">⋯</i><span>더 보기</span></button></div>
   </div>
+  <div id="tpB"><button id="vwB" type="button" aria-pressed="false" aria-label="화면 깔끔하게 보기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#321B15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 20 20 4"/></svg></button><button id="muB" type="button"></button></div>
   <button id="dim" type="button" aria-label="닫기" hidden></button>
   <div id="sheet" class="panel" hidden><header><h2 id="shT"></h2><button id="shX" type="button" aria-label="닫기">✕</button></header><div id="shB" class="scroll"></div></div>
   
