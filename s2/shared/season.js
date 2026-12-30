@@ -8,7 +8,7 @@ export const KST = 324e5, DAY = 864e5, dayNo = now => Math.floor((now + KST) / D
 export const mix = (n, seed) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = h32(seed * 131 + i * 7 + 11) % (i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ── 세는 것. 새 놀이(성·미션·친구)는 연결됐을 때만 목표로 나온다
-export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 대전 이기기', quest: '러시 거점 차지', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
+export const KINDS = { clear: '러시 단계 깨기', kill: '몬스터 처치', boss: '보스 처치', ult: '떡상 모드 쓰기', dun: '던전 깨기', up: '능력 강화', trip: '원정 다녀오기', fort: '성 대전 이기기', quest: '러시 할 일 해내기', hi: '이웃과 인사', goal: '오늘 목표 마치기' };
 const wired = new Set(['clear', 'kill', 'boss', 'ult', 'dun', 'up', 'trip', 'goal']), ALT = { fort: ['kill', 22], quest: ['boss', .35], hi: ['clear', 1] };
 export const wire = (...k) => k.forEach(q => KINDS[q] && wired.add(q));
 const task = (k, n) => wired.has(k) ? [k, n] : [ALT[k][0], Math.max(1, Math.round(n * ALT[k][1]))], FROM = { dun: 4, trip: 5, quest: 4, fort: 2 };
@@ -60,7 +60,7 @@ export const THEMES = [
   { n: '왕왕 곰 대회', t: '튼튼한 몬스터가 적게 와요. 골드는 조금 더', c: '#B5733F', rush: { hp: 1.35, n: .74, gold: 1.1 }, goal: ['boss', 9] }, { n: '개미 대이동', t: '약한 몬스터가 우르르', c: '#8A6334', rush: { hp: .72, n: 1.35 }, goal: ['kill', 700] },
   { n: '성벽 축제', t: '성 탑이 신나게 쏴요', c: '#C9503E', fort: { dps: 1.15 }, goal: ['fort', 24] }, { n: '광부의 노래', t: '던전 보상이 늘어요', c: '#5B6B86', dun: { rw: 1.15 }, goal: ['dun', 7] },
   { n: '번개 연습', t: '내 공격이 빨라져요', c: '#E0A21B', rush: { rate: 1.12, hp: 1.06 }, goal: ['clear', 6] }, { n: '달밤 소풍', t: '몬스터가 천천히, 골드는 조금 더', c: '#34406E', rush: { spd: .92, gold: 1.1 }, goal: ['trip', 5] },
-  { n: '길 찾기 주간', t: '러시 거점을 많이 차지해 보세요', c: '#3FA796', rush: { xp: 1.1 }, goal: ['quest', 24] }, { n: '단단한 주간', t: '모두 튼튼해요. 오래 버텨 봐요', c: '#7A8798', rush: { hp: 1.15, dmg: 1.1 }, fort: { brick: 1.2 }, goal: ['boss', 9] },
+  { n: '길 찾기 주간', t: '러시에서 할 일을 많이 해내 보세요', c: '#3FA796', rush: { xp: 1.1 }, goal: ['quest', 24] }, { n: '단단한 주간', t: '모두 튼튼해요. 오래 버텨 봐요', c: '#7A8798', rush: { hp: 1.15, dmg: 1.1 }, fort: { brick: 1.2 }, goal: ['boss', 9] },
   { n: '버섯 잔치', t: '던전 몬스터가 순해져요', c: '#8A5BC7', dun: { hp: .88 }, goal: ['dun', 7] }, { n: '이웃 사촌', t: '서로 인사하는 한 주', c: '#5FC98D', rush: { gold: 1.06 }, goal: ['hi', 6] },
   { n: '한 방 승부', t: '나도 적도 세져요', c: '#D92F43', rush: { dmg: 1.25, hp: 1.12, spd: 1.08 }, goal: ['kill', 700] }, { n: '첫눈 오는 날', t: '모두 살금살금', c: '#8FC4E0', rush: { spd: .85, n: 1.12 }, fort: { hp: .94 }, goal: ['clear', 6] },
   { n: '별똥별 주간', t: '떡상 충전과 경험치가 조금씩', c: '#5E4384', rush: { joy: 1.15, xp: 1.08 }, goal: ['ult', 9] }, { n: '집수리 주간', t: '성 적이 조금 약해요', c: '#A97942', fort: { hp: .9 }, goal: ['fort', 24] }
