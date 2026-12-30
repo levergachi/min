@@ -14,6 +14,7 @@ const LIST = [
   'css/home.css?v=m2-26',
   'css/merge.css?v=m2-26',
   'css/mktab.css?v=m2-26',
+  'css/neat.css?v=m2-26',
   'css/pals.css?v=m2-26',
   'css/path.css?v=m2-26',
   'css/quest.css?v=m2-26',
