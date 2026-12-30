@@ -24,6 +24,7 @@ CHARTS = 'https://levergachi.github.io/charts.json'
 KEEP = 70
 MK = {'us': (ZoneInfo('America/New_York'), 9 * 60 + 30, 16 * 60 + 20), 'kr': (ZoneInfo('Asia/Seoul'), 9 * 60, 15 * 60 + 50)}
 now = lambda: dt.datetime.now(dt.timezone.utc)
+utc = lambda d: d.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 iso = lambda: now().strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
@@ -183,7 +184,7 @@ def trending(uni, B):
 # ── 커뮤니티 ───────────────────────────────────────────
 def reddit():
     A = '{http://www.w3.org/2005/Atom}'; items, fail = [], []
-    for sub in ('stocks', 'wallstreetbets', 'investing', 'StockMarket', 'LETFs'):
+    for sub in ('stocks', 'wallstreetbets', 'investing'):
         try:
             root = ET.fromstring(get(f'https://www.reddit.com/r/{sub}/hot.rss?limit=15', 'application/atom+xml', 1))
             for e in root.iter(A + 'entry'):
@@ -209,7 +210,7 @@ def ppomppu():
             out[b] = L
         except Exception as e: print('뽐뿌', b, type(e).__name__, str(e)[:80])
         time.sleep(2)
-    return out.get('stock', [])[:12] + out.get('money', [])[:5]
+    return out.get('stock', [])[:20] + out.get('money', [])[:8]
 
 
 TOPIC = re.compile(r"\b(stocks?|stock market|wall street|nasdaq|s&p ?500|earnings|shares|ipo|invest(ors?|ing|ment)|hedge funds?|etfs?|fed|interest rates?|inflation|tariffs?|nvidia|tsmc|micron|broadcom|tesla|spacex|bitcoin|semiconductors?|chipmakers?|market cap|valuation|bubble|revenue|layoffs?|recession|acquires?|acquisition|antitrust|downgrades?|upgrades? .*rating)\b", re.I)
@@ -227,6 +228,30 @@ def hackernews():
         except Exception as e: print('해커뉴스', q, type(e).__name__, str(e)[:80])
         time.sleep(1)
     return sorted(out.values(), key=lambda i: -i['n'])[:12]
+
+
+BS_OK = re.compile(r'코스피|코스닥|나스닥|S&P|미국\s?주식|미장|국장|증시|주가|주식|ETF|실적|배당|반도체|하이닉스|삼성전자|엔비디아|테슬라|금리|환율')
+BS_NO = re.compile(r'대통령|이재명|윤석열|한동훈|이준석|트럼프|민주당|국민의힘|국힘|총선|대선|탄핵|계엄|페미|섹[트스블]|#건|노출|성인|무료\s?체험|리딩|카톡|텔레그램|문의|https?:|\.com|채용|이벤트|병신|새끼|씨발|ㅅㅂ|ㅂㅅ|지랄|자살|죽')
+
+
+def bluesky(raw=None):
+    """블루스카이 공식 공개 검색(열쇠 없음): 사흘 안의 한국어 주식 글. 정치·광고·거친 말은 뺀다. 앞부분과 원문 링크만, 글쓴이 이름은 담지 않는다"""
+    out, since = {}, utc(now() - dt.timedelta(days=3))
+    for q in ('코스피', '코스닥', '나스닥', '미국주식', '하이닉스', '엔비디아', '배당주'):
+        try:
+            j = raw or json.loads(get('https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?' + urllib.parse.urlencode({'q': q, 'sort': 'latest', 'limit': 40, 'lang': 'ko'}), tries=1))
+            for x in j.get('posts', []):
+                r = x.get('record') or {}; t = re.sub(r'\s+', ' ', str(r.get('text') or '')).strip(); m = re.fullmatch(r'at://(did:[\w:.%-]+)/app\.bsky\.feed\.post/(\w+)', str(x.get('uri') or '')); d = str(x.get('indexedAt') or '')[:19] + 'Z'
+                if not m or r.get('reply') or x.get('labels') or not 12 <= len(t) or d < since or not BS_OK.search(t) or BS_NO.search(t): continue
+                k = re.sub(r'\W', '', t)[:30]
+                if k not in out: out[k] = {'t': t[:110] + ('…' if len(t) > 110 else ''), 'l': f'https://bsky.app/profile/{m[1]}/post/{m[2]}', 'd': d, 'n': int(x.get('likeCount') or 0), 'a': m[1]}
+        except Exception as e: print('블루스카이', q, type(e).__name__, str(e)[:80])
+        if not raw: time.sleep(1)
+    by, L = {}, []
+    for i in sorted(out.values(), key=lambda i: (-min(i['n'], 20), i['d']), reverse=False):   # 한 사람이 도배하지 않게 둘까지
+        a = i.pop('a'); by[a] = by.get(a, 0) + 1
+        if by[a] <= 2: L.append(i)
+    return sorted(L[:24], key=lambda i: i['d'], reverse=True)
 
 
 def blog(raw=None):
@@ -270,7 +295,6 @@ def side():
 
 
 A_, Y_ = '{http://www.w3.org/2005/Atom}', '{http://www.youtube.com/xml/schemas/2015}'
-utc = lambda d: d.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 def tubes(raw=None):
@@ -323,10 +347,31 @@ def value(uni, ask=None):
             for q in ask(S[k:k + 80]):
                 p, c = num(q.get('regularMarketPrice'), 0, 1e9), q.get('marketCap')
                 if q.get('quoteType') != 'EQUITY' or not p or not isinstance(c, (int, float)) or c <= 0 or q.get('symbol') not in S: continue
-                y = q.get('trailingAnnualDividendRate'); res[mk].append([q['symbol'], p, num(q.get('trailingPE'), 0, 2000), num(q.get('priceToBook'), 0, 500), num(y / p * 100, 0, 30) if isinstance(y, (int, float)) else None, int(c)])
+                y = q.get('trailingAnnualDividendRate'); same = q.get('financialCurrency') in (None, q.get('currency'))   # 해외 회사 증서는 재무 통화가 달라 배당·PBR 이 틀어진다
+                res[mk].append([q['symbol'], p, num(q.get('trailingPE'), 0, 2000), num(q.get('priceToBook'), 0, 500) if same else None, num(y / p * 100, 0, 30) if same and isinstance(y, (int, float)) else None, int(c)])
             time.sleep(1)
         res[mk] = sorted(res[mk], key=lambda r: -r[5])[:150]; print('가치 지표', mk, len(res[mk]), 'PER', sum(r[2] is not None for r in res[mk]), 'PBR', sum(r[3] is not None for r in res[mk]))
     return res
+
+
+def value_kr(rows, info=None, most=110):
+    """국장은 묶음 묻기에 PER·PBR 이 없어서 종목마다 묻는다. 하루 한 번이면 되니 같은 날 받은 것이 있으면 그 값을 다시 쓴다"""
+    old = load('value.json') or {}; day = dt.datetime.now(MK['kr'][0]).strftime('%y%m%d'); have = {r[0]: r for r in old.get('kr', [])} if old.get('krd') == day else {}
+    if sum(r[2] is not None or r[3] is not None for r in have.values()) >= 30: return [[r[0], r[1], *have.get(r[0], r)[2:5], r[5]] for r in rows], day
+    if not info:
+        import yfinance as yf
+        info = lambda s: yf.Ticker(s).info
+    num = lambda v, lo, hi: round(float(v), 2) if isinstance(v, (int, float)) and lo < v < hi else None; out, t0, bad = [], time.time(), 0
+    for n, r in enumerate(rows):
+        if n < most and time.time() - t0 < 420 and bad < 8:
+            try:
+                q = info(r[0]) or {}; p = r[1]; eps, bv, dv = q.get('trailingEps'), q.get('bookValue'), q.get('dividendRate') or q.get('trailingAnnualDividendRate'); div = lambda a, b: a / b if isinstance(b, (int, float)) and b > 0 else None
+                r = [r[0], p, num(q.get('trailingPE') or div(p, eps), 0, 2000), num(q.get('priceToBook') or div(p, bv), 0, 500), num(dv / p * 100, 0, 30) if isinstance(dv, (int, float)) else None, r[5]]; bad = 0
+                if n < 3: print(r)
+            except Exception as e: bad += 1; print('국장 가치', r[0], type(e).__name__, str(e)[:60])
+            time.sleep(.3)
+        out.append(r)
+    print('국장 PER', sum(r[2] is not None for r in out), 'PBR', sum(r[3] is not None for r in out), '배당', sum(r[4] is not None for r in out), round(time.time() - t0), '초'); return out, day
 
 
 def more(uni):
@@ -339,7 +384,7 @@ def more(uni):
     def va():
         r = value(uni)
         if len(r['kr']) < 30 or len(r['us']) < 30: raise RuntimeError('너무 적음')
-        save('value.json', {'v': 1, 'updated': iso(), **r})
+        r['kr'], day = value_kr(r['kr']); save('value.json', {'v': 1, 'updated': iso(), 'krd': day, **r})
     for n, f in (('유튜브', tb), ('언론사', pr), ('가치 지표', va)):
         try: f()
         except Exception as e: print(n, '실패', type(e).__name__, str(e)[:120])
@@ -350,12 +395,12 @@ def main():
     try:
         items, fail = reddit(); old = (load('community.json') or {}).get('reddit') or {}
         if items:   # 게시판마다 고르게 섞는다
-            by = {}; [by.setdefault(i['sub'], []).append(i) for i in items]; mix = [i for k in range(8) for L in by.values() for i in L[k:k + 1]]; rd = {'ok': True, 'at': iso(), 'items': mix[:24]}
+            by = {}; [by.setdefault(i['sub'], []).append(i) for i in items]; mix = [i for k in range(8) for L in by.values() for i in L[k:k + 1]]; rd = {'ok': True, 'at': iso(), 'items': mix[:15]}
             if [i['l'] for i in old.get('items', [])] == [i['l'] for i in rd['items']]: rd['at'] = old.get('at', rd['at'])
         else: rd = {**old, 'ok': False} if old.get('items') else {'ok': False, 'items': []}
         pp = ppomppu(); o2 = (load('community.json') or {}).get('kr') or {}; kr = {'ok': True, 'items': pp} if pp else {**o2, 'ok': False} if o2.get('items') else {'ok': False, 'items': []}
-        hn = hackernews(); o3 = (load('community.json') or {}).get('hn') or {}; hk = {'ok': True, 'items': hn} if hn else {**o3, 'ok': False} if o3.get('items') else {'ok': False, 'items': []}; print('뽐뿌', len(pp), '해커뉴스', len(hn))
-        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd, 'kr': kr, 'hn': hk}); ok += bool(items or pp)
+        hn = hackernews(); o3 = (load('community.json') or {}).get('hn') or {}; hk = {'ok': True, 'items': hn} if hn else {**o3, 'ok': False} if o3.get('items') else {'ok': False, 'items': []}; bs = bluesky(); o4 = (load('community.json') or {}).get('bs') or {}; bk = {'ok': True, 'items': bs} if bs else {**o4, 'ok': False}; print('뽐뿌', len(pp), '해커뉴스', len(hn), '블루스카이', len(bs))
+        save('community.json', {'v': 1, 'updated': iso(), 'reddit': rd, 'kr': kr, 'hn': hk, 'bs': bk}); ok += bool(items or pp)
     except Exception as e: print('커뮤니티 실패', type(e).__name__, e)
     try:
         old = load('closes.json'); sy = [s for s, _ in uni]; B = bars(sy, '6mo')   # 평소 거래량과 공탐지수에 지난 날들이 필요하다
