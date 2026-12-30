@@ -24,7 +24,9 @@ export const ROUTE = {
 export const ROUTE_FROM = 8, TRAP_FROM = 6, count = s => s < 4 ? 0 : s < 10 ? 1 : s < 25 ? 2 : 3;
 /** 단계마다 정해진 미션. 새로 열린 미션은 그 단계에서 먼저 보여 주고, 바로 앞 단계와 겹치지 않게 고른다 */
 const MEMO = {};
-export function plan(s) {
+/** 새 50단계는 단계마다 푸는 문제(gim.js)가 미션 자리를 대신한다 */
+export const plan = s => s <= 50 ? { list: [], at: [], routes: [], fresh: '' } : planOld(s);
+export function planOld(s) {
   s = Math.floor(s); if (s > 400) s = 200 + s % 200; if (MEMO[s]) return MEMO[s]; const n = count(s); if (!n) return { list: [], at: [], routes: [], fresh: '' };
   const seen = {}; let list = []; for (let q = 4; q <= s; q++) { const fr = Object.keys(KIND).find(k => KIND[k].from === q), L = Object.keys(KIND).filter(k => KIND[k].from <= q && k !== fr).map((k, i) => [Math.min(9, q - (seen[k] ?? q - 9)) - (seen[k] === q - 1 ? 99 : 0) + h32(q * 131 + i * 977) % 5, k]).sort((x, y) => y[0] - x[0]); list = [...(fr ? [fr] : []), ...L.map(x => x[1])].slice(0, count(q)); for (const k of list) seen[k] = q; }
   const routes = s < ROUTE_FROM ? [] : h32(s * 77 + 5) % 3 === 0 ? ['safe', 'gold', 'elite'] : h32(s * 77 + 5) % 3 === 1 ? ['safe', 'gold'] : ['safe', 'elite'];

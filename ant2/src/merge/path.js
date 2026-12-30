@@ -1,6 +1,6 @@
 // 길잡이 화면: 얇은 퀘스트 줄, 눌러야 할 곳을 가리키는 손가락, 자물쇠, 도움말. 규칙은 shared/path.js.
 // host = { $, load, save, modal, close, say, play, icon, ricon, root:()=>러시 그림자 뿌리, view:()=>상태, cost:()=>값, give(보상), go(자리), tab:()=>탭, dv:()=>'fort'|'nest', battling:()=>bool, deck(n), readonly:()=>bool, reduced, isNew, onOpen() }
-import * as P from '../../shared/path.js?v=m2-25';
+import * as P from '../../shared/path.js?v=m2-26';
 /** 기능 → 잠글 곳. H 는 숨기기만, 나머지는 곧 열릴 때 자물쇠로 보인다. nav 는 늘 자물쇠로 보인다 */
 const LOCK = {
   rush: ['nav:#t-rush'], plaza: ['nav:#t-plaza'], signal: ['nav:#t-signal', 'H:#seed'],
@@ -17,17 +17,17 @@ const HAND = '<svg viewBox="0 0 40 44" width="40" height="44" aria-hidden="true"
 const PAD = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#3a2116" stroke-width="2.6"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="#ffc53e" stroke="#3a2116" stroke-width="2.2"/></svg>';
 const RSTYLE = '.phd{display:none!important}.learn #tip{display:none!important}.stgr:has(>.ar.phd){grid-template-columns:minmax(0,1fr)!important}.learn .dot:not(.plk)::after,.learn .rd{display:none!important}.seg:has(>.phd){grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.seg:has(>.phd):not(:has(>:not(.phd)~:not(.phd))){display:none}.plk{position:relative;filter:grayscale(.85);opacity:.72}.plk::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;background:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#3a2116" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="#ffc53e" stroke="#3a2116" stroke-width="2.2"/></svg>') + '") center/contain no-repeat}';
 /** 전투 중 한 줄. 처음 한두 번만 나온다 */
-const BATTLE = { start: ['누른 채 끌면 움직여요', 2, 7], moved: ['잘했어요! 쏘는 건 저절로 돼요', 1, 3.5], dodge: ['붉은 자리가 보이면 비켜나요', 2, 4], gem: ['초록 보석을 모으면 기술을 골라요', 1, 4], roll: ['구르는 동안은 맞지 않아요', 1, 3], levelup: ['하나를 고르면 바로 세져요', 2, 6], ult: ['떡상이 찼어요. 오른쪽 아래를 눌러요', 2, 5], boss: ['대장이 와요. 붉은 자리를 피해요', 2, 4], win: ['', 0, 0], lose: ['괜찮아요. 공격 훈련을 하면 더 멀리 가요', 2, 5] };
+const BATTLE = { start: ['누른 채 끌면 움직여요', 2, 7], idle: ['누른 채 끌어서 노란 화살표 쪽으로 가요', 4, 9], moved: ['잘했어요! 쏘는 건 저절로 돼요', 1, 3.5], dodge: ['붉은 자리가 보이면 비켜나요', 2, 4], gem: ['한 무리를 다 잡으면 기술을 골라요', 1, 4], roll: ['구르는 동안은 맞지 않아요', 1, 3], levelup: ['하나를 고르면 바로 세져요', 2, 6], ult: ['떡상이 찼어요. 오른쪽 아래를 눌러요', 2, 5], boss: ['대장이 와요. 붉은 자리를 피해요', 2, 4], win: ['', 0, 0], lose: ['괜찮아요. 공격 훈련을 하면 더 멀리 가요', 2, 5] };
 /** 화면마다 여기서 하는 일: [그림, 이름, 설명, 기능] */
 const HELP = {
   nest: ['내 굴', [['earn', '금고', '가만히 있어도 골드가 쌓여요', 'rooms'], ['atk', '망루와 성벽', '성의 공격과 체력이 올라요', 'fort'], ['camp', '새 방', '단계를 깨면 지을 수 있는 방이 늘어요', 'camp'], ['rush', '주황색 단추', '러시로 싸우러 가요', '']]],
   fort: ['성 대전', [['wall', '왼쪽은 내 성', '부대를 보내 오른쪽 상대 가게를 무너뜨려요', 'fort'], ['atk', '아래 카드', '자금이 모이면 켜져요. 눌러서 보내면 15% 더 세요', 'fput'], ['bolt', '돌격·벼락·수리·대장', '급할 때만 눌러도 돼요', 'fcmd'], ['hall', '가운데 깃발', '혼자 서 있으면 차지해요. 자금이 30% 빨리 모여요', 'fput'], ['smith', '알아서 편성·강화', '켜 두면 모의 전투로 가장 잘 이기는 편성을 골라요', 'fput'], ['hall', '킹덤과 도전', '이긴 곳은 내 땅이 되어 세금이 쌓이고, 다른 사람 성에도 도전해요', 'fup']]],
-  rush: ['러시', [['rush', '출격', '한 단계를 깨면 다음 단계가 열려요', ''], ['R:bld:forge', '성장', '골드로 공격과 체력을 올려요', 'up'], ['R:ant:NVDA', '내 팀', '골고루를 누르면 동료, 장비, 펫을 한 번에 맞춰 줘요', 'gear'], ['R:bld:gacha', '뽑기', '각설탕으로 새 개미를 만나요', 'pull'], ['R:boss:3', '모험', '던전은 강화 재료를, 원정은 쉬는 동안 선물을 줘요', 'dun']]],
-  battle: ['싸우는 동안', [['rush', '움직이기', '화면을 누른 채 끌어요. 쏘는 건 저절로 돼요', ''], ['mine', '초록 보석', '모으면 기술을 하나 골라요', ''], ['bolt', '떡상', '다 차면 잠깐 아주 세져요', '']]],
-  plaza: ['광장', [['plaza', '채팅', '다른 개미와 이야기해요. 봇에는 봇 표시가 있어요', 'plaza'], ['book', '게시판', '글과 댓글을 남겨요', 'plaza'], ['pal', '친구', '하루 한 번 응원하면 둘 다 각설탕을 받아요', 'pal']]],
+  rush: ['러시', [['rush', '출격', '한 단계를 깨면 다음 단계가 열려요', ''], ['R:bld:forge', '성장', '능력, 장비, 동료, 펫을 한 화면에서 키워요. 한 번에 키우기도 있어요', 'up'], ['R:ant:NVDA', '내 팀', '골고루를 누르면 동료, 장비, 펫을 한 번에 맞춰 줘요', 'gear'], ['R:bld:gacha', '뽑기', '각설탕으로 새 개미를 만나요', 'pull'], ['R:boss:3', '모험', '던전은 강화 재료를, 원정은 쉬는 동안 선물을 줘요', 'dun']]],
+  battle: ['싸우는 동안', [['rush', '움직이기', '화면을 누른 채 끌어요. 쏘는 건 저절로 돼요', ''], ['hall', '할 일', '위쪽 글씨가 지금 할 일이에요. 노란 화살표를 따라가요. 해낼 때마다 기술 하나를 받아요', ''], ['wall', '벽', '뒤에 숨으면 총알이 막혀요', ''], ['atk', '대장', '초록 글씨가 뜰 때 때리면 크게 깎여요', ''], ['bolt', '떡상', '다 차면 잠깐 아주 세져요', ''], ['camp', '자동', '왼쪽 위를 누르면 길도 찾고 문제도 풀어요', '']]],
+  plaza: ['광장', [['plaza', '채팅', '다른 개미와 이야기해요. 봇에는 봇 표시가 있어요', 'plaza'], ['book', '게시판', '글과 댓글을 남겨요. 내 활동에서 고치고 지워요', 'plaza'], ['pal', '친구', '하루 한 번 응원하면 둘 다 각설탕을 받아요', 'pal']]],
   signal: ['시장', [['signal', '시장', '지수·히트맵·뉴스를 한눈에 봐요. 칸을 누르면 자세히 나와요', 'signal'], ['book', '배우기', '주식에서 쓰는 말을 쉽게 알려 줘요', 'signal'], ['usd', '모의투자', '가짜 달러로 하는 연습이에요. 투자 권유가 아니에요', 'invest']]]
 };
-const WORDS = [['번개', '출격과 재탕에 써요. 밤 12시가 지나면 30까지 차고, 레벨·퀘스트·미션·쉬는 상자에서도 나와요'], ['재탕', '이미 깬 단계의 보상을 싸우지 않고 바로 받는 거예요. 번개를 2씩 써요'], ['쉬는 상자', '1·3·6시간마다 커지는 상자예요. 게임을 꺼도 시간이 가요'], ['레벨 카드', '레벨이 오를 때마다 한 장씩 골라요. 고른 만큼 계속 세져요'], ['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '15단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
+const WORDS = [['할 일', '러시에서 대장이 나오기 전에 하는 일이에요. 판마다 달라요'], ['변신', '판에 따라 내 개미가 커지거나 작아지거나 빨라지는 거예요. 그 판에서만 이어져요'], ['돌격대', '대장 한 칸이 깨지면 잠깐 몰려오는 졸병들이에요. 피하면서 쓸어 담아요'], ['부활', '쓰러졌을 때 그 자리에서 다시 일어나는 거예요. 높은 단계일수록 횟수가 줄어요'], ['번개', '출격과 재탕에 써요. 밤 12시가 지나면 30까지 차고, 레벨·퀘스트·미션·쉬는 상자에서도 나와요'], ['재탕', '이미 깬 단계의 보상을 싸우지 않고 바로 받는 거예요. 번개를 2씩 써요'], ['쉬는 상자', '1·3·6시간마다 커지는 상자예요. 게임을 꺼도 시간이 가요'], ['레벨 카드', '레벨이 오를 때마다 한 장씩 골라요. 고른 만큼 계속 세져요'], ['골드', '공격 훈련과 방 키우기에 써요. 싸우거나 쉬면 쌓여요'], ['각설탕', '뽑기에 써요. 미션과 출석에서 받아요'], ['강화석', '장비를 강화할 때 써요. 차트 광산에서 나와요'], ['부품', '성의 탑을 강화할 때 써요. 파도를 막으면 나와요'], ['떡상', '다 차면 잠깐 아주 세지는 힘이에요'], ['전투력', '내가 얼마나 센지 한 숫자로 본 거예요'], ['파도', '성으로 몰려오는 적 한 무리예요'], ['대장', '다섯 번째 파도와 단계 끝에 나오는 큰 적이에요'], ['각성', '10단계부터 직업이 더 세지는 것이에요'], ['달러', '모의투자에서만 쓰는 가짜 돈이에요']];
 const RN = { gold: ['coin', '골드'], sugar: ['sugar', '각설탕'], stone: ['R:stone', '강화석'], part: ['smith', '부품'], gear: ['R:gear:7', '장비'], ants: ['R:ant:NVDA', '개미'], en: ['R:en', '번개'] };
 
 export function createPath(h) {
@@ -141,7 +141,7 @@ export function createPath(h) {
   function off() { P.off(p); p.end = 1; pend = []; save(); apply(); h.onOpen(); tick(); }
 
   // ── 전투 중 한 줄
-  let sees = 0, btT = 0; function battle(k) { const b = BATTLE[k]; if (!on() || !b || !b[0]) { if (k === 'win') line.hidden = true; return; } if (k === 'moved' && line.dataset.k === 'start') line.hidden = true; if ((p.bt[k] || 0) >= b[1]) return; p.bt[k] = (p.bt[k] || 0) + 1; save(); line.dataset.k = k; line.firstElementChild.textContent = b[0]; line.hidden = false; clearTimeout(btT); btT = setTimeout(() => { line.hidden = true; }, b[2] * 1000); }
+  let sees = 0, btT = 0; function battle(k) { const b = BATTLE[k]; if (!on() || !b || !b[0]) { if (k === 'win') line.hidden = true; return; } if (k === 'moved' && (line.dataset.k === 'start' || line.dataset.k === 'idle')) line.hidden = true; if ((p.bt[k] || 0) >= b[1]) return; p.bt[k] = (p.bt[k] || 0) + 1; save(); line.dataset.k = k; line.firstElementChild.textContent = b[0]; line.hidden = false; clearTimeout(btT); btT = setTimeout(() => { line.hidden = true; }, b[2] * 1000); }
 
   // ── 0.2초마다
   function tick() {

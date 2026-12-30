@@ -1,13 +1,13 @@
 // 세이브 버전·백업·내보내기·가져오기. 화면과 서버를 모르는 순수 함수만 둔다(시험: tests/save_io.test.mjs).
 // st = {getItem,setItem,removeItem,keys()} — 이름은 'ac2:v1:*' 로 넘기고 시험판에서는 실제로 'ac2:m1:*' 에 적힌다(keys 도 'ac2:v1:*' 로 돌려준다).
 // 큰 원칙: 원본을 읽을 수 없거나 옮기다 실패하면 원본은 손대지 않는다. 복사본을 먼저 남긴 뒤에만 바꾼다.
-import { writeAll } from './safe.js?v=m2-25';
+import { writeAll } from './safe.js?v=m2-26';
 
-export const REL = 'm2-25', BUILD = '2026-12-26', VER = '0.9';
+export const REL = 'm2-26', BUILD = '2026-12-31', VER = '1.0';
 /** 저장 모양의 번호. 저장 칸의 모양을 바꾸면 하나 올리고 STEPS 에 옮기는 법을 한 줄 더한다 */
 export const SCHEMA = 1;
 /** 몇 번째 새 출발인가. 하나 올리면 모두 처음부터 다시 시작한다(1 = 2026-12-26). 이 번호가 없는 기록은 초기화 전 기록이다 */
-export const EPOCH = 1, isNow = a => !!a && (a.ep | 0) === EPOCH;
+export const EPOCH = 2, isNow = a => !!a && (a.ep | 0) === EPOCH;
 const P = 'ac2:v1:', META = P + 'meta', BK = P + 'backup_';
 /** 옮기고 지키는 칸. 잠금·시험 기록·기기 번호는 넣지 않는다 */
 export const BOXES = ['practice', 'rush', 'settings', 'den', 'guide', 'path'];
@@ -23,9 +23,9 @@ const boxOf = st => { const o = {}; for (const k of BOXES) { const v = read(st, 
 export function newEra(st, now = Date.now()) {
   const m = readMeta(st); if ((m?.ep | 0) >= EPOCH || m && m.schema > SCHEMA) return { k: '' };
   const mark = [META, JSON.stringify({ schema: SCHEMA, at: now, rel: REL, ep: EPOCH })], box = boxOf(st), GO = ['practice', 'rush', 'guide', 'path'];
-  const COPY = P + 'era_' + EPOCH, keepOf = raw => { let a = null; try { a = JSON.parse(raw); } catch { /* 깨진 기록: 글자 그대로 남겨 둔다 */ } return { nick: typeof a?.nick === 'string' ? a.nick.slice(0, 12) : '', uid: typeof a?.uid === 'string' ? a.uid : '', code: typeof a?.cloud?.code === 'string' ? a.cloud.code : '' }; };
+  const COPY = P + 'era_' + EPOCH, keepOf = raw => { let a = null; try { a = JSON.parse(raw); } catch { /* 깨진 기록: 글자 그대로 남겨 둔다 */ } return { nick: typeof a?.nick === 'string' ? a.nick.slice(0, 12) : '', uid: typeof a?.uid === 'string' ? a.uid : '', code: typeof a?.cloud?.code === 'string' ? a.cloud.code : '', acc: a && typeof a === 'object' ? a : null, rush: rushOf(box.rush) }; }; const rushOf = t => { try { const o = JSON.parse(t); return o && typeof o === 'object' ? o : null; } catch { return null; } };
   if (box.practice == null && box.rush == null) {   // 비우다가 멈춘 적이 있으면 남겨 둔 사본에서 이름과 코드를 이어 준다
-    let old = null; try { old = JSON.parse(read(st, COPY)); } catch { /* 없음 */ } const e = writeAll(st, [mark]); return e ? { k: e } : old?.box ? { k: 'reset', keep: keepOf(old.box.practice) } : { k: 'fresh' };
+    let old = null; try { old = JSON.parse(read(st, COPY)); } catch { /* 없음 */ } const e = writeAll(st, [mark]); return e ? { k: e } : old?.box ? { k: 'reset', keep: { ...keepOf(old.box.practice), rush: rushOf(old.box.rush) } } : { k: 'fresh' };
   }
   const cp = JSON.stringify({ v: 1, at: now, why: 'era', rel: m?.rel || '', box }); let e = writeAll(st, [[COPY, cp]]);
   for (const b of e ? allBackups(st).reverse() : []) { try { st.removeItem(b.key); } catch { break; } e = writeAll(st, [[COPY, cp]]); if (!e) break; }   // 자리가 모자랄 때만 오래된 백업부터 비운다

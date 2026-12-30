@@ -6,7 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
-import { codeOf, palRoom } from '../../shared/pals.js?v=m2-25';
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-26';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -98,8 +98,8 @@ export function createNet(cfg, h) {
   async function putRank(row) { await st.D.set(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
   async function dropRank() { await st.D.remove(R(`rooms/${rankRoom(Date.now())}/users/${st.uid}`)); }
 
-  // 러시 주간 순위: rooms/ac2-rush2-<주차>/users/{uid} {nick, pts=러시 최고 스테이지, title, ts} — 기존 규칙 안
-  const denRoom = () => 'ac2-rush2-' + weekId(Date.now());
+  // 러시 주간 순위: rooms/ac2-rush3-<주차>/users/{uid} {nick, pts=러시 최고 스테이지, title, ts} — 기존 규칙 안
+  const denRoom = () => 'ac2-rush3-' + weekId(Date.now());
   async function readDen() { const s = await st.D.get(st.D.query(R(`rooms/${denRoom()}/users`), st.D.limitToLast(300))); const v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), pts: +r.pts || 0, title: String(r.title || '').slice(0, 12), me: uid === st.uid })).sort((x, y) => y.pts - x.pts); }
   async function putDen(row) { await st.D.set(R(`rooms/${denRoom()}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
 
@@ -119,7 +119,7 @@ export function createNet(cfg, h) {
 
   // 게시판: 글·댓글은 chat(수정·삭제 불가), 좋아요는 votes(본인 칸만). 규칙은 그대로 쓴다
   const BOARD = 'ac2-board-01';
-  function boardOpen(cb) { const D = st.D, q = D.query(R(`rooms/${BOARD}/chat`), D.orderByChild('ts'), D.limitToLast(200)); unsub.push(D.onChildAdded(q, s => { const v = s.val(), t = (k, n) => typeof v[k] === 'string' ? v[k].slice(0, n) : undefined; if (v && typeof v.text === 'string') cb({ id: s.key, uid: String(v.uid || ''), nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || Date.now(), more: t('more', 400), tag: t('tag', 8), re: t('re', 60), del: t('del', 60), ttl: t('ttl', 12), ch: t('ch', 24), st: +v.st || 0 }); })); }
+  function boardOpen(cb) { const D = st.D, q = D.query(R(`rooms/${BOARD}/chat`), D.orderByChild('ts'), D.limitToLast(400)); unsub.push(D.onChildAdded(q, s => { const v = s.val(), t = (k, n) => typeof v[k] === 'string' ? v[k].slice(0, n) : undefined; if (v && typeof v.text === 'string') cb({ id: s.key, uid: String(v.uid || ''), nick: String(v.nick || '').slice(0, 12), text: v.text.slice(0, 120), ts: +v.ts || Date.now(), more: t('more', 400), tag: t('tag', 8), re: t('re', 60), del: t('del', 60), ed: t('ed', 60), ttl: t('ttl', 12), ch: t('ch', 24), st: +v.st || 0 }); })); }
   async function boardSend(row) { const D = st.D; await D.set(D.push(R(`rooms/${BOARD}/chat`)), { ...row, uid: st.uid, ts: D.serverTimestamp() }); }
   function watchVotes(topic, cb) { unsub.push(st.D.onValue(R(`rooms/${BOARD}/votes/${topic}`), s => cb(s.val()), () => {})); }
   async function vote(topic, on) { const r = R(`rooms/${BOARD}/votes/${topic}/${st.uid}`); if (on) await st.D.set(r, 'up'); else await st.D.remove(r); }
@@ -141,10 +141,10 @@ export function createNet(cfg, h) {
   function visitStart(info) { unsub.push(st.D.onValue(R('.info/connected'), async s => { if (s.val() !== true) return; try { if (!vOn || Date.now() - vAt > 6e5) await vNew(info); else { await st.D.update(vRef, { ...vRow(info), off: st.D.serverTimestamp() }); vAt = Date.now(); st.D.onDisconnect(vRef).update({ off: st.D.serverTimestamp() }).catch(() => {}); } } catch (e) { h.onError?.('visit', e); } })); }
   /** 화면을 보고 있는 동안 1분마다. 10분 넘게 떠났다 오면 새 방문으로 센다 */
   function visitTouch(info) { if (st.status !== 'online' || st.offline) return; if (!vOn || Date.now() - vAt > 6e5) { vNew(info).catch(e => h.onError?.('visit', e)); return; } vAt = Date.now(); st.D.update(vRef, { ...vRow(info), off: st.D.serverTimestamp() }).catch(() => {}); }
-  // 투자·러시 기간별 순위: rooms/ac2n-<갈래>-<기간>/users/{uid}. 이름 끝의 2 와 n 은 2026-12-26 초기화 뒤의 새 순위판이라는 뜻(예전 방은 읽지 않는다)
-  async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
-  async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/ac2n-${kind}-${key}/users/${st.uid}`)); }
-  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/ac2n-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, gr: String(r.gr || '').slice(0, 130), ts: +r.ts || 0, me: uid === st.uid })); }
+  // 투자·러시 기간별 순위: rooms/ac2m-<갈래>-<기간>/users/{uid} (투자 iv 는 ac2n 그대로). m 은 시즌 2. 이름 끝의 2 와 n 은 2026-12-26 초기화 뒤의 새 순위판이라는 뜻(예전 방은 읽지 않는다)
+  async function putBoardRank(kind, key, row) { await st.D.set(R(`rooms/${kind === 'iv' ? 'ac2n' : 'ac2m'}-${kind}-${key}/users/${st.uid}`), { ...row, ts: st.D.serverTimestamp() }); }
+  async function dropBoardRank(kind, key) { await st.D.remove(R(`rooms/${kind === 'iv' ? 'ac2n' : 'ac2m'}-${kind}-${key}/users/${st.uid}`)); }
+  async function readBoardRank(kind, key) { const s = await st.D.get(st.D.query(R(`rooms/${kind === 'iv' ? 'ac2n' : 'ac2m'}-${kind}-${key}/users`), st.D.limitToLast(500))), v = s.val() || {}; return Object.entries(v).map(([uid, r]) => ({ uid, nick: String(r.nick || '').slice(0, 12), title: String(r.title || '').slice(0, 12), pts: +r.pts || 0, stv: +r.stv || 0, gr: String(r.gr || '').slice(0, 130), ts: +r.ts || 0, me: uid === st.uid })); }
 
   // 친구: 기존 규칙의 fr(내 친구 목록)·freq(받은 요청)과, 공개 모습 한 줄(rooms/ac2m-pal-<코드>/users/{uid})만 쓴다. 우편은 쓰지 않는다
   const palRef = uid => R(`rooms/${palRoom(codeOf(uid))}/users/${uid}`), palPut = row => st.D.set(palRef(st.uid), { ...row, ts: st.D.serverTimestamp() }), palOff = () => st.D.remove(palRef(st.uid)), palGet = uid => st.D.get(palRef(uid)).then(s => s.val());

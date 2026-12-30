@@ -1,5 +1,5 @@
-import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-25';
-import * as PG from '../../shared/progress.js?v=m2-25';
+import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-26';
+import * as PG from '../../shared/progress.js?v=m2-26';
 // 방장 관리. 코드가 맞는지는 서버 보안 규칙(hosts/{uid})이 판정한다. 이 파일에는 코드가 들어 있지 않다.
 export const TUNE = {                                  // 게임 조절값: 이름, 최소, 최대, 한 칸
   spd: ['전투 속도', .5, 2, .1], hp: ['적 체력', .2, 5, .1], dmg: ['적 공격력', .2, 5, .1], cnt: ['적 수', .4, 2, .1], gold: ['러시 골드', .2, 10, .1], den: ['굴 골드', .2, 10, .1], xp: ['카드 뜨는 빠르기', .5, 3, .1], seed: ['달러 지급', 0, 10, .5]
@@ -33,7 +33,7 @@ export function visitStats(rows, now = Date.now()) {
 }
 const when = ts => new Date(ts).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
-const NOTES = [['🎉 공개 인사', '주식개미 월가정복 무료 베타를 시작했어요! 불편한 점은 설정 → 도움말 → 운영자에게 말하기로 알려 주세요.'], ['🔧 업데이트', '새 버전이 나왔어요. 화면을 새로 고치면 바로 만날 수 있어요.'], ['🐻 레이드 모집', '오늘 밤 레이드 같이 해요! 러시 → 모험 → 레이드에서 만나요.'], ['🙏 불편 사과', '이용에 불편을 드려 죄송해요. 문제를 고쳤고, 기록은 모두 안전해요.']];
+const NOTES = [['🎉 공개 인사', '주식개미 월가정복이 정식으로 문을 열었어요! 불편한 점은 설정 → 도움말 → 운영자에게 말하기로 알려 주세요.'], ['🔧 업데이트', '새 버전이 나왔어요. 화면을 새로 고치면 바로 만날 수 있어요.'], ['🐻 레이드 모집', '오늘 밤 레이드 같이 해요! 러시 → 모험 → 레이드에서 만나요.'], ['🙏 불편 사과', '이용에 불편을 드려 죄송해요. 문제를 고쳤고, 기록은 모두 안전해요.']];
 const LINKS = [['오카방', 'https://open.kakao.com/o/gq92qKDi'], ['유튜브', 'https://www.youtube.com/@lega_value'], ['블로그', 'https://blog.naver.com/leverage_expert'], ['저점신호', 'https://levergachi.github.io/']];
 
 export function createAdmin(ctx) {
@@ -47,7 +47,7 @@ export function createAdmin(ctx) {
     const go = async () => { const v = $('#hcode').value.trim(); if (!v || busy) return; busy = true; $('#hmsg').textContent = '확인하는 중…'; try { await net.hostIn(v); on = true; store.set(KEY, '1'); play('jack'); ctx.onHost?.(true); panel(); } catch { if ($('#hmsg')) $('#hmsg').textContent = '코드가 맞지 않거나 연결이 끊겼어요.'; } finally { busy = false; } };
     $('#hgo').onclick = go; $('#hcode').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#hcode')?.focus(), 60);
   }
-  const TABS = [['now', '현황', '📊'], ['who', '접속자', '👥'], ['log', '이용자', '📈'], ['tune', '게임 조절', '🎚️'], ['msg', '공지', '📣'], ['mail', '전체 선물', '🎁'], ['chat', '채팅 관리', '💬'], ['rep', '신고', '🚨'], ['test', '시험 도구', '🧪']];
+  const TABS = [['now', '현황', '📊'], ['who', '접속자', '👥'], ['log', '이용자', '📈'], ['tune', '게임 조절', '🎚️'], ['msg', '공지', '📣'], ['sns', '내 소식', '🍹'], ['mail', '전체 선물', '🎁'], ['chat', '채팅 관리', '💬'], ['rep', '신고', '🚨'], ['test', '시험 도구', '🧪']];
   function panel() {
     modal('방장 관리', '<div class="htabs" role="tablist">' + TABS.map(([k, n, i]) => '<button data-h="' + k + '" role="tab" class="' + (k === tab ? 'on' : '') + '"><i aria-hidden="true">' + i + '</i>' + n + '</button>').join('') + '</div><div id="hbody"></div><div class="hnav"><button id="hPrev" class="sub"></button><button id="hNext" class="sub"></button></div>');
     const at = () => TABS.findIndex(t => t[0] === tab), turn = d => pickTab(TABS[(at() + d + TABS.length) % TABS.length][0]);
@@ -119,6 +119,12 @@ export function createAdmin(ctx) {
         $('#hnp').onclick = () => { const n = note(), l = linkOf(n); if (!good(n)) return; modal('방장 공지', '<p class="gsay">' + esc(n.t || '(내용 없음)') + '</p>' + (l ? '<a class="sub wide nlk" target="_blank" rel="noopener noreferrer" href="' + esc(l.u) + '">' + esc(l.b) + ' ↗</a>' : '') + '<button class="go wide" id="nok">확인</button><p class="tiny">미리 보기예요. 아직 올리지 않았어요.</p>', { back: panel }); $('#nok').onclick = () => { panel(); $('#hnote').value = n.t; $('#hnl').value = n.l; $('#hnb').value = n.b; }; };
         const past = () => { const o = cfg().note, L = Array.isArray(cfg().notes) ? cfg().notes : []; return (o?.t && !L.some(q => q.ts === o.ts) ? [o, ...L] : L).slice(0, 10); };
         $('#hns').onclick = () => { const n = note(); if (good(n)) put({ note: n, notes: past() }, n.t ? '공지를 올렸어요' : '공지를 내렸어요', n.t ? '공지 올림' : '공지 내림'); }; $('#hnx').onclick = async () => { await put({ note: { t: '', ts: Date.now() }, notes: past() }, '공지를 내렸어요', '공지 내림'); $('#hnote').value = ''; }; $('#hnc').onclick = e => { const b = e.currentTarget; if (!b.dataset.a) { b.dataset.a = 1; b.textContent = '한 번 더 누르면 지난 공지가 모두 지워져요'; return; } delete b.dataset.a; b.textContent = '지난 공지 기록 지우기'; put({ notes: [] }, '지난 공지를 지웠어요', '지난 공지 지움'); };
+      } else if (tab === 'sns') {
+        const K = { ig: '인스타', yt: '유튜브', blog: '블로그' }, L = () => (Array.isArray(cfg().sns) ? cfg().sns : []); let k = 'ig';
+        el.innerHTML = '<p>새로 올린 글이나 영상을 봇들이 광장에서 이야기해요. 블로그는 저절로 이어지고, 인스타는 여기에 넣어 주세요.</p><div class="hquick">' + Object.entries(K).map(([q, n]) => '<button class="sub" data-sk="' + q + '">' + n + '</button>').join('') + '</div><input id="sns_t" class="wide" maxlength="60" placeholder="제목 (예: 연말에 꼭 챙길 돈 3가지)" aria-label="소식 제목"><input id="sns_l" class="wide" maxlength="200" inputmode="url" placeholder="https:// 로 시작하는 주소" aria-label="소식 주소"><button id="sns_go" class="go wide">봇들에게 알리기</button><h3>알린 소식 <small>사흘 동안 이야기해요</small></h3><div id="sns_v"></div>';
+        const show = () => { $$('#hbody [data-sk]').forEach(b => b.classList.toggle('on', b.dataset.sk === k)); $('#sns_v').innerHTML = L().map((q, i) => '<div class="hrow act"><b>' + (K[q.k] || '') + '</b><span>' + esc(q.t) + '<br>' + when(q.ts) + '</span><div><button data-sx="' + i + '">빼기</button></div></div>').join('') || '<p class="mid">아직 없어요.</p>'; $$('#hbody [data-sx]').forEach(b => b.onclick = async () => { await put({ sns: L().filter((_, i) => i !== +b.dataset.sx) }, '뺐어요', '내 소식 뺌'); if (alive()) show(); }); }; show();
+        $$('#hbody [data-sk]').forEach(b => b.onclick = () => { k = b.dataset.sk; play('tap'); show(); });
+        $('#sns_go').onclick = async () => { const t = $('#sns_t').value.trim().slice(0, 60), l = linkOf({ l: $('#sns_l').value.trim() }); if (!t) { say('제목을 적어 주세요'); return; } if (!l) { say('주소는 https:// 로 시작해야 해요'); return; } await put({ sns: [{ k, t, l: l.u, ts: Date.now() }, ...L()].slice(0, 6) }, '봇들이 곧 이야기해요', '내 소식: ' + K[k]); if (alive()) { $('#sns_t').value = $('#sns_l').value = ''; show(); } };
       } else if (tab === 'mail') {
         const m = cfg().mail, live = mailOf(cfg()), D = [[1, '하루'], [3, '3일'], [7, '7일'], [30, '30일']]; let k = live?.k || 'sugar', d = 7;
         el.innerHTML = '<p>기간 안에 들어온 <b>모든 사람</b>이 한 번씩 받아요. 새로 온 사람도 받아요. 공개 기념이나 점검 보상에 쓰기 좋아요.</p>' + (live ? '<div class="box"><div class="hrow act"><b>보내는 중</b><span>' + MAIL[live.k][0] + ' ' + live.n.toLocaleString('ko-KR') + ' · ' + leftOf(live.u - Date.now()) + ' 남음<br>' + esc(live.t) + '</span><div><button id="mlx">그만 보내기</button></div></div></div>' : '<p class="mid">' + (m ? '지난 선물은 끝났어요.' : '지금 보내는 전체 선물이 없어요.') + '</p>') + '<h3>무엇을</h3><div class="hgrid tri">' + Object.entries(MAIL).map(([q, [n]]) => '<button class="sub" data-mk="' + q + '">' + n + '</button>').join('') + '</div><div class="row"><input id="mln" inputmode="numeric" maxlength="9" aria-label="선물 개수"></div><p class="tiny" id="mlm"></p><h3>얼마 동안</h3><div class="hquick">' + D.map(([q, n]) => '<button class="sub" data-md="' + q + '">' + n + '</button>').join('') + '</div><h3>한마디</h3><div class="row"><input id="mlt" maxlength="60" placeholder="예: 무료 공개 기념 선물이에요!" aria-label="선물 인사말"></div><button id="mls" class="go wide">모두에게 보내기</button>';
