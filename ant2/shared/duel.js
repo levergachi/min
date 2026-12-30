@@ -1,11 +1,11 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-26';
-import * as FO from './foe.js?v=m2-26';
-import { twistOf, mods, TWIST } from './twist.js?v=m2-26';
-export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-26';
-import { ROAD, roadOf, spot } from './road.js?v=m2-26';
+import * as F from './fort.js?v=m2-27';
+import * as FO from './foe.js?v=m2-27';
+import { twistOf, mods, TWIST } from './twist.js?v=m2-27';
+export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-27';
+import { ROAD, roadOf, spot } from './road.js?v=m2-27';
 export { twistOf, TWIST, ROAD, roadOf, spot };
 /** 50단계가 끝이다. dw = 새 단계 → 예전 100단계 자(적의 세기·구성은 이 자로 잰 표를 그대로 쓴다), tw = 예전 '열리는 단계' → 새 단계 */
 export const LAST = 50, dw = t => { t = Math.max(1, Math.min(LAST, t)); const c = Math.floor((t - 1) / 5); return c * 10 + (c ? [2, 4, 5, 8, 10] : [1, 3, 5, 7, 10])[Math.floor(t - 1) % 5]; }, tw = old => { for (let t = 1; t < LAST; t++) if (dw(t) >= old) return t; return LAST; };
