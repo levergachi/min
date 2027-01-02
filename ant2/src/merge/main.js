@@ -1,61 +1,62 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-27';
-import * as M from '../../shared/merge.js?v=m2-27';
-import * as F from '../../shared/duel.js?v=m2-27';
-import * as ERA from '../../shared/era.js?v=m2-27';
-import * as TRI from '../../shared/trial.js?v=m2-27';
-import { createDuel } from './duel.js?v=m2-27';
-import { createRealm } from './realm_ui.js?v=m2-27';
-import * as X from '../../shared/rpg.js?v=m2-27';
-import { createGifts } from './gifts.js?v=m2-27';
-import * as GW from '../../shared/grow.js?v=m2-27';
-import * as JB from '../../shared/jobs.js?v=m2-27';
+import * as U from '../../shared/unit.js?v=m2-28';
+import * as M from '../../shared/merge.js?v=m2-28';
+import * as F from '../../shared/duel.js?v=m2-28';
+import * as ERA from '../../shared/era.js?v=m2-28';
+import * as TRI from '../../shared/trial.js?v=m2-28';
+import { createDuel } from './duel.js?v=m2-28';
+import { createRealm } from './realm_ui.js?v=m2-28';
+import * as X from '../../shared/rpg.js?v=m2-28';
+import { createGifts } from './gifts.js?v=m2-28';
+import * as GW from '../../shared/grow.js?v=m2-28';
+import * as JB from '../../shared/jobs.js?v=m2-28';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-27';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-27';
-import { holdStart, heldJust } from './hold.js?v=m2-27';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-27';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-27';
-import { UNI_BY } from './universe.js?v=m2-27';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-27';
-import * as STAM from '../../shared/stam.js?v=m2-27';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-27';
-import * as GD from './guard.js?v=m2-27';
+import * as SV from './safe.js?v=m2-28';
+import * as LG from '../../shared/ledger.js?v=m2-28';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-28';
+import { holdStart, heldJust } from './hold.js?v=m2-28';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-28';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-28';
+import { UNI_BY } from './universe.js?v=m2-28';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-28';
+import * as STAM from '../../shared/stam.js?v=m2-28';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-28';
+import * as GD from './guard.js?v=m2-28';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle as lvTitle0 } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-27';
-import * as SEA from '../../shared/season.js?v=m2-27';
-import { createNest, LIP } from './nest.js?v=m2-27';
-import { createHome } from './home.js?v=m2-27';
-import { createWorks, WICON } from './works_ui.js?v=m2-27';
-import * as WK from '../../shared/works.js?v=m2-27';
-import { createNet, newCode, weekId } from './net.js?v=m2-27';
-import { createHello } from './hello.js?v=m2-27';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-27';
-import { createSocial } from './social.js?v=m2-27';
-import { createBoard, BOTS } from './board.js?v=m2-27';
-import { crew, CREW } from './crew.js?v=m2-27';
-import * as BG from '../../shared/botgame.js?v=m2-27';
-import * as PG from '../../shared/progress.js?v=m2-27';
-import { createNotice, RELEASES } from './notice.js?v=m2-27';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-27';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-27';
+import { createSeason } from './season.js?v=m2-28';
+import * as SEA from '../../shared/season.js?v=m2-28';
+import { createNest, LIP } from './nest.js?v=m2-28';
+import { createHome } from './home.js?v=m2-28';
+import { createWorks, WICON } from './works_ui.js?v=m2-28';
+import * as WK from '../../shared/works.js?v=m2-28';
+import { createNet, newCode, weekId } from './net.js?v=m2-28';
+import { createHello } from './hello.js?v=m2-28';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-28';
+import { createSocial } from './social.js?v=m2-28';
+import { createBoard, BOTS } from './board.js?v=m2-28';
+import { crew, CREW } from './crew.js?v=m2-28';
+import * as BG from '../../shared/botgame.js?v=m2-28';
+import * as PG from '../../shared/progress.js?v=m2-28';
+import { createNotice, RELEASES } from './notice.js?v=m2-28';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-28';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-28';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-27';
+import { createStock } from './stock.js?v=m2-28';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-27';
-import { createBgm } from './bgm.js?v=m2-27';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-27';
-import { createSignals } from './signals.js?v=m2-27';
-import { createPath } from './path.js?v=m2-27';
-import * as IO from './save_io.js?v=m2-27';
-import { createSaveUi } from './save_ui.js?v=m2-27';
+import { createSound, IOS } from './sound.js?v=m2-28';
+import { createBgm } from './bgm.js?v=m2-28';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-28';
+import { createSignals } from './signals.js?v=m2-28';
+import { createPath } from './path.js?v=m2-28';
+import * as IO from './save_io.js?v=m2-28';
+import { createSaveUi } from './save_ui.js?v=m2-28';
 
 const levelTitle = l => GW.lvTitle(l, lvTitle0);
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
@@ -80,7 +81,8 @@ const lockedByOther = () => { const l = lockInfo(); return !!(l && l.id !== TAB 
 let readonly = !takeover && lockedByOther();
 const holdLock = () => { try { store.setItem(LOCK, JSON.stringify({ id: TAB, ts: Date.now() })); } catch { /* 저장 공간 부족: 기록 저장에서 알린다 */ } };
 if (!readonly) holdLock();
-setInterval(() => { if (readonly) return; if (lockedByOther()) { readonly = true; $('#ro').hidden = false; return; } holdLock(); }, 2000);
+// 보기 전용 창은 주인 창이 닫히면(6초 넘게 소식이 없으면) 새 기록으로 다시 열려 바로 이어 할 수 있다
+setInterval(() => { if (readonly && !frozen && !stale && !document.hidden && !lockedByOther()) { stale = true; location.reload(); return; } if (readonly) return; if (lockedByOther()) { readonly = true; $('#ro').hidden = false; return; } holdLock(); }, 2000);
 
 // ── 저장 모양을 지금 버전으로(save_io.js). 실패하면 원본과 복사본이 그대로 남고, 아래의 '기록을 읽지 못했어요' 흐름이 이어받는다
 const era = readonly ? { k: '' } : IO.newEra(store), moveErr = readonly ? '' : IO.migrate(store);
@@ -112,12 +114,24 @@ if (!ui.h8) { ui.h8 = 1; ui.dstep = ui.fstep = 0; }   // 새 첫 화면: 그림�
 const saveUi = () => { if (readonly) return; SV.writeAll(store, [[NKEY, JSON.stringify(ui)], [SKEY, JSON.stringify({ ...settings, blocked: settings.blocked.slice(-200) })]]); };
 let dirty = !!saveErr;
 /** 두 칸을 함께 적고 다시 읽어 확인한다. 돌려주는 값: ''(성공) · 'hold'(보기 전용) · 오류 이름 */
-const save = () => { if (readonly) return 'hold'; const e = SV.writeAll(store, [[KEY, JSON.stringify(acc)], [RKEY, JSON.stringify(rushData)]]); dirty = !!e; if (e && !saveErr) say('저장을 마치지 못했어요. 저장 공간을 확인해 주세요. 예전 기록은 그대로 있어요', 4200); saveErr = e; return e; };
+/* 잠들었다 깨어난 창이 옛 숫자로 덮지 않게: 내가 마지막으로 읽거나 적은 글자와 저장소의 글자가 다르면 다른 창이 그사이 적은 것이다(2027-01-02 재현: 선물이 사라짐) */
+const look2 = () => [KEY, RKEY].map(k => { try { return store.getItem(k); } catch { return null; } }); let mineRaw = look2(), stale = false;
+const overtaken = () => { const a = look2(); return a.some((v, i) => v != null && mineRaw[i] != null && v !== mineRaw[i]); };
+/** 덮지 않고 물러난다. 새 기록으로 다시 연다(보이지 않는 동안에는 기다린다) */
+function yieldTab() { if (stale) return; stale = true; readonly = true; const go = () => { if (document.hidden) return; removeEventListener('visibilitychange', go, true); try { sessionStorage.setItem('ac2:m1:stale', '1'); } catch { /* 안내만 빠진다 */ } location.reload(); }; addEventListener('visibilitychange', go, true); setTimeout(go, 60); }
+const save = () => { if (readonly) return 'hold'; if (overtaken()) { yieldTab(); return 'hold'; } const A_ = JSON.stringify(acc), R_ = JSON.stringify(rushData), e = SV.writeAll(store, [[KEY, A_], [RKEY, R_]]); if (!e) mineRaw = [A_, R_]; dirty = !!e; if (e && !saveErr) say('저장을 마치지 못했어요. 저장 공간을 확인해 주세요. 예전 기록은 그대로 있어요', 4200); saveErr = e; return e; };
 // 첫 안내 상태는 따로 적는다. 지워도 진행 기록에는 영향이 없다
 const GKEY = 'ac2:v1:guide', guide = SV.guideOf((() => { try { return store.getItem(GKEY); } catch { return ''; } })(), first);
 const saveGuide = () => { if (!readonly) SV.writeAll(store, [[GKEY, JSON.stringify(guide)]]); }, guideTo = k => { if (SV.guideNext(guide, k)) { saveGuide(); refresh(); } }, guideOn = (...k) => SV.guideOn(guide, ...k);
+/* 각설탕 내역: 0.5초마다 수가 바뀌었나 보고 까닭과 함께 적는다 */
+const LKEY = 'ac2:v1:led'; let led = LG.fix((() => { try { return JSON.parse(store.getItem(LKEY)); } catch { return []; } })()), ledN = rushData.sugar, whyT = ['', 0], ledAt = 0;
+const why = t => { whyT = [t, performance.now()]; };
+function ledTick() { const n = rushData.sugar, d = n - ledN; if (!d || readonly) return; ledN = n; const fresh = performance.now() - whyT[1] < (d < 0 ? 9e5 : 4000) && whyT[0]; led = LG.add(led, Date.now(), d, n, fresh || (d < 0 ? '사용' : rush?.battling?.() || ui.tab === 'rush' ? '러시 보상' : '보상')); SV.writeAll(store, [[LKEY, JSON.stringify(led)]]); }
+setInterval(ledTick, 500); addEventListener('pagehide', ledTick);
+addEventListener('click', e => { const b = e.composedPath().find(q => q.dataset && (q.dataset.a || q.id === 'lcR')), t = b && LG.whyOf(b.dataset.a || b.id); if (t) why(t); }, true);
 const DEV = (() => { try { let d = store.getItem('ac2:v1:dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); store.setItem('ac2:v1:dev', d); } return d; } catch { return ''; } })();
 setInterval(() => dirty && save(), 2000);
+for (const k of ['visibilitychange', 'pageshow', 'focus']) addEventListener(k, () => { if (!document.hidden && !readonly && overtaken()) yieldTab(); }, true);
 addEventListener('pagehide', () => { rush.save(); save(); saveGuide(); cloudSave(true); if (!readonly && lockInfo()?.id === TAB) store.removeItem(LOCK); });
 
 // ── 그림
@@ -484,7 +498,7 @@ function refresh() {
 // ── 보상
 /** 돌아왔을 때: 쉬는 동안 번 것과 상자를 한 화면에서 한꺼번에 받고, 바로 재탕으로 이어 간다 */
 function restReward() {
-  if (readonly || rush.battling()) return; const o = M.takeRest(acc, rushData, Date.now()); if (!o || !o.gold) { harvest(); return; }
+  if (readonly || rush.battling()) return; const o = M.takeRest(acc, rushData, Date.now()); if (!o || !o.gold) { harvest(); return; } why('쉬는 보상');
   save(); hold.gold = o.gold; hold.sugar = o.sugar || 0; refresh();
   const h = Math.floor(o.sec / 3600), m = Math.floor(o.sec % 3600 / 60), bx = rush.box(), box = bx.ok && bx.i >= 0 && canP('rush');
   modal('쉬는 동안 개미가 일했어요', '<div class="big">' + icon('coin', 40) + '<b>+' + U.short(o.gold) + '</b></div><p class="mid">' + (h ? h + '시간 ' : '') + m + '분 동안 번 골드예요.' + (o.sugar ? ' 각설탕도 ' + o.sugar + '개 모았어요.' : '') + (o.used < o.sec ? ' 한 번에 최대 ' + Math.floor(o.cap) + '시간까지 쌓여요. 버섯 농장을 키우면 늘어나요.' : '') + '</p>' + (box ? '<div class="rbx">' + ricon('box:' + bx.i, 64) + '<p><b>' + GW.BOX[bx.i].n + '도 도착했어요</b><small>열면 골드와 각설탕이 최대 10배</small></p></div>' : '') + '<button class="go wide" id="okb">' + (box ? '받고 상자 열기' : '받기') + '</button>'); const n0 = $('#heading');
@@ -493,14 +507,14 @@ function restReward() {
 }
 /** 쉬는 상자를 내 성에서 열기. 내용과 확률은 러시 화면과 같은 규칙(shared/grow.js)이다 */
 function boxSheet() {
-  if (readonly || rush.battling()) return; const r = rush.boxOpen(); if (!r) return; save(); play(r.m > 1 ? 'jack' : 'ok'); refresh(); const n = Math.floor(rush.energy().n / GW.SWEEP.en), st = rush.sweepTop();
+  if (readonly || rush.battling()) return; why('쉬는 상자'); const r = rush.boxOpen(); if (!r) return; save(); play(r.m > 1 ? 'jack' : 'ok'); refresh(); const n = Math.floor(rush.energy().n / GW.SWEEP.en), st = rush.sweepTop();
   modal(GW.BOX[r.i].n + '를 열었어요', '<div class="bxo">' + ricon('box:' + r.i, 84) + (r.m > 1 ? '<b class="bxm">골드·각설탕 ×' + r.m + '!</b>' : '') + '</div><div class="prw">' + r.rw.map(q => '<span>' + ricon(q[0], 26) + '<b' + (q[2] ? ' style="color:' + q[2] + '"' : '') + '>' + esc(q[1]) + '</b></span>').join('') + '</div><p class="tiny">불어날 확률 ' + GW.odds(GW.LUCK, k => '×' + k) + '. 상자는 1·3·6시간마다 커져요.</p>' + (n > 0 && st > 0 && canP('rush') ? '<button class="go wide" id="bxs">번개로 ' + st + '단계 재탕하기 · ' + n + '번</button>' : '') + '<button class="' + (n > 0 ? 'sub' : 'go') + ' wide" id="bxk">좋아요</button>');
   $('#bxk').onclick = closeSheet; if ($('#bxs')) $('#bxs').onclick = () => { closeSheet(); selectTab('rush', 'swp'); }; boxChip();
 }
 function boxChip() { const e = $('#bxd'); if (!e) return; const b = rushReady && !readonly && ui.tab === 'den' ? rush.box() : null, on = !!b && b.ok && b.i >= 0 && !guideOn('new', 'play', 'won'); e.hidden = !on; if (on && e.dataset.i !== String(b.i)) { e.dataset.i = b.i; e.innerHTML = ricon('box:' + b.i, 34) + '<b>열기</b>'; e.setAttribute('aria-label', GW.BOX[b.i].n + ' 열기'); } }
 $('#bxd').onclick = () => boxSheet();
 const gifts = createGifts({ $, $$, modal: (t, b) => modal(t, b), sugarIcon: w => SUGAR.replace(/width="\d+" height="\d+"/, 'width="' + w + '" height="' + w + '"'), g: () => rushData.gf, unit: () => rush.unit(), mis: () => rush.missN(), short: n => U.short(n), say, play, readonly: () => readonly || !rushReady,
-  pay: (s, g) => { rushData.sugar += s; if (g > 0) D.gain(acc, g, 'gift'); }, dot: () => badge(), done: () => { save(); refresh(); badge(); }, free: () => $('#shade').hidden && !rush.battling() && !document.hidden && !guideOn('new', 'play', 'won'),
+  pay: (s, g) => { why('선물함'); rushData.sugar += s; if (g > 0) D.gain(acc, g, 'gift'); }, dot: () => badge(), done: () => { save(); refresh(); badge(); }, free: () => $('#shade').hidden && !rush.battling() && !document.hidden && !guideOn('new', 'play', 'won'),
   attend: {
     html: () => { const a = acc.den.att, done = a.d === dayKey(), nextN = done ? a.n : a.n % 7 + 1; return '<div class="days">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<div class="' + (n < nextN || (done && n === nextN) ? 'got' : n === nextN ? 'now' : '') + '"><small>' + n + '일째</small>' + SUGAR + '<b>' + M.LOGIN[n - 1] + '</b><small>+' + U.short(M.attendGold(acc.den, rushData.stage, n)) + ' G</small></div>').join('') + '</div><p class="mid">하루 빠져도 이어져요.</p><button class="go wide" id="attb" ' + (done ? 'disabled' : '') + '>' + (done ? '오늘은 받았어요' : '오늘 보상 받기') + '</button>'; },
     bind: again => { $('#attb').onclick = () => { if (readonly) return; const r = M.attend(acc, rushData, dayKey()); if (!r) return; const usd = M.seedFor(acc.invest, 'attend', dayKey(), tune().seed); rush.stat('days', 1); save(); play('jack'); refresh(); badge(); again(); say('출석 ' + r.day + '일째 · 각설탕 +' + r.sugar + ' · 골드 +' + U.short(r.gold) + (usd ? ' · $' + usd : '')); }; }
@@ -561,12 +575,17 @@ function onBoard() {
   $('#t-plaza').classList.toggle('off', !!b && b.m === 'kick'); { const e = eventOf(c), L = $('#lockn'); L.hidden = !c.lock && !e; L.classList.toggle('ev', !c.lock && !!e); L.textContent = c.lock ? String(c.lockT || '점검 중이에요. 기록은 안전해요').slice(0, 40) : e ? e.n + ' 이벤트 · ' + leftOf(e.u - Date.now()) + ' 남음' : ''; if (e && ui.evSeen !== e.u && !rush.battling()) { ui.evSeen = e.u; saveUi(); say('방장 이벤트가 열렸어요: ' + e.n, 4000); } }
 }
 /** 전체 선물: 한 기록에 한 번. 받은 번호를 기록에 남겨 다른 기기에서 또 받지 않는다 */
-function mailIn(c) { if (readonly || rush.battling() || !$('#shade').hidden || guideOn('new')) return; const m = mailOf(c, acc.mails || []); if (!m) return; acc.mails = [...(acc.mails || []), m.id].slice(-20); if (m.k === 'gold') D.gain(acc, m.n, 'gift'); else if (m.k === 'usd') M.giftSeed(acc.invest, m.n); else rushData[m.k] = (rushData[m.k] || 0) + m.n; save(); refresh(); play('jack'); modal('선물이 왔어요!', '<div class="gmail"><i aria-hidden="true">🎁</i><b>' + MAIL[m.k][0] + ' ' + m.n.toLocaleString('ko-KR') + '</b><p>' + esc(m.t || '방장이 모두에게 보낸 선물이에요.') + '</p></div><button class="go wide" id="nok">고마워요!</button>'); $('#nok').onclick = closeSheet; }
+function mailIn(c) { if (readonly || rush.battling() || !$('#shade').hidden || guideOn('new')) return; const m = mailOf(c, acc.mails || []); if (!m) return; why('전체 선물'); acc.mails = [...(acc.mails || []), m.id].slice(-20); if (m.k === 'gold') D.gain(acc, m.n, 'gift'); else if (m.k === 'usd') M.giftSeed(acc.invest, m.n); else rushData[m.k] = (rushData[m.k] || 0) + m.n; save(); refresh(); play('jack'); modal('선물이 왔어요!', '<div class="gmail"><i aria-hidden="true">🎁</i><b>' + MAIL[m.k][0] + ' ' + m.n.toLocaleString('ko-KR') + '</b><p>' + esc(m.t || '방장이 모두에게 보낸 선물이에요.') + '</p></div><button class="go wide" id="nok">고마워요!</button>'); $('#nok').onclick = closeSheet; }
 setInterval(() => { if (!document.hidden && net.board?.()) onBoard(); }, 5000);   // 전투 중이거나 창이 열려 있어 못 본 공지·경고를 다시 확인한다
 /** 다른 사람에게 보이는 이름. 저장된 이름은 그대로 두고, 운영자처럼 보이거나 거친 이름만 바꿔 내보낸다 */
 const pubNick = () => GD.checkNick(acc.nick, admin.isHost()) ? '개미' + String([...String(net.st.uid || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 9000 + 1000) : acc.nick;
-function onGrant(v) { const k = String(v.note || '').replace(/^ac2:/, ''), n = Math.floor(+v.pts || 0); if (!/^ac2:/.test(v.note || '') || !(n > 0) || readonly) return; if (k === 'gold') D.gain(acc, n, 'gift'); else if (k === 'usd') M.giftSeed(acc.invest, n); else if (['sugar', 'stone', 'cube'].includes(k)) rushData[k] = (rushData[k] || 0) + n; else return; save(); refresh(); play('jack'); say('방장 선물이 왔어요! ' + admin.GIFT[k][0] + ' +' + n.toLocaleString('ko-KR')); }
-const useTest = f => () => { if (readonly) return; if (!acc.adm) { acc.adm = 1; } f(); save(); refresh(); rush.refresh?.(); play('ok'); say('적용했어요'); };
+/** 방장이 나에게만 보낸 선물. 기록에 적고 저장한 뒤에만 서버에서 지운다: 못 받는 창이면 그대로 둔다. 받은 번호를 남겨 두 번 받지 않는다 */
+function onGrant(v) {
+  if (readonly || frozen || overtaken()) return false; const L = [v, ...(Array.isArray(v.more) ? v.more : Object.values(v.more || {}))], got = []; acc.gids = Array.isArray(acc.gids) ? acc.gids : [];
+  for (const g of L) { const k = String(g?.note || '').replace(/^ac2:/, ''), n = Math.floor(+g?.pts || 0), id = String(g?.ts || ''); if (!/^ac2:/.test(g?.note || '') || !(n > 0) || acc.gids.includes(id)) continue; why('방장 선물'); if (k === 'gold') D.gain(acc, n, 'gift'); else if (k === 'usd') M.giftSeed(acc.invest, n); else if (['sugar', 'stone', 'cube'].includes(k)) rushData[k] = (rushData[k] || 0) + n; else continue; acc.gids = [...acc.gids, id].slice(-30); got.push(admin.GIFT[k][0] + ' +' + n.toLocaleString('ko-KR')); }
+  const e = save(); if (e) return false; if (got.length) { refresh(); play('jack'); say('방장 선물이 왔어요! ' + got.join(' · ')); } return true;
+}
+const useTest = f => () => { if (readonly) return; if (!acc.adm) { acc.adm = 1; } why('시험 도구'); f(); save(); refresh(); rush.refresh?.(); play('ok'); say('적용했어요'); };
 const admin = createAdmin({ ranks: async () => { const [a, b] = await Promise.all([net.readBoardRank('rs', 'all').catch(() => []), net.readBoardRank('dl', 'all').catch(() => [])]); return [...a.map(r => ({ uid: r.uid, nick: r.nick, st: r.pts, ts: r.ts })), ...b.map(r => ({ uid: r.uid, nick: r.nick, w: r.pts, ts: r.ts }))]; }, $, $$, esc, modal, closeSheet, say, net, play, store: { get: k => { try { return raw.getItem(k); } catch { return ''; } }, set: (k, v) => { try { v ? raw.setItem(k, v) : raw.removeItem(k); } catch { /* 저장 막힘 */ } } },
   test: [['스테이지 +1', useTest(() => { rushData.stage++; rushData.sel = rushData.stage; })], ['스테이지 +10', useTest(() => { rushData.stage += 10; rushData.sel = rushData.stage; })], ['스테이지 1로', useTest(() => { rushData.stage = rushData.sel = 1; })], ['골드 ×10', useTest(() => D.gain(acc, Math.max(1000, acc.gold * 9), 'test'))], ['각설탕 +5,000', useTest(() => { rushData.sugar += 5000; })], ['강화석 +500', useTest(() => { rushData.stone = (rushData.stone || 0) + 500; })], ['큐브 +50', useTest(() => { rushData.cube = (rushData.cube || 0) + 50; })], ['달러 +$10,000', useTest(() => M.giftSeed(acc.invest, 10000))], ['던전 횟수 채우기', useTest(() => { rushData.dun.n = {}; if (rushData.raid) rushData.raid.n = 0; })], ['굴 방 모두 +5', useTest(() => { for (const k of D.KINDS) acc.den.up[k] += 5; for (const k of X.RX) acc.den.rx[k] = Math.min(X.ROOM_MAX, (acc.den.rx[k] || 0) + 5); buildSkills(); })]] });
 
@@ -592,6 +611,12 @@ function goldSheet() {
   const d = acc.den, pm = M.perMin(d, rushData.stage), cap = X.restCap(d.rx?.farm || 0), tips = [['금고 키우기', '가만히 있어도 더 쌓여요', 'earn', () => { selectTab('den'); view('nest'); pickRoom('earn'); }], ['러시 한 판', '한 판에 약 ' + U.short(M.runGold(rushData.stage) * 2) + ' 골드', 'rush', () => selectTab('rush')], ['버섯 농장', '쉬는 동안 ' + cap + '시간까지 쌓여요', 'farm', () => { selectTab('den'); view('nest'); pickRoom('farm'); }]];
   modal('골드', '<div class="box">' + pair('가진 골드', U.short(acc.gold)) + pair('1분에', '+' + U.short(pm)) + pair('한 시간에', '+' + U.short(pm * 60)) + pair('꺼 둔 동안', '최대 ' + cap + '시간 · 약 ' + U.short(pm * 60 * cap * M.REST_RATE)) + '</div><h3>더 버는 방법</h3>' + tips.map(([n, t], i) => '<button class="sub wide gtip" data-g="' + i + '"><b>' + n + '</b><small>' + t + '</small></button>').join('') + '<details class="unitT"><summary>숫자 단위 보기</summary><p>' + U.table().map(([u, z]) => '<span><b>' + u + '</b>0이 ' + z + '개</span>').join('') + '</p></details><p class="tiny">골드는 공격 훈련, 방 키우기, 강화에 써요. 게임 안에서만 쓰는 돈이에요.</p>');
   $$('#sheet .gtip').forEach(b => b.onclick = () => { closeSheet(); tips[+b.dataset.g][3](); });
+}
+/** 각설탕 칩: 얼마를 왜 받고 썼는지. 저절로 줄어드는 일은 없다는 것을 눈으로 보게 한다 */
+function sugarSheet() {
+  ledTick(); const day = new Date(); day.setHours(0, 0, 0, 0); const q = LG.sum(led, +day), sg = d => (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('ko-KR'), when = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  modal('각설탕', '<div class="ledh">' + SUGAR + '<b>' + rushData.sugar.toLocaleString('ko-KR') + '</b><span>오늘 <em class="lup">+' + q.up.toLocaleString('ko-KR') + '</em> <em class="ldn">−' + q.dn.toLocaleString('ko-KR') + '</em></span></div><div class="row"><button class="go" id="sgP">뽑기에 쓰기</button><button class="sub" id="sgM">미션에서 모으기</button></div><h3>들어오고 나간 내역</h3>' + (led.length ? '<ul class="led">' + led.slice(0, 40).map(([t, d, n, w]) => '<li><span><b>' + esc(w) + '</b><small>' + when(t) + '</small></span><em class="' + (d > 0 ? 'lup' : 'ldn') + '">' + sg(d) + '<small>' + n.toLocaleString('ko-KR') + '</small></em></li>').join('') + '</ul>' : '<p class="mid">이제부터 여기에 적혀요.</p>') + '<p class="tiny">각설탕은 단추를 눌러 쓸 때만 줄어요. 내역은 이 기기에만 남아요.</p>');
+  $('#sgP').onclick = () => { closeSheet(); selectTab('rush', 'pull'); }; $('#sgM').onclick = () => { closeSheet(); selectTab('rush', 'miss'); };
 }
 const botText = () => '봇 이야기 ' + (settings.nobot ? '숨김' : '보임');
 // ── 설정: 값은 settings.o(이 기기)와 ui.sfx·ui.bgm, 러시의 S.set 에 있다. 바뀌면 applyOpt 가 바로 적용한다
@@ -656,7 +681,7 @@ function viewSheet() {
   const lab = () => { $$('.vlist button').forEach(b => b.setAttribute('aria-checked', String(!!ui.show[b.dataset.v]))); }; lab();
   const put = f => { for (const [k] of SHOWN) ui.show[k] = f(k); ui.clean = false; saveUi(); ctl(); lab(); play('tap'); }; $$('.vlist button').forEach(b => b.onclick = () => put(k => k === b.dataset.v ? (ui.show[k] ? 0 : 1) : ui.show[k])); $('#vmin').onclick = () => put(() => 0); $('#vall').onclick = () => put(() => 1);
 }
-$('#me').onclick = meSheet; $('#gold').onclick = goldSheet; $('#seed').onclick = () => { selectTab('signal'); sigView('invest'); };
+$('#me').onclick = meSheet; $('#gold').onclick = goldSheet; $('#sugar').onclick = sugarSheet; $('#seed').onclick = () => { selectTab('signal'); sigView('invest'); };
 /** 빨간 점은 무료로 받을 것이 있을 때만. 첫 안내 동안에는 켜지 않는다. 메뉴 단추의 점은 안에 점이 하나라도 있으면 켠다 */
 const mdots = {}; let palDot = false;
 function mdot(k, on) { mdots[k] = on && (k !== 'pal' || !!OPT.nPal); const q = !guideOn('new', 'play'); for (const n in mdots) $('#menu [data-m=' + n + ']')?.classList.toggle('dot', q && mdots[n]); $('#menub').classList.toggle('dot', q && Object.values(mdots).some(Boolean)); return on; }
@@ -716,7 +741,7 @@ function frozenSheet() {
 /** 읽지 못한 원본을 옆 칸에 옮겨 적은 뒤에만 저장 잠금을 푼다 */
 function thaw() { if (!frozen) return true; const e = SV.keepCopy(store, 'bad', { acc: boxA.raw, rush: boxR.raw }); if (e) { say('저장 공간이 부족해서 원본을 보관하지 못했어요. 그대로 둘게요'); return false; } frozen = false; readonly = false; holdLock(); if (moveErr === 'newer') IO.stamp(store); $('#ro').hidden = true; return true; }
 /** 기록 통째로 바꾸기(불러오기·처음부터). 러시 엔진이 붙잡고 있는 객체는 그대로 두고 내용만 바꾼다 */
-function putAll(a, r) { acc = a; acc.ep = IO.EPOCH; M.ensure(acc); F.ensure(acc.den); WK.ensure(acc.den); guide.step = 'done'; saveGuide(); const n = M.fixRush(r); for (const k of Object.keys(rushData)) delete rushData[k]; Object.assign(rushData, n); newWave(); buildSkills(); save(); closeSheet(); if (rush.mode() !== 'off') rush.show(rush.mode()); refresh(); }
+function putAll(a, r) { acc = a; acc.ep = IO.EPOCH; M.ensure(acc); F.ensure(acc.den); WK.ensure(acc.den); guide.step = 'done'; saveGuide(); const n = M.fixRush(r); for (const k of Object.keys(rushData)) delete rushData[k]; Object.assign(rushData, n); why('기록 불러오기'); newWave(); buildSkills(); save(); closeSheet(); if (rush.mode() !== 'off') rush.show(rush.mode()); refresh(); }
 
 // ── 광장·게시판 보호: 이용 약속, 거르기, 신고, 차단, 가리기
 const isHidden = id => !!(hcfg().hide || {})[id] || (settings.rep || []).includes(id), agreed = () => settings.rule === GD.RULE_V, sentLog = [];
@@ -953,6 +978,7 @@ $('#qhelp').onclick = () => path.help();
 buildSkills(); ctl(); applyOpt();
 // 새로고침해도 보던 탭으로 돌아온다. 처음 온 사람과 첫 안내 중에는 늘 성에서 시작한다
 selectTab([params.get('tab'), first || guideOn('new') ? 'den' : ui.tab].find(k => ['den', 'rush', 'plaza', 'signal'].includes(k)) || 'den');
+try { if (sessionStorage.getItem('ac2:m1:stale')) { sessionStorage.removeItem('ac2:m1:stale'); setTimeout(() => say('다른 창에서 더 논 기록이 있어서, 그 기록으로 다시 열었어요', 4200), 1200); } } catch { /* 안내만 빠진다 */ }
 if (readonly) { $('#ro').hidden = false; if (frozen) { $('#ro').textContent = '기록을 읽지 못했어요 · 눌러서 고르기'; frozenSheet(); } }
 if (first && !readonly) { acc.den.last = Date.now(); const go = () => { deck.set(0, true); guideTo('new'); saveGuide(); }; if (era.k === 'reset') { eraSheet(); $('#okb').onclick = closeSheet; } else if (!params.has('nohello') && (!OFFLINE || params.has('hello'))) setTimeout(() => { if ($('#shade').hidden) hello.start(); }, 350); go(); }
 else if (!readonly) restReward();

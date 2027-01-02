@@ -6,7 +6,7 @@
 //  - 시세:     mkt/q/<SYM> 읽기. 정규장에 45초 넘게 묵은 종목만 3D와 같은 형식으로 보충(Finnhub)
 //  - 신고:     reports/<push>  (운영자 열람)
 // 2D는 이름 붙은 앱('ac2')으로 초기화해 3D의 익명 계정과 분리한다.
-import { codeOf, palRoom } from '../../shared/pals.js?v=m2-27';
+import { codeOf, palRoom } from '../../shared/pals.js?v=m2-28';
 const FB_VER = '10.12.2';
 const KEYS = { acc: 'ac2:m1:', rush: 'ac2:rush:m1:', old: 'ac2:v1:' };   // old(본편 저장)는 읽기만 한다
 export const ROOM = 'ac2-bell-01';
@@ -131,8 +131,10 @@ export function createNet(cfg, h) {
   const cfgPut = o => st.D.set(R('board/cfg/ac2m'), o), banPut = (id, v) => v ? st.D.set(R('board/ban/' + id), v) : st.D.remove(R('board/ban/' + id));
   const visits = n => st.D.get(st.D.query(R('visits'), st.D.limitToLast(n))).then(s => s.val());
   const reports = () => st.D.get(st.D.query(R('reports'), st.D.limitToLast(100))).then(s => s.val()), reportDone = id => st.D.remove(R('reports/' + id));
-  const grantPut = (uid, o) => st.D.set(R('grants/' + uid), o);
-  function watchGrant(cb) { unsub.push(st.D.onValue(R('grants/' + st.uid), s => { const v = s.val(); if (v) st.D.remove(R('grants/' + st.uid)).then(() => cb(v)).catch(() => {}); }, () => {})); }
+  /** 아직 안 받은 선물이 있으면 뒤에 이어 붙인다(예전에는 새 선물이 앞 선물을 덮었다). more 는 스무 개까지 */
+  const grantPut = async (uid, o) => { let b = null; try { b = (await st.D.get(R('grants/' + uid))).val(); } catch { /* 못 읽으면 새로 적는다 */ } if (!b || !(+b.pts > 0)) return st.D.set(R('grants/' + uid), o); const more = [...(Array.isArray(b.more) ? b.more : Object.values(b.more || {})), o].slice(-20); return st.D.set(R('grants/' + uid), { ...b, more }); };
+  /** 먼저 기록에 적고(cb 가 true), 그다음에 서버에서 지운다. 못 적었으면 5초마다 다시 해 본다 */
+  function watchGrant(cb) { let v = null, t = 0; const go = () => { if (!v) return; let ok = false; try { ok = cb(v) === true; } catch { /* 다음에 다시 */ } if (ok) { v = null; clearInterval(t); t = 0; st.D.remove(R('grants/' + st.uid)).catch(() => {}); } else t ||= setInterval(go, 5000); }; unsub.push(st.D.onValue(R('grants/' + st.uid), s => { v = s.val(); if (v) go(); }, () => {})); unsub.push(() => clearInterval(t)); }
   let vRef = null, vOn = 0;
   /** 들어온 시각·나간 시각·어디까지 했는지. 서버는 '연결이 끊기면 할 일'도 맡길 때 규칙을 보므로, 줄을 먼저 만들고 나서 맡긴다.
    *  1분마다 off 를 지금으로 밀어 두면 갑자기 닫혀도 머문 시간이 남고, 방장 화면은 off 가 방금이면 접속 중으로 본다 */

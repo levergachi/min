@@ -1,10 +1,10 @@
 // 시장 탭 첫 화면: 지수 띠 → 인기 종목 → 지표 요약(누르면 펼침) → 히트맵 → 뉴스 → 커뮤니티 → 순위 → 오늘의 분위기.
 // 읽기만 한다. 자료: 같은 주소의 heat·news·calendar·data.json, Firebase mkt/q·mkt/fg(REST GET), ant2/data/*.json.
 // 이 화면이 보일 때만 45초마다 시세를 새로 받는다. 바깥 글은 모두 글자로만 넣는다(textContent).
-import { OWN } from './data.js?v=m2-27';
-import { calMerge } from '../../shared/cal27.js?v=m2-27';
-import * as K from '../../shared/mkt.js?v=m2-27';
-{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-27', import.meta.url); document.head.append(l); }
+import { OWN } from './data.js?v=m2-28';
+import { calMerge } from '../../shared/cal27.js?v=m2-28';
+import * as K from '../../shared/mkt.js?v=m2-28';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/mktab.css?v=m2-28', import.meta.url); document.head.append(l); }
 const MIN = 6e4, COIN = 'https://api.exchange.coinbase.com/products/';   // 코인베이스가 열쇠 없이 여는 공개 시세
 
 /** 내 채널: [이름, 주소, 바탕, 그림] */

@@ -1,5 +1,5 @@
 // 기업 대장과 쫄병. 대장은 그 회사 개미가 커진 모습이고, 쫄병은 그 회사 하면 떠오르는 물건이다(로고·실제 인물 없음). 그리기 도구(kit)는 rush.js 가 넘겨준다.
-import { REGA, drawRega } from './rega.js?v=m2-27';
+import { REGA, drawRega } from './rega.js?v=m2-28';
 export function firms(kit_, TRIAL) {
   const kit = kit_;
   const { el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, O, ant, CH, nameOf } = kit, g = new Proxy({}, { get: (_, k) => { const c = kit.g(), v = c[k]; return typeof v === 'function' ? v.bind(c) : v; }, set: (_, k, v) => { kit.g()[k] = v; return true; } });

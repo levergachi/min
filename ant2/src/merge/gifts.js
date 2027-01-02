@@ -1,5 +1,5 @@
 // 선물 화면: 오늘의 이벤트 · 출석 · 놀이 시간 · 미션 모두 완료. 규칙은 shared/gift.js, 출석은 shared/merge.js
-import * as X from '../../shared/gift.js?v=m2-27';
+import * as X from '../../shared/gift.js?v=m2-28';
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 /** h = { $, $$, modal, sugarIcon, g:()=>저장 칸, unit:()=>골드 단위, mis:()=>[받은,전체], short, pay(각설탕,골드), say, play, readonly, done() 저장·새로 그리기, attend:{html(),bind(다시 그리기)}, free():지금 창을 띄워도 되나 } */
 export function createGifts(h) {

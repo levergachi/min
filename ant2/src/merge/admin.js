@@ -1,10 +1,12 @@
-import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-27';
-import * as PG from '../../shared/progress.js?v=m2-27';
+import { whyRank, STEPS, hideAdd } from './guard.js?v=m2-28';
+import * as PG from '../../shared/progress.js?v=m2-28';
 // 방장 관리. 코드가 맞는지는 서버 보안 규칙(hosts/{uid})이 판정한다. 이 파일에는 코드가 들어 있지 않다.
 export const TUNE = {                                  // 게임 조절값: 이름, 최소, 최대, 한 칸
   spd: ['전투 속도', .5, 2, .1], hp: ['적 체력', .2, 5, .1], dmg: ['적 공격력', .2, 5, .1], cnt: ['적 수', .4, 2, .1], gold: ['러시 골드', .2, 10, .1], den: ['굴 골드', .2, 10, .1], xp: ['카드 뜨는 빠르기', .5, 3, .1], seed: ['달러 지급', 0, 10, .5]
 };
-export const tuneOf = c => { const t = {}; for (const k in TUNE) { const v = Number(c?.[k]); t[k] = Number.isFinite(v) ? Math.min(TUNE[k][2], Math.max(TUNE[k][1], v)) : 1; } return t; };
+/** 조절값을 저장한 때의 밸런스 번호. 골드 기준을 3배로 올린 2027-01-02(28) 앞에 맞춘 골드 배수는 새 기준에 이미 들어 있으므로 1배로 읽는다 */
+export const BAL = 28;
+export const tuneOf = c => { const t = {}, old = !((+c?.b || 0) >= BAL); for (const k in TUNE) { const v = old && (k === 'gold' || k === 'den') ? Math.min(1, Number(c?.[k]) || 1) : Number(c?.[k]); t[k] = Number.isFinite(v) ? Math.min(TUNE[k][2], Math.max(TUNE[k][1], v)) : 1; } return t; };
 /** 이벤트: 정해 둔 시간 동안 조절값에 곱한다. 끝나는 시각이 지나면 저절로 멈춘다 */
 export const EVENTS = { gold: ['골드 2배', { gold: 2, den: 2 }], card: ['카드 빨리 뜨기', { xp: 1.5 }], easy: ['쉬운 전투', { hp: .8, dmg: .7 }], swarm: ['몬스터 대소동', { cnt: 1.4, gold: 1.5 }], seed: ['모의 달러 2배', { seed: 2 }] };
 export const eventOf = (c, now = Date.now()) => { const e = c?.ev; return e && Object.hasOwn(EVENTS, e.k) && Number(e.u) > now && Number(e.u) - now <= 864e5 * 7 ? { k: e.k, u: +e.u, n: EVENTS[e.k][0], m: EVENTS[e.k][1] } : null; };
@@ -111,7 +113,7 @@ export function createAdmin(ctx) {
         $$('#hbody [data-w]').forEach(b => b.onclick = () => { const q = SW.find(z => z[0] === b.dataset.w), v = !q[3](cfg()); done({ [q[0]]: v }, q[1] + (v ? ' 켰어요' : ' 껐어요'), q[1] + (v ? ' 켬' : ' 끔')); });
         $('#lockS').onclick = () => done({ lockT: $('#lockT').value.trim().slice(0, 40) }, '점검 문구를 저장했어요', '점검 문구 바꿈');
         $$('.htune button').forEach(b => b.onclick = () => { const [, a, z, s] = TUNE[b.dataset.k]; t[b.dataset.k] = Math.round(Math.min(z, Math.max(a, t[b.dataset.k] + s * b.dataset.d)) * 10) / 10; lab(); play('tap'); });
-        $('#tnr').onclick = () => { for (const k in t) t[k] = 1; lab(); say('저장을 눌러야 적용돼요'); }; $('#tns').onclick = () => { const was = tuneOf(cfg().tune), d = Object.keys(t).filter(k => t[k] !== was[k]).map(k => TUNE[k][0] + ' ' + t[k].toFixed(1)); done({ tune: t }, '', '조절: ' + (d.join(', ') || '그대로')); };
+        $('#tnr').onclick = () => { for (const k in t) t[k] = 1; lab(); say('저장을 눌러야 적용돼요'); }; $('#tns').onclick = () => { const was = tuneOf(cfg().tune), d = Object.keys(t).filter(k => t[k] !== was[k]).map(k => TUNE[k][0] + ' ' + t[k].toFixed(1)); done({ tune: { ...t, b: BAL } }, '', '조절: ' + (d.join(', ') || '그대로')); };
       } else if (tab === 'msg') {
         el.innerHTML = '<p>이 게임에 들어온 사람에게 한 번씩 보여요. 비우고 저장하면 내려가요. 전투 중인 사람은 끝난 뒤에 봐요. 올린 공지는 메뉴 → 공지사항에 최근 10개까지 남아요.</p><textarea id="hnote" maxlength="300" rows="4" aria-label="공지 내용">' + esc(cfg().note?.t || '') + '</textarea><div class="hquick">' + NOTES.map(([n], i) => '<button class="sub" data-nt="' + i + '">' + n + '</button>').join('') + '</div><h3>단추 붙이기 <small>안 써도 돼요</small></h3><div class="row"><input id="hnl" maxlength="200" inputmode="url" placeholder="https:// 로 시작하는 주소" aria-label="공지 단추 주소" value="' + esc(cfg().note?.l || '') + '"></div><div class="hquick">' + LINKS.map(([n, u]) => '<button class="sub" data-nl="' + u + '" data-nb="' + n + '">' + n + '</button>').join('') + '</div><div class="row"><input id="hnb" maxlength="12" placeholder="단추 이름(12자)" aria-label="공지 단추 이름" value="' + esc(cfg().note?.b || '') + '"><button id="hnp" class="sub">미리 보기</button></div><button id="hns" class="go wide">공지 올리기</button><button id="hnx" class="sub wide">공지 내리기</button><button id="hnc" class="sub wide">지난 공지 기록 지우기</button>';
         const note = () => ({ t: $('#hnote').value.trim().slice(0, 300), l: $('#hnl').value.trim().slice(0, 200), b: $('#hnb').value.trim().slice(0, 12), ts: Date.now() }), good = n => { if (n.l && !linkOf(n)) { say('주소는 https:// 로 시작해야 해요'); return false; } return true; };
@@ -152,7 +154,7 @@ export function createAdmin(ctx) {
   }
   const GIFT = { gold: ['골드', 10000], sugar: ['각설탕', 300], stone: ['강화석', 50], cube: ['큐브', 10], usd: ['달러', 1000] };
   function gift(uids, nick) {
-    modal(esc(nick) + '님에게 선물', '<div class="hgrid">' + Object.entries(GIFT).map(([k, [n]]) => '<button data-k="' + k + '" class="sub">' + n + '</button>').join('') + '</div><div class="row"><input id="gn" inputmode="numeric" maxlength="9" aria-label="개수"><button id="gs" class="go" disabled>보내기</button></div><p class="tiny">받는 사람이 접속해 있으면 바로, 아니면 다음에 들어올 때 받아요. 아직 안 받은 선물이 있으면 새 선물로 바뀌어요.</p>', { back: panel });
+    modal(esc(nick) + '님에게 선물', '<div class="hgrid">' + Object.entries(GIFT).map(([k, [n]]) => '<button data-k="' + k + '" class="sub">' + n + '</button>').join('') + '</div><div class="row"><input id="gn" inputmode="numeric" maxlength="9" aria-label="개수"><button id="gs" class="go" disabled>보내기</button></div><p class="tiny">받는 사람이 접속해 있으면 바로, 아니면 다음에 들어올 때 받아요. 여러 번 보내도 모두 받아요.</p>', { back: panel });
     let k = ''; $$('.hgrid [data-k]').forEach(b => b.onclick = () => { k = b.dataset.k; $('#gn').value = GIFT[k][1]; $$('.hgrid [data-k]').forEach(q => q.classList.toggle('on', q === b)); $('#gs').disabled = false; $('#gs').textContent = '보내기'; delete $('#gs').dataset.a; });
     $('#gs').onclick = async () => { const n = Math.floor(+$('#gn').value); if (!(n > 0)) return; const b = $('#gs'); if (!b.dataset.a) { b.dataset.a = 1; b.textContent = n.toLocaleString('ko-KR') + '개 보낼까요?'; return; } if (busy) return; busy = true; try { for (const u of uids) await net.grantPut(u, { pts: n, note: 'ac2:' + k, ts: Date.now() }); say(nick + '님에게 ' + GIFT[k][0] + ' ' + n.toLocaleString('ko-KR') + ' 보냈어요'); panel(); } catch (e) { fail(e); } finally { busy = false; } };
   }
