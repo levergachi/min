@@ -1,5 +1,5 @@
 // 내 팀: 유형(공격·방어·회복·골드)과 한 번에 맞추기. 화면을 모르는 순수 함수만 둔다(시험: tests/team.test.mjs)
-import { bestTeam } from './skills.js?v=m2-29';
+import { bestTeam } from './skills.js?v=m2-30';
 
 /** 유형: 이름, 색, 하는 일 */
 export const TYPE = {
