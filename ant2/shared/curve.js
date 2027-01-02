@@ -4,7 +4,9 @@
 // 생각 2: 훈련·방 단계에는 스테이지로 정해지는 한도가 있다. 골드가 남아돌아도 힘이 앞서 나가지 않고, 스테이지를 올리면 다시 열린다.
 /** 깊이: 새 50단계를 예전 500단계 자로 옮긴 값. 성장 한도, 적의 힘, 골드가 모두 이 자를 쓴다. 다섯 단계까지는 그대로 */
 const DP = [[1, 1], [5, 5], [8, 9], [10, 14], [15, 30], [20, 55], [25, 85], [30, 125], [35, 175], [40, 235], [45, 305], [50, 400]];
-export const depth = t => { t = Math.max(1, +t || 1); if (t <= 5) return Math.max(1, t); const i = Math.max(1, DP.findIndex(q => q[0] >= t)), b = t >= 50 ? DP.at(-1) : DP[i], a = t >= 50 ? DP.at(-2) : DP[i - 1]; return a[1] * (b[1] / a[1]) ** ((Math.min(50, t) - a[0]) / (b[0] - a[0])); };
+/** 50단계 위로는 한 단계에 깊이가 2%씩 는다: 훈련 한도와 골드가 계속 따라 열린다 */
+const UP_ = 1.02, NEED_UP = 1.055;
+export const depth = t => { t = Math.max(1, +t || 1); if (t > 50) return DP.at(-1)[1] * UP_ ** (t - 50); if (t <= 5) return Math.max(1, t); const i = Math.max(1, DP.findIndex(q => q[0] >= t)), b = t >= 50 ? DP.at(-1) : DP[i], a = t >= 50 ? DP.at(-2) : DP[i - 1]; return a[1] * (b[1] / a[1]) ** ((Math.min(50, t) - a[0]) / (b[0] - a[0])); };
 /** 예전 단계 번호로 적힌 열림 조건 → 새 단계 */
 export const tOf = old => { for (let t = 1; t < 50; t++) if (depth(t) >= old - .01) return t; return 50; };
 export const KNEE = 30;
@@ -14,7 +16,7 @@ export const price = (g, l) => g ** W(l) * (l > KNEE ? (l / KNEE) ** 1.35 : 1);
 /** 덧셈으로 늘던 보상(강화석·장비 수 등)을 누른다: 40까지 그대로, 그 뒤로는 로그 */
 export const L = s => s <= 40 ? s : 40 + 26 * Math.log(s / 40);
 /** 스테이지로 정해지는 한도 */
-export const capTrain = t => Math.floor(40 + 3 * depth(t)), capDen = t => 25 + Math.floor(1.2 * depth(Math.min(50, t))), capRoom = t => Math.min(100, 8 + Math.floor(depth(Math.min(50, t)) / 2)), capPlus = t => Math.min(35, 12 + Math.floor(depth(t) / 12));
+export const capTrain = t => Math.floor(40 + 3 * depth(t)), capDen = t => 25 + Math.floor(1.2 * depth(t)), capRoom = t => Math.min(100, 8 + Math.floor(depth(Math.min(50, t)) / 2)), capPlus = t => Math.min(35, 12 + Math.floor(depth(t) / 12));
 /* 적의 힘. 하루 30분 하는 기준 이용자가 그 단계에 이르렀을 때의 공격·체력을 모의로 재고, 거기에 맞춰 정한 표(tools/balance 기록: qa/phase-18-m2-22.md) */
 const HP = [[1, 1], [2, 2.6], [3, 4.6], [4, 7], [5, 10.9], [6, 21.8], [7, 39.4], [8, 60.6], [9, 89.5], [10, 128], [13, 330], [16, 800], [20, 1260], [25, 2460], [30, 5120], [37, 16100], [45, 36300], [55, 94700], [65, 232000], [80, 507000], [100, 1240000], [125, 3380000], [150, 6970000], [180, 14000000], [220, 33000000], [260, 54700000], [310, 80500000], [370, 128000000], [430, 185000000], [500, 231000000]], DM = [[1, 1], [2, 1.6], [3, 2.2], [4, 2.9], [5, 4.1], [6, 7.4], [7, 12.2], [8, 17.2], [9, 23.5], [10, 31], [13, 75], [16, 125], [20, 165], [25, 293], [30, 529], [37, 1110], [45, 2250], [55, 4940], [65, 10700], [80, 22600], [100, 47500], [125, 92000], [150, 157000], [180, 266000], [220, 469000], [260, 713000], [310, 997000], [370, 1300000], [430, 1610000], [500, 1890000]];
 const at = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) i = T.length - 1; if (!i || T[i][0] === s) return T[i][1]; const a = T[i - 1], b = T[i]; return a[1] * (b[1] / a[1]) ** (Math.log(s / a[0]) / Math.log(b[0] / a[0])); };
@@ -22,14 +24,16 @@ const at = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) i = T.len
 export const isGate = t => t % 10 === 0;
 /* 전직 차수 능력(m2-24)으로 늘어난 힘만큼 150단계 뒤를 조금 단단하게 */
 const LATE = s => s > 150 ? (s / 150) ** .28 : 1;
-/* 단계마다 실제로 그 단계에 이르렀을 때의 전투력. 하루 세 번, 모두 40~60분 하는 이용자를 여러 날 모의로 돌려 쟀다(qa/phase-19-m2-28.md).
+/* 단계마다 실제로 그 단계에 이르렀을 때의 전투력. 하루 세 번, 모두 40~60분 하는 이용자를 여러 날 모의로 돌려 쟀다(qa/phase-19-m2-29.md).
    적의 체력과 공격을 이 값에 맞춰 함께 줄인다. 그래서 '권장 전투력'이 정말로 그 단계에서 알맞은 힘이 된다.
    2027-01-02 전에는 23단계부터 권장이 실제의 스무 배라 벽처럼 막혔다 */
 const PW = [[1, 33], [10, 11353], [13, 45e3], [16, 16e4], [18, 45e4], [20, 9e5], [23, 2e6], [26, 36e5], [30, 8e6], [33, 13e6], [37, 23e6], [41, 46e6], [46, 1e8], [50, 2e8]];
 const rawHp = d => at(HP, d) * LATE(d), rawDm = d => at(DM, d), rawNeed = d => 100 * (.72 * rawHp(d) / 3.1 + .28 * rawDm(d) / 3);
-const FIT = Array.from({ length: 51 }, (_, t) => t <= 10 ? 1 : at(PW, t) / rawNeed(depth(t))), fit = t => { t = Math.min(50, Math.max(1, +t || 1)); const a = Math.floor(t), b = Math.min(50, a + 1); return FIT[a] * (FIT[b] / FIT[a]) ** (t - a); };
+const FIT = Array.from({ length: 51 }, (_, t) => t <= 10 ? 1 : at(PW, t) / rawNeed(depth(t))), fit1 = t => { t = Math.min(50, Math.max(1, +t || 1)); const a = Math.floor(t), b = Math.min(50, a + 1); return FIT[a] * (FIT[b] / FIT[a]) ** (t - a); };
+/* 2막: 권장 전투력이 한 단계에 5.5%씩 오른다. 체력과 공격의 비율은 50단계 그대로 */
+const sky = s => NEED_UP ** (s - 50);
 /** flat 이면 s 가 이미 깊이다(던전·레이드). 아니면 새 단계 번호 */
-export const foeHp = (s, flat) => flat ? rawHp(s) : rawHp(depth(s)) * fit(s), foeDmg = (s, flat) => flat ? rawDm(s) : rawDm(depth(s)) * fit(s);
+export const foeHp = (s, flat) => flat ? rawHp(s) : s > 50 ? foeHp(50) * sky(s) : rawHp(depth(s)) * fit1(s), foeDmg = (s, flat) => flat ? rawDm(s) : s > 50 ? foeDmg(50) * sky(s) : rawDm(depth(s)) * fit1(s);
 /** 권장 전투력: 이만하면 열 번에 일곱 번쯤 이긴다 */
 export const needPower = (s, flat) => Math.round(100 * (.72 * foeHp(s, flat) / 3.1 + .28 * foeDmg(s, flat) / 3));
 /** 다시 도전 힘: 아직 못 깬 단계에서 지면 다음 도전부터 적이 6%씩 약해진다(가장 많이 36%). 왜 졌는지와 푸는 법도 알려 준다 */

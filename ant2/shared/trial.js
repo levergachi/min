@@ -66,24 +66,38 @@ export const PHASE = {
   50: [['레버가치전문가', ['light'], 'radial,zone', 'tide:모히토 파도:물결 사이 틈으로 지나가요', '모히토'], ['레버가치전문가', ['price'], 'zone,spiral', 'weave:파동 타기:꼬불꼬불한 틈을 따라가요', '파동'], ['레버가치전문가', ['back', 'shrink'], 'breath,zone', 'zig:상승 전환 번개:꺾이는 번개 사이로 들어가요', '지지선'], ['레버가치전문가', ['clone'], 'spiral,radial', 'tri:세 배 돌진:세 번 달려와요. 화살표 옆으로', '레버리지'], ['레버가치전문가', ['charge', 'beam'], 'spiral,radial', 'flower:황금 불꽃:날개 사이로 같이 돌아요', '황금']]
 };
 /** 한 판 길이(초)와 대장에게 쓸 시간 */
-export const LEN = s => s < 3 ? 60 : s < 11 ? 66 : s < 31 ? 72 : 78, LIMIT = (s, mid) => s < 6 ? 110 : mid ? s < 31 ? 60 : 65 : PHASE[s] ? 170 : s < 31 ? 80 : 95;
+export const LEN = s => s < 3 ? 60 : s < 11 ? 66 : s < 31 ? 72 : 78, LIMIT = (s, mid) => s < 6 ? 110 : mid ? s < 31 ? 60 : 65 : PHASE[baseOf(s)] ? 170 : s < 31 ? 80 : 95;
 /** 별 셋: 깨기 · 이 시간(초) 안에 · 이만큼만 맞고 */
 const HITL = '5,6,3,6,3,10,13,8,5,22,13,3,27,20,15,5,19,3,5,3,23,3,13,3,16,6,28,3,3,7,8,3,21,30,18,3,10,30,28,8,8,7,8,12,5,9,5,18,9,22'.split(',').map(Number);
 const PARS = '60,70,100,100,110,110,150,140,100,140,120,150,130,130,120,160,120,140,130,140,150,160,150,170,160,180,170,160,120,170,190,140,290,170,180,180,160,190,170,130,170,180,180,180,180,180,170,190,240,220'.split(',').map(Number);
-export const PAR = s => PARS[Math.min(LAST, Math.max(1, s | 0)) - 1], HITS = s => HITL[Math.min(LAST, Math.max(1, s | 0)) - 1];
+/* ── 2막 '하늘 위 월가': 51단계부터 끝이 없다. 손으로 만든 50판이 바퀴마다 새 순서로 나오고, 판마다 시장 이변이 붙는다(shared/sky.js).
+   몇 단계든 누구에게나 같은 판이다. baseOf = 그 단계가 빌려 쓰는 1~50단계 판. 쉰 판마다 마지막은 늘 스승(50)이다 */
+export const TOP = 999;
+const H32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; }, LOOPS = [];
+const loopOf = c => { if (LOOPS[c]) return LOOPS[c]; const sh = (L, sd) => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = H32(sd * 131 + i * 7 + 11) % (i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; }, G = sh([41, 42, 43, 44, 45, 46, 47, 48, 49], c * 3 + 1), gate = G.slice(0, 4), rest = sh(Array.from({ length: 49 }, (_, i) => i + 1).filter(k => !gate.includes(k)), c * 3 + 2), o = []; for (let i = 0; i < 50; i++) o.push(i === 49 ? LAST : i % 10 === 9 ? gate.shift() : rest.shift()); return LOOPS[c] = o; };
+export const baseOf = s => { s = Math.max(1, Math.floor(s) || 1); return s <= LAST ? s : loopOf(Math.floor((s - LAST - 1) / 50))[(s - LAST - 1) % 50]; };
+export const PAR = s => PARS[baseOf(s) - 1], HITS = s => HITL[baseOf(s) - 1] + (s > LAST ? 3 : 0);
 export const CHAP = [['개미, 시장에 가다', 1], ['금고의 비밀', 11], ['사라진 막차', 21], ['얼어붙은 시장', 31], ['월가의 꼭대기', 41]];
-export const chapOf = s => CHAP[Math.min(4, Math.floor((Math.max(1, s) - 1) / 10))][0];
+export const SKY = ['구름 위 거래소', '성층권 객장', '달빛 선물 시장', '별똥별 파생 거리', '은하 본점'], chapOf = s => s > LAST ? SKY[Math.floor((s - LAST - 1) / 10) % 5] : CHAP[Math.min(4, Math.floor((Math.max(1, s) - 1) / 10))][0];
 /** 대장 체력 배율(모든 단계 같음). 세기는 단계마다 맞을 때의 아픔으로 맞춘다 */
 export const BOSSK = 1;
 /** 총알 한 대가 내 체력의 몇 배인가(권장 힘일 때). 단계가 오를수록 아파지고, 단계마다 모의전으로 잰 배율을 곱한다 */
-export const hurtOf = s => (.075 + .105 * ((Math.min(LAST, s) - 1) / 49) ** .8) * Math.min(s === LAST ? 3 : 1.6 + .6 * (s / LAST) ** 2, at(s).hurt);
+export const hurtOf = s0 => { const s = baseOf(s0), v = hurt1(s); return s0 > LAST ? (s === LAST ? v * .7 : .18 * Math.min(2.2, Math.max(1.4, at(s).hurt))) * (LOOPK[s] || 1.3) * (s0 % 10 === 0 && s !== LAST ? 1.1 : 1) : v; };
+/** 2막 대장 체력 배율: 맞출 데 없는 판도 오래 버티게 */
+export const bulkOf = s0 => s0 > LAST ? LOOPB[baseOf(s0)] || 1 : 1;
+export const LOOPB = { 1: 1.5, 3: 1.5, 4: 1.4, 5: 1.6, 6: 1.6, 8: 1.4, 9: 1.7, 12: 1.4, 20: 1.3, 22: 1.2, 25: 1.4, 29: 1.3, 11: 1.5, 2: 1.4 };
+/** 2막에서 판마다 어려움을 고르게 맞춘 배율(모의전으로 잼) */
+export const LOOPK = { 27: .75, 31: .85, 34: .6, 35: 1, 17: 1, 21: 1.1, 33: 1, 48: .85, 43: 1, 46: 1.6, 38: .8, 39: .8, 50: .5 };
+const hurt1 = s => (.075 + .105 * ((Math.min(LAST, s) - 1) / 49) ** .8) * Math.min(s === LAST ? 3 : 1.6 + .6 * (s / LAST) ** 2, at(s).hurt);
 /** 아픔만으로 모자라는 단계는 대장이 손을 더 자주 쓴다(1~1.5배) */
-export const pressOf = s => Math.min(s === LAST ? 1.7 : 1.5, 1 + Math.max(0, at(s).hurt - 1.6) * .42);
+export const pressOf = s0 => { const s = baseOf(s0); return s0 > LAST ? Math.max(1.2, press1(s)) : press1(s); };
+const press1 = s => Math.min(s === LAST ? 1.7 : 1.5, 1 + Math.max(0, at(s).hurt - 1.6) * .42);
 /** 문제를 못 풀어도 들어가는 피해. 처음에는 넉넉하고 갈수록 줄어든다 */
-export const softOf = s => s <= 3 ? .45 : s <= 5 ? .36 : s <= 10 ? .26 : s <= 20 ? .17 : s <= 30 ? .12 : s <= 40 ? .08 : .05;
+export const softOf = s => s > LAST ? .05 : soft1(s);
+const soft1 = s => s <= 3 ? .45 : s <= 5 ? .36 : s <= 10 ? .26 : s <= 20 ? .17 : s <= 30 ? .12 : s <= 40 ? .08 : .05;
 const sg = t => { const [k, n, say] = t.split(':'); return { k, n, say }; }, C_ = [];
-export const at = s => { s = Math.min(LAST, Math.max(1, Math.floor(s) || 1)); if (C_[s]) return C_[s]; const q = R[s - 1]; return C_[s] = { s, n: q[0], p: q[1], k: q[2] ? q[2].split(',') : [], lv: +q[3], map: q[4], boss: q[5], mid: q[6], foe: q[7], at: q[8].split(','), sg: sg(q[9]), tag: q[10], hurt: +q[11], rule: 'none', ph: PHASE[s] ? PHASE[s].map(p => ({ boss: p[0], k: p[1], at: p[2].split(','), sg: sg(p[3]), tag: p[4] })) : null }; };
+export const at = s => { s = Math.min(TOP, Math.max(1, Math.floor(s) || 1)); if (C_[s]) return C_[s]; if (s > LAST) return C_[s] = { ...at(baseOf(s)), s, base: baseOf(s) }; const q = R[s - 1]; return C_[s] = { s, n: q[0], p: q[1], k: q[2] ? q[2].split(',') : [], lv: +q[3], map: q[4], boss: q[5], mid: q[6], foe: q[7], at: q[8].split(','), sg: sg(q[9]), tag: q[10], hurt: +q[11], rule: 'none', ph: PHASE[s] ? PHASE[s].map(p => ({ boss: p[0], k: p[1], at: p[2].split(','), sg: sg(p[3]), tag: p[4] })) : null }; };
 /** 별 저장: {단계: 비트}. 1 깨기, 2 시간, 4 덜 맞기 */
 export const starBits = (s, t, hits) => 1 | (t <= PAR(s) ? 2 : 0) | (hits <= HITS(s) ? 4 : 0), countBits = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
-export function fixStars(o) { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { const s = +k, b = o[k] & 7; if (Number.isInteger(s) && s >= 1 && s <= LAST && b) r[s] = b | 1; } return r; }
+export function fixStars(o) { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in o) { const s = +k, b = o[k] & 7; if (Number.isInteger(s) && s >= 1 && s <= TOP && b) r[s] = b | 1; } return r; }
 export const starSum = o => Object.values(o || {}).reduce((a, b) => a + countBits(b), 0);

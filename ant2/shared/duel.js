@@ -1,14 +1,17 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-28';
-import * as FO from './foe.js?v=m2-28';
-import { twistOf, mods, TWIST } from './twist.js?v=m2-28';
-export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-28';
-import { ROAD, roadOf, spot } from './road.js?v=m2-28';
+import * as F from './fort.js?v=m2-29';
+import * as FO from './foe.js?v=m2-29';
+import { twistOf, mods, TWIST } from './twist.js?v=m2-29';
+export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-29';
+import { ROAD, roadOf, spot } from './road.js?v=m2-29';
 export { twistOf, TWIST, ROAD, roadOf, spot };
 /** 50단계가 끝이다. dw = 새 단계 → 예전 100단계 자(적의 세기·구성은 이 자로 잰 표를 그대로 쓴다), tw = 예전 '열리는 단계' → 새 단계 */
-export const LAST = 50, dw = t => { t = Math.max(1, Math.min(LAST, t)); const c = Math.floor((t - 1) / 5); return c * 10 + (c ? [2, 4, 5, 8, 10] : [1, 3, 5, 7, 10])[Math.floor(t - 1) % 5]; }, tw = old => { for (let t = 1; t < LAST; t++) if (dw(t) >= old) return t; return LAST; };
+export const LAST = 50, TOP = 999;
+/** 50 위로는 끝이 없다. 31~50단계의 상대와 규칙이 돌아가며 나오고, 세기만 계속 오른다 */
+export const baseW = w => { w = Math.max(1, Math.floor(w) || 1); return w <= LAST ? w : 31 + (w - LAST - 1) % 20; };
+export const dw = t => { if (t > LAST) return 100 + (t - LAST) * 2; t = Math.max(1, t); const c = Math.floor((t - 1) / 5); return c * 10 + (c ? [2, 4, 5, 8, 10] : [1, 3, 5, 7, 10])[Math.floor(t - 1) % 5]; }, tw = old => { for (let t = 1; t < LAST; t++) if (dw(t) >= old) return t; return LAST; };
 const reFrom = T => Object.fromEntries(Object.entries(T).map(([k, q]) => [k, q.from ? { ...q, from: tw(q.from) } : q]));
 export const FCMD = reFrom(FO.FCMD), AGENT = reFrom(FO.AGENT);
 // 길은 예전의 두 배(1240). 성과 부대는 그대로 두고 길만 늘려서, 화면에서는 모두 작고 넓게 보인다. 걸음은 RUN 배, 멀리 쏘는 거리는 FAR 배.
@@ -32,7 +35,7 @@ export const TOWN = [
   ['아시아', 'asia', '도쿄 상점가,상하이 부두,홍콩 야시장,타이베이 칩 단지,아시아 본부'], ['유럽', 'euro', '런던 찻집,파리 명품 거리,취리히 금고,북해 유전,유럽 본부'],
   ['미국', 'usa', '핫도그 가게,텍사스 유전,영화 촬영소,벤처 언덕,연방준비은행'], ['월가', 'wall', '월가 골목,개인 투자자 모임,헤지펀드,뉴욕 거래소,월가 큰손']
 ].map(([n, k, l]) => ({ n, k, l: l.split(',') }));
-export const STEP = 5, at = w => Math.min(LAST, Math.max(1, w)) - 1, chapOf = w => Math.floor(at(w) / STEP), placeOf = w => TOWN[chapOf(w)].l[at(w) % STEP];
+export const STEP = 5, at = w => baseW(w) - 1, chapOf = w => Math.floor(at(w) / STEP), placeOf = w => TOWN[chapOf(w)].l[at(w) % STEP];
 export const isBoss = w => w % 5 === 0 || w % 5 === 3, bossOf = w => { if (w % 5 === 0) return FO.FINAL[chapOf(w)]; const b = BOSS[chapOf(w) % BOSS.length]; return { ...b, sk: FO.MIDSK[b.k] }; };
 
 /** 동네 하나(열 곳)를 모두 차지하면 켜지는 킹덤 효과. 성 대전 안에서만 쓰인다 */
@@ -75,7 +78,7 @@ export function ensure(den) {
   if (!d || typeof d !== 'object' || d.v !== 1) {
     d = f.du = freshDuel(); if (f.win > 0 || f.best > 1) { d.w = d.best = int(1 + f.best * .4, 1, 30); d.got = d.best - 1; d.win = f.win; const L = Object.keys(f.slot).filter(k => !k.endsWith('t')).map(k => f.slot[k]); d.tow = [...new Set(L.filter(v => TOWER[v] && openTow(d, v)))].slice(0, towMax(d.best)); if (!d.tow.length) d.tow = ['bow']; for (const v of L.filter(v => v.startsWith('a:'))) if (d.deck.length < deckMax(d.best) && !d.deck.includes(v)) d.deck.push(v); let back = 0; for (const k in F.TRAPS) for (let i = 0; i < (f.lv[k] || 0); i++) back += Math.round(10 * 1.3 ** i); for (let r = 1; r < f.ring; r++) back += F.RING[r].part; d.back0 = back; f.part += back; }
   }
-  d.w = int(d.w, 1, LAST); d.best = Math.max(d.w, int(d.best, 1, LAST)); d.got = int(d.got, 0, d.best); d.win = int(d.win, 0, 1e9); d.fail = int(d.fail, 0, 99); d.back = int(d.back, 0, 9); d.dl = int(d.dl, 0, 30); if (!TACTIC[d.tac]) d.tac = 'push'; d.ap = d.ap === 0 ? 0 : 1; d.ut = FO.ULT[d.ut] ? d.ut : 'meteor'; if (!d.lv || typeof d.lv !== 'object') d.lv = {}; for (const k in d.lv) if (UPS[k]) d.lv[k] = int(d.lv[k], 0, 80); else delete d.lv[k];
+  d.w = int(d.w, 1, TOP); d.best = Math.max(d.w, int(d.best, 1, TOP)); if (int(d.w2, 0, TOP) > d.best && d.best >= LAST) d.w = d.best = d.w2; d.got = int(d.got, 0, d.best); if (d.got >= LAST && d.best === LAST) d.w = d.best = LAST + 1; if (d.best > LAST) { d.w2 = d.best; d.got = Math.max(d.got, d.best - 1); } d.win = int(d.win, 0, 1e9); d.fail = int(d.fail, 0, 99); d.back = int(d.back, 0, 9); d.dl = int(d.dl, 0, 30); if (!TACTIC[d.tac]) d.tac = 'push'; d.ap = d.ap === 0 ? 0 : 1; d.ut = FO.ULT[d.ut] ? d.ut : 'meteor'; if (!d.lv || typeof d.lv !== 'object') d.lv = {}; for (const k in d.lv) if (UPS[k]) d.lv[k] = int(d.lv[k], 0, 80); else delete d.lv[k];
   d.deck = [...new Set((Array.isArray(d.deck) ? d.deck : []).filter(k => typeof k === 'string' && openUnit(d, k)))].slice(0, deckMax(d.best)); if (!d.deck.length) d.deck = ['grunt', 'shield']; d.tow = [...new Set((Array.isArray(d.tow) ? d.tow : []).filter(k => openTow(d, k)))].slice(0, towMax(d.best)); return f;
 }
 /** 부대·탑 놓기. 이미 있으면 빼고, 자리가 없으면 false */
@@ -97,7 +100,7 @@ export const evenOf = w => KT[at(w)];
 /** 다른 사람의 성은 부대 구성이 고르게 섞여 있어 매끈한 표를 따로 쟀다. 같은 단계끼리 붙으면 내가 조금 유리하다(0.78) */
 const RK = [[1, 2.3], [3, 2.8], [6, 3.6], [10, 5.4], [16, 5.6], [25, 7], [40, 11.5], [60, 13], [80, 28], [100, 33], [130, 46], [170, 61], [220, 76], [300, 110], [600, 190]];
 export const hardRival = lv0 => { const lv = dw(lv0); const T = RK, i = T.findIndex(q => q[0] >= lv), v = i < 0 ? 240 : lerpT(T, lv); return v * .78 * Math.min(1, .35 + lv / 25); };
-export const hard = w => evenOf(w) * lerpT(EASE_AT, w) * edgeOf(w);
+export const hard = w => evenOf(w) * lerpT(EASE_AT, w) * edgeOf(w) * 1.015 ** Math.max(0, w - LAST);
 /** 그 단계에 온 사람의 망루·성벽 단계(하루 30분 모의 성장에서 잰 값). [성 대전 단계, 방 단계] */
 export const ULV = [[1, 1], [5, 9], [10, 16], [15, 27], [25, 42], [35, 62], [42, 78], [50, 94], [60, 112], [70, 134], [80, 156], [90, 178], [100, 202], [120, 238], [150, 288], [200, 356], [300, 465], [500, 640]];
 export const usual = w0 => { const w = dw(w0), T = ULV, i = T.findIndex(q => q[0] >= w); if (i < 0) return 640 + (w - 500) * .8; if (!i) return 1; const a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]); };
@@ -112,9 +115,9 @@ export const RIVAL = {
 /** foe = { nick, lv, deck: [[그림 열쇠, 방식]…], bot } → 전투에 넣을 상대 */
 export const rivalPlan = foe => { const D = foe.deck.filter(q => RIVAL[q[1]]), L = D.length ? D : [['grunt', 'grunt'], ['shield', 'shield']]; return { w: foe.lv, kinds: L.map(q => q[0]), role: Object.fromEntries(L), fresh: '', boss: { k: 'lead', n: foe.nick + ' 대장', hp: .8, sp: .6, slam: 1.1 }, place: foe.nick + '의 성', chap: Math.min(9, Math.floor((foe.lv - 1) / 10) % 10), rival: foe }; };
 export function fight(f, ctx, w0, foe) {
-  const d = f.du, drill = !w0 && d.back > 0 && d.w > 1, w = w0 || (drill ? Math.max(1, d.w - 1 - 2 * (d.dl || 0)) : d.w), ease = w0 || drill ? 0 : easeOf(d), p = foe ? rivalPlan(foe) : plan(w), k = (foe ? hardRival(w) : hard(w)) * (1 - ease), aU = D.atkOf(usual(w)), wU = D.wallOf(usual(w)), q_ = perks(d), maxH = 260 * ctx.wall * power(lvOf(f, 'base')) * (1 + q_.hp), eB = 18 * aU * k * (1 + Math.min(40, dw(w) - 1) * .012), X_ = mods(foe ? [] : twistOf(w));
-  return { v: 1, wave: w, drill, cheer: ease, plan: p, boss: !!p.boss, t: 0, id: 0, mine: [], mobs: [], x: X_, rd: foe ? 'line' : roadOf(w), look: foe ? ['zig', 'hill', 'wave', 'ice'][h32(foe.nick.length * 31 + foe.lv) % 4] : roadOf(w), tx: foe ? [] : twistOf(w), money: 130 + q_.m0 + X_.m0, rate: X_.rate * 24 * (1 + .06 * lvOf(f, 'gold')) * (1 + q_.rate), cap: 420 + 20 * lvOf(f, 'gold') + q_.cap, hp: maxH * X_.my, max: maxH * X_.my, foe: eB * X_.foe, foeMax: eB * X_.foe, eu: 4.6 * aU * k * X_.eu, eh: 5.4 * wU * Math.sqrt(k) * X_.eh, next: 1.2, sent: 0, step: 0, bossOut: 0, atk: ctx.atk * (1 + q_.atk), wall: ctx.wall * (1 + q_.wall), pk: q_,
-    deck: d.deck.map(q => card(f, ctx, q)).filter(Boolean).map(c => ({ ...c, cost: Math.round(c.cost * X_.cost), pw: c.pw * X_.pw, dly: X_.cd })), T: (X_.tow === 0 ? [] : d.tow).map((q, i) => ({ id: 't' + i, v: q, d: TOWER[q], pw: power(lvOf(f, q)) * (1 + q_.tow), cd: .3 + i * .2, i })), cd: { focus: 0, bolt: 0, fix: 0, hero: 14 }, rush: 0, tac: TACTIC[d.tac] ? d.tac : 'push', go: d.tac === 'push' || !TACTIC[d.tac], surge: 0, flag: { p: 0, o: 0 }, hero: power(lvOf(f, 'base')) * (1 + q_.hero) * (ctx.hero || 1), rival: foe || null, hard: !foe && !drill && w > 5 && w > (d.got || 0), st: p.st || FO.staff(dw(w), 0, dw(w)), fcd: 15, fw: null, frush: 0, fwall: 0, fog: 0, aceOut: 0, ut: FO.ultOf(d), ug: 0, shield: 0, pump: 0, by: {}, killed: 0, lostN: 0, done: false, win: false, rest: 0, auto: !!f.auto, think: 0, taps: 0 };
+  const d = f.du, drill = !w0 && d.back > 0 && d.w > 1, w = w0 || (drill ? Math.max(1, d.w - 1 - 2 * (d.dl || 0)) : d.w), ease = w0 || drill ? 0 : easeOf(d), p = foe ? rivalPlan(foe) : plan(w), k = (foe ? hardRival(w) : hard(w)) * (1 - ease), aU = D.atkOf(usual(w)), wU = D.wallOf(usual(w)), q_ = perks(d), maxH = 260 * ctx.wall * power(lvOf(f, 'base')) * (1 + q_.hp), eB = 18 * aU * k * (1 + Math.min(40, dw(w) - 1) * .012), X_ = mods(foe ? [] : twistOf(baseW(w)));
+  return { v: 1, wave: w, drill, cheer: ease, plan: p, boss: !!p.boss, t: 0, id: 0, mine: [], mobs: [], x: X_, rd: foe ? 'line' : roadOf(baseW(w)), look: foe ? ['zig', 'hill', 'wave', 'ice'][h32(foe.nick.length * 31 + foe.lv) % 4] : roadOf(baseW(w)), tx: foe ? [] : twistOf(baseW(w)), money: 130 + q_.m0 + X_.m0, rate: X_.rate * 24 * (1 + .06 * lvOf(f, 'gold')) * (1 + q_.rate), cap: 420 + 20 * lvOf(f, 'gold') + q_.cap, hp: maxH * X_.my, max: maxH * X_.my, foe: eB * X_.foe, foeMax: eB * X_.foe, eu: 4.6 * aU * k * X_.eu, eh: 5.4 * wU * Math.sqrt(k) * X_.eh, next: 1.2, sent: 0, step: 0, bossOut: 0, atk: ctx.atk * (1 + q_.atk), wall: ctx.wall * (1 + q_.wall), pk: q_,
+    deck: d.deck.map(q => card(f, ctx, q)).filter(Boolean).map(c => ({ ...c, cost: Math.round(c.cost * X_.cost), pw: c.pw * X_.pw, dly: X_.cd })), T: (X_.tow === 0 ? [] : d.tow).map((q, i) => ({ id: 't' + i, v: q, d: TOWER[q], pw: power(lvOf(f, q)) * (1 + q_.tow), cd: .3 + i * .2, i })), cd: { focus: 0, bolt: 0, fix: 0, hero: 14 }, rush: 0, tac: TACTIC[d.tac] ? d.tac : 'push', go: d.tac === 'push' || !TACTIC[d.tac], surge: 0, flag: { p: 0, o: 0 }, hero: power(lvOf(f, 'base')) * (1 + q_.hero) * (ctx.hero || 1), rival: foe || null, hard: !foe && !drill && w > 5 && w > (d.got || 0), st: p.st || FO.staff(dw(baseW(w)), 0, dw(baseW(w))), fcd: 15, fw: null, frush: 0, fwall: 0, fog: 0, aceOut: 0, ut: FO.ultOf(d), ug: 0, shield: 0, pump: 0, by: {}, killed: 0, lostN: 0, done: false, win: false, rest: 0, auto: !!f.auto, think: 0, taps: 0 };
 }
 export function card(f, ctx, q) { if (UNIT[q]) { const u = UNIT[q]; return { k: q, u, pw: power(lvOf(f, q)), cost: u.cost, cd: 0 }; } const a = ctx.ants?.[q.slice(2)]; if (!a) return null; const u = ROLE[a.role] || ROLE.cut; return { k: q, u, role: a.role, pw: antPower(a) * power(lvOf(f, 'ant')), cost: u.cost, cd: 0 }; }
 /** 부대 보내기. 직접 누르면 응원을 받아 15% 더 세다 */
@@ -232,7 +235,7 @@ export const partOf = (w, first) => first ? Math.round(1.7 * (7 + dw(w) * 1.1) *
 /** 정산. 이기면 다음 상대로, 지면 앞 상대를 두 번 상대해 부품을 모은 뒤 조금 약해진 상대에게 다시 도전한다 */
 export function settle(f, r) {
   const d = f.du, w = r.wave, mul = 1; if (r.win && r.drill) { const part = Math.round(partOf(w, false) * mul); f.part += part; d.win++; f.win = (f.win || 0) + 1; d.back = Math.max(0, d.back - 1); if (!d.back) d.dl = 0; return { win: true, part, first: false, boss: false, drill: true }; }
-  if (r.win) { const first = w > d.got, part = Math.round(partOf(w, first) * mul); f.part += part; d.win++; f.win = (f.win || 0) + 1; if (first) d.got = w; d.fail = 0; d.back = 0; d.w = Math.min(LAST, w + 1); const b0 = d.best; d.best = Math.max(d.best, d.w); return { win: true, part, first, boss: isBoss(w), chap: w < LAST && chapOf(w) !== chapOf(w + 1), end: w === LAST && first, deck: deckMax(d.best) > deckMax(b0), tow: towMax(d.best) > towMax(b0), unit: Object.keys(UNIT).find(k => UNIT[k].from > b0 && UNIT[k].from <= d.best) || Object.keys(TOWER).find(k => KIT[k].from > b0 && KIT[k].from <= d.best) || '' }; }
+  if (r.win) { const first = w > d.got, part = Math.round(partOf(w, first) * mul); f.part += part; d.win++; f.win = (f.win || 0) + 1; if (first) d.got = w; d.fail = 0; d.back = 0; d.w = Math.min(TOP, w + 1); const b0 = d.best; d.best = Math.max(d.best, d.w); return { win: true, part, first, boss: isBoss(w), chap: w < TOP && chapOf(w) !== chapOf(w + 1), end: w === LAST && first, deck: deckMax(d.best) > deckMax(b0), tow: towMax(d.best) > towMax(b0), unit: Object.keys(UNIT).find(k => UNIT[k].from > b0 && UNIT[k].from <= d.best) || Object.keys(TOWER).find(k => KIT[k].from > b0 && KIT[k].from <= d.best) || '' }; }
   const part = Math.max(1, Math.floor(partOf(w, false) * (1 - r.foe / r.foeMax))); f.part += part; if (!r.drill) d.fail = Math.min(99, d.fail + 1); else d.dl = Math.min(30, (d.dl || 0) + 1); d.back = d.w > 1 ? Math.min(6, 1 + d.fail) : 0; return { win: false, part, first: false, boss: false, why: advice(f, r) };
 }
 export function retry(f) { f.du.back = 0; return f.du.w; }

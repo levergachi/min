@@ -1,6 +1,6 @@
 // 운영용 진행 기록: 방장만 읽을 수 있는 방문 기록(visits)의 24자 칸에 지금 어디까지 왔는지를 줄여 적는다.
 // 이름과 놀이 진행만 담고, 글·연락처·위치 같은 것은 담지 않는다. 서버 규칙은 그대로다.
-import { SEASON_AT } from './era.js?v=m2-28';
+import { SEASON_AT } from './era.js?v=m2-29';
 const TABS = { d: '성', r: '러시', p: '광장', s: '시장' }, JOBS = { v: '가치 전사', c: '차트 마법사', s: '단타 도적', d: '배당 성직자', l: '레버리지 광전사' };
 const b36 = (n, w) => Math.min(36 ** w - 1, Math.max(0, Math.round(Number(n) || 0))).toString(36).padStart(w, '0');
 /** o = { tab, job, st, w, lv, pow, min, loss, cf, runs } → 'ac2:' + 20자 */
