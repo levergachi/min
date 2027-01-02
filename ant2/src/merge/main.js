@@ -1,62 +1,62 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-29';
-import * as M from '../../shared/merge.js?v=m2-29';
-import * as F from '../../shared/duel.js?v=m2-29';
-import * as ERA from '../../shared/era.js?v=m2-29';
-import * as TRI from '../../shared/trial.js?v=m2-29';
-import { createDuel } from './duel.js?v=m2-29';
-import { createRealm } from './realm_ui.js?v=m2-29';
-import * as X from '../../shared/rpg.js?v=m2-29';
-import { createGifts } from './gifts.js?v=m2-29';
-import * as GW from '../../shared/grow.js?v=m2-29';
-import * as JB from '../../shared/jobs.js?v=m2-29';
+import * as U from '../../shared/unit.js?v=m2-30';
+import * as M from '../../shared/merge.js?v=m2-30';
+import * as F from '../../shared/duel.js?v=m2-30';
+import * as ERA from '../../shared/era.js?v=m2-30';
+import * as TRI from '../../shared/trial.js?v=m2-30';
+import { createDuel } from './duel.js?v=m2-30';
+import { createRealm } from './realm_ui.js?v=m2-30';
+import * as X from '../../shared/rpg.js?v=m2-30';
+import { createGifts } from './gifts.js?v=m2-30';
+import * as GW from '../../shared/grow.js?v=m2-30';
+import * as JB from '../../shared/jobs.js?v=m2-30';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-29';
-import * as LG from '../../shared/ledger.js?v=m2-29';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-29';
-import { holdStart, heldJust } from './hold.js?v=m2-29';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-29';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-29';
-import { UNI_BY } from './universe.js?v=m2-29';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-29';
-import * as STAM from '../../shared/stam.js?v=m2-29';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-29';
-import * as GD from './guard.js?v=m2-29';
+import * as SV from './safe.js?v=m2-30';
+import * as LG from '../../shared/ledger.js?v=m2-30';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-30';
+import { holdStart, heldJust } from './hold.js?v=m2-30';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-30';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-30';
+import { UNI_BY } from './universe.js?v=m2-30';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-30';
+import * as STAM from '../../shared/stam.js?v=m2-30';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-30';
+import * as GD from './guard.js?v=m2-30';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle as lvTitle0 } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-29';
-import * as SEA from '../../shared/season.js?v=m2-29';
-import { createNest, LIP } from './nest.js?v=m2-29';
-import { createHome } from './home.js?v=m2-29';
-import { createWorks, WICON } from './works_ui.js?v=m2-29';
-import * as WK from '../../shared/works.js?v=m2-29';
-import { createNet, newCode, weekId } from './net.js?v=m2-29';
-import { createHello } from './hello.js?v=m2-29';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-29';
-import { createSocial } from './social.js?v=m2-29';
-import { createBoard, BOTS } from './board.js?v=m2-29';
-import { crew, CREW } from './crew.js?v=m2-29';
-import * as BG from '../../shared/botgame.js?v=m2-29';
-import * as PG from '../../shared/progress.js?v=m2-29';
-import { createNotice, RELEASES } from './notice.js?v=m2-29';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-29';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-29';
+import { createSeason } from './season.js?v=m2-30';
+import * as SEA from '../../shared/season.js?v=m2-30';
+import { createNest, LIP } from './nest.js?v=m2-30';
+import { createHome } from './home.js?v=m2-30';
+import { createWorks, WICON } from './works_ui.js?v=m2-30';
+import * as WK from '../../shared/works.js?v=m2-30';
+import { createNet, newCode, weekId } from './net.js?v=m2-30';
+import { createHello } from './hello.js?v=m2-30';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-30';
+import { createSocial } from './social.js?v=m2-30';
+import { createBoard, BOTS } from './board.js?v=m2-30';
+import { crew, CREW } from './crew.js?v=m2-30';
+import * as BG from '../../shared/botgame.js?v=m2-30';
+import * as PG from '../../shared/progress.js?v=m2-30';
+import { createNotice, RELEASES } from './notice.js?v=m2-30';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-30';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-30';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-29';
+import { createStock } from './stock.js?v=m2-30';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-29';
-import { createBgm } from './bgm.js?v=m2-29';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-29';
-import { createSignals } from './signals.js?v=m2-29';
-import { createPath } from './path.js?v=m2-29';
-import * as IO from './save_io.js?v=m2-29';
-import { createSaveUi } from './save_ui.js?v=m2-29';
+import { createSound, IOS } from './sound.js?v=m2-30';
+import { createBgm } from './bgm.js?v=m2-30';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-30';
+import { createSignals } from './signals.js?v=m2-30';
+import { createPath } from './path.js?v=m2-30';
+import * as IO from './save_io.js?v=m2-30';
+import { createSaveUi } from './save_ui.js?v=m2-30';
 
 const levelTitle = l => GW.lvTitle(l, lvTitle0);
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
@@ -958,7 +958,7 @@ function pickStage() {
 /** 50단계를 깬 사람에게 2막을 한 번 알린다 */
 function skyHello() {
   if (readonly || rushData.stage <= TRI.LAST || rushData.a2 || rush.battling() || !$('#shade').hidden || document.hidden) return; rushData.a2 = 1; dirty = true; confettiUi(); play('jack');
-  modal('👑 월가 정복!', '<div class="skyh"><b>2막 · 하늘 위 월가</b><span>51단계부터 끝이 없어요</span></div><ul class="skyl"><li><b>시장 이변</b>판마다 금리 인상, 공매도 폭격, 거래 정지 같은 이변이 붙어 같은 판도 다르게 풀어요.</li><li><b>정복 훈장</b>단계를 깰 때마다 훈장을 받아 공격, 체력, 골드를 내 맘대로 키워요. 먼저 다섯 개를 드렸어요.</li><li><b>성 대전도 계속</b>성 50단계 위에도 상대가 기다려요.</li><li><b>왕관과 칭호</b>순위표 이름 앞에 왕관이 달리고, 업적에서 칭호 「월가 정복자」를 달 수 있어요.</li></ul><div class="row"><button class="go" id="skG">훈장 찍으러 가기</button></div>');
+  modal('👑 월가 정복!', '<div class="skyh"><b>2막 · 하늘 위 월가</b><span>51단계부터 끝이 없어요</span></div><ul class="skyl"><li><b>새 판 서른 개</b>두더지 오락실, 개미 월드컵, OX 퀴즈, 지구 한 바퀴. 지도 크기도 규칙도 대장도 모두 새로워요.</li><li><b>시장 이변</b>판마다 금리 인상, 공매도 폭격, 거래 정지 같은 이변이 붙어 같은 판도 다르게 풀어요.</li><li><b>정복 훈장</b>단계를 깰 때마다 훈장을 받아 공격, 체력, 골드를 내 맘대로 키워요. 먼저 다섯 개를 드렸어요.</li><li><b>성 대전도 계속</b>성 50단계 위에도 상대가 기다려요.</li><li><b>왕관과 칭호</b>순위표 이름 앞에 왕관이 달리고, 업적에서 칭호 「월가 정복자」를 달 수 있어요.</li></ul><div class="row"><button class="go" id="skG">훈장 찍으러 가기</button></div>');
   $('#skG').onclick = () => { closeSheet(); selectTab('rush', 'up:medal'); };
 }
 const confettiUi = () => rush.cheer?.(); setInterval(skyHello, 2500);

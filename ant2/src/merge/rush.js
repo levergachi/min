@@ -1,41 +1,41 @@
 // 무쌍 러시 엔진: 메인 전투 + 광장 그림. 시범판(rush-proto.html)을 본편에 맞춰 옮긴 것.
 // 골드·이름·소리·차단·접속은 전부 host(본편)의 것을 쓴다. 여기서 따로 저장하거나 접속하지 않는다.
-import * as TH_ from './thrill.js?v=m2-29';
-import * as SKY from '../../shared/sky.js?v=m2-29';
-import * as FO from './foes.js?v=m2-29';
-import * as STAM from '../../shared/stam.js?v=m2-29';
-import * as GW from '../../shared/grow.js?v=m2-29';
-import * as CURV from '../../shared/curve.js?v=m2-29';
+import * as TH_ from './thrill.js?v=m2-30';
+import * as SKY from '../../shared/sky.js?v=m2-30';
+import * as FO from './foes.js?v=m2-30';
+import * as STAM from '../../shared/stam.js?v=m2-30';
+import * as GW from '../../shared/grow.js?v=m2-30';
+import * as CURV from '../../shared/curve.js?v=m2-30';
 const { W: W_, L: LOGS, price: PRC, capTrain } = CURV;
-import * as JB from '../../shared/jobs.js?v=m2-29';
-import * as U_ from '../../shared/unit.js?v=m2-29';
-import { loadSamples, playSample } from './samples.js?v=m2-29';
-import { CSS, HTML } from './rush_ui.js?v=m2-29';
-import { holdStart, holdStop, heldJust } from './hold.js?v=m2-29';   // 누르고 있으면 이어서 강화
-import { createFx, HUE } from './fx.js?v=m2-29';   // 화려한 전투 효과
-import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-29';
+import * as JB from '../../shared/jobs.js?v=m2-30';
+import * as U_ from '../../shared/unit.js?v=m2-30';
+import { loadSamples, playSample } from './samples.js?v=m2-30';
+import { CSS, HTML } from './rush_ui.js?v=m2-30';
+import { holdStart, holdStop, heldJust } from './hold.js?v=m2-30';   // 누르고 있으면 이어서 강화
+import { createFx, HUE } from './fx.js?v=m2-30';   // 화려한 전투 효과
+import { ROSTER, label, tagName, short as sname, nameOf, SECTORS } from './roster.js?v=m2-30';
 import { brief as brief0, detailOf as detail0, SECT } from './facts.js?v=m2-3';
-import { UNI } from './universe.js?v=m2-29';
-import { makeSpecies, SPN } from './species.js?v=m2-29';
-import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-29';
-import * as CT from './city.js?v=m2-29'; import { cityArt } from './city_art.js?v=m2-29'; import { STAGES } from './stages.js?v=m2-29'; import { createShow } from './show.js?v=m2-29'; import { REGA } from './rega.js?v=m2-29';
-import * as Y from './style.js?v=m2-29';
-import { deadAudio } from './sound.js?v=m2-29';
-import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-29';
+import { UNI } from './universe.js?v=m2-30';
+import { makeSpecies, SPN } from './species.js?v=m2-30';
+import { LOOKS as ANT_LOOKS, PAL } from './looks.js?v=m2-30';
+import * as CT from './city.js?v=m2-30'; import { cityArt } from './city_art.js?v=m2-30'; import { STAGES } from './stages.js?v=m2-30'; import { createShow } from './show.js?v=m2-30'; import { REGA } from './rega.js?v=m2-30';
+import * as Y from './style.js?v=m2-30';
+import { deadAudio } from './sound.js?v=m2-30';
+import { OPT, gfx, dprOf, skipFrame, loud, buzz } from './settings.js?v=m2-30';
 import { beasts } from './beasts.js?v=m2';
-import * as X from '../../shared/rpg.js?v=m2-29';
-import { share100 } from './safe.js?v=m2-29';
-import * as QU from './quest.js?v=m2-29';   // 중간 미션·갈림길 규칙과 그림
-import * as TL from './story.js?v=m2-29';   // 판마다 다른 이야기(틀·규칙·흐름)
-import * as MP from './maps.js?v=m2-29';    // 맵 그림
-import * as CB from '../../shared/combo.js?v=m2-29';
-import * as KL from '../../shared/skills.js?v=m2-29';
-import * as TM from '../../shared/team.js?v=m2-29';
-import * as TRI from '../../shared/trial.js?v=m2-29';
-import * as GM from './gim.js?v=m2-29';
-import { firms } from './firms.js?v=m2-29';
+import * as X from '../../shared/rpg.js?v=m2-30';
+import { share100 } from './safe.js?v=m2-30';
+import * as QU from './quest.js?v=m2-30';   // 중간 미션·갈림길 규칙과 그림
+import * as TL from './story.js?v=m2-30';   // 판마다 다른 이야기(틀·규칙·흐름)
+import * as MP from './maps.js?v=m2-30';    // 맵 그림
+import * as CB from '../../shared/combo.js?v=m2-30';
+import * as KL from '../../shared/skills.js?v=m2-30';
+import * as TM from '../../shared/team.js?v=m2-30';
+import * as TRI from '../../shared/trial.js?v=m2-30';
+import * as GM from './gim.js?v=m2-30';
+import { firms } from './firms.js?v=m2-30';
 export function createRush(el0, host) {
-const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-29'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-29'; root.appendChild(l2); } let mode = 'off';
+const root = el0.attachShadow({ mode: 'open' }); root.innerHTML = '<style>' + CSS + '</style>' + HTML; { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/quest.css?v=m2-30'; root.appendChild(l); const l2 = l.cloneNode(); l2.href = 'css/story.css?v=m2-30'; root.appendChild(l2); } let mode = 'off';
 /* ───────────────────────── 1. 벡터 드로잉 도구 ───────────────────────── */
 const O = '#321B15';
 const FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
@@ -1117,9 +1117,12 @@ const CIO = { P, get t() { return G.t; }, rnd: R, kills: () => G.kills, mobs: ()
   first: k => { const o = S.stat.rl = S.stat.rl || {}; if (!k || o[k] || G.said['r' + k] || !CT.ROLE[k].say) return; o[k] = 1; G.said['r' + k] = 1; const q = CT.ROLE[k]; toast(q.n, q.say, 2300); },
   /** 기술 고르기는 고비가 많아도 한 판에 일곱 번쯤만 */
   card: () => { const C = G.city, n = Math.min(8, Math.floor((C.cn = (C.cn | 0) + 1) * Math.min(1, 7 / Math.max(1, C.need)))); G.vac = 1; for (let i = 0; i < 6; i++) gem(P.x + rnd(-40, 40), P.y + rnd(-40, 40), 9, 160); if (n > (C.cg | 0)) { C.cg = n; G.cq = (G.cq | 0) + 1; } },
-  got: (k, q, t) => { const n = t.L.filter(x => !x.on).length; if (k === 'cage' || k === 'ride') { palIn(q.x, q.y); return; } if (k === 'chest' && R() < .3 && n < t.L.length) { toast('가짜 상자!', '깜짝이야. 돌격대가 나와요', 1200); AU.warn(); CT.rush(G.city, 5, 9); return; } if (k === 'heart' || k === 'lime') mend(ST.maxhp * .14, 'etc'); if (k === 'hold') { toast('켜졌어요!', n + '/' + t.L.length, 900); mend(ST.maxhp * .1, 'etc'); return; } for (let i = 0; i < (k === 'bag' ? 16 : 8); i++) gem(q.x, q.y, 9, 260); toast(CT.LOOKS[k] + ' ' + n + '/' + t.L.length, '', 800); },
+  got: (k, q, t) => { const n = t.L.filter(x => !x.on).length; if (k === 'car1') G.city.tail = (G.city.tail | 0) + 1; if (k === 'cage' || k === 'ride') { palIn(q.x, q.y); return; } if (k === 'chest' && R() < .3 && n < t.L.length) { toast('가짜 상자!', '깜짝이야. 돌격대가 나와요', 1200); AU.warn(); CT.rush(G.city, 5, 9); return; } if (k === 'heart' || k === 'lime') mend(ST.maxhp * .14, 'etc'); if (k === 'hold') { toast('켜졌어요!', n + '/' + t.L.length, 900); mend(ST.maxhp * .1, 'etc'); return; } for (let i = 0; i < (k === 'bag' ? 16 : 8); i++) gem(q.x, q.y, 9, 260); toast(CT.LOOKS[k] + ' ' + n + '/' + t.L.length, '', 800); },
+  cheer: () => { confetti(50); AU.level(); }, blast: (x, y, r) => { for (const e of near(x, y, r)) if (!e.boss && !e.dead && e.rl !== 'hunt') { e.aw = 1; e.gd = 0; hurt(e, Math.max(ST.dmg * 5, e.mh * .5), (e.x - x) * 5, (e.y - y) * 5); } FX.wave('magic', x, y, 16, r, .35); },
+  /** 룰렛: 8초 남짓마다 무엇이든 벌어진다 */
+  roul: k => { const T_ = { titan: '거인이 됐어요', tiny: '꼬마가 됐어요', gun: '기관총이다', zoom: '번개 발이다', spin: '팽이가 됐어요', dj: '디제이가 됐어요', comet: '불꽃 꼬리다', gold: '골드 비가 내려요', rush: '꽝! 돌격대예요', halt: '적이 모두 멈췄어요', mend: '체력을 채웠어요' }; toast('룰렛!', T_[k], 1500); if (TW[k] && k !== 'norm') twSet(k, 1); else twSet('norm', 1); if (TW[k]) { AU.level(); flash(.5, '#FFE79B'); } if (k === 'gold') { bounty(P.x, P.y, 1); for (let i = 0; i < 26; i++) gem(P.x + rnd(-170, 170), P.y + rnd(-200, 120), 9, 50); } else if (k === 'halt') G.freeze = Math.max(G.freeze, 3.5); else if (k === 'mend') mend(ST.maxhp * .3, 'etc'); },
   door: (k, n) => { setTheme((TH + 7 + n * 3) % THEMES.length); flash(.7, '#FFFCF4'); FX.wave('magic', P.x, P.y, 20, 420, .6); P.y = G.city.arena.y + 150; P.inv = Math.max(P.inv, 1.2); twNext(); if (k === 'gold') { toast('보물 방!', '골드가 쏟아져요', 1300); for (let i = 0; i < 26; i++) gem(P.x + rnd(-150, 150), P.y + rnd(-220, 40), 9, 60); bounty(P.x, P.y, 1); } else if (k === 'pal') { toast('친구의 방!', '새 동료가 같이 가요', 1300); palIn(P.x, P.y - 60); } else { toast('함정 방!', '몰려와요. 버텨요', 1300); AU.warn(); for (let i = 0; i < 9; i++) { const a = i * .7, e = CIO.mob(i % 3 ? 'mini' : i % 2 ? 'grunt' : 'dash', { x: G.city.arena.x + Math.cos(a) * 260, y: G.city.arena.y + Math.sin(a) * 220 }, { id: -3 }); if (e) { e.aw = 1; e.grp = 0; } } } },
-  day: n => { flash(.5, n ? '#22305A' : '#FFF6D0'); setTheme(n ? 3 : themeOf(G.stage)); toast(n ? '밤이 됐어요' : '날이 밝았어요', n ? '낮 벽이 사라지고 밤 벽이 생겨요' : '밤 벽이 사라지고 낮 벽이 생겨요', 900); },
+  day: n => { if (G.city.sp.tide) { flash(.35, n ? '#4F9BE8' : '#F6DFA8'); toast(n ? '밀물이에요!' : '썰물이에요', n ? '물길이 바뀌었어요' : '다른 쪽 길이 드러났어요', 900); return; } flash(.5, n ? '#22305A' : '#FFF6D0'); setTheme(n ? 3 : themeOf(G.stage)); toast(n ? '밤이 됐어요' : '날이 밝았어요', n ? '낮 벽이 사라지고 밤 벽이 생겨요' : '밤 벽이 사라지고 낮 벽이 생겨요', 900); },
   /** 새 할 일이 시작될 때와 끝났을 때 */
   next: (t, i) => { const C = G.city; if (t.th) setTheme(thIx(t.th)); if (t.fx) C.fx = t.fx; if (t.tw) twSet(t.tw); else if (C.sp.hero === 'swap' && t.k !== 'doors') twSet(C.sp.hero === 'swap' ? 'norm' : C.sp.hero, 1); if (t.txt && (i || C.steps.length > 1)) toast(t.txt, i + 1 + ' / ' + C.steps.length, 1500); },
   did: (t, i) => { const C = G.city; if (i >= C.steps.length) G.dlW = 1; if (C.sp.hero === 'evolve' && i < 4) twSet(['tiny', 'norm', 'titan', 'super'][i]); mend(ST.maxhp * .12, 'etc'); if (C.dark && C.sp.br === 'theme') { C.dark = false; flash(1, '#FFFBE0'); toast('불이 들어왔어요!', '이제 대장이 보여요', 1500); } else if (i >= C.steps.length) toast(C.steps.length ? '대장이 기다려요!' : '', '화살표를 따라가요', 1600); if (C.hunter && C.hunter.e && i >= C.steps.length) { C.hunter.e.dead = true; puff(C.hunter.e.x, C.hunter.e.y, '#8A5BC7', 30, 400, 2); } },
@@ -1135,13 +1138,15 @@ const TW = {
   bare: { n: '맨손 질주', s: '싸울 수 없어요. 달리고 피해요', spd: 1.34, gun: 0 }, roll: { n: '구르기 달인', s: '구르기가 금방 차고 부딪치면 터져요', rc: .75, spd: 1.08 }, car: { n: '총알 택시', s: '빠르게 달리다 들이받아요', spd: 1.72, ram: 1, slip: 1, hr: 1.15 }, gun: { n: '기관총', s: '총알이 쏟아져요', rate: 1.5, n2: 3, spd: .92, dmg: .8 },
   snow: { n: '눈덩이', s: '덮칠수록 커져요', sz: .8, ram: 1, grow: 1, spd: 1.1 }, vamp: { n: '배고픈 개미', s: '먹지 않으면 체력이 줄어요', dmg: 1.2 }, bull: { n: '상승장', s: '몸집도 힘도 커졌어요', sz: 1.6, dmg: 2, arm: .7, hr: 1.2, ram: 1 }, bear: { n: '하락장', s: '작아졌어요. 피하며 기다려요', sz: .62, dmg: .55, spd: 1.3, hr: .7 },
   time: { n: '느린 세상', s: '내가 멈추면 세상도 멈춰요', tk: 1 }, ball: { n: '쇠공', s: '쇠공이 돌며 부숴요', ball: 1 }, spin: { n: '팽이', s: '닿는 적이 모두 날아가요', spin: 1, gun: 0, ram: 1, spd: 1.3 }, jet: { n: '날개', s: '벽을 넘어 날아요', fly: 1, spd: 1.22 },
+  train: { n: '꼬마 기차', s: '객차가 늘수록 꼬리가 길어져요. 꼬리로 적을 감아요', tail: 1, spd: 1.3 }, dj: { n: '디제이', s: '박자마다 음파가 퍼져요', dj: 1, rate: .9 }, comet: { n: '불꽃 꼬리', s: '지나간 자리가 활활 타요', trail: 1, spd: 1.34 },
+  ufo: { n: '비행접시', s: '날아다니며 아래로 광선을 쏴요', fly: 1, ufo: 1, arm: .62, spd: 1.3 }, bubble: { n: '거품 목욕', s: '굴러다닐수록 거품이 커져요', sz: .8, ram: 1, grow: 1, foam: 1, spd: 1.16 },
   super: { n: '초개미 각성!', s: '황금 기운이 솟아요', sup: 1, sz: 1.22, dmg: 2.3, spd: 1.28, rate: .7, arm: .75 }
 };
 /** 변신한다. q=1 이면 조용히 */
 function twSet(k, q) { const o = TW[k] || TW.norm; G.tw = { k, sz: 1, dmg: 1, spd: 1, rate: 0, n2: 0, arm: 1, hr: 1, mul: 1, ...o }; if (G.city) G.city.fly = o.fly ? P : null; restat(); if (q || !o.n) return; G.morph = { t: 1.25, m: 1.25, n: o.n, s: o.s }; flash(.6, '#FFE79B'); shake(8); AU.level(); FX.learn(o.sup ? 'holy' : 'magic', 3, P.x, P.y); FX.pillar('holy', P.x, P.y + 14, 60, .6); P.inv = Math.max(P.inv, .8); }
 const TWR = ['titan', 'zoom', 'gun', 'echo', 'spin', 'super', 'tiny'], twNext = () => { G.twi = (G.twi | 0) + 1; twSet(TWR[G.twi % TWR.length]); };
 /** 동료가 들어온다: 이미 만난 기업 개미 가운데 하나 */
-function palIn(x, y) { const C = G.city, L = [...new Set(Array.from({ length: 50 }, (_, i) => TRI.at(i + 1).boss))].filter(k => CH[k] && !C.fr.includes(k) && !S.duo.includes(k)), k = L[(G.stage * 7 + C.fr.length * 11) % L.length]; if (!k || C.fr.length > 9) return; C.fr.push(k); syncAllies(); const a = allies.find(q => q.id === 'c:' + k); if (a) { a.x = x; a.y = y; } toast(firmName(k) + ' 합류!', '이번 판 동안 같이 싸워요', 1300); FX.learn('holy', 2, x, y); AU.level(); }
+function palIn(x, y) { const C = G.city, L = [...new Set(Array.from({ length: Math.min(TRI.MADE, Math.max(50, G.stage)) }, (_, i) => TRI.at(i + 1).boss))].filter(k => CH[k] && !C.fr.includes(k) && !S.duo.includes(k)), k = L[(G.stage * 7 + C.fr.length * 11) % L.length]; if (!k || C.fr.length > 9) return; C.fr.push(k); syncAllies(); const a = allies.find(q => q.id === 'c:' + k); if (a) { a.x = x; a.y = y; } toast(firmName(k) + ' 합류!', '이번 판 동안 같이 싸워요', 1300); FX.learn('holy', 2, x, y); AU.level(); }
 const EARN = { army: 1, charm: 1 };
 /** 변신의 매 순간: 성장, 배고픔, 부딪치기, 잔상, 군단 사격 */
 function twStep(dt) {
@@ -1155,6 +1160,10 @@ function twStep(dt) {
   if (C && C.sp.hero === 'bull') { C.bt = (C.bt ?? 1) - dt; if (C.bt <= 0) { C.bt = 8.5; twSet(w.k === 'bull' ? 'bear' : 'bull'); } }
   if (w.k === 'compound') { w.ct = (w.ct || 0) + dt; w.mul = Math.min(5, 1.055 ** w.ct); } if (w.k === 'divi') { w.ct = (w.ct || 0) + dt; w.mul = Math.min(4.5, 1 + w.ct * .028); if (tk('dv', 3)) { for (let i = 0; i < 3; i++) gem(P.x, P.y - 20, 9, 150); AU.coin(); } }
   if (w.k === 'echo') { const H = w.h ||= []; if (tk('hs', .05)) { H.unshift([P.x, P.y, P.face]); H.length = Math.min(H.length, 40); } if (tk('es', .42)) for (const i of [11, 22, 33]) if (H[i]) { const q = nearest(H[i][0], H[i][1], 270); if (q) { SRC = 'me'; for (let j = -1; j < 2; j++) shot(H[i][0], H[i][1] - 4, Math.atan2(q.y - H[i][1], q.x - H[i][0]) + j * .13, 540, ST.dmg * .7, 0, { p: 1 }); } } }
+  if (w.tail) { const H = w.hp_ ||= []; if (!H.length || Math.hypot(H[0][0] - P.x, H[0][1] - P.y) > 7) { H.unshift([P.x, P.y]); H.length = Math.min(H.length, 150); } w.n = Math.min(14, 2 + (C && C.tail | 0)); if (tk('tl', .15)) for (let i = 1; i <= w.n; i++) { const q = H[i * 6]; if (q) for (const e of near(q[0], q[1], 27)) if (!e.dead && !(e.in > 0)) hurt(e, ST.dmg * (1.1 + i * .05), (e.x - q[0]) * 9, (e.y - q[1]) * 9); } }
+  if (w.dj && tk('dj', .92)) { near_(165, 2, 130); ring(P.x, P.y, 20, 190, .34, ['#FF7EDB', '#7DE0FF', '#FFD75A'][(w.dn = (w.dn | 0) + 1) % 3], 10); AU.stomp(.14); }
+  if (w.trail) { const H = w.fp ||= []; if (mv > 30 && tk('fr', .075)) H.push([P.x, P.y + 14, 2.1]); for (const q of H) q[2] -= dt; while (H.length && H[0][2] <= 0) H.shift(); if (tk('fb', .2)) for (let i = 0; i < H.length; i += 2) for (const e of near(H[i][0], H[i][1], 32)) if (!e.dead && !(e.in > 0)) hurt(e, ST.dmg * 1.05, 0, 0); }
+  if (w.ufo && tk('uf', .24)) { near_(88, 1.9, 60); brkAt(P.x, P.y + 20, 78, 1); }
   if (P.roll > 0 && w.rc && tk('rb', .16)) { explode(P.x, P.y, 62, ST.dmg * 3); }
   if (w.sup && G.fr % 5 === 0) FX.bits('holy', P.x + rnd(-14, 14), P.y + 16, 1, 120, .9);
   if (C && C.orb) { w.oa = (w.oa || 0) + dt * 2.6; if (tk('ob', .16)) for (let i = 0; i < C.orb; i++) { const a = w.oa + i * TAU / C.orb; for (const e of near(P.x + Math.cos(a) * 74, P.y + Math.sin(a) * 66, 24)) if (!e.dead && !(e.in > 0)) hurt(e, ST.dmg * 1.4, 0, 0); } }
@@ -1410,7 +1419,7 @@ const joy = { on: false, id: -1, sx: 0, sy: 0, x: 0, y: 0, dx: 0, dy: 0 }, keys 
 function think() { // 자동 이동: 12방향을 점수로 비교해 위험은 피하고 보석은 쫓는다
   if (G.dun && G.dun.st === 'go' && !(G.vac > 0)) { const a = Math.atan2(-P.y, RW - P.x); P.dir = a; P.ax = Math.cos(a); P.ay = Math.sin(a); return; } const hunt = G.dun && !G.boss ? nearest(P.x, P.y, 900) : null;
   const hu = G.hum; let gl = trOn() && G.smart ? GM.goals(G.gm, IO) : null; if (hu && gl) { if (!(G.t < G.huT)) { G.huT = G.t + hu.lag * rnd(.6, 1.4); G.huG = gl; } gl = G.huG; } G.stopped = gl && gl[0] && gl[0].stop ? 1 : 0; if (gl && gl[0] && gl[0].roll && P.rollC <= 0) rollGo(gl[0].x - P.x, gl[0].y - P.y);
-  if (cityOn() && (!G.boss || G.boss.in > 0)) { const q = G.city.mv ? { x: G.city.mv.x, y: G.city.mv.y, keep: 0 } : CT.goal(G.city, CIO); gl = null; if (q && (!G.boss || G.city.mv)) { if (q.e && q.e.gd && Math.hypot(q.x - P.x, q.y - P.y) < 105 && P.rollC <= 0 && (!hu || R() < hu.roll)) rollGo(q.x - P.x, q.y - P.y); const w = CT.way(G.city, P, q.x, q.y); gl = q.fight && CT.sees(G.city, P, q) ? [{ x: q.x, y: q.y, keep: q.keep, w: .2 }] : [{ x: P.x + w[0] * 90, y: P.y + w[1] * 90, keep: 0, go: 1, w: .3 }]; } } else if (cityOn() && tireOn()) { const b = G.boss; gl = [{ x: b.x, y: b.y, keep: b.r + (b.tired > 0 ? 45 : 130) }, ...(gl || [])]; }
+  if (cityOn() && (!G.boss || G.boss.in > 0)) { const q = G.city.mv ? { x: G.city.mv.x, y: G.city.mv.y, keep: 0 } : CT.goal(G.city, CIO); gl = null; if (q && (!G.boss || G.city.mv)) { if (q.e && q.e.gd && Math.hypot(q.x - P.x, q.y - P.y) < 105 && P.rollC <= 0 && (!hu || R() < hu.roll)) rollGo(q.x - P.x, q.y - P.y); if (q.in && q.go && Math.hypot(q.x - P.x, q.y - P.y) < 16) { P.ax = P.ay = 0; return; } const w = CT.way(G.city, P, q.x, q.y); gl = q.fight && CT.sees(G.city, P, q) ? [{ x: q.x, y: q.y, keep: q.keep, w: .2 }] : [{ x: P.x + w[0] * 90, y: P.y + w[1] * 90, keep: 0, go: 1, w: .3 }]; } } else if (cityOn() && tireOn()) { const b = G.boss; gl = [{ x: b.x, y: b.y, keep: b.r + (b.tired > 0 ? 45 : 130) }, ...(gl || [])]; }
   let best = -1e9, ba = 0; const qx = QS && !G.boss; const c = near(P.x, P.y, 150).slice(0, 46), gs = []; for (const q of GE.a) { const d = Math.abs(q.x - P.x) + Math.abs(q.y - P.y); if (!q.pull && d < 260) { gs.push(q); if (gs.length > 36) break; } }
   const tough = 1 / Math.max(.4, ST.dmg / 14) * (lv('SCHD') || lv('TSLL') || lv('KORU') ? .6 : 1);
   for (let i = 0; i < 14; i++) {
@@ -1514,6 +1523,8 @@ function bossWalk(b, k, dt, d, dx, dy) {
   const C = G.city, hold = b.wu > 0 || b.stun > 0; if (k === 'still' || k === 'lounge') { b.x += (AR.x - b.x) * Math.min(1, dt * 3); b.y += (AR.y - (k === 'lounge' ? AR.h * .46 : 0) - b.y) * Math.min(1, dt * 3); return true; }
   if (k === 'run') { const [rx, ry] = C.track || [AR.w * .72, AR.h * .72], v = ST.spd / Math.max(1, G.tw ? G.tw.spd : 1) * (G.tw && G.tw.spd > 1.3 ? 1.36 : .92) * (hold ? .35 : 1) * (d > 330 ? .5 : 1), a = Math.atan2((P.y - AR.y) / ry, (P.x - AR.x) / rx), q = Math.atan2(Math.sin(b.ta - a), Math.cos(b.ta - a)); if (d < 300 && Math.abs(q) > .12) b.td_ = q > 0 ? 1 : -1; b.ta += (b.td_ || 1) * v * dt / Math.hypot(Math.sin(b.ta) * rx, Math.cos(b.ta) * ry); const x = AR.x + Math.cos(b.ta) * rx, y = AR.y + Math.sin(b.ta) * ry; b.x += (x - b.x) * Math.min(1, dt * 5); b.y += (y - b.y) * Math.min(1, dt * 5); if (G.fr % 14 === 0 && !hold) puff(b.x, b.y + b.r * .6, '#D9B588', 4, 140, 1.2); return true; }
   if (k === 'orbit') { b.ta += dt * (hold ? .12 : .55) * (b.act > 1 ? 1.3 : 1); const rx = Math.min(210, AR.w * .5), ry = Math.min(190, AR.h * .5); b.x += (AR.x + Math.cos(b.ta) * rx - b.x) * Math.min(1, dt * 2.6); b.y += (AR.y + Math.sin(b.ta) * ry - b.y) * Math.min(1, dt * 2.6); return true; }
+  if (k === 'bounce') { if (hold) return true; const v = (150 + b.act * 34) * (AR.w < 300 ? .72 : 1); b.bva ??= .8 + R() * .5; b.x += Math.cos(b.bva) * v * dt; b.y += Math.sin(b.bva) * v * dt; const mx = Math.max(10, AR.w - b.r), my = Math.max(10, AR.h - b.r); let h = 0; if (Math.abs(b.x - AR.x) > mx) { b.x = AR.x + Math.sign(b.x - AR.x) * mx; b.bva = Math.PI - b.bva; h = 1; } if (Math.abs(b.y - AR.y) > my) { b.y = AR.y + Math.sign(b.y - AR.y) * my; b.bva = -b.bva; h = 1; } if (h) { b.bva += rnd(-.16, .16); shake(5); AU.stomp(.2); ring(b.x, b.y, b.r, b.r * 2, .25, '#FFD75A', 8); } return true; }
+  if (k === 'blink') { b.bk = (b.bk ?? 3.4) - (hold ? 0 : dt); if (b.bk < .8 && !b.bz) { b.bz = { x: clamp(P.x - Math.cos(P.dir || 0) * 150, AR.x - AR.w + b.r, AR.x + AR.w - b.r), y: clamp(P.y - Math.sin(P.dir || 0) * 150, AR.y - AR.h + b.r, AR.y + AR.h - b.r) }; zone(b.bz.x, b.bz.y, b.r + 18, .8, 'dragon'); AU.zip(); } if (b.bk <= 0) { puff(b.x, b.y, '#A98BE0', 20, 320, 1.5); b.x = b.bz.x; b.y = b.bz.y; b.bz = null; b.bk = 4.4 - b.act * .6; puff(b.x, b.y, '#A98BE0', 20, 320, 1.5); shake(9); } return false; }
   if (k === 'hop') { if (b.air > 0) { b.air -= dt; const q = 1 - Math.max(0, b.air) / .78; b.x = b.hx0 + (b.hx1 - b.hx0) * q; b.y = b.hy0 + (b.hy1 - b.hy0) * q; if (b.air <= 0) { shake(13); AU.stomp(.6); FX.crack(b.x, b.y + b.r * .6, b.r * 1.8); for (let i = 0; i < 8; i++) ebul(b.x, b.y, i * TAU / 8, 118); } return true; } b.ht -= hold ? 0 : dt; if (b.ht <= 0) { b.ht = 3.3 - b.act * .4; b.air = .78; b.hx0 = b.x; b.hy0 = b.y; b.hx1 = clamp(P.x, AR.x - AR.w + b.r, AR.x + AR.w - b.r); b.hy1 = clamp(P.y, AR.y - AR.h + b.r, AR.y + AR.h - b.r); zone(b.hx1, b.hy1, b.r + 26, .78, 'rock'); AU.zip(); } return false; }
   return false;
 }
@@ -1668,7 +1679,7 @@ function dangerTop() {
 }
 /** 길 안내 화살표, 하는 일 표시, 작은 지도 */
 function cityTop() {
-  const C = G.city, iz = Math.min(1.5, Math.pow(zm, -.6)); for (const e of EN.a) { if (e.dead || !e.rl || e.rl === 'run' || e.rl === 'mini' || e.rl === 'hunt' || e.ud || C.fog && Math.hypot(e.x - P.x, e.y - P.y) > 170 || Math.abs(e.x - camX) > VW / 2 + 30 || Math.abs(e.y - viewY) > VH / 2 + 60) continue; CTA.role(e, iz, G.t, P); }
+  const C = G.city, iz = Math.min(1.5, Math.pow(zm, -.6)); for (const e of EN.a) { if (e.dead || !e.rl || e.rl === 'run' || e.rl === 'mini' || e.rl === 'hunt' || e.ud || C.fog && Math.hypot(e.x - P.x, e.y - P.y) > 170 || Math.abs(e.x - camX) > VW / 2 + 30 || Math.abs(e.y - viewY) > VH / 2 + 60) continue; CTA.role(e, iz, G.t, P); } if (!G.boss) CTA.over(C, P, { x: camX, y: viewY, w: VW, h: VH }, G.t, FONT); world();
   const b = G.boss; if (b && b.tired > 0 && !b.dead) for (let i = 0; i < 4; i++) { const a = G.t * 4 + i * 1.57, q = spr('tir', 34, 34, 1, () => star(0, 0, 5, 14, 6.4, '#FFE79B', 2.4)); cx.drawImage(q.c, b.x + Math.cos(a) * 58 - 17, b.y - b.r - 26 + Math.sin(a) * 15 - 17, 34, 34); }
   if (!b || C.mv) { const q = C.mv || CT.goal(C, CIO); if (q && !q.fight && Math.hypot(q.x - P.x, q.y - P.y) > 150) { const w = CT.way(C, P, q.x, q.y), a = Math.atan2(w[1], w[0]), k = Math.sin(G.t * 5) * 5, s = CTA.arrow(); at_(P.x + Math.cos(a) * (62 + k), P.y + Math.sin(a) * (62 + k), a, iz, iz); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); } cx.setTransform(DPR, 0, 0, DPR, 0, 0); if (!b && !C.sp.blind) CTA.map(C, P, EN.a, W - 78, 128 + (parseFloat(getComputedStyle($('app')).getPropertyValue('--st')) || 0), 66, 116, G.t); }
 }
@@ -1792,9 +1803,12 @@ function twDraw(w, z) {
   if (C && C.ar_) for (const a of C.ar_) { if (Math.abs(a.x - camX) > VW / 2 + 20 || Math.abs(a.y - viewY) > VH / 2 + 20) continue; const s = antSpr('arm' + a.c, { ...LOOK, hat: undefined, sk: ['#C56F33', '#D98A4A', '#A85A2A', '#E0A060', '#8E4A2A'][a.c] }, .42), b = Math.abs(Math.sin(t * 9 + a.x * .1)) * 3; at_(a.x, a.y - b, 0, a.f, 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); } world();
   if (C && C.army > 1) { cx.save(); cx.font = '900 17px ' + FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 5; cx.strokeStyle = '#1F3A6E'; cx.strokeText(C.army + '마리', x, y - 44 * z); cx.fillStyle = '#BFE0FF'; cx.fillText(C.army + '마리', x, y - 44 * z); cx.restore(); }
   if (w.sup) { FX.glow('holy', x, y, 86 * z, .8); cx.save(); cx.translate(x, y); for (const [n, r0, r1, c, sp] of [[13, 34, 66, 'rgba(255,190,40,.55)', 3], [11, 30, 50, 'rgba(255,248,200,.85)', -4]]) { cx.fillStyle = c; cx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n + t * sp * .2, r = (i & 1 ? r1 + Math.sin(t * 17 + i * 1.7) * 9 : r0) * z; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r * (Math.sin(a) < 0 ? 1.28 : .8)); } cx.fill(); } cx.restore(); }
-  if (w.grow) { const r = 27 * z, s = spr('snowb', 96, 96, 1, () => { el(0, 0, 44, 44, '#F4FAFF', 3.4); el(-13, -15, 17, 12, '#FFFFFF', 0); for (const [a, b, q] of [[16, 8, 6], [-14, 18, 5], [4, 26, 4], [22, -12, 4]]) el(a, b, q, q * .7, '#C9DDF0', 0); }); at_(x, y + 9 * z, P.st * .5, r / 44, r / 44); cx.drawImage(s.c, -48, -48, 96, 96); world(); }
+  if (w.tail && w.hp_) for (let i = w.n; i > 0; i--) { const q = w.hp_[i * 6], p = w.hp_[i * 6 - 4]; if (!q || !p) continue; const s = spr('tcar' + i % 4, 54, 46, 1, () => { rr(-20, -14, 40, 26, 6, ['#E4482E', '#4F7FD0', '#3FA06A', '#F4C553'][i % 4], 3); rr(-13, -9, 11, 10, 2, '#CDEBFA', 2); rr(3, -9, 11, 10, 2, '#CDEBFA', 2); for (const k of [-11, 11]) el(k, 14, 5.4, 5.4, '#39424E', 2.4); }); at_(q[0], q[1] + 8 - Math.abs(Math.sin(t * 11 + i)) * 2, clamp((p[1] - q[1]) * .012, -.4, .4) * (p[0] < q[0] ? -1 : 1), p[0] < q[0] ? -1 : 1, 1); cx.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); world(); }
+  if (w.trail && w.fp) { cx.save(); for (let i = 0; i < w.fp.length; i++) { const q = w.fp[i], k = clamp(q[2] / 2.1, 0, 1), r = 7 + 13 * k + Math.sin(t * 15 + i * 1.9) * 2.4; cx.globalAlpha = .28 + .5 * k; cx.fillStyle = i % 3 ? '#FF8A3C' : '#E4482E'; cx.beginPath(); cx.ellipse(q[0], q[1] - r * .5, r * .8, r * 1.15, 0, 0, TAU); cx.fill(); cx.fillStyle = '#FFE28A'; cx.beginPath(); cx.ellipse(q[0], q[1] - r * .2, r * .4, r * .6, 0, 0, TAU); cx.fill(); } cx.restore(); }
+  if (w.ufo) { const s = spr('ufo', 120, 80, 1, () => { el(0, -12, 24, 21, 'rgba(160,232,255,.5)', 2.6); el(0, 8, 50, 15, '#A98BE0', 3.4); el(0, 3, 36, 8, '#C9B4F2', 0); for (const k of [-34, -12, 12, 34]) el(k, 11, 4.4, 4.4, k % 24 ? '#FFD75A' : '#FF7EDB', 1.6); }), h = Math.sin(t * 4) * 4; cx.save(); cx.globalAlpha = .34 + .1 * Math.sin(t * 20); cx.fillStyle = '#BFF6D8'; cx.beginPath(); cx.moveTo(x - 20, y + 14 + h); cx.lineTo(x + 20, y + 14 + h); cx.lineTo(x + 84, y + 78); cx.lineTo(x - 84, y + 78); cx.fill(); cx.restore(); at_(x, y + 10 + h, clamp(P.vx * .0006, -.16, .16), 1, 1); cx.drawImage(s.c, -60, -40, 120, 80); world(); }
+  if (w.foam) { const r = 27 * z, s = spr('foamb', 100, 100, 1, () => { for (let i = 0; i < 9; i++) { const a = i * TAU / 9; el(Math.cos(a) * 30, Math.sin(a) * 30, 15, 15, '#EAF7FF', 2.6); } el(0, 0, 32, 32, '#F6FCFF', 0); for (const [a, b, q] of [[-14, -16, 9], [16, -8, 6], [4, 16, 8]]) { el(a, b, q, q, 'rgba(190,225,250,.7)', 1.6); el(a - q * .3, b - q * .35, q * .25, q * .25, '#FFFFFF', 0); } }); cx.globalAlpha = .9; at_(x, y + 9 * z, P.st * .4, r / 42, r / 42); cx.drawImage(s.c, -50, -50, 100, 100); world(); cx.globalAlpha = 1; } else if (w.grow) { const r = 27 * z, s = spr('snowb', 96, 96, 1, () => { el(0, 0, 44, 44, '#F4FAFF', 3.4); el(-13, -15, 17, 12, '#FFFFFF', 0); for (const [a, b, q] of [[16, 8, 6], [-14, 18, 5], [4, 26, 4], [22, -12, 4]]) el(a, b, q, q * .7, '#C9DDF0', 0); }); at_(x, y + 9 * z, P.st * .5, r / 44, r / 44); cx.drawImage(s.c, -48, -48, 96, 96); world(); }
   if (w.k === 'car') { const s = spr('taxi', 104, 70, 1, () => { rr(-43, -13, 86, 30, 10, '#F4C553', 3.2); sm([-24, -12, -17, -28, 17, -28, 26, -12], '#CDEBFA', 3); ln([1, -27, 1, -12], 2.6); rr(-9, -36, 18, 9, 3, '#FFFCF4', 2.4); for (const k of [-26, 26]) { el(k, 18, 9.5, 9.5, '#39424E', 3); el(k, 18, 4, 4, '#D5DCE6', 1.6); } rr(35, -6, 8, 8, 2, '#FFF1B8', 2); rr(-43, -6, 7, 8, 2, '#E4482E', 2); }); at_(x, y + 14, clamp(P.vy * .0007, -.2, .2) * P.face, P.face * 1.02, 1.02); cx.drawImage(s.c, -52, -35, 104, 70); world(); }
-  if (w.fly) { const s = spr('jetw', 120, 60, 1, () => { for (const k of [-1, 1]) { sm([k * 8, 2, k * 26, -20, k * 54, -22, k * 46, -8, k * 50, 2, k * 34, 6, k * 34, 14, k * 12, 12], '#DDF0FF', 3); ln([k * 14, 4, k * 40, -14], 2.2, '#8FB8D8'); } }); at_(x, y - 18, 0, 1, .8 + Math.sin(t * 15) * .28); cx.drawImage(s.c, -60, -30, 120, 60); world(); if (G.fr % 2 === 0) FX.bits('dragon', x + rnd(-7, 7), y + 10, 1, 60, .7); }
+  if (w.fly && !w.ufo) { const s = spr('jetw', 120, 60, 1, () => { for (const k of [-1, 1]) { sm([k * 8, 2, k * 26, -20, k * 54, -22, k * 46, -8, k * 50, 2, k * 34, 6, k * 34, 14, k * 12, 12], '#DDF0FF', 3); ln([k * 14, 4, k * 40, -14], 2.2, '#8FB8D8'); } }); at_(x, y - 18, 0, 1, .8 + Math.sin(t * 15) * .28); cx.drawImage(s.c, -60, -30, 120, 60); world(); if (G.fr % 2 === 0) FX.bits('dragon', x + rnd(-7, 7), y + 10, 1, 60, .7); }
   if (w.spin) { const n = 3; for (let i = 0; i < n; i++) FX.slash('holy', x, y, t * 17 + i * TAU / n, 1.5, 88, .9, .9); }
   if (w.ball && w.bx != null) { cx.lineWidth = 7; cx.strokeStyle = O; cx.setLineDash([9, 6]); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(w.bx, w.by); cx.stroke(); cx.setLineDash([]); const s = spr('iron', 74, 74, 1, () => { el(0, 0, 30, 30, '#5A6675', 3.6); el(-9, -10, 9, 7, '#9AA8BC', 0); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; pg([Math.cos(a - .16) * 28, Math.sin(a - .16) * 28, Math.cos(a) * 36, Math.sin(a) * 36, Math.cos(a + .16) * 28, Math.sin(a + .16) * 28], '#39424E', 2); } }); at_(w.bx, w.by, w.ba * 2, 1.15, 1.15); cx.drawImage(s.c, -37, -37, 74, 74); world(); }
   if (C && C.orb) for (let i = 0; i < C.orb; i++) { const a = (w.oa || 0) + i * TAU / C.orb, qx = x + Math.cos(a) * 74, qy = y + Math.sin(a) * 66, c = ['#4F9BE8', '#F28537', '#3FA06A', '#E4482E', '#8A5BC7', '#F4C553', '#F27FA0'][i % 7]; FX.glow('magic', qx, qy, 26, .8); cx.beginPath(); cx.arc(qx, qy, 11, 0, TAU); cx.fillStyle = c; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#FFFCF4'; cx.stroke(); }
@@ -1978,8 +1992,8 @@ const oddChips = s => { const L = SKY.oddsAt(s); return L.length ? '<div class="
 const oddInfo = s => SKY.oddsAt(s).map(k => '<section class="qi odi" style="--c:' + SKY.ODD[k].c + '"><b>이변 · ' + SKY.ODD[k].n + '</b><p>' + SKY.ODD[k].t + '.</p><p>' + SKY.ODD[k].h + '</p></section>').join('');
 function questPrev() { const q = TRI.at(S.sel), b = $('qPrev'); b.hidden = false; const t = '<b><i>' + q.s + '단계</i> ' + q.n + starRow(q.s) + '</b>' + oddChips(q.s) + '<span>' + STAGES[TRI.baseOf(q.s) - 1].t + '</span><small class="ms">' + STAGES[TRI.baseOf(q.s) - 1].n + ' · 부활 ' + (REVL(q.s) || '없음') + (REVL(q.s) ? '번' : '') + ' · <u>푸는 법 ›</u></small>'; if (H_.qPrev !== t) { H_.qPrev = t; b.innerHTML = t; } demoAt(); }
 /** 판이 어떻게 흘러가나, 우리 개미의 변신, 이번에 나오는 적 */
-const BRT = { quiet: '칸이 깨질 때마다 공격이 거세져요', rush: '칸이 깨지면 돌격대가 몰려와요', move: '칸이 깨지면 다른 곳으로 달아나요', grow: '칸이 깨질 때마다 커져요', small: '칸이 깨지면 작고 빨라져요', power: '칸이 깨지면 우리가 각성해요', gift: '칸이 깨질 때마다 친구가 와요', theme: '칸이 깨질 때마다 세상이 바뀌어요', more: '이긴 줄 알았을 때가 시작이에요', merge: '하나씩 꺾을수록 우리가 세져요', finale: '칸마다 무대도 싸움도 바뀌어요' }, BMT = { still: '제자리에서 쏘아 대는 요새', run: '계속 달아나는 대장', orbit: '빙빙 도는 대장', giant: '산만 한 대장', hop: '펄쩍펄쩍 뛰는 대장', lounge: '모히토를 마시는 대장' };
-const TASKT = { kill: '한 무리만 끌어내서 잡고, 다음 무리로 가요.', take: '가까운 것부터 챙기고, 쫓아오는 적은 떼어 내요.', hold: '동그라미 안에서 원을 그리며 싸워요.', live: '구석에 몰리지 말고 넓게 빙빙 돌아요.', count: '무리 둘레를 돌며 모아서 쳐요.', go: '적을 다 잡으려 하지 말고 틈으로 빠져나가요.', cart: '수레 곁을 지키면서 달라붙는 적부터 잡아요.', siege: '적을 쫓아가지 말고 지점 곁에서 싸워요.', rows: '×는 개미가 많을 때, +는 적을 때 이득이에요.', brk: '벽에 바짝 붙어 있으면 저절로 부숴요.', paint: '적이 없는 줄부터 한 줄씩 채워요.', doors: '체력이 넉넉할 때 문을 열어요.' };
+const BRT = { quiet: '칸이 깨질 때마다 공격이 거세져요', rush: '칸이 깨지면 돌격대가 몰려와요', move: '칸이 깨지면 다른 곳으로 달아나요', grow: '칸이 깨질 때마다 커져요', small: '칸이 깨지면 작고 빨라져요', power: '칸이 깨지면 우리가 각성해요', gift: '칸이 깨질 때마다 친구가 와요', theme: '칸이 깨질 때마다 세상이 바뀌어요', more: '이긴 줄 알았을 때가 시작이에요', merge: '하나씩 꺾을수록 우리가 세져요', finale: '칸마다 무대도 싸움도 바뀌어요' }, BMT = { still: '제자리에서 쏘아 대는 요새', run: '계속 달아나는 대장', orbit: '빙빙 도는 대장', giant: '산만 한 대장', hop: '펄쩍펄쩍 뛰는 대장', lounge: '모히토를 마시는 대장', bounce: '벽에서 벽으로 튕겨 다니는 대장', blink: '번쩍 사라졌다 등 뒤에 나타나는 대장' };
+const TASKT = { kill: '한 무리만 끌어내서 잡고, 다음 무리로 가요.', take: '가까운 것부터 챙기고, 쫓아오는 적은 떼어 내요.', hold: '동그라미 안에서 원을 그리며 싸워요.', live: '구석에 몰리지 말고 넓게 빙빙 돌아요.', count: '무리 둘레를 돌며 모아서 쳐요.', go: '적을 다 잡으려 하지 말고 틈으로 빠져나가요.', cart: '수레 곁을 지키면서 달라붙는 적부터 잡아요.', siege: '적을 쫓아가지 말고 지점 곁에서 싸워요.', rows: '×는 개미가 많을 때, +는 적을 때 이득이에요.', brk: '벽에 바짝 붙어 있으면 저절로 부숴요.', paint: '적이 없는 줄부터 한 줄씩 채워요.', doors: '체력이 넉넉할 때 문을 열어요.', chain: '다음 고리만 보고 곧장 가요. 적은 지나치면 돼요.', stopgo: '빨간불이 켜지면 손을 떼고 서 있어요.', carry: '든 물건과 같은 색 통으로 가요.', ball: '골대 반대쪽에 서서 공을 밀어요.', whack: '가운데에서 기다리다 튀어나온 쪽으로 가요. 빨간 폭탄은 그냥 둬요.', beat: '고리가 딱 맞을 때 동그라미 안에 있으면 돼요.', follow: '적을 쫓지 말고 빛부터 따라가요.', quiz: '맞으면 왼쪽 O, 틀리면 오른쪽 X에 서요.' };
 function modeInfo(s) { const M_ = STAGES[TRI.baseOf(s) - 1], C = CT.make(s, { bars: (TRI.at(s).ph || []).length }), w = TW[M_.hero === 'bull' ? 'bull' : M_.hero] || {}, L = CT.cast(C).filter(k => CT.ROLE[k] && CT.ROLE[k].say && k !== 'grunt'), n = REVL(s); return '<section class="qi"><b>' + M_.n + '</b><p>' + M_.t + '.</p>' + (w.n ? '<p>우리 개미: ' + w.n + '. ' + w.s + '</p>' : '') + (C.steps.length ? '<p>할 일: ' + [...new Set(C.steps.map(t => t.txt).filter(Boolean))].join(' → ') + '</p>' : '') + '</section><section class="qi"><b>대장 싸움</b><p>' + C.bars + '칸' + (BMT[C.bm] ? ' · ' + BMT[C.bm] : '') + ' · ' + (C.bars > 1 ? BRT[C.br] : '한 칸짜리 긴 승부예요') + '</p><p>부활은 ' + (n ? '이 판에 ' + n + '번까지예요' : '없어요. 한 번에 이겨야 해요') + '</p></section>' + (L.length ? '<section class="qi"><b>이번에 나오는 적</b>' + L.map(k => '<p>' + CT.ROLE[k].n + ': ' + CT.ROLE[k].say + '</p>').join('') + '</section>' : ''); }
 function questInfo(s) { const q = TRI.at(s), ks = q.ph ? [...new Set(q.ph.flatMap(p => p.k))] : q.k; ask(s + '단계 · ' + q.n, oddInfo(s) + modeInfo(s) + '<section class="qi"><b>대장 ' + firmName(q.boss) + '</b><p>' + q.p + '. 곳은 ' + THEMES[themeOf(s)].n + ', 필살기는 ‘' + q.sg.n + '’예요. ' + q.sg.say + '.</p></section>' + ks.map(k => { const D = GM.GIM[k]; return '<section class="qi"><b>' + D.n + '</b><p>' + D.t + '.</p><p>' + D.h + '</p></section>'; }).join('') + '<section class="qi"><b>별 셋</b><p>★ 깨기</p><p>★ ' + TRI.PAR(s) + '초 안에 깨기</p><p>★ ' + TRI.HITS(s) + '번 이하로 맞고 깨기</p><p>새로 딴 별 하나에 각설탕 40, 열 단계 묶음마다 별 10개에 큐브 4개를 드려요.</p></section>' + '<p>자동을 켜 두면 알아서 풀어요. 직접 움직이면 공격이 ' + Math.round(HANDK * 100 - 100) + '% 세요.</p>' + (s > TRI.FREE_AUTO ? '<p>전투력이 권장의 ' + TRI.CAPK + '배를 넘으면 적도 함께 세져요.</p>' : '') + '<p>기업 대장은 게임 속 장난스러운 패러디예요. 실제 회사와는 관계없어요.</p>', '', null); }
 
@@ -2121,7 +2135,7 @@ function power() { const m = meta(), p = crewSum(m); return Math.round(100 * (m.
 /* 난이도 곡선은 shared/curve.js 에 있다 */
 let LOSE = { s: 0, n: 0 }; // 같은 스테이지에서 이어 진 횟수(저장 안 함)
 const dep = CURV.depth, needPower = CURV.needPower, gateLose = s => (S.gl && S.gl[0] === s ? S.gl[1] : 0), cheer = s => CURV.cheerOf(s, fresh50(s) || s <= TRI.FREE_AUTO ? gateLose(s) : 0), HSof = CURV.foeHp, DMof = CURV.foeDmg, GBof = s => 1.7 * Math.pow(1.13, W_(s) - 1), bossTimes = (s, T) => s === 1 ? [T] : [T * .46, T], themeOf = s => MP.idx(TL.story(s).map), stageName = s => THEMES[themeOf(s)].n;
-/** 지금 힘으로 이길 가능성(0~1). 11~50단계를 힘 0.45·0.7·1배로 240판 돌려 맞춘 식이다(qa/phase-19-m2-29.md) */
+/** 지금 힘으로 이길 가능성(0~1). 11~50단계를 힘 0.45·0.7·1배로 240판 돌려 맞춘 식이다(qa/phase-19-m2-30.md) */
 function oddsOf(s) { return 1 / (1 + Math.exp(-(1.5 + 2.2 * Math.log(Math.max(.01, power() / needPower(s) / cheer(s)))))); }
 const tierOf = () => { const s = S.stage; return s > 24 ? 4 : s > 14 ? 3 : s > 7 ? 2 : s > 3 ? 1 : 0; };
 const LOOKS = [{}, { hat: 'cap', hc: '#28766A', cape: '#28766A' }, { hat: 'helm', hc: '#3C79C4', cape: '#3C79C4' }, { hat: 'top', hc: '#1E2A4A', cape: '#8A5BC7' }, { hat: 'crown', cape: '#E8523F', su: '#F4C553' }], antsL = [HERO, Object.assign({}, HERO, LOOKS[1])], sty = () => S.sty ||= Y.freshSty(), leadOn = () => !!(CH[S.lead] && S.ch[S.lead]) && !S.set.me, baseLook = () => leadOn() ? CH[S.lead].a : Y.formLook(sty(), Y.formOf(sty(), S.stage), PAL, antsL);

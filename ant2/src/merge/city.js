@@ -1,8 +1,8 @@
 // 러시의 판. 단계마다 지도·할 일·우리 개미의 변신·대장 싸움이 모두 다르다(무엇이 나오는지는 stages.js 에 적는다).
 // 여기에는 판을 만드는 도구(Maker)와 할 일(TASK)의 규칙, 적의 움직임, 길 찾기, 자동 조종이 있다.
 // 화면(DOM)은 모른다. rush.js 가 io 로 알려 주는 것만 쓴다(시험: tests/city.test.mjs).
-import { STAGES } from './stages.js?v=m2-29';
-import { baseOf } from '../../shared/trial.js?v=m2-29';
+import { STAGES } from './stages.js?v=m2-30';
+import { baseOf } from '../../shared/trial.js?v=m2-30';
 const TAU = Math.PI * 2, hyp = Math.hypot, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** hp 는 대장 체력 자의 몇 배 · sp 걸음 · from 처음 나오는 단계 · say 처음 만났을 때 한 줄 */
@@ -26,7 +26,7 @@ export const ROLE = {
   hunt: { n: '사냥꾼', hp: 9e9, sp: 58, from: 99, c: '#A4372B', say: '' }
 };
 export const RK = Object.keys(ROLE).filter(k => ROLE[k].from < 99);
-export const LOOKS = { bag: '돈 가방', cage: '갇힌 친구', key: '열쇠', fuel: '연료통', box: '소포', gem: '수정', wafer: '웨이퍼', heart: '하트', ride: '손님', chest: '보물 상자', cell: '세포', lime: '라임' };
+export const LOOKS = { bag: '돈 가방', cage: '갇힌 친구', key: '열쇠', fuel: '연료통', box: '소포', gem: '수정', wafer: '웨이퍼', heart: '하트', ride: '손님', chest: '보물 상자', cell: '세포', lime: '라임', car1: '객차', choco: '초콜릿', sun: '햇볕' };
 
 // ── 판을 만드는 도구
 export function make(s, o = {}) {
@@ -74,6 +74,15 @@ export class Maker {
   rows(R, x, y, txt, o) { this.C.rows = R; return this.step('rows', { x, y, txt, ...o }); }
   brk(num, txt, o) { return this.step('brk', { num, txt, ...o }); }
   paint(x, y, cols, rows, txt, o) { const L = [], z = 92; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) L.push({ x: x + (i - (cols - 1) / 2) * z, y: y + (j - (rows - 1) / 2) * z, on: 0 }); this.C.cells = L; return this.step('paint', { L, txt, ...o }); }
+  /** 2막의 할 일. chain 차례로 지나기 · stopgo 멈췄다 가기 · carry 색 맞춰 나르기 · ball 공 넣기 · whack 튀어나온 것 치기 · beat 박자 밟기 · follow 빛 따라가기 · quiz OX */
+  chain(L, txt, o) { return this.step('chain', { L: L.map(([x, y]) => ({ x, y, on: 1 })), i: 0, txt, ...o }); }
+  stopgo(x, y, txt, o) { return this.step('stopgo', { x, y, txt, ...o }); }
+  carry(L, bins, txt, o) { return this.step('carry', { L: L.map(([x, y, h]) => ({ x, y, h, on: 1 })), bins: bins.map(([x, y, h]) => ({ x, y, h })), txt, ...o }); }
+  ball(num, gx, gy, gw, gh, txt, o) { return this.step('ball', { num, gate: { x: gx, y: gy, w: gw, h: gh }, txt, ...o }); }
+  whack(num, L, txt, o) { return this.step('whack', { num, L: L.map(([x, y]) => ({ x, y, on: 0, v: 0 })), txt, ...o }); }
+  beat(num, txt, o) { return this.step('beat', { num, txt, ...o }); }
+  follow(path, sec, txt, o) { return this.step('follow', { path, sec, txt, ...o }); }
+  quiz(num, txt, o) { return this.step('quiz', { num, txt, ...o }); }
   doors(num, txt, o) { return this.step('doors', { num, txt, ...o }); }
   // 지도 모양
   /** 한 줄로 긴 길. 끝에 넓은 마당이 있다. (u, v) = 길을 따라간 거리, 옆으로 벗어난 거리 */
@@ -93,6 +102,7 @@ export class Maker {
     this.at0(...this.rc[0]); const e = this.rc[this.rc.length - 1]; this.arena(e[0], e[1], rw / 2 - 14, rh / 2 - 14); return this;
   }
   /** i 번째 방에서 다음 방으로 가는 문을 단다(그 방의 할 일을 적은 다음에) */
+  lock(i) { this.shut(i); this.C.bld.at(-1).d = i; return this; }
   shut(i) { return this.door(...this.links[i]); }
   /** 가운데 마당과 네 갈래 길 */
   cross(hub = 300, half = 140, arm = 470) { const S = hub + arm; this.size(S, S); const f = this.C.sp.pits ? this.pit : this.wall; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { f.call(this, sx * (half + S) / 2, sy * (hub + S) / 2, S - half, S - hub); f.call(this, sx * (hub + S) / 2, sy * (half + hub) / 2, S - hub, hub - half); } this.arm = S - 90; return this; }
@@ -148,6 +158,51 @@ export const TASK = {
     const g = t.set.find(q => hyp(q.x - io.P.x, q.y - io.P.y) < 46); if (!g) return false; t.set = null; t.w++; C.done++; t.wait = 1; io.door(g.k, t.w); io.card(io.P); return false;
   }, goal: (C, t, io) => t.set ? { ...pos(near1(t.set, io.P)), go: 1 } : null, hud: (C, t) => [t.set ? '문 하나를 골라요' : t.txt || '문 너머', Math.min(t.num, (t.w | 0) + (t.set ? 1 : 0)) + '/' + t.num] }
 };
+/** OX 퀴즈: 늘 맞는 기초 상식만. [글, 맞으면 1] */
+export const OX = [['PER은 주가를 주당순이익으로 나눈 값이다', 1], ['배당락일에 사도 이번 배당을 받는다', 0], ['금리가 오르면 채권 가격은 내린다', 1], ['시가총액은 주가 곱하기 주식 수다', 1], ['ROE는 부채가 얼마나 많은지를 뜻한다', 0], ['인버스 상품은 지수가 내리면 오른다', 1], ['2배 레버리지는 오래 들어도 늘 딱 2배다', 0], ['공매도는 빌려서 먼저 파는 것이다', 1], ['유상증자를 하면 주식 수가 줄어든다', 0], ['PBR 1배는 주가와 장부 가치가 같다는 뜻이다', 1], ['분할 매수는 한 번에 다 사는 것이다', 0], ['액면분할을 하면 회사 가치가 두 배가 된다', 0], ['ETF는 거래소에서 사고팔 수 있다', 1], ['코스피의 하루 상한가는 30%다', 1], ['미국 주식에도 30% 상한가가 있다', 0], ['손절은 이익이 난 주식을 파는 것이다', 0], ['자사주를 소각하면 주식 수가 줄어든다', 1], ['한국 차트에서 빨간 봉은 오른 날이다', 1], ['미국 차트는 보통 초록이 오른 날이다', 1], ['환율이 오르면 달러의 원화 가치도 오른다', 1], ['배당 수익률은 주가가 내리면 낮아진다', 0], ['EPS는 주식 한 주가 벌어들인 순이익이다', 1]];
+const q3 = (C, t, k, io) => { thirds(C, t, k, io); if (k < 1) return false; C.done++; io.card(io.P); return true; }, stay = P => ({ x: P.x, y: P.y, in: 1, go: 1 });
+Object.assign(TASK, {
+  /** 번호 순서대로 지나간다 */
+  chain: { size: () => 3, step(C, t, dt, io) { const q = t.L[t.i]; if (q && hyp(q.x - io.P.x, q.y - io.P.y) < (t.r || 62)) { q.on = 0; t.i++; io.sfx('take'); io.ring(q.x, q.y, 20, 190, '#F4C553'); } return q3(C, t, t.i / t.L.length, io); }, goal: (C, t) => { const q = t.L[t.i]; return q ? { x: q.x, y: q.y, go: 1 } : null; }, hud: (C, t) => [t.txt || '차례로 지나가요', t.i + '/' + t.L.length] },
+  /** 초록이면 가고 빨강이면 멈춘다 */
+  stopgo: { size: () => 3, begin: (C, t, io) => { t.c = 2.6; t.m = 0; t.d0 = hyp(t.x - io.P.x, t.y - io.P.y); t.best = t.d0; t.px = io.P.x; t.py = io.P.y; }, step(C, t, dt, io) {
+    const P = io.P, mv = hyp(P.x - t.px, P.y - t.py) / Math.max(.001, dt); t.px = P.x; t.py = P.y; if ((t.c -= dt) <= 0) { t.m = (t.m + 1) % 3; t.c = t.m === 0 ? 1.7 + io.rnd() * 1.6 : t.m === 1 ? .75 : 1.7; io.sfx(t.m === 2 ? 'siren' : 'turn'); t.gr = .28; } C.red = t.m === 2; if (t.gr > 0) t.gr -= dt;
+    if (t.m === 2 && !(t.gr > 0) && mv > 46) { t.hc = (t.hc || 0) - dt; if (t.hc <= 0) { t.hc = .7; io.harm(13, 'gate'); io.say('움직였어요!', '빨간불에는 손을 떼요', 700); } }
+    const d = hyp(t.x - P.x, t.y - P.y); t.best = Math.min(t.best, d); thirds(C, t, 1 - t.best / t.d0, io); if (d > 120) return false; while ((t.p3 | 0) < 2) { t.p3 = (t.p3 | 0) + 1; C.done++; } C.red = false; C.done++; io.card(P); return true;
+  }, goal: (C, t, io) => t.m ? stay(io.P) : { x: t.x, y: t.y, go: 1 }, hud: (C, t) => t.m === 2 ? ['멈춰요!', ''] : t.m === 1 ? ['곧 멈춰요', ''] : ['지금 가요!', ''] },
+  /** 하나씩 들어 같은 색 통에 넣는다 */
+  carry: { size: () => 3, step(C, t, dt, io) {
+    const P = io.P; if (C.hand == null) { const q = t.L.find(q => q.on && hyp(q.x - P.x, q.y - P.y) < 50); if (q) { q.on = 0; C.hand = q.h; io.sfx('turn'); } } else { const b = t.bins.find(b => hyp(b.x - P.x, b.y - P.y) < 74); if (b && b.h === C.hand) { C.hand = null; t.ct = (t.ct | 0) + 1; b.fl = .4; io.sfx('take'); io.ring(b.x, b.y, 20, 170, HUE[b.h]); } else if (b && !(t.w > 0)) { t.w = 1.6; io.sfx('bad'); io.say('색이 달라요', '', 600); } } if (t.w > 0) t.w -= dt; for (const b of t.bins) if (b.fl > 0) b.fl -= dt;
+    return q3(C, t, (t.ct | 0) / t.L.length, io);
+  }, goal(C, t, io) { if (C.hand != null) { const b = t.bins.find(b => b.h === C.hand); return { x: b.x, y: b.y, go: 1 }; } const q = nearP(C, t.L.filter(q => q.on), io.P); return q ? { x: q.x, y: q.y } : null; }, hud: (C, t) => [C.hand == null ? t.txt || '하나 들어요' : ['빨강', '파랑', '초록'][C.hand] + ' 통으로', (t.ct | 0) + '/' + t.L.length] },
+  /** 공을 몰아 골대에 넣는다 */
+  ball: { size: () => 3, begin: (C, t) => { C.ball = { x: C.arena.x, y: C.arena.y, vx: 0, vy: 0, a: 0 }; }, step(C, t, dt, io) {
+    const b = C.ball, P = io.P, kick = (o, r, v) => { const dx = b.x - o.x, dy = b.y - o.y, d = hyp(dx, dy) || 1; if (d > r) return 0; b.vx = dx / d * v; b.vy = dy / d * v; b.x = o.x + dx / d * (r + 1); b.y = o.y + dy / d * (r + 1); return 1; }; if (b.out > 0) { b.out -= dt; if (b.out <= 0) Object.assign(b, { x: C.arena.x, y: C.arena.y, vx: 0, vy: 0 }); return false; }
+    if (kick(P, 52, 470) && !(t.kc > 0)) { t.kc = .25; io.sfx('knock'); } if (t.kc > 0) t.kc -= dt; for (const e of io.mobs()) if (!e.dead && e.rl !== 'run' && hyp(e.x - b.x, e.y - b.y) < 42) { kick(e, 42, 190); break; }
+    const f = Math.exp(-.75 * dt); b.vx *= f; b.vy *= f; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.vx * dt * .03; push(C, b, 24) && (b.vx *= -.5, b.vy *= -.5); if (Math.abs(b.x) > C.W - 30) { b.x = Math.sign(b.x) * (C.W - 30); b.vx *= -.8; } if (Math.abs(b.y) > C.H - 30) { b.y = Math.sign(b.y) * (C.H - 30); b.vy *= -.8; }
+    const g = t.gate; if (Math.abs(b.x - g.x) < g.w / 2 && Math.abs(b.y - g.y) < g.h / 2) { t.ct = (t.ct | 0) + 1; b.out = 1.3; io.sfx('take'); io.say('골!', t.ct + ' 대 0', 1200); io.ring(g.x, g.y, 30, 420, '#F4C553'); io.cheer(); } return q3(C, t, (t.ct | 0) / t.num, io);
+  }, goal(C, t, io) { const b = C.ball, P = io.P, g = t.gate, dx = b.x - g.x, dy = b.y - g.y, d = hyp(dx, dy) || 1, ux = dx / d, uy = dy / d, px = P.x - b.x, py = P.y - b.y, pd = hyp(px, py) || 1, al = (px * ux + py * uy) / pd; if (b.out > 0) return { x: C.arena.x + 150, y: C.arena.y, go: 1 }; if (al > .86) return { x: b.x - ux * 30, y: b.y - uy * 30, go: 1 }; const s = px * -uy + py * ux > 0 ? 1 : -1, bx = b.x + ux * 92, by = b.y + uy * 92; return al < 0 ? { x: cl(b.x - uy * 105 * s + ux * 20, -C.W + 30, C.W - 30), y: cl(b.y + ux * 105 * s + uy * 20, -C.H + 30, C.H - 30), go: 1 } : { x: cl(bx, -C.W + 24, C.W - 24), y: cl(by, -C.H + 24, C.H - 24), go: 1 }; }, hud: (C, t) => [t.txt || '골대에 넣어요', (t.ct | 0) + '/' + t.num] },
+  /** 튀어나온 것을 밟는다. 빨간 폭탄은 밟으면 안 된다 */
+  whack: { size: () => 3, step(C, t, dt, io) {
+    const P = io.P; if ((t.c = (t.c ?? .6) - dt) <= 0) { t.c = Math.max(.55, 1.05 - (t.ct | 0) * .03); const L = t.L.filter(q => !q.on && hyp(q.x - P.x, q.y - P.y) > 60); if (L.length) { const q = L[Math.floor(io.rnd() * L.length)]; q.on = 1; q.v = 2.3; q.bad = (t.kn = (t.kn | 0) + 1) % 4 === 0 ? 1 : 0; } }
+    for (const q of t.L) if (q.on) { q.v -= dt; if (q.v <= 0) { q.on = 0; continue; } if (hyp(q.x - P.x, q.y - P.y) < 50) { q.on = 0; if (q.bad) { io.harm(13, 'zone'); io.sfx('bad'); io.puff(q.x, q.y); io.say('폭탄이에요!', '빨간 건 밟지 마요', 700); } else { t.ct = (t.ct | 0) + 1; io.sfx('knock'); io.ring(q.x, q.y, 12, 110, '#F4C553'); io.blast(q.x, q.y, 90); } } } return q3(C, t, (t.ct | 0) / t.num, io);
+  }, goal: (C, t, io) => { const L = t.L.filter(q => q.on && !q.bad && q.v > .3); return L.length ? { ...pos(near1(L, io.P)), go: 1 } : { x: C.arena.x, y: C.arena.y, go: 1 }; }, hud: (C, t) => [t.txt || '튀어나오면 밟아요', Math.min(t.num, t.ct | 0) + '/' + t.num] },
+  /** 고리가 줄어들어 딱 맞을 때 그 안에 있으면 성공 */
+  beat: { size: () => 3, step(C, t, dt, io) {
+    const P = io.P, a = C.arena; if (!t.q) { if ((t.w = (t.w ?? 1) - dt) > 0) return false; const r = 170 + io.rnd() * 90, g = io.rnd() * TAU; t.m = Math.max(1.05, 1.6 - (t.ct | 0) * .04); t.q = { x: cl(P.x + Math.cos(g) * r, a.x - a.w + 90, a.x + a.w - 90), y: cl(P.y + Math.sin(g) * r, a.y - a.h + 90, a.y + a.h - 90), v: t.m }; }
+    const q = t.q; q.v -= dt; if (q.v > 0) return false; t.q = null; t.w = .3; if (hyp(q.x - P.x, q.y - P.y) < 74) { t.ct = (t.ct | 0) + 1; t.co = (t.co | 0) + 1; io.sfx('knock'); io.ring(q.x, q.y, 24, 300, '#FF7EDB'); io.blast(q.x, q.y, 210); if (t.co % 4 === 0) io.say(t.co + '연속!', '', 600); } else { t.co = 0; io.harm(7, 'zone'); } return q3(C, t, (t.ct | 0) / t.num, io);
+  }, goal: (C, t) => t.q ? { x: t.q.x, y: t.q.y, in: 1, go: 1 } : null, hud: (C, t) => [t.txt || '박자에 맞춰 밟아요', (t.ct | 0) + '/' + t.num] },
+  /** 움직이는 빛 안에 머문다. walk 면 내가 안에 있을 때만 빛이 나아간다 */
+  follow: { size: () => 3, begin: (C, t) => { t.l = { x: t.path[0][0], y: t.path[0][1], i: 1, r: t.r || 128 }; t.len = 0; for (let i = 1; i < t.path.length; i++) t.len += hyp(t.path[i][0] - t.path[i - 1][0], t.path[i][1] - t.path[i - 1][1]); t.go_ = 0; C.sun = t.l; }, step(C, t, dt, io) {
+    const l = t.l, P = io.P, in_ = l.in = hyp(l.x - P.x, l.y - P.y) < l.r; if (in_) { t.v_ = (t.v_ || 0) + dt; t.cold = 0; } else if ((t.cold = (t.cold || 0) + dt) > 2.4) { t.cold = 1.2; io.harm(7, 'zone'); } if (!t.walk || in_) { const p = t.path[l.i % t.path.length]; if (p && (!t.walk || l.i < t.path.length)) { const d = hyp(p[0] - l.x, p[1] - l.y) || 1, v = Math.min(d, (t.v || 84) * dt); l.x += (p[0] - l.x) / d * v; l.y += (p[1] - l.y) / d * v; t.go_ += v; if (d < 6) l.i++; } }
+    const k = t.walk ? l.i >= t.path.length ? 1 : Math.min(.99, t.go_ / t.len) : (t.v_ || 0) / t.sec; if (q3(C, t, k, io)) { C.sun = null; return true; } return false;
+  }, goal: (C, t) => ({ x: t.l.x, y: t.l.y, in: 1 }), hud: (C, t) => [t.txt || '빛 안에 머물러요', Math.min(100, Math.floor((t.walk ? t.go_ / t.len : (t.v_ || 0) / t.sec) * 100)) + '%'] },
+  /** 왼쪽 O, 오른쪽 X. 시간이 다 되었을 때 서 있는 쪽이 답이다 */
+  quiz: { size: () => 3, begin(C, t, io) { const L = OX.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(io.rnd() * (i + 1));[L[i], L[j]] = [L[j], L[i]]; } t.Q = L; t.i = 0; t.v = 7; }, step(C, t, dt, io) {
+    const P = io.P, a = C.arena, q = t.Q[t.i % t.Q.length]; if (t.res > 0) { t.res -= dt; if (t.res <= 0) { t.i++; t.v = 7; t.say = null; } return false; } t.v -= dt; if (t.v > 0) return false; const ok = (P.x < a.x ? 1 : 0) === q[1]; t.res = 1.5; t.ok = ok; if (ok) { t.ct = (t.ct | 0) + 1; io.sfx('take'); io.cheer(); io.blast(a.x + (q[1] ? -a.w / 2 : a.w / 2), a.y, 300); } else { io.sfx('bad'); io.harm(12, 'zone'); rush(C, 4, 8, io); } io.say(ok ? '정답!' : '땡!', '답은 ' + (q[1] ? 'O' : 'X') + '예요', 1400); return q3(C, t, (t.ct | 0) / t.num, io);
+  }, goal(C, t, io) { const a = C.arena, q = t.Q && t.Q[t.i % t.Q.length]; if (!q || t.res > 0) return null; if (t.ai !== t.i) { t.ai = t.i; t.as = io.rnd() < .85 ? q[1] : 1 - q[1]; } return { x: a.x + (t.as ? -1 : 1) * a.w * .5, y: a.y + 40, in: 1, go: 1 }; }, hud: (C, t) => [t.res > 0 ? t.ok ? '정답!' : '땡!' : '맞으면 O, 틀리면 X', t.res > 0 ? '' : Math.ceil(Math.max(0, t.v)) + '초'] }
+});
+export const HUE = ['#E4482E', '#4F7FD0', '#3FA06A'];
 /** 걸어서 가까운 것 */
 const walk = (C, P, q) => { const d = hyp(q.x - P.x, q.y - P.y); if (C.fly || d < 90 || sees(C, P, q)) return d; const F = field(C, P.x, P.y), i = F.D[free(C.blk, cell(q.x, q.y))]; return i < 0 ? d * 3 : Math.max(d, i * Z * .85); };
 const nearP = (C, L, P) => L.length ? L.map(q => [walk(C, P, q), q]).reduce((a, b) => a[0] <= b[0] ? a : b)[1] : null;
@@ -212,11 +267,19 @@ export function step(C, dt, io) {
 /** 판의 장치: 발판·빛 문·순찰등·흐르는 바닥·쫓아오는 벽·낮과 밤 */
 function worldStep(C, dt, io) {
   const P = io.P; if (C.nightT) { C.nt = (C.nt ?? C.nightT) - dt; C.ntw = C.nt < 1.4; if (C.nt <= 0) { C.nt = C.nightT; C.night = !C.night; redo(C); io.sfx('turn'); io.day(C.night); } }
+  if (C.sp.crumble && !C.boss) crumble(C, dt, io); if (C.sp.roul && !C.boss && (C.rl = (C.rl ?? 4) - dt) <= 0) { C.rl = 8.5; const L = ROUL.filter(k => k !== C.rk); C.rk = L[Math.floor(io.rnd() * L.length)]; io.sfx('turn'); io.roul(C.rk); if (C.rk === 'rush') rush(C, 5, 12); }
   for (const b of C.belts) if (Math.abs(P.x - b.x) < b.w / 2 && Math.abs(P.y - b.y) < b.h / 2 && C.fly !== P) { P.x += b.vx * dt; P.y += b.vy * dt; } if (C.boss) return;
   for (const q of C.pads) if (q.on && hyp(q.x - P.x, q.y - P.y) < 30) { q.on = 0; io.sfx('siren'); io.say('경보 발판을 밟았어요!', '돌격대가 몰려와요. 7초만 버텨요', 1500); rush(C, 7, 11 + Math.min(12, C.s >> 1), io); }
   for (const g of C.gates) { g.t = (g.t + dt) % 4.2; g.on = g.t > 2.7; g.warn = g.t > 1.9 && !g.on; const a = g.v ? P.x - g.x : P.y - g.y, b = g.v ? P.y - g.y : P.x - g.x; if (g.on && Math.abs(a) < 13 && Math.abs(b) < g.w / 2) io.harm(16, 'gate'); }
   for (const l of C.lights) { const p = l.path[l.i], d = hyp(p[0] - l.x, p[1] - l.y); if (d < 8) l.i = (l.i + 1) % l.path.length; else { l.x += (p[0] - l.x) / d * l.v * dt; l.y += (p[1] - l.y) / d * l.v * dt; } l.see = hyp(l.x - P.x, l.y - P.y) < l.r; if (l.see && !(C.alarm > C.tm)) { C.alarm = C.tm + 7; io.sfx('siren'); io.say('불빛에 들켰어요!', '돌격대를 따돌려요', 1200); rush(C, 5, 9 + (C.s >> 2), io); } }
   const m = C.steps[C.si]?.doom; if (m) { const s = m.dir, k = m.ax, q = m.p ??= P[k] - s * 420; m.p = Math.max(s * P[k] - 560, s * q + m.v * dt) * s; if (s * (P[k] - m.p) < 14) { m.hit = (m.hit || 0) - dt; if (m.hit <= 0) { m.hit = .8; io.harm(14, 'doom'); } P[k] += s * 90 * dt; } C.doom = m; } else C.doom = null;
+}
+const ROUL = ['titan', 'tiny', 'gun', 'zoom', 'spin', 'gold', 'rush', 'halt', 'mend', 'dj', 'comet'];
+/** 밟은 바닥은 1초 뒤에 무너졌다가 다시 언다 */
+function crumble(C, dt, io) {
+  const z = 118, P = io.P; if (!C.floor) { C.floor = []; const nx = Math.floor((C.W * 2 - 40) / z), ny = Math.floor((C.H * 2 - 40) / z); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) C.floor.push({ x: (i - (nx - 1) / 2) * z, y: (j - (ny - 1) / 2) * z, z, st: 0, t: 0 }); }
+  let ch = 0; for (const q of C.floor) { const on = Math.abs(q.x - P.x) < z / 2 && Math.abs(q.y - P.y) < z / 2; if (q.st === 0) { if (on && !(P.roll > 0) && C.tm > 1.5) { q.st = 1; q.t = 1.15; } } else if ((q.t -= dt) <= 0) { if (q.st === 1) { q.st = 2; q.t = 4.6; q.b = { x: q.x, y: q.y, w: z - 6, h: z - 6, k: 'pit', tmp: 1 }; C.bld.push(q.b); ch = 1; io.puff(q.x, q.y); if (on) { io.harm(9, 'zone'); } } else { q.st = 0; C.bld = C.bld.filter(b => b !== q.b); ch = 1; } } }
+  if (ch) redo(C);
 }
 /** 짧고 굵은 돌격: t 초 동안 n 명이 사방에서 달려온다. 한 대만 맞아도 쓰러진다 */
 export function rush(C, t, n) { C.rush = t; C.rushT = t; C.rushN = n; C.rushGap = t * .72 / n; C.rushC = 0; }
@@ -257,5 +320,5 @@ export function goal(C, io) {
   { const e = C.ft = A.map(q => [dst(q), q]).reduce((a, c) => a[0] <= c[0] ? a : c)[1]; return { e, x: e.x, y: e.y, keep: e.rl === 'shield' && e.gd ? 0 : e.rl === 'bomb' || e.rl === 'tank' ? 170 : e.rl === 'thief' ? 40 : 110, fight: 1 }; }
 }
 /** 순찰등·쫓아오는 벽을 피하는 점수(자동 조종이 쓴다) */
-export function fear(C, x, y) { let s = 0; for (const l of C.lights) { const d = hyp(l.x - x, l.y - y); if (d < l.r + 46) s += (l.r + 46 - d) * .16; } for (const q of C.pads) if (q.on && hyp(q.x - x, q.y - y) < 42) s += 7; for (const g of C.gates) if ((g.warn || g.on) && Math.abs(g.v ? x - g.x : y - g.y) < 30 && Math.abs(g.v ? y - g.y : x - g.x) < g.w / 2 + 14) s += 6; const m = C.doom; if (m) { const q = m.dir * ((m.ax === 'x' ? x : y) - m.p); if (q < 150) s += (150 - q) * .08; } const h = C.hunter && C.hunter.e; if (h && !h.dead) { const d = hyp(h.x - x, h.y - y); if (d < 190) s += (190 - d) * .09; } return s; }
+export function fear(C, x, y) { let s = 0; for (const l of C.lights) { const d = hyp(l.x - x, l.y - y); if (d < l.r + 46) s += (l.r + 46 - d) * .16; } for (const q of C.pads) if (q.on && hyp(q.x - x, q.y - y) < 42) s += 7; for (const g of C.gates) if ((g.warn || g.on) && Math.abs(g.v ? x - g.x : y - g.y) < 30 && Math.abs(g.v ? y - g.y : x - g.x) < g.w / 2 + 14) s += 6; if (C.floor) for (const q of C.floor) if (q.st === 1 && Math.abs(q.x - x) < q.z / 2 && Math.abs(q.y - y) < q.z / 2) s += 3; const S_ = C.steps[C.si]; if (S_ && S_.k === 'whack') for (const q of S_.L) if (q.on && q.bad && hyp(q.x - x, q.y - y) < 66) s += 8; const m = C.doom; if (m) { const q = m.dir * ((m.ax === 'x' ? x : y) - m.p); if (q < 150) s += (150 - q) * .08; } const h = C.hunter && C.hunter.e; if (h && !h.dead) { const d = hyp(h.x - x, h.y - y); if (d < 190) s += (190 - d) * .09; } return s; }
 export const hud = (C, io) => { if (C.rush > 0) return [['돌격대 ' + Math.ceil(C.rush) + '초!', false]]; if (C.boss) return []; const t = C.steps[C.si]; if (!t) return C.steps.length ? [['대장이 기다려요', true]] : []; const [a, b] = TASK[t.k].hud(C, t, io), f = C.grp.find(g => g.st === 2 && g.si == null); return [[a + (b ? ' ' + b : ''), false], ...(t.k === 'kill' ? t.g.map(i => C.grp[i]).filter(g => g.st === 2).slice(0, 1).map(g => ['남은 적 ' + g.left, false]) : f ? [['순찰대 ' + f.left, false]] : [])]; };

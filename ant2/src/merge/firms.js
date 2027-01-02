@@ -1,5 +1,5 @@
 // 기업 대장과 쫄병. 대장은 그 회사 개미가 커진 모습이고, 쫄병은 그 회사 하면 떠오르는 물건이다(로고·실제 인물 없음). 그리기 도구(kit)는 rush.js 가 넘겨준다.
-import { REGA, drawRega } from './rega.js?v=m2-29';
+import { REGA, drawRega } from './rega.js?v=m2-30';
 export function firms(kit_, TRIAL) {
   const kit = kit_;
   const { el, pg, sm, rr, ln, cv, ar, star, tx, shine, ey, mo, O, ant, CH, nameOf } = kit, g = new Proxy({}, { get: (_, k) => { const c = kit.g(), v = c[k]; return typeof v === 'function' ? v.bind(c) : v; }, set: (_, k, v) => { kit.g()[k] = v; return true; } });
@@ -67,6 +67,21 @@ export function firms(kit_, TRIAL) {
     watch: ['손목시계', '#8A9BB4', 1, 1.1, 1, () => { rr(-8, -26, 16, 52, 4, '#C9507E'); rr(-14, -14, 28, 28, 7, '#39424E'); rr(-10, -10, 20, 20, 4, '#12202E', 0); ey(0, -2, 5, 3.8, 4, '#7DF0B2'); mo(0, 6, 3.6, 2); }],
     drone: ['드론', '#6B7688', 2, 1.4, .9, () => { for (const k of [-1, 1]) { ln([k * 10, -4, k * 20, -13], 3.4); el(k * 20, -16, 10, 2.6, '#BFD3F0', 1.8); } rr(-14, -8, 28, 18, 7, '#6B7688'); rr(-8, 10, 16, 12, 2, '#D9A868', 2.2); face(-1, 3.8, 5.4); }],
     lens: ['돋보기', '#4F7FD0', 3, 1.15, 1, () => { ln([11, 11, 22, 23], 9); ln([11, 11, 22, 23], 4.4, '#C98D55'); el(-2, -3, 17, 17, '#4F7FD0'); el(-2, -3, 12.5, 12.5, '#E8F6FF', 2); ey(-2, -5, 5, 3.8, 1); mo(-2, 3, 3.6, 2); }],
+    onigiri: ['삼각김밥', '#FFFCF4', 1, 1, 1.1, () => { legs(); pg([0, -23, 20, 14, -20, 14], '#FFFCF4'); rr(-9, 2, 18, 14, 2, '#39424E', 2.2); ey(0, -6, 5, 4, 1); mo(0, -.5, 3.4, 2); }],
+    capsule: ['뽑기 공', '#E86BA0', 1, 1.15, .9, () => { legs(); el(0, 0, 18, 18, '#EAF6FF'); g.save(); g.beginPath(); g.rect(-20, 0, 40, 20); g.clip(); el(0, 0, 18, 18, '#E86BA0', 0); g.restore(); el(0, 0, 18, 18, 'rgba(0,0,0,0)', 2.8); ln([-18, 0, 18, 0], 2.6); face(-7, 3.8, 5.4); }],
+    soccer: ['축구공', '#FFFCF4', 1, 1.3, .9, () => { el(0, 0, 18, 18, '#FFFCF4'); star(0, 7, 5, 6.4, 5.4, '#39424E', 0); for (const p of [[-14, -4], [14, -4], [-8, 14], [8, 14]]) el(p[0], p[1], 4, 4, '#39424E', 0); face(-5, 4, 6); }],
+    choco: ['초콜릿', '#7A4526', 0, .95, 1.2, () => { legs(13); rr(-17, -20, 34, 36, 4, '#7A4526'); for (const x of [-8.5, 8.5]) for (const y of [-14, 9]) rr(x - 6, y - 4, 12, 8, 2, '#9C6038', 1.6); rr(-17, -7, 34, 12, 0, '#9C6038', 0); face(-3, 4, 6); }],
+    corn: ['옥수수', '#F4C553', 0, 1, 1.1, () => { legs(); sm([0, -25, 11, -14, 12, 8, 0, 18, -12, 8, -11, -14], '#F4C553'); for (const y of [-14, 9]) for (const x of [-5, 0, 5]) el(x, y, 1.8, 1.8, '#C98A12', 0); sm([-18, -6, -7, 4, -4, 18, -14, 15], '#5FB37A', 2.4); sm([18, -6, 7, 4, 4, 18, 14, 15], '#5FB37A', 2.4); face(-4, 4, 5.4); }],
+    clog: ['고무신발', '#5FC98D', 4, 1.25, 1.1, () => { sm([-22, 9, -19, -8, -4, -14, 14, -10, 22, 2, 20, 10], '#5FC98D'); for (const p of [[-8, -7], [1, -9], [9, -6]]) el(p[0], p[1], 2.4, 2.4, '#2E8A5B', 0); ar(-13, -5, 11, 2, 4, 3.4); rr(-22, 7, 43, 7, 3.5, '#FFFCF4', 2.4); ey(6, 0, 5, 3.6, 1); }],
+    robot: ['꼬마 로봇', '#8FB3E0', 4, 1.1, 1.3, () => { legs(17); ln([0, -19, 0, -26], 2.6); el(0, -27, 3.4, 3.4, '#E4482E', 2); rr(-17, -19, 34, 34, 6, '#8FB3E0'); rr(-12, -14, 24, 15, 4, '#22304A', 2); ey(0, -7, 5.4, 4, 4, '#7DF0B2'); for (const x of [-7, 0, 7]) rr(x - 2, 6, 4, 5, 1, '#F4C553', 1.4); }],
+    globe: ['지구본', '#6FB8E8', 1, 1, 1.1, () => { ln([0, 18, 0, 24], 4); rr(-10, 21, 20, 5, 2, '#B07E48', 2.2); el(0, 0, 18, 18, '#6FB8E8'); sm([-14, -6, -6, -14, 0, -8, -6, 0], '#7DC468', 0); sm([4, 2, 13, 0, 12, 10, 5, 12], '#7DC468', 0); ar(0, 0, 22, -1.2, 1.2, 3, '#B07E48'); face(-3, 4, 6); }],
+    dice: ['주사위', '#FFFCF4', 1, 1.2, 1, () => { legs(13); rr(-17, -18, 34, 34, 7, '#FFFCF4'); for (const p of [[-10, -11], [10, -11], [-10, 9], [10, 9]]) el(p[0], p[1], 3, 3, '#E4482E', 0); face(-3, 4, 6); }],
+    spook: ['보자기 유령', '#E6E4F6', 2, 1.1, .8, () => { sm([-17, 18, -17, -6, -10, -21, 10, -21, 17, -6, 17, 18, 9, 11, 0, 19, -9, 11], '#F1F0FC'); el(0, 6, 4, 6, O, 0); ey(0, -6, 7, 5, 3); for (const k of [-1, 1]) el(k * 11, 1, 2.6, 1.8, '#F2A4B8', 0); }],
+    moonb: ['달덩이', '#F4E3A0', 2, 1, 1.1, () => { el(0, 0, 18, 18, '#F4E3A0'); for (const p of [[-9, 8, 4], [10, -10, 3], [9, 9, 3.4]]) el(p[0], p[1], p[2], p[2], '#D9C47A', 1.6); face(-3, 4, 6); }],
+    icebar: ['아이스바', '#F2A4C4', 1, 1.05, 1, () => { rr(-3.4, 14, 6.800, 12, 2, '#E3B77C', 2.2); rr(-13, -24, 26, 39, 12, '#F2A4C4'); rr(-13, 2, 26, 7, 0, '#FFF1B8', 0); shine(-6, -14, 3, 6, .6); face(-9, 3.8, 5.2); }],
+    loco: ['꼬마 기관차', '#E4482E', 4, 1.3, 1.3, () => { rr(-22, -18, 18, 28, 3, '#4F7FD0'); rr(-18, -14, 10, 9, 2, '#CDEBFA', 2); rr(-6, -8, 28, 18, 6, '#E4482E'); rr(9, -18, 7, 11, 2, '#39424E', 2.2); for (const x of [-13, 2, 15]) el(x, 12, 5.4, 5.4, '#39424E', 2.2); ey(8, -1, 5, 3.6, 1); }],
+    mic: ['마이크', '#39424E', 3, 1.15, .9, () => { rr(-5, 2, 10, 24, 4, '#39424E'); el(0, -8, 14, 14, '#C7D3E2'); for (const x of [-6, 0, 6]) ln([x, -19, x, -16], 1.6, '#8FA0B4'); rr(-9, 2, 18, 5, 2, '#F4C553', 2); face(-10, 3.8, 5.2); }],
+    duck: ['고무 오리', '#F4D24A', 1, 1.1, .9, () => { sm([-20, 4, -12, 14, 12, 15, 20, 5, 12, -2, -8, 0], '#F4D24A'); el(0, -8, 13, 12, '#F4D24A'); pg([-5, -4, 5, -4, 0, 3], '#F28537', 2); ey(0, -11, 5.400, 3.8, 1); }],
     cell: ['표 칸', '#3FA06A', 0, 1.05, 1.1, () => { legs(14); rr(-21, -15, 42, 29, 2, '#FFFCF4'); rr(-21, -15, 42, 8, 2, '#3FA06A', 2.4); ln([-7, -15, -7, 14], 1.8); ln([8, -15, 8, 14], 1.8); ln([-21, 4, 21, 4], 1.8); ey(0, -1, 7.5, 4, 1); mo(0, 9, 4, 2); }]
   };
   const KS = Object.keys(S), MOBS = KS.map(k => { const [n, c, mv, sp, hp, d] = S[k]; return { n, c, mv, sp, hp, d, k }; });
@@ -80,8 +95,8 @@ export function firms(kit_, TRIAL) {
   CROWD.forEach((id, i) => MOBS.push({ n: nameOf(id), c: CH[id].a.c1 || CH[id].a.sk || '#C56F33', mv: [1, 0, 3, 4][i % 4], sp: 1 + i % 5 * .06, hp: 1, id, d() { g.save(); g.translate(0, CH[id].a.sp ? 0 : -2); g.scale(.8, .8); ant(CH[id].a, .6); g.restore(); const n = nameOf(id), w = Math.min(66, n.length * 11 + 10); rr(-w / 2, 17, w, 15, 6, '#321B15', 0); tx(n, 0, 25, Math.min(11, 60 / Math.max(4, n.length) * 1.05), '#FFE79B', 0); } }));
   const crowdOf = L => L.map(k => at0 + CROWD.indexOf(k)).filter(i => i >= at0);
   /** 대장이 손에 든 물건. 단계표에 쫄병이 적힌 회사는 그것을, 나머지는 여기 적은 것을 쓴다 */
-  const HOLD = { AVGO: 'chip,bolt', PG: 'bubble,bottle', SCHD: 'coin,bag', 셀트리온: 'syringe,pill', 삼성바이오로직스: 'bottle,pill', JNJ: 'pill,note', UNH: 'doc,heart', LLY: 'pill,syringe', JPM: 'safe,coin', BRKB: 'book,coin', SPY: 'bar,coin', LG에너지솔루션: 'battery,bolt', DIA: 'bar,ingot', IWM: 'coin,star', QQQ: 'chip,star', VTI: 'bar,star', TQQQ: 'rocket,bar', SOXL: 'bolt,chip', KORU: 'rocket,star', 곱버스: 'bar,orb', 코스피200: 'bar,coin', 현대차: 'car,gear', 레버가치전문가: 'lever,bar', O: 'coin,bag', PFE: 'pill,syringe', AXP: 'card,coin', ORCL: 'disk,doc', QCOM: 'chip,wave', 코스닥150: 'bar,star' };
-  for (let i = 1; i <= 50; i++) { const q = TRIAL.at(i); if (q.foe[0] !== '@' && !HOLD[q.boss]) HOLD[q.boss] = q.foe; } const holdOf = (id, foe) => HOLD[id] || foe || '';
+  const HOLD = { BTC: 'coin,rocket', ETH: 'coin,star', SOL: 'bolt,coin', XRP: 'drop,coin', DOGE: 'rocket,coin', EWY: 'music,bar', EWJ: 'onigiri,fan', FXI: 'box,coin', INDA: 'cup,star', EEM: 'globe,bag', VT: 'globe,star', AVGO: 'chip,bolt', PG: 'bubble,bottle', SCHD: 'coin,bag', 셀트리온: 'syringe,pill', 삼성바이오로직스: 'bottle,pill', JNJ: 'pill,note', UNH: 'doc,heart', LLY: 'pill,syringe', JPM: 'safe,coin', BRKB: 'book,coin', SPY: 'bar,coin', LG에너지솔루션: 'battery,bolt', DIA: 'bar,ingot', IWM: 'coin,star', QQQ: 'chip,star', VTI: 'bar,star', TQQQ: 'rocket,bar', SOXL: 'bolt,chip', KORU: 'rocket,star', 곱버스: 'bar,orb', 코스피200: 'bar,coin', 현대차: 'car,gear', 레버가치전문가: 'lever,bar', O: 'coin,bag', PFE: 'pill,syringe', AXP: 'card,coin', ORCL: 'disk,doc', QCOM: 'chip,wave', 코스닥150: 'bar,star' };
+  for (let i = 1; i <= TRIAL.MADE; i++) { const q = TRIAL.at(i); if (q.foe[0] !== '@' && !HOLD[q.boss]) HOLD[q.boss] = q.foe; } const holdOf = (id, foe) => HOLD[id] || foe || '';
   /** 대장: 그 회사 개미를 크게, 뒤에는 뾰족한 기세, 앞에는 이름판, 손에는 그 회사 물건 */
   const BOSSES = [], ix = {}, col = id => { const a = CH[id]?.a || {}; return a.c1 || a.hc || a.cape || a.sk || '#A4372B'; };
   const add = (key, id, o, foe) => {
@@ -93,7 +108,7 @@ export function firms(kit_, TRIAL) {
       for (const k of [-1, 1]) ln([k * 25, -34, k * 7, -26], 5.5); if (F[0]) { g.save(); g.translate(52, 14); g.rotate(.2); g.scale(1.3, 1.3); S[F[0]][5](); g.restore(); }
       const n = nameOf(id), w = Math.min(128, n.length * 19 + 28); rr(-w / 2, 40, w, 30, 11, '#321B15', 3); rr(-w / 2 + 3, 43, w - 6, 24, 8, c, 0); tx(n, 0, 56, Math.min(20, 112 / Math.max(3, n.length)), '#FFFCF4', 5); } });
   };
-  for (let s = 1; s <= 50; s++) { const q = TRIAL.at(s); add('b' + s, q.boss, q, q.foe); add('m' + s, q.mid, { at: q.at.slice().reverse(), sg: q.sg, tag: nameOf(q.mid) }, q.foe.split(',').reverse().join()); (q.ph || []).forEach((p, i) => add('p' + s + '_' + i, p.boss, p, '')); }
+  for (let s = 1; s <= TRIAL.MADE; s++) { const q = TRIAL.at(s); add('b' + s, q.boss, q, q.foe); add('m' + s, q.mid, { at: q.at.slice().reverse(), sg: q.sg, tag: nameOf(q.mid) }, q.foe.split(',').reverse().join()); (q.ph || []).forEach((p, i) => add('p' + s + '_' + i, p.boss, p, '')); }
   /** 그 단계의 쫄병 번호들(MOBS 안의 자리) */
   const packOf = s => { const f = TRIAL.at(s).foe; return f === '@all' ? [...KS.keys(), ...crowdOf(CROWD.filter((_, i) => i % 3 === s % 3))] : f === '@big7' ? crowdOf(BIG7) : f === '@ndx' ? crowdOf(NDX) : f === '@spx' ? crowdOf(SPX) : f[0] === '@' ? crowdOf(PK[f.slice(1)]) : f.split(',').map(k => KS.indexOf(k)).filter(i => i >= 0); };
   return { MOBS, BOSSES, ix, packOf, S, KS };
