@@ -1,7 +1,7 @@
 // 킹덤 지도와 도전(토너먼트·순위 도전) 화면. 규칙은 shared/realm.js, 싸움은 성 대전(./duel.js)과 같은 엔진을 쓴다.
-import * as R from '../../shared/realm.js?v=m2-28';
-import * as F from '../../shared/duel.js?v=m2-28';
-import * as PV from '../../shared/pvp.js?v=m2-28';
+import * as R from '../../shared/realm.js?v=m2-29';
+import * as F from '../../shared/duel.js?v=m2-29';
+import * as PV from '../../shared/pvp.js?v=m2-29';
 const POS = [[17, 87], [50, 91], [83, 83], [60, 73], [19, 68], [48, 57], [83, 51], [53, 40], [18, 32], [58, 15]];      // 지도 위 동네 자리(%)
 const COIN = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#f4c553" stroke="#6b4a1a" stroke-width="2.6"/><path d="M18 9l7 9-7 9-7-9z" fill="#fff3c4"/></svg>', GEAR = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 36 36" stroke-linejoin="round"><path d="M15 4h6l1 4 4 2 4-1 3 5-3 3v2l3 3-3 5-4-1-4 2-1 4h-6l-1-4-4-2-4 1-3-5 3-3v-2l-3-3 3-5 4 1 4-2z" fill="#f4c553" stroke="#6b4a1a" stroke-width="2.4"/><circle cx="18" cy="18" r="5" fill="#fff" stroke="#6b4a1a" stroke-width="2.4"/></svg>', CUBE = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 36 36" stroke-linejoin="round" stroke="#3a2116" stroke-width="2.2"><path d="M18 4 31 11v14L18 32 5 25V11z" fill="#8a5bc7"/><path d="M5 11l13 7 13-7M18 18v14" fill="none"/></svg>', CROWN = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 36 36" stroke-linejoin="round"><path d="M6 28h24M7 25 5 11l8 6 5-10 5 10 8-6-2 14z" fill="#ffd23e" stroke="#3a2116" stroke-width="2.4"/></svg>', FLAG = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M5 22V3" stroke="#3a2116" stroke-width="3"/><path d="M6 4h13l-4 4 4 5H6z" fill="#3fb56f" stroke="#3a2116" stroke-width="2"/></svg>';
 export function createRealm(h) {

@@ -1,5 +1,5 @@
 // 도시 작전의 그림: 거리, 건물, 거점, 함정, 하는 일 표시, 작은 지도. 규칙은 city.js 에 있다. 상표·로고는 그리지 않는다.
-import { ROLE, solid } from './city.js?v=m2-28';
+import { ROLE, solid } from './city.js?v=m2-29';
 export function cityArt(kit) {
   const { cx, spr, el, pg, sm, rr, ln, ar, tx, star, O } = kit, TAU = Math.PI * 2;
   const WALL = [['#F3E3C4', '#D9B98A'], ['#CFE3F2', '#7FA8C9'], ['#F2D3C4', '#C98A72'], ['#D9E8CF', '#8FB37C'], ['#E4DAF0', '#A08CC4'], ['#F6ECD0', '#C9A95A']];

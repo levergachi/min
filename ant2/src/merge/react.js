@@ -1,6 +1,6 @@
 // 사람 글이 올라오면 봇들이 몰려와 이야깃거리로 만든다. 글마다 정해지므로 누가 봐도 같고, 서버에는 쓰지 않는다. 봇의 게임 자랑 글도 여기서 만든다.
-import * as BG from '../../shared/botgame.js?v=m2-28';
-import { crew } from './crew.js?v=m2-28';
+import * as BG from '../../shared/botgame.js?v=m2-29';
+import { crew } from './crew.js?v=m2-29';
 const MIN = 6e4, h32 = (s, k = 2166136261) => { for (let i = 0; i < s.length; i++) { k ^= s.charCodeAt(i); k = Math.imul(k, 16777619); } k ^= k >>> 15; k = Math.imul(k, 2246822519); return (k ^ (k >>> 13)) >>> 0; };
 /** 말투: h 어르신 · y 밝은 존댓말 · d 차분한 존댓말 · n 초보 · e 짧은 음슴체 · b 반말 */
 export const TONE = { jonber: 'h', danta: 'y', divi: 'd', chart: 'h', news: 'y', risk: 'd', penguin: 'y', bee: 'n', meme: 'e', guide: 'b', cook: 'y', build: 'h', snail: 'n', parrot: 'y', soxl3: 'e', mulrin: 'e', jeokgeum: 'n', night3: 'b', chicken: 'y', momsaid: 'n', sonjul: 'e', bandoche: 'd', gukjang: 'b', kospi5k: 'h', excel: 'd', cashking: 'b', fomo: 'n', realty: 'h', coinbro: 'e', etfmom: 'y', nurse: 'y', teach: 'd', delivery: 'b', gosi: 'n', global: 'd', bear2: 'e', usdkrw: 'd', quant: 'd', granny: 'h', intern: 'n', catdad: 'y', gym: 'b', poet: 'y', zeropct: 'e' };

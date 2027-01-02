@@ -1,62 +1,62 @@
 // 주식개미 2D — 합친 판(내 굴 · 러시 · 광장 · 시장). 규칙은 shared/merge.js, 러시 엔진은 ./rush.js.
 // 시험판이라 저장 이름이 다르다: 코드 안의 'ac2:v1:*' 는 실제로 'ac2:m1:*' 에 읽고 쓴다. 본편(ac2:v1:*)과 러시 시범판(ant2rush:*) 기록은 처음 한 번 읽기만 한다.
 import * as D from '../../shared/den.js?v=n2';
-import * as U from '../../shared/unit.js?v=m2-28';
-import * as M from '../../shared/merge.js?v=m2-28';
-import * as F from '../../shared/duel.js?v=m2-28';
-import * as ERA from '../../shared/era.js?v=m2-28';
-import * as TRI from '../../shared/trial.js?v=m2-28';
-import { createDuel } from './duel.js?v=m2-28';
-import { createRealm } from './realm_ui.js?v=m2-28';
-import * as X from '../../shared/rpg.js?v=m2-28';
-import { createGifts } from './gifts.js?v=m2-28';
-import * as GW from '../../shared/grow.js?v=m2-28';
-import * as JB from '../../shared/jobs.js?v=m2-28';
+import * as U from '../../shared/unit.js?v=m2-29';
+import * as M from '../../shared/merge.js?v=m2-29';
+import * as F from '../../shared/duel.js?v=m2-29';
+import * as ERA from '../../shared/era.js?v=m2-29';
+import * as TRI from '../../shared/trial.js?v=m2-29';
+import { createDuel } from './duel.js?v=m2-29';
+import { createRealm } from './realm_ui.js?v=m2-29';
+import * as X from '../../shared/rpg.js?v=m2-29';
+import { createGifts } from './gifts.js?v=m2-29';
+import * as GW from '../../shared/grow.js?v=m2-29';
+import * as JB from '../../shared/jobs.js?v=m2-29';
 import * as E from '../../shared/economy.js?v=p2-9';
 import { getOrCreate, upgrade, SCHEMA_VERSION } from '../../shared/account.js?v=p2-9';
-import * as SV from './safe.js?v=m2-28';
-import * as LG from '../../shared/ledger.js?v=m2-28';
-import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-28';
-import { holdStart, heldJust } from './hold.js?v=m2-28';   // 누르고 있으면 이어서 강화
-import { createSigbot } from './sigbot.js?v=m2-28';   // 저점매수 신호봇 등급표
-import { createMkt, MY } from './mktab.js?v=m2-28';
-import { UNI_BY } from './universe.js?v=m2-28';
-import { mergeCloses } from '../../shared/mkt.js?v=m2-28';
-import * as STAM from '../../shared/stam.js?v=m2-28';
-import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-28';
-import * as GD from './guard.js?v=m2-28';
+import * as SV from './safe.js?v=m2-29';
+import * as LG from '../../shared/ledger.js?v=m2-29';
+import { WATCHM, ALLM, BY, nameOf, isKR, krOpen, closeOf, fitBody } from './market.js?v=m2-29';
+import { holdStart, heldJust } from './hold.js?v=m2-29';   // 누르고 있으면 이어서 강화
+import { createSigbot } from './sigbot.js?v=m2-29';   // 저점매수 신호봇 등급표
+import { createMkt, MY } from './mktab.js?v=m2-29';
+import { UNI_BY } from './universe.js?v=m2-29';
+import { mergeCloses } from '../../shared/mkt.js?v=m2-29';
+import * as STAM from '../../shared/stam.js?v=m2-29';
+import { MAIL, mailOf, linkOf, slowOf, badOf, createAdmin, tuneNow, eventOf, leftOf, banOf, id8 } from './admin.js?v=m2-29';
+import * as GD from './guard.js?v=m2-29';
 import { fmtMu, USD_F } from '../../shared/portfolio.js?v=p2-9';
 import { usSession, usLastClose } from '../../shared/market.js?v=p2-9';
 import * as S3 from '../../shared/settle3x.js?v=p2-9';
 import { levelTitle as lvTitle0 } from '../../shared/themes.js?v=p2-9';
-import { createSeason } from './season.js?v=m2-28';
-import * as SEA from '../../shared/season.js?v=m2-28';
-import { createNest, LIP } from './nest.js?v=m2-28';
-import { createHome } from './home.js?v=m2-28';
-import { createWorks, WICON } from './works_ui.js?v=m2-28';
-import * as WK from '../../shared/works.js?v=m2-28';
-import { createNet, newCode, weekId } from './net.js?v=m2-28';
-import { createHello } from './hello.js?v=m2-28';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
-import { createRush } from './rush.js?v=m2-28';
-import { createSocial } from './social.js?v=m2-28';
-import { createBoard, BOTS } from './board.js?v=m2-28';
-import { crew, CREW } from './crew.js?v=m2-28';
-import * as BG from '../../shared/botgame.js?v=m2-28';
-import * as PG from '../../shared/progress.js?v=m2-28';
-import { createNotice, RELEASES } from './notice.js?v=m2-28';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
-import { createPals } from './pals.js?v=m2-28';
-import { botChat, chatReply, praise } from './botlife.js?v=m2-28';
+import { createSeason } from './season.js?v=m2-29';
+import * as SEA from '../../shared/season.js?v=m2-29';
+import { createNest, LIP } from './nest.js?v=m2-29';
+import { createHome } from './home.js?v=m2-29';
+import { createWorks, WICON } from './works_ui.js?v=m2-29';
+import * as WK from '../../shared/works.js?v=m2-29';
+import { createNet, newCode, weekId } from './net.js?v=m2-29';
+import { createHello } from './hello.js?v=m2-29';   // 처음 온 사람: 이름 · 기록이 이어지는 방법
+import { createRush } from './rush.js?v=m2-29';
+import { createSocial } from './social.js?v=m2-29';
+import { createBoard, BOTS } from './board.js?v=m2-29';
+import { crew, CREW } from './crew.js?v=m2-29';
+import * as BG from '../../shared/botgame.js?v=m2-29';
+import * as PG from '../../shared/progress.js?v=m2-29';
+import { createNotice, RELEASES } from './notice.js?v=m2-29';   // 공지사항: 업데이트 이력 · 운영자 공지 · 자주 묻는 것
+import { createPals } from './pals.js?v=m2-29';
+import { botChat, chatReply, praise } from './botlife.js?v=m2-29';
 import { createQuotes } from '../quotes.js?v=p2-9';
 import { brief } from './facts.js?v=m2-3';
-import { createStock } from './stock.js?v=m2-28';
+import { createStock } from './stock.js?v=m2-29';
 import { createCity } from '../city.js?v=p2-9';
-import { createSound, IOS } from './sound.js?v=m2-28';
-import { createBgm } from './bgm.js?v=m2-28';
-import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-28';
-import { createSignals } from './signals.js?v=m2-28';
-import { createPath } from './path.js?v=m2-28';
-import * as IO from './save_io.js?v=m2-28';
-import { createSaveUi } from './save_ui.js?v=m2-28';
+import { createSound, IOS } from './sound.js?v=m2-29';
+import { createBgm } from './bgm.js?v=m2-29';
+import { createSettings, OPT, fixOpt, loud, skipFrame } from './settings.js?v=m2-29';
+import { createSignals } from './signals.js?v=m2-29';
+import { createPath } from './path.js?v=m2-29';
+import * as IO from './save_io.js?v=m2-29';
+import { createSaveUi } from './save_ui.js?v=m2-29';
 
 const levelTitle = l => GW.lvTitle(l, lvTitle0);
 const KEY = 'ac2:v1:practice', SKEY = 'ac2:v1:settings', NKEY = 'ac2:v1:den', RKEY = 'ac2:v1:rush';
@@ -551,7 +551,7 @@ async function rankSheet(kind) {
   try {
     if (inv) await publishInvest(true); else { publishDen(true); await publishRush(); } await new Promise(r => setTimeout(r, 300));
     const K = M.periodKeys(Date.now()), bz = inv ? [] : botRank(rkPer === 'd' ? 'kills' : 'st'), l = inv ? (await net.readBoardRank('iv', K[rkPer])).sort((a, b) => b.stv - a.stv) : rkPer === 'w' ? await net.readDen() : (await net.readBoardRank('rs', K[rkPer])).filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts); if (bz.length) { l.push(...bz); l.sort((a, b) => b.pts - a.pts); } if ($('#rk') !== box) return;
-    const mine = l.findIndex(r => r.me), row = (r, i) => '<div class="rank' + (r.me ? ' me' : '') + '"' + (r.bot ? ' data-pb="' + r.id + '"' : r.uid ? ' data-pu="' + esc(r.uid) + '" data-nk="' + esc(r.nick) + '"' : '') + '><b>' + (i + 1) + '</b><span>' + (r.bot ? '<i class="bt">봇</i> ' : '') + esc(r.nick) + ' <small>' + (r.bot ? BG.mindOf(r.id).a[0] + ' · ' + BG.PLAY[BG.SOUL[r.id][0]] : esc(r.title)) + '</small></span>' + (inv ? bpT(r.stv) : '<b>' + r.pts.toLocaleString('ko-KR') + (rkPer === 'd' ? '마리' : '스테이지') + '</b>') + '</div>';
+    const mine = l.findIndex(r => r.me), row = (r, i) => '<div class="rank' + (r.me ? ' me' : '') + '"' + (r.bot ? ' data-pb="' + r.id + '"' : r.uid ? ' data-pu="' + esc(r.uid) + '" data-nk="' + esc(r.nick) + '"' : '') + '><b>' + (i + 1) + '</b><span>' + (r.bot ? '<i class="bt">봇</i> ' : '') + (!inv && rkPer !== 'd' && r.pts > TRI.LAST ? '👑 ' : '') + esc(r.nick) + ' <small>' + (r.bot ? BG.mindOf(r.id).a[0] + ' · ' + BG.PLAY[BG.SOUL[r.id][0]] : esc(r.title)) + '</small></span>' + (inv ? bpT(r.stv) : '<b>' + r.pts.toLocaleString('ko-KR') + (rkPer === 'd' ? '마리' : '스테이지') + '</b>') + '</div>';
     box.innerHTML = (inv && !acc.invest.rankOptIn ? '<div class="rank me"><b>-</b><span>내 수익률 <small>아직 나만 보여요</small></span>' + bpT(mk.bp) + '</div><button id="optin" class="go wide">이름과 수익률을 순위에 올리기</button>' : '') + (l.map((r, i) => i < 50 || bz.length && !r.bot && i < 144 ? row(r, i) : '').join('') || '<p class="mid">첫 번째 주인공이 되어 보세요.</p>') + (mine >= (bz.length ? 144 : 50) ? row(l[mine], mine) : '') + (inv && acc.invest.rankOptIn ? (acc.invest.book.trades > 0 ? '' : '<p class="mid">한 번이라도 사고팔면 순위에 올라가요.</p>') + '<button id="optout" class="sub wide">순위에서 내리기</button>' : '') + (acc.adm ? '<p class="mid">' + (acc.adm === 2 ? '다른 곳에서 만든 세이브를 가져온 기록이라' : '방장 시험 도구를 쓴 계정이라') + ' 순위에 올라가지 않아요.</p>' : '') + '<p class="tiny">각자 기기에서 계산한 기록이라 참고용이에요.</p>';
     $$('#rk [data-pb]').forEach(q => q.onclick = () => social.open({ bot: q.dataset.pb })); $$('#rk [data-pu]').forEach(q => q.onclick = () => social.open({ uid: q.dataset.pu, nick: q.dataset.nk })); if ($('#optin')) $('#optin').onclick = () => { acc.invest.rankOptIn = true; save(); rankSheet(); }; if ($('#optout')) $('#optout').onclick = async () => { acc.invest.rankOptIn = false; save(); await Promise.all(Object.values(K).map(k => net.dropBoardRank('iv', k).catch(() => {}))); say('순위에서 내렸어요'); rankSheet(); };
   } catch { if ($('#rk') === box) box.innerHTML = '<p class="mid">순위를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; }
@@ -952,9 +952,16 @@ const hello = createHello({ $, modal, close: closeSheet, say, esc, get icon() { 
 function pickStage() {
   guide.off = 1; guideTo('done'); const b = document.createElement('button'); b.id = 'pickb'; b.textContent = '단계 고르기'; document.querySelector('#app').append(b);
   const go = n => { rush.preview(n); const d = ft().du, lv = Math.round(F.usual(n)); d.w = d.best = n; d.got = n - 1; ft().part = 3000 + n * 900; acc.den.up.atk = acc.den.up.wall = lv; F.ensure(acc.den); const q = F.suggest(d, ownAnts()); d.deck = q.deck; d.tow = q.tow; F.autoUp(ft(), 400); newWave(); rush.preview(n); closeSheet(); selectTab('rush'); rush.show('prep'); refresh(); say(n + '단계 힘으로 맞췄어요', 2200); };
-  const open = () => { modal('미리보기 · 단계 고르기', '<p>해 보고 싶은 단계를 눌러요. 여기서 한 것은 저장되지 않아요.</p><div class="pks">' + Array.from({ length: 50 }, (_, i) => { const q = TRI.at(i + 1); return '<button data-n="' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + esc(rush.firm(q.boss)) + '</span></button>'; }).join('') + '</div>'); $$('.pks [data-n]').forEach(x => x.onclick = () => go(+x.dataset.n)); };
+  const open = () => { modal('미리보기 · 단계 고르기', '<p>해 보고 싶은 단계를 눌러요. 여기서 한 것은 저장되지 않아요.</p><div class="pks">' + Array.from({ length: 80 }, (_, i) => { const q = TRI.at(i + 1); return '<button data-n="' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + esc(rush.firm(q.boss)) + '</span></button>'; }).join('') + '</div>'); $$('.pks [data-n]').forEach(x => x.onclick = () => go(+x.dataset.n)); };
   b.onclick = open; setInterval(() => { b.hidden = rush.battling(); }, 500); setTimeout(open, 600);
 }
+/** 50단계를 깬 사람에게 2막을 한 번 알린다 */
+function skyHello() {
+  if (readonly || rushData.stage <= TRI.LAST || rushData.a2 || rush.battling() || !$('#shade').hidden || document.hidden) return; rushData.a2 = 1; dirty = true; confettiUi(); play('jack');
+  modal('👑 월가 정복!', '<div class="skyh"><b>2막 · 하늘 위 월가</b><span>51단계부터 끝이 없어요</span></div><ul class="skyl"><li><b>시장 이변</b>판마다 금리 인상, 공매도 폭격, 거래 정지 같은 이변이 붙어 같은 판도 다르게 풀어요.</li><li><b>정복 훈장</b>단계를 깰 때마다 훈장을 받아 공격, 체력, 골드를 내 맘대로 키워요. 먼저 다섯 개를 드렸어요.</li><li><b>성 대전도 계속</b>성 50단계 위에도 상대가 기다려요.</li><li><b>왕관과 칭호</b>순위표 이름 앞에 왕관이 달리고, 업적에서 칭호 「월가 정복자」를 달 수 있어요.</li></ul><div class="row"><button class="go" id="skG">훈장 찍으러 가기</button></div>');
+  $('#skG').onclick = () => { closeSheet(); selectTab('rush', 'up:medal'); };
+}
+const confettiUi = () => rush.cheer?.(); setInterval(skyHello, 2500);
 function eraSheet() { const v = rushData.vet; modal('🎉 정식 출시!', '<p><b>베타를 마치고 정식으로 문을 열었어요.</b> 러시와 성 대전이 50단계로 새로 태어났어요. 러시는 쉰 판이 모두 달라요. 다음 판에는 무엇이 나올까요?</p><div class="box">' + pair('처음부터', '레벨 · 골드 · 동료 · 장비 · 단계') + pair('그대로', '이름 · 친구 · 글 · 꾸미기 · 모의투자') + '</div>' + (v ? '<div class="box">' + pair('지난 기록', '러시 ' + v.st + '단계 · 성 ' + v.w + '단계') + pair('선물', '칭호 ‘' + ERA.VET + '’ · 각설탕 ' + (v.n * ERA.PULL).toLocaleString() + '개') + '</div><p class="tiny">각설탕으로 뽑기를 ' + v.n + '번쯤 할 수 있어요. 지난 기록은 이 기기에 한 벌 남겨 두었어요.</p>' : '') + '<button class="go wide" id="okb">새로 시작하기</button>'); }
 
 // ── 길잡이(규칙 shared/path.js, 화면 path.js). 기록은 따로 두고, 없어져도 진행에는 영향이 없다

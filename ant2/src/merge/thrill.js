@@ -6,7 +6,9 @@ export const BULL_T = 8, BULL_AT = [.34, .76], BULL_X = .2, BULL_TICK = .18, BUL
 /** 판이 얼마나 나아갔나(0~1): 할 일과 대장 칸을 반반으로. 할 일이 없는 판은 대장만 */
 export const progOf = (done, need, bar, bars, hp = 1) => { const b = bars > 0 ? Math.min(1, (bar + Math.min(1, Math.max(0, 1 - hp))) / bars) : 0, a = need > 0 ? Math.min(1, done / need) : 0; return need > 0 ? a * .5 + b * .5 : b; };
 /** 지금 불장을 켤까? n = 이번 판에 이미 켠 횟수 */
-export const bullDue = (p, n, stage) => stage >= BULL_FROM && n < BULL_AT.length && p >= BULL_AT[n] && p < .97;
+export const BULL_MORE = [BULL_AT, [.25, .5, .8], [.2, .42, .64, .86]];
+/** more = 이변이나 훈장으로 더 오는 횟수(0~2) */
+export const bullDue = (p, n, stage, more = 0) => { const A = BULL_MORE[Math.min(2, more)]; return stage >= BULL_FROM && n < A.length && p >= A[n] && p < .97; };
 export const BULL_N = Math.round(BULL_T / BULL_TICK), bullCoin = base => base * BULL_X / BULL_N;
 
 // ── 거래: 대장 앞에서 한 번. 셋 가운데 하나를 고른다. 이번 판에만 듣는다
@@ -24,7 +26,7 @@ export function dealPick(rnd) { const A = ['작전세력', '공매도꾼'], B = 
 /** 자동으로 고를 때의 점수: 다쳤으면 방어, 힘이 모자라면 공격, 넉넉하면 골드 */
 export const dealWorth = (q, hp, k) => q.d.gold ? (k >= 1.1 && hp > .6 ? 30 : 8) : q.d.heal ? (hp < .45 ? 40 : 14) : 22;
 /** 이번 판에 쌓인 거래 */
-export const dealSum = L => { const o = { atk: 0, hp: 0, arm: 0, gold: 0 }; for (const id of L || []) { const q = DEALS.find(d => d.id === id); if (q) for (const k in o) o[k] += q.d[k] || 0; } return o; };
+export const dealSum = (L, k_ = 1) => { const o = { atk: 0, hp: 0, arm: 0, gold: 0 }; for (const id of L || []) { const q = DEALS.find(d => d.id === id); if (q) for (const k in o) o[k] += (q.d[k] || 0) * (q.d[k] > 0 ? k_ : 1); } return o; };
 
 // ── 수업료 환급: 져도 나아간 만큼 골드가 남는다(한 판 기본 골드의 절반까지)
 export const REFUND = .5, refundOf = (base, p) => p < .08 ? 0 : Math.round(base * REFUND * Math.min(1, p));

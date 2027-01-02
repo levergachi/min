@@ -1,8 +1,8 @@
 // 판마다 다른 이야기. 규칙과 데이터만 둔다: 화면(DOM)도 전투 코드도 모른다. 그림은 maps.js, 실행은 rush.js 의 '16-4. 이야기' 묶음.
 // 한 판 = 틀 하나(이야기) + 맵 + 특별 규칙. 진행 u(0~1)는 rush.js 의 prog(). 미션 동안은 u 가 멈추므로 사건이 미션과 겹치지 않는다.
 // 흐름은 늘 조용한 시작 → 불어남 → 뒤집힘 → 마지막 20% 폭발. 단계 번호만으로 정해져서 다시 해도 같은 이야기다.
-import * as TR from '../../shared/trial.js?v=m2-28';
-import { GIM } from './gim.js?v=m2-28';
+import * as TR from '../../shared/trial.js?v=m2-29';
+import { GIM } from './gim.js?v=m2-29';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), TAU = Math.PI * 2;
 const h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const lerp = (P, u) => { let i = 1; while (i < P.length - 1 && P[i][0] < u) i++; const [a, x] = P[i - 1], [b, y] = P[i]; return x + (y - x) * cl((u - a) / (b - a || 1), 0, 1); };
@@ -143,7 +143,7 @@ function build(to) {
 /** 새 50단계: 문제와 지도는 trial.js 가 정하고, 여기서는 무리의 성격과 흐름만 붙인다 */
 const TRL = [], MX = [[[0, 'norm']], [[0, 'norm'], [.5, 'swarm']], [[0, 'few'], [.6, 'norm']], [[0, 'swarm'], [.5, 'norm']], [[0, 'norm'], [.45, 'shoot']], [[0, 'norm'], [.5, 'split']], [[0, 'norm'], [.4, 'wall']]], CVK = ['even', 'waves', 'late', 'early', 'peaks'];
 export function trial(s) { if (TRL[s]) return TRL[s]; const q = TR.at(s), h = h32(s * 7919); return TRL[s] = Object.freeze({ k: 'tr' + s, n: q.n, p: q.p, from: s, maps: [q.map], map: q.map, rule: q.rule, mix: s < 3 ? MX[0] : MX[h % MX.length], cv: CVK[(h >>> 4) % 5], mid: ['mid', 'mid'], fin: 'boss', ob: 'barrel crate'.split(' '), ev: [], b: [q.k[0] ? GIM[q.k[0]].h : '화면을 끌어 움직이고, 빨간 표시를 피해요', q.k[1] ? GIM[q.k[1]].h : '', ''], s, ch: TR.chapOf(s), end: s % 10 === 0, tr: q }); }
-export const story = s => (s = Math.max(1, Math.floor(s) || 1)) <= TR.LAST ? trial(s) : storyOld(s);
+export const story = s => (s = Math.max(1, Math.floor(s) || 1)) <= TR.TOP ? trial(s) : storyOld(s);
 export function storyOld(s) { s = Math.max(1, Math.floor(s) || 1); if (s > 1200) s = 601 + (s - 601) % 600; if (!LINE[s]) build(s); return LINE[s]; }
 /** 중간 자리 i(0부터). 단계 2·3은 자리가 하나라 뒤의 것을 쓴다 */
 export const slot = (st, i, n) => st.mid[n < 2 ? 1 : i] || 'mid';

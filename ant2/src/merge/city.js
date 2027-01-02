@@ -1,7 +1,8 @@
 // 러시의 판. 단계마다 지도·할 일·우리 개미의 변신·대장 싸움이 모두 다르다(무엇이 나오는지는 stages.js 에 적는다).
 // 여기에는 판을 만드는 도구(Maker)와 할 일(TASK)의 규칙, 적의 움직임, 길 찾기, 자동 조종이 있다.
 // 화면(DOM)은 모른다. rush.js 가 io 로 알려 주는 것만 쓴다(시험: tests/city.test.mjs).
-import { STAGES } from './stages.js?v=m2-28';
+import { STAGES } from './stages.js?v=m2-29';
+import { baseOf } from '../../shared/trial.js?v=m2-29';
 const TAU = Math.PI * 2, hyp = Math.hypot, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** hp 는 대장 체력 자의 몇 배 · sp 걸음 · from 처음 나오는 단계 · say 처음 만났을 때 한 줄 */
@@ -29,8 +30,8 @@ export const LOOKS = { bag: '돈 가방', cage: '갇힌 친구', key: '열쇠', 
 
 // ── 판을 만드는 도구
 export function make(s, o = {}) {
-  const sp = STAGES[Math.min(STAGES.length, Math.max(1, s | 0)) - 1]; let q = (s * 7919 + 13) >>> 0; const rnd = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const C = { s, sp, W: 700, H: 700, bld: [], grp: [], pads: [], gates: [], lights: [], belts: [], obs: [], rows: [], steps: [], si: 0, start: [0, 0], arena: null, arenas: [], ver: 0, need: 0, done: 0, tm: 0, pr: 0, army: 0, fr: [], rush: 0, look: sp.look || 'stone', pit: sp.pit || 'sea', open: false, boss: false, life: 0, intel: 0, bars: o.bars || sp.bars || 2, br: sp.br || 'quiet', bm: sp.bm || '', zoom: sp.zoom || 1, slip: sp.slip || 0, dark: !!sp.dark, fog: !!sp.fog };
+  const sp = STAGES[baseOf(s) - 1]; let q = (s * 7919 + 13) >>> 0; const rnd = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const C = { s: baseOf(s), sp, W: 700, H: 700, bld: [], grp: [], pads: [], gates: [], lights: [], belts: [], obs: [], rows: [], steps: [], si: 0, start: [0, 0], arena: null, arenas: [], ver: 0, need: 0, done: 0, tm: 0, pr: 0, army: 0, fr: [], rush: 0, look: sp.look || 'stone', pit: sp.pit || 'sea', open: false, boss: false, life: 0, intel: 0, bars: o.bars || sp.bars || 2, br: sp.br || 'quiet', bm: sp.bm || '', zoom: sp.zoom || 1, slip: sp.slip || 0, dark: !!sp.dark, fog: !!sp.fog };
   const c = new Maker(C, rnd); sp.b(c); C.steps.forEach(t => { t.n = TASK[t.k].size(t); C.need += t.n; }); if (!C.arena) C.arena = { x: 0, y: 0, w: C.W - 10, h: C.H - 10 }; if (!C.arenas.length) C.arenas.push(C.arena); C.open = !C.steps.length; return C;
 }
 export class Maker {
