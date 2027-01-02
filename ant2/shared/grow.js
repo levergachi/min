@@ -1,7 +1,7 @@
 // 자라는 재미: 쉬는 상자 · 재탕 · 레벨 카드 · 전직 갈림길 · 연승. 순수 규칙만 둔다(난수는 0~1 을 돌려주는 rnd 로 받는다)
 // 저장: rush.bx = 마지막으로 상자를 연 때(ms) · rush.tl = { n: 고른 장수, p: { 능력: 점수 }, o: 지금 보여 준 세 장 } · rush.jp = [첫 갈림길, 둘째 갈림길] · rush.wn = 연승
-import { L as LG0, depth, tOf } from './curve.js?v=m2-27';
-import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-27';
+import { L as LG0, depth, tOf } from './curve.js?v=m2-28';
+import { roads, roadOpen, roadStats, ROADS } from './jobs.js?v=m2-28';
 const int = (v, a, b) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : a; };
 /** 확률표에서 하나. 화면에 적는 확률과 실제 추첨이 같은 표를 쓴다 */
 export const roll = (T, r) => { let a = r * T.reduce((s, q) => s + q[1], 0); for (const q of T) { a -= q[1]; if (a < 0) return q[0]; } return T[0][0]; };
@@ -73,9 +73,10 @@ export function fix(f) {
 export const PULL1 = 60, PULL10 = 500, NEWP = .35, OWNP = .15;
 /** 등급을 정한 뒤 누구를 고를까. L 은 그 등급 전체, has 는 만났는지. sure 면(10회째까지 새 친구가 없을 때) 남아 있는 새 친구 가운데에서 */
 export function pickOne(L, has, rnd, sure) { const one = A => A[Math.min(A.length - 1, Math.floor(rnd() * A.length))], x = rnd(), neu = sure || x < NEWP ? L.filter(i => !has(i)) : [], own = !sure && x >= NEWP && x < NEWP + OWNP ? L.filter(has) : []; return one(neu.length ? neu : own.length ? own : L); }
-/** 높은 단계일수록 전투·재탕·상자·던전 골드를 더 준다. 10단계까지 그대로, 60단계부터 1.2배 */
 const LG = t => LG0(depth(t));
-export const goldUp = s => 1 + .2 * Math.min(1, Math.max(0, (s - 10) / 50));
+/** 높은 단계일수록 전투·재탕·상자·던전 골드를 더 준다(s 는 깊이). 7단계쯤까지 그대로, 20단계쯤(깊이 55)부터 3.6배.
+ *  2027-01-02: 30단계에서 한 판 벌어도 훈련 한 번을 못 하던 병목을 푼다(그전에는 가장 많아야 1.2배) */
+export const goldUp = s => 1 + 2.6 * Math.min(1, Math.max(0, Math.log(s / 9) / Math.log(55 / 9)));
 
 // ── 계정 레벨: 100까지. 다음 레벨에 드는 경험치는 한 레벨마다 10씩 늘어난다
 export const LV_MAX = 100, XP_DAY = 3600, xpNeed = l => 40 + 10 * (l - 1);

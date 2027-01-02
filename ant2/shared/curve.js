@@ -22,8 +22,14 @@ const at = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) i = T.len
 export const isGate = t => t % 10 === 0;
 /* 전직 차수 능력(m2-24)으로 늘어난 힘만큼 150단계 뒤를 조금 단단하게 */
 const LATE = s => s > 150 ? (s / 150) ** .28 : 1;
+/* 단계마다 실제로 그 단계에 이르렀을 때의 전투력. 하루 세 번, 모두 40~60분 하는 이용자를 여러 날 모의로 돌려 쟀다(qa/phase-19-m2-28.md).
+   적의 체력과 공격을 이 값에 맞춰 함께 줄인다. 그래서 '권장 전투력'이 정말로 그 단계에서 알맞은 힘이 된다.
+   2027-01-02 전에는 23단계부터 권장이 실제의 스무 배라 벽처럼 막혔다 */
+const PW = [[1, 33], [10, 11353], [13, 45e3], [16, 16e4], [18, 45e4], [20, 9e5], [23, 2e6], [26, 36e5], [30, 8e6], [33, 13e6], [37, 23e6], [41, 46e6], [46, 1e8], [50, 2e8]];
+const rawHp = d => at(HP, d) * LATE(d), rawDm = d => at(DM, d), rawNeed = d => 100 * (.72 * rawHp(d) / 3.1 + .28 * rawDm(d) / 3);
+const FIT = Array.from({ length: 51 }, (_, t) => t <= 10 ? 1 : at(PW, t) / rawNeed(depth(t))), fit = t => { t = Math.min(50, Math.max(1, +t || 1)); const a = Math.floor(t), b = Math.min(50, a + 1); return FIT[a] * (FIT[b] / FIT[a]) ** (t - a); };
 /** flat 이면 s 가 이미 깊이다(던전·레이드). 아니면 새 단계 번호 */
-export const foeHp = (s, flat) => { const d = flat ? s : depth(s); return at(HP, d) * LATE(d); }, foeDmg = (s, flat) => at(DM, flat ? s : depth(s));
+export const foeHp = (s, flat) => flat ? rawHp(s) : rawHp(depth(s)) * fit(s), foeDmg = (s, flat) => flat ? rawDm(s) : rawDm(depth(s)) * fit(s);
 /** 권장 전투력: 이만하면 열 번에 일곱 번쯤 이긴다 */
 export const needPower = (s, flat) => Math.round(100 * (.72 * foeHp(s, flat) / 3.1 + .28 * foeDmg(s, flat) / 3));
 /** 다시 도전 힘: 아직 못 깬 단계에서 지면 다음 도전부터 적이 6%씩 약해진다(가장 많이 36%). 왜 졌는지와 푸는 법도 알려 준다 */

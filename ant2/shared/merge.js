@@ -1,19 +1,19 @@
 // 합친 판(내 굴 + 무쌍 러시) 규칙: 골드 하나, 레벨 하나, 저장 옮기기. 순수 함수만.
 // 골드 기준은 러시 한 판이다: 굴 수입은 그 단계에서 러시 몇 판어치인지로 정한다(runGold, REST_RUNS).
 import * as D from './den.js?v=n2';
-import { fixStars } from './trial.js?v=m2-27';
-import { W, price, capDen, depth } from './curve.js?v=m2-27';
-import { NUM_MAX } from './unit.js?v=m2-27';
-import * as X from './rpg.js?v=m2-27';
-import * as EN from './stam.js?v=m2-27';
-import * as GW from './grow.js?v=m2-27';
-import * as GF from './gift.js?v=m2-27';
-import { fixSty, freshSty } from '../src/merge/style.js?v=m2-27';
-import { ORDER } from '../src/merge/roster.js?v=m2-27';
+import { fixStars } from './trial.js?v=m2-28';
+import { W, price, capDen, depth } from './curve.js?v=m2-28';
+import { NUM_MAX } from './unit.js?v=m2-28';
+import * as X from './rpg.js?v=m2-28';
+import * as EN from './stam.js?v=m2-28';
+import * as GW from './grow.js?v=m2-28';
+import * as GF from './gift.js?v=m2-28';
+import { fixSty, freshSty } from '../src/merge/style.js?v=m2-28';
+import { ORDER } from '../src/merge/roster.js?v=m2-28';
 
 export const KINDS = D.KINDS;
 export const GROW = 1.12, BASE = { atk: 40, wall: 40, earn: 60 };
-export const REST_RATE = 0.3, REST_CAP_H = 8, REST_MIN_SEC = 300, SUGAR_MIN = 12;
+export const REST_RATE = 0.5, REST_CAP_H = 8, REST_MIN_SEC = 300, SUGAR_MIN = 12;
 export const CARRY = 20000;                   // 예전 굴 골드를 그대로 가져오는 한도. 넘는 몫은 각설탕으로
 export const LOGIN = [300, 200, 250, 300, 400, 500, 1200];
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
@@ -21,9 +21,10 @@ const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFi
 const RUN = [[1, 260], [3, 470], [6, 2100], [10, 7500], [16, 30000], [25, 120000]], AFTER = [[25, 1], [40, 1.36], [61, 1.93], [80, 2.1], [500, 2.2]], unit = s => 1.13 ** (W(s) - 1);
 const pick = (T, s) => { let i = T.findIndex(q => q[0] >= s); if (i < 0) return T[T.length - 1][1]; if (!i) return T[0][1]; const a = T[i - 1], b = T[i]; return a[1] * (b[1] / a[1]) ** ((s - a[0]) / (b[0] - a[0])); };
 /** 25단계까지는 잰 값, 그 뒤로는 골드 단위(1.13^W)를 따라간다 */
-export const runGold = s => { s = Math.max(1, s); return s <= 25 ? pick(RUN, s) : 120000 * unit(s) / unit(25) * pick(AFTER, s); };
-/* 하루를 꽉 채워 쉬면 처음엔 약 12판, 10단계부터는 약 5판어치. 금고와 최고 파도가 그 단계의 보통값일 때 기준이다 */
-export const REST_RUNS = s => Math.max(5, 13 - 0.8 * Math.max(1, s)), usual = s => (1 + 0.06 * s) * (1 + 0.1 * Math.sqrt(5 * s));
+const UPN = s => GW.goldUp(s) / (1 + .2 * Math.min(1, Math.max(0, (s - 10) / 50)));   // 잰 값은 예전 골드 단위라 새 단위로 옮긴다
+export const runGold = s => { s = Math.max(1, s); return UPN(s) * (s <= 25 ? pick(RUN, s) : 120000 * unit(s) / unit(25) * pick(AFTER, s)); };
+/* 하루를 꽉 채워 쉬면 처음엔 약 12판, 10단계부터는 약 8판 반어치. 금고와 최고 파도가 그 단계의 보통값일 때 기준이다 */
+export const REST_RUNS = s => Math.max(8.5, 13 - 0.8 * Math.max(1, s)), usual = s => (1 + 0.06 * s) * (1 + 0.1 * Math.sqrt(5 * s));
 export const stageX = t => stage0(depth(Math.min(STAGE_MAX, t))), stage0 = s => runGold(s) * REST_RUNS(s) / 288 / usual(Math.max(1, s));
 
 // ── 굴: 시간으로 쌓인다. 창고 단계와 최고 파도는 배율, 러시 최고 스테이지는 단위
