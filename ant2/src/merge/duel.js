@@ -1,7 +1,7 @@
 // 성 대전 화면. 왼쪽은 내 성, 오른쪽은 상대 가게. 규칙은 shared/duel.js 에만 있고, 여기서는 그리고 · 고르고 · 보내기만 한다.
-import { holdStart, heldJust } from './hold.js?v=m2-30';
-import { dprOf } from './settings.js?v=m2-30';
-import * as F from '../../shared/duel.js?v=m2-30';
+import { holdStart, heldJust } from './hold.js?v=m2-31';
+import { dprOf } from './settings.js?v=m2-31';
+import * as F from '../../shared/duel.js?v=m2-31';
 const O = '#3a2116', TAU = 6.2832, Q = .9, FONT = 'Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), ROLEN = { cut: '베기', boom: '폭발', zap: '번개', coin: '동전', heal: '회복', ice: '얼음', spear: '창', gun: '연사' };
 const JONG = s => (s.charCodeAt(s.length - 1) - 44032) % 28 > 0;

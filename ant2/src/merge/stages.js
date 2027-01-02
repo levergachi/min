@@ -2,7 +2,8 @@
 // n 판 이름 · t 무엇이 다른가 한 줄 · hero 우리 개미의 변신 · bars 대장 칸 · br 칸이 깨질 때 · bm 대장의 움직임 · fx 화면 연출 · b(c) 지도와 할 일
 // br: quiet 숨 고르기, rush 돌격대, move 다른 마당으로, grow 커진다, small 작고 빨라진다, power 내가 각성, gift 친구가 온다, theme 세상이 바뀐다
 // bm: '' 다가온다, still 제자리 요새, run 달아난다, orbit 빙빙 돈다, giant 산만큼 크다, hop 뛰어다닌다
-import { STAGES2 } from './stages2.js?v=m2-30';
+import { STAGES2 } from './stages2.js?v=m2-31';
+import { STAGES3 } from './stages3.js?v=m2-31';
 const ring = (n, r, a0 = 0, ry = r) => Array.from({ length: n }, (_, i) => [Math.round(Math.cos(a0 + i * Math.PI * 2 / n) * r), Math.round(Math.sin(a0 + i * Math.PI * 2 / n) * ry)]);
 const S = (n, t, o, b) => ({ n, t, ...o, b });
 export const STAGES = [
@@ -76,4 +77,4 @@ const PC = [0.53, 0.53, 1.29, 1.35, 2.08, 0.83, 3.28, 1.55, 0.57, 1.03, 1.66, 1.
 /** 솜씨보다 문제 때문에 오래 걸리는 판에서 대장이 더 아파하는 배율 */
 const BD = [1, 1, 1, 1, 1.51, 1, 2.7, 1.27, 1, 1, 1.48, 1, 1, 1, 1, 1.86, 1.46, 1, 1, 1.3, 1, 2.09, 1, 1, 1, 2.11, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2.64, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 STAGES.forEach((q, i) => { q.pc = PC[i]; q.bd = BD[i]; });
-STAGES.push(...STAGES2);   // 51~80
+STAGES.push(...STAGES2, ...STAGES3);   // 51~80, 81~100

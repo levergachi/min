@@ -1,8 +1,8 @@
 // 판마다 다른 이야기. 규칙과 데이터만 둔다: 화면(DOM)도 전투 코드도 모른다. 그림은 maps.js, 실행은 rush.js 의 '16-4. 이야기' 묶음.
 // 한 판 = 틀 하나(이야기) + 맵 + 특별 규칙. 진행 u(0~1)는 rush.js 의 prog(). 미션 동안은 u 가 멈추므로 사건이 미션과 겹치지 않는다.
 // 흐름은 늘 조용한 시작 → 불어남 → 뒤집힘 → 마지막 20% 폭발. 단계 번호만으로 정해져서 다시 해도 같은 이야기다.
-import * as TR from '../../shared/trial.js?v=m2-30';
-import { GIM } from './gim.js?v=m2-30';
+import * as TR from '../../shared/trial.js?v=m2-31';
+import { GIM } from './gim.js?v=m2-31';
 const cl = (v, a, b) => Math.min(b, Math.max(a, v)), TAU = Math.PI * 2;
 const h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const lerp = (P, u) => { let i = 1; while (i < P.length - 1 && P[i][0] < u) i++; const [a, x] = P[i - 1], [b, y] = P[i]; return x + (y - x) * cl((u - a) / (b - a || 1), 0, 1); };

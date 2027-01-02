@@ -1,8 +1,8 @@
 // 러시의 판. 단계마다 지도·할 일·우리 개미의 변신·대장 싸움이 모두 다르다(무엇이 나오는지는 stages.js 에 적는다).
 // 여기에는 판을 만드는 도구(Maker)와 할 일(TASK)의 규칙, 적의 움직임, 길 찾기, 자동 조종이 있다.
 // 화면(DOM)은 모른다. rush.js 가 io 로 알려 주는 것만 쓴다(시험: tests/city.test.mjs).
-import { STAGES } from './stages.js?v=m2-30';
-import { baseOf } from '../../shared/trial.js?v=m2-30';
+import { STAGES } from './stages.js?v=m2-31';
+import { baseOf } from '../../shared/trial.js?v=m2-31';
 const TAU = Math.PI * 2, hyp = Math.hypot, cl = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** hp 는 대장 체력 자의 몇 배 · sp 걸음 · from 처음 나오는 단계 · say 처음 만났을 때 한 줄 */
@@ -31,7 +31,7 @@ export const LOOKS = { bag: '돈 가방', cage: '갇힌 친구', key: '열쇠', 
 // ── 판을 만드는 도구
 export function make(s, o = {}) {
   const sp = STAGES[baseOf(s) - 1]; let q = (s * 7919 + 13) >>> 0; const rnd = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const C = { s: baseOf(s), sp, W: 700, H: 700, bld: [], grp: [], pads: [], gates: [], lights: [], belts: [], obs: [], rows: [], steps: [], si: 0, start: [0, 0], arena: null, arenas: [], ver: 0, need: 0, done: 0, tm: 0, pr: 0, army: 0, fr: [], rush: 0, look: sp.look || 'stone', pit: sp.pit || 'sea', open: false, boss: false, life: 0, intel: 0, bars: o.bars || sp.bars || 2, br: sp.br || 'quiet', bm: sp.bm || '', zoom: sp.zoom || 1, slip: sp.slip || 0, dark: !!sp.dark, fog: !!sp.fog };
+  const C = { s: baseOf(s), sp, W: 700, H: 700, bld: [], grp: [], pads: [], gates: [], lights: [], belts: [], obs: [], rows: [], geys: [], rails: [], steps: [], si: 0, start: [0, 0], arena: null, arenas: [], ver: 0, need: 0, done: 0, tm: 0, pr: 0, army: 0, fr: [], rush: 0, look: sp.look || 'stone', pit: sp.pit || 'sea', open: false, boss: false, life: 0, intel: 0, bars: o.bars || sp.bars || 2, br: sp.br || 'quiet', bm: sp.bm || '', zoom: sp.zoom || 1, slip: sp.slip || 0, dark: !!sp.dark, fog: !!sp.fog };
   const c = new Maker(C, rnd); sp.b(c); C.steps.forEach(t => { t.n = TASK[t.k].size(t); C.need += t.n; }); if (!C.arena) C.arena = { x: 0, y: 0, w: C.W - 10, h: C.H - 10 }; if (!C.arenas.length) C.arenas.push(C.arena); C.open = !C.steps.length; return C;
 }
 export class Maker {
@@ -74,6 +74,12 @@ export class Maker {
   rows(R, x, y, txt, o) { this.C.rows = R; return this.step('rows', { x, y, txt, ...o }); }
   brk(num, txt, o) { return this.step('brk', { num, txt, ...o }); }
   paint(x, y, cols, rows, txt, o) { const L = [], z = 92; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) L.push({ x: x + (i - (cols - 1) / 2) * z, y: y + (j - (rows - 1) / 2) * z, on: 0 }); this.C.cells = L; return this.step('paint', { L, txt, ...o }); }
+  /** 땅에서 솟는 분수. 위에 있으면 나는 잠깐 무적으로 떠오르고 적은 날아간다 */
+  geyser(...L) { L.forEach(([x, y], i) => this.C.geys.push({ x, y, t: i * .7 })); return this; }
+  /** 가로지르는 탈것. ax 'y' = 가로줄(y=p), 'x' = 세로줄(x=p). per 초마다 look 이 d 쪽으로 */
+  rail(ax, p, per, look, d = 1) { this.C.rails.push({ ax, p, per, look, d, t: per * (.3 + .5 * this.rnd()), go: 0 }); return this; }
+  /** 이름 붙은 건물이 선 마을. hp 가 있으면 부서진다 */
+  village(names, spots, road) { const K = ['shop', 'broker', 'plant', 'bank', 'tower', 'exch']; spots.forEach(([x, y], i) => this.build(x, y, 196 + this.ri(0, 3) * 14, 170 + this.ri(0, 2) * 12, names[i % names.length], K[(i + this.s) % 6])); return this; }
   /** 2막의 할 일. chain 차례로 지나기 · stopgo 멈췄다 가기 · carry 색 맞춰 나르기 · ball 공 넣기 · whack 튀어나온 것 치기 · beat 박자 밟기 · follow 빛 따라가기 · quiz OX */
   chain(L, txt, o) { return this.step('chain', { L: L.map(([x, y]) => ({ x, y, on: 1 })), i: 0, txt, ...o }); }
   stopgo(x, y, txt, o) { return this.step('stopgo', { x, y, txt, ...o }); }
@@ -136,7 +142,7 @@ export const TASK = {
   /** 그 자리까지 간다 */
   go: { size: () => 1, step(C, t, dt, io) { if (hyp(t.x - io.P.x, t.y - io.P.y) > (t.r || 110)) return false; C.done++; io.card(io.P); return true; }, goal: (C, t) => ({ x: t.x, y: t.y }), hud: (C, t, io) => [t.txt || '달려요', io ? Math.max(1, Math.round(hyp(t.x - io.P.x, t.y - io.P.y) / 10)) + '걸음' : ''] },
   /** 수레를 밀고 간다. 곁에 있으면 움직이고 적이 붙으면 멈춘다 */
-  cart: { size: t => t.path.length - 1, begin: (C, t) => { C.cart = { x: t.path[0][0], y: t.path[0][1], i: 1, look: t.look }; }, step(C, t, dt, io) { const c = C.cart, p = t.path[c.i], d = hyp(p[0] - c.x, p[1] - c.y), foe = io.mobs().some(e => !e.dead && hyp(e.x - c.x, e.y - c.y) < 74), by = hyp(io.P.x - c.x, io.P.y - c.y) < 150; c.st = foe ? 2 : by ? 1 : 0; if (by && !foe) { const v = Math.min(d, (t.v || 74) * dt); c.x += (p[0] - c.x) / (d || 1) * v; c.y += (p[1] - c.y) / (d || 1) * v; } if (d > 6) return false; c.i++; C.done++; io.sfx('take'); io.card(c); return c.i >= t.path.length; }, goal: (C) => ({ x: C.cart.x, y: C.cart.y + 40, in: 1 }), hud: (C, t) => [C.cart && C.cart.st === 2 ? '수레에 붙은 적을 떼어 내요' : t.txt, (C.cart ? C.cart.i - 1 : 0) + '/' + (t.path.length - 1)] },
+  cart: { size: t => t.path.length - 1, begin: (C, t) => { C.cart = { x: t.path[0][0], y: t.path[0][1], i: 1, look: t.look }; }, step(C, t, dt, io) { const c = C.cart, p = t.path[c.i], d = hyp(p[0] - c.x, p[1] - c.y), foe = io.mobs().some(e => !e.dead && !e.ud && !e.hid && hyp(e.x - c.x, e.y - c.y) < 74), by = hyp(io.P.x - c.x, io.P.y - c.y) < 150; c.st = foe ? 2 : by ? 1 : 0; if (by && !foe) { const v = Math.min(d, (t.v || 74) * dt); c.x += (p[0] - c.x) / (d || 1) * v; c.y += (p[1] - c.y) / (d || 1) * v; } if (d > 6) return false; c.i++; C.done++; io.sfx('take'); io.card(c); return c.i >= t.path.length; }, goal: (C) => ({ x: C.cart.x, y: C.cart.y + 40, in: 1 }), hud: (C, t) => [C.cart && C.cart.st === 2 ? '수레에 붙은 적을 떼어 내요' : t.txt, (C.cart ? C.cart.i - 1 : 0) + '/' + (t.path.length - 1)] },
   /** 지키기: 쉬는 시간 → 물결 → 다 막으면 카드. 지점이 무너지면 진다 */
   siege: { size: t => t.waves, step(C, t, dt, io) {
     const b = C.base, A = io.mobs().filter(e => !e.dead && e.siege); if (b.fl > 0) b.fl -= dt; t.w |= 0;
@@ -267,12 +273,19 @@ export function step(C, dt, io) {
 /** 판의 장치: 발판·빛 문·순찰등·흐르는 바닥·쫓아오는 벽·낮과 밤 */
 function worldStep(C, dt, io) {
   const P = io.P; if (C.nightT) { C.nt = (C.nt ?? C.nightT) - dt; C.ntw = C.nt < 1.4; if (C.nt <= 0) { C.nt = C.nightT; C.night = !C.night; redo(C); io.sfx('turn'); io.day(C.night); } }
+  if (!C.boss || C.sp.railB) for (const r of C.rails) railStep(C, r, dt, io); if (!C.boss) for (const q of C.geys) { q.t += dt; if (q.t > 4.4) { q.t = 0; q.up = .8; io.sfx('knock'); io.puff(q.x, q.y); if (hyp(q.x - P.x, q.y - P.y) < 84) io.lift(); io.blast(q.x, q.y, 104); } if (q.up > 0) q.up -= dt; }
   if (C.sp.crumble && !C.boss) crumble(C, dt, io); if (C.sp.roul && !C.boss && (C.rl = (C.rl ?? 4) - dt) <= 0) { C.rl = 8.5; const L = ROUL.filter(k => k !== C.rk); C.rk = L[Math.floor(io.rnd() * L.length)]; io.sfx('turn'); io.roul(C.rk); if (C.rk === 'rush') rush(C, 5, 12); }
   for (const b of C.belts) if (Math.abs(P.x - b.x) < b.w / 2 && Math.abs(P.y - b.y) < b.h / 2 && C.fly !== P) { P.x += b.vx * dt; P.y += b.vy * dt; } if (C.boss) return;
   for (const q of C.pads) if (q.on && hyp(q.x - P.x, q.y - P.y) < 30) { q.on = 0; io.sfx('siren'); io.say('경보 발판을 밟았어요!', '돌격대가 몰려와요. 7초만 버텨요', 1500); rush(C, 7, 11 + Math.min(12, C.s >> 1), io); }
   for (const g of C.gates) { g.t = (g.t + dt) % 4.2; g.on = g.t > 2.7; g.warn = g.t > 1.9 && !g.on; const a = g.v ? P.x - g.x : P.y - g.y, b = g.v ? P.y - g.y : P.x - g.x; if (g.on && Math.abs(a) < 13 && Math.abs(b) < g.w / 2) io.harm(16, 'gate'); }
   for (const l of C.lights) { const p = l.path[l.i], d = hyp(p[0] - l.x, p[1] - l.y); if (d < 8) l.i = (l.i + 1) % l.path.length; else { l.x += (p[0] - l.x) / d * l.v * dt; l.y += (p[1] - l.y) / d * l.v * dt; } l.see = hyp(l.x - P.x, l.y - P.y) < l.r; if (l.see && !(C.alarm > C.tm)) { C.alarm = C.tm + 7; io.sfx('siren'); io.say('불빛에 들켰어요!', '돌격대를 따돌려요', 1200); rush(C, 5, 9 + (C.s >> 2), io); } }
   const m = C.steps[C.si]?.doom; if (m) { const s = m.dir, k = m.ax, q = m.p ??= P[k] - s * 420; m.p = Math.max(s * P[k] - 560, s * q + m.v * dt) * s; if (s * (P[k] - m.p) < 14) { m.hit = (m.hit || 0) - dt; if (m.hit <= 0) { m.hit = .8; io.harm(14, 'doom'); } P[k] += s * 90 * dt; } C.doom = m; } else C.doom = null;
+}
+/** 탈것: 1.3초 동안 길을 번쩍이고 지나간다. f = 앞머리 자리 */
+export const RAIL = { w: 46, len: 330, run: 1.25, warn: 1.3 };
+function railStep(C, r, dt, io) {
+  const P = io.P, k = r.ax === 'y' ? 'x' : 'y', H_ = r.ax === 'y' ? C.W : C.H; r.t -= dt; r.warn = r.t < RAIL.warn && !r.go; if (r.t <= 0 && !r.go) { r.go = RAIL.run; io.sfx('turn'); } if (!(r.go > 0)) return; r.go -= dt; const span = 1000; const c0 = cl(P[k], -H_ + 500, H_ - 500);
+  if (r.c == null) r.c = c0; const u = 1 - Math.max(0, r.go) / RAIL.run; r.f = r.c + r.d * (-span + u * (span * 2 + RAIL.len)); const b = r.f - r.d * RAIL.len, lo = Math.min(r.f, b), hi = Math.max(r.f, b); if (Math.abs(P[r.ax] - r.p) < RAIL.w && P[k] > lo && P[k] < hi) io.harm(17, 'gate'); io.smash(r, lo, hi, k); if (r.go <= 0) { r.go = 0; r.t = r.per; r.c = null; }
 }
 const ROUL = ['titan', 'tiny', 'gun', 'zoom', 'spin', 'gold', 'rush', 'halt', 'mend', 'dj', 'comet'];
 /** 밟은 바닥은 1초 뒤에 무너졌다가 다시 언다 */
@@ -316,9 +329,9 @@ export const soak = e => e.rl === 'shield' && e.gd ? .16 : e.rl === 'dash' && e.
 export function goal(C, io) {
   const P = io.P, t = C.steps[C.si], w = t ? t.on ? TASK[t.k].goal(C, t, io) : null : { x: C.arena.x, y: C.arena.y }; if (w) w.keep ??= 0; if (C.boss) return w; if (w && w.go || t && t.doom || t && t.k === 'go') return w; const rg = t && t.k === 'take' && t.sneak ? 190 : 520;
   if (w && w.in && t.k !== 'siege' && t.k !== 'cart' && !io.mobs().some(e => !e.dead && e.aw && hyp(e.x - w.x, e.y - w.y) < 190)) return w; if (!t || t.k === 'count') return w;
-  const W_ = { heal: 200, call: 180, drum: 170, snipe: 140, thief: 120, bomb: -40, shield: -20 }, b = t.k === 'siege' ? C.base : w && w.in ? w : null, ok = e => !e.dead && e.rl !== 'hunt' && e.aw && (e.grp >= 0 || e.siege || e.grp === -3 && e.rl !== 'run' && (t.k === 'cart' || t.k === 'kill')), dst = b ? q => hyp(q.x - b.x, q.y - b.y) + hyp(q.x - P.x, q.y - P.y) * .25 - (W_[q.rl] || 0) * .5 : q => walk(C, P, q) - (W_[q.rl] || 0) - (q === C.ft ? 160 : 0), A = io.mobs().filter(e => ok(e) && (hyp(e.x - P.x, e.y - P.y) < (e.siege ? 1500 : rg)) && (e.siege || b || walk(C, P, e) < rg * (e === C.ft ? 2.2 : 1.35))); if (!A.length) { C.ft = null; return w; }
+  const W_ = { heal: 200, call: 180, drum: 170, snipe: 140, thief: 120, bomb: -40, shield: -20 }, b = t.k === 'siege' ? C.base : w && w.in ? w : null, ok = e => !e.dead && e.rl !== 'hunt' && e.aw && !(t.k === 'cart' && C.cart && hyp(e.x - C.cart.x, e.y - C.cart.y) > 200) && (e.grp >= 0 || e.siege || e.grp === -3 && e.rl !== 'run' && (t.k === 'cart' || t.k === 'kill')), dst = b ? q => hyp(q.x - b.x, q.y - b.y) + hyp(q.x - P.x, q.y - P.y) * .25 - (W_[q.rl] || 0) * .5 : q => walk(C, P, q) - (W_[q.rl] || 0) - (q === C.ft ? 160 : 0), A = io.mobs().filter(e => ok(e) && (hyp(e.x - P.x, e.y - P.y) < (e.siege ? 1500 : rg)) && (e.siege || b || walk(C, P, e) < rg * (e === C.ft ? 2.2 : 1.35))); if (!A.length) { C.ft = null; return w; }
   { const e = C.ft = A.map(q => [dst(q), q]).reduce((a, c) => a[0] <= c[0] ? a : c)[1]; return { e, x: e.x, y: e.y, keep: e.rl === 'shield' && e.gd ? 0 : e.rl === 'bomb' || e.rl === 'tank' ? 170 : e.rl === 'thief' ? 40 : 110, fight: 1 }; }
 }
 /** 순찰등·쫓아오는 벽을 피하는 점수(자동 조종이 쓴다) */
-export function fear(C, x, y) { let s = 0; for (const l of C.lights) { const d = hyp(l.x - x, l.y - y); if (d < l.r + 46) s += (l.r + 46 - d) * .16; } for (const q of C.pads) if (q.on && hyp(q.x - x, q.y - y) < 42) s += 7; for (const g of C.gates) if ((g.warn || g.on) && Math.abs(g.v ? x - g.x : y - g.y) < 30 && Math.abs(g.v ? y - g.y : x - g.x) < g.w / 2 + 14) s += 6; if (C.floor) for (const q of C.floor) if (q.st === 1 && Math.abs(q.x - x) < q.z / 2 && Math.abs(q.y - y) < q.z / 2) s += 3; const S_ = C.steps[C.si]; if (S_ && S_.k === 'whack') for (const q of S_.L) if (q.on && q.bad && hyp(q.x - x, q.y - y) < 66) s += 8; const m = C.doom; if (m) { const q = m.dir * ((m.ax === 'x' ? x : y) - m.p); if (q < 150) s += (150 - q) * .08; } const h = C.hunter && C.hunter.e; if (h && !h.dead) { const d = hyp(h.x - x, h.y - y); if (d < 190) s += (190 - d) * .09; } return s; }
-export const hud = (C, io) => { if (C.rush > 0) return [['돌격대 ' + Math.ceil(C.rush) + '초!', false]]; if (C.boss) return []; const t = C.steps[C.si]; if (!t) return C.steps.length ? [['대장이 기다려요', true]] : []; const [a, b] = TASK[t.k].hud(C, t, io), f = C.grp.find(g => g.st === 2 && g.si == null); return [[a + (b ? ' ' + b : ''), false], ...(t.k === 'kill' ? t.g.map(i => C.grp[i]).filter(g => g.st === 2).slice(0, 1).map(g => ['남은 적 ' + g.left, false]) : f ? [['순찰대 ' + f.left, false]] : [])]; };
+export function fear(C, x, y) { let s = 0; for (const l of C.lights) { const d = hyp(l.x - x, l.y - y); if (d < l.r + 46) s += (l.r + 46 - d) * .16; } for (const q of C.pads) if (q.on && hyp(q.x - x, q.y - y) < 42) s += 7; for (const g of C.gates) if ((g.warn || g.on) && Math.abs(g.v ? x - g.x : y - g.y) < 30 && Math.abs(g.v ? y - g.y : x - g.x) < g.w / 2 + 14) s += 6; for (const r of C.rails) if ((r.warn || r.go > 0) && Math.abs((r.ax === 'y' ? y : x) - r.p) < RAIL.w + 26) s += 8; if (C.floor) for (const q of C.floor) if (q.st === 1 && Math.abs(q.x - x) < q.z / 2 && Math.abs(q.y - y) < q.z / 2) s += 3; const S_ = C.steps[C.si]; if (S_ && S_.k === 'whack') for (const q of S_.L) if (q.on && q.bad && hyp(q.x - x, q.y - y) < 66) s += 8; const m = C.doom; if (m) { const q = m.dir * ((m.ax === 'x' ? x : y) - m.p); if (q < 150) s += (150 - q) * .08; } const h = C.hunter && C.hunter.e; if (h && !h.dead) { const d = hyp(h.x - x, h.y - y); if (d < 190) s += (190 - d) * .09; } return s; }
+export const hud = (C, io) => { if (C.rush > 0) return [['돌격대 ' + Math.ceil(C.rush) + '초!', false]]; if (C.boss) return []; const t = C.steps[C.si]; if (!t) return C.steps.length ? [['대장이 기다려요', true]] : []; const [a, b] = TASK[t.k].hud(C, t, io), f = C.grp.find(g => g.st === 2 && g.si == null); return [[a + (b ? ' ' + b : ''), false], ...(C.sp.meet && io && io.met ? [['만난 종목 ' + io.met(), true]] : []), ...(t.k === 'kill' ? t.g.map(i => C.grp[i]).filter(g => g.st === 2).slice(0, 1).map(g => ['남은 적 ' + g.left, false]) : f ? [['순찰대 ' + f.left, false]] : [])]; };

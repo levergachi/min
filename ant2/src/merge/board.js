@@ -1,12 +1,12 @@
 // 광장 게시판: 글·댓글·좋아요. 기존 보안 규칙 안에서 rooms/ac2-board-01 의 chat(글·댓글)과 votes(좋아요, 한 사람 한 번)만 쓴다.
 // 봇 글은 서버에 쓰지 않는다. 날짜를 씨앗으로 기기마다 똑같이 만들어 보여 주고, 언제나 '봇' 이라고 표시한다.
-import * as GD from './guard.js?v=m2-30';
-import { BOTS, botPosts, botTalk, botReplies } from './botlife.js?v=m2-30';
-import { CREW, crew, crewLikes, talkPosts, talkHum, hotOf } from './crew.js?v=m2-30';
-import { humanReplies, playPosts } from './react.js?v=m2-30';
-import { OWN } from './data.js?v=m2-30';
-import { legaItems, legaPosts, legaOf, KIND } from './lega.js?v=m2-30';
-import * as BG from '../../shared/botgame.js?v=m2-30';
+import * as GD from './guard.js?v=m2-31';
+import { BOTS, botPosts, botTalk, botReplies } from './botlife.js?v=m2-31';
+import { CREW, crew, crewLikes, talkPosts, talkHum, hotOf } from './crew.js?v=m2-31';
+import { humanReplies, playPosts } from './react.js?v=m2-31';
+import { OWN } from './data.js?v=m2-31';
+import { legaItems, legaPosts, legaOf, KIND } from './lega.js?v=m2-31';
+import * as BG from '../../shared/botgame.js?v=m2-31';
 export { BOTS, botPosts, botTalk, botReplies };
 export const TAGS = ['수다', '종목 얘기', '공략', '질문', '자랑', '이슈', '토론'], SHOW = ['전체', '레가 소식', '팔로잉', '인기', '이슈', '토론', '종목 얘기', '질문', '수다', '공략', '자랑'];
 const h32 = (s, k = 2166136261) => { for (let i = 0; i < s.length; i++) { k ^= s.charCodeAt(i); k = Math.imul(k, 16777619); } return k >>> 0; };
