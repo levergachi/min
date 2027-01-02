@@ -1,4 +1,4 @@
-/* 정리(m2-27): 다 보이되 작고 가지런하게. 가운데 싸움터를 비우고 단추는 가장자리 줄로 모은다. 맨 뒤에 읽는다 */
+/* 정리(m2-28): 다 보이되 작고 가지런하게. 가운데 싸움터를 비우고 단추는 가장자리 줄로 모은다. 맨 뒤에 읽는다 */
 /* 위 한 줄: 단계 · 킹덤 · 도전 · 눈 · 메뉴 */
 html:not(.bigtx) #app[data-tab=den] #wave{left:6px;top:6px;height:34px;min-height:0;max-width:calc(100% - 241px);padding:0 10px;border-radius:11px;display:flex;align-items:center;font-size:14px;white-space:nowrap;overflow:hidden}html:not(.bigtx) #app[data-tab=den] #wave.off,html:not(.bigtx) #app.clean[data-tab=den] #wave{display:none}html:not(.bigtx) #app[data-dv=fort] #wsub{display:none}#wtx{overflow:hidden;text-overflow:ellipsis}
 html:not(.bigtx) #app#app[data-tab=den] #ctl{top:6px;right:6px;gap:6px}html:not(.bigtx) #app#app[data-tab=den] #ctl button{width:36px;min-width:36px;height:34px;border-radius:11px;background:#fffaf0d9;position:relative}#app[data-tab=den] #ctl svg{width:20px;height:20px}
