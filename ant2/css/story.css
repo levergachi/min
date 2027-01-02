@@ -13,7 +13,7 @@
 #rWhy.no b{display:block;font-size:16px;font-weight:900}#rWhy.no p{margin:2px 0 6px;font-size:15px;font-weight:600;line-height:1.45}#rWhy.no u{text-decoration:none;font-weight:900;color:#A4372B}
 #app.fin #gmH,#app.fin #tip,#app.fin #hud,#app.fin #rollBtn,#app.fin #ultBtn,#app.fin #mtBtn,#app.fin #tale{visibility:hidden}
 
-/* 정리(m2-28): 첫 화면은 위에 캐릭터, 아래에 얇은 줄들. 다 보이되 겹치지 않게 */
+/* 정리(m2-29): 첫 화면은 위에 캐릭터, 아래에 얇은 줄들. 다 보이되 겹치지 않게 */
 #app:not(.bigtx)#app #dock{gap:5px;left:10px;right:10px;bottom:calc(var(--nav,56px) + 6px)}
 #app:not(.bigtx)#app #enB,#app:not(.bigtx)#app #chipL button{min-height:36px;border-radius:12px;font-size:14px;box-shadow:none;background:#FFFDF6E6}#app:not(.bigtx)#app #enB{bottom:calc(100% + 6px);padding:0 5px 0 6px;gap:3px}#app:not(.bigtx)#app #enB i{width:22px;height:22px;font-size:16px}#app:not(.bigtx)#app #enB canvas{width:19px;height:19px}#app:not(.bigtx)#app #chipL{bottom:calc(100% + 6px);gap:4px}#app:not(.bigtx)#app #chipL button{padding:0 9px 0 5px;gap:3px}#app:not(.bigtx)#app #chipL canvas{width:23px;height:23px}
 #enB::before,#chipL button::before,#muB::before,#vwB::before{content:"";position:absolute;inset:-5px -4px}#chipL button{position:relative}#app#app #dock .pow::before{inset:-8px -4px}
