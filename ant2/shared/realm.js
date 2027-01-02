@@ -1,7 +1,7 @@
 // 킹덤(내 땅)과 도전(다른 사람의 성). 규칙만 있고 그림은 src/merge/realm_ui.js.
 // 저장은 den.ft.du 안의 kt(세금을 마지막으로 거둔 때)·kf(덜 찬 몫)·lg(도전 기록). 새 보안 규칙이나 새 저장 자리는 쓰지 않는다.
-import * as U from './duel.js?v=m2-30';
-import * as PV from './pvp.js?v=m2-30';
+import * as U from './duel.js?v=m2-31';
+import * as PV from './pvp.js?v=m2-31';
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; }, h32 = n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return (n ^ (n >>> 16)) >>> 0; };
 const seedOf = s => { let a = 2166136261; for (const c of String(s)) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0; return h32(a); };
 

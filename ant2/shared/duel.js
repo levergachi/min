@@ -1,11 +1,11 @@
 // 성 대전 규칙(순수 함수). 왼쪽은 내 성, 오른쪽은 상대 가게. 자금이 저절로 모이고, 부대를 보내 상대를 무너뜨리면 다음 단계로 간다.
 // 저장은 den.ft.du = { v, w, best, got, win, fail, back, deck, tow, lv }. 예전 성 기록(den.ft 의 파도·배치·부품)은 지우지 않고, 부품과 탑 단계는 함께 쓴다.
 import * as D from './den.js?v=n2';
-import * as F from './fort.js?v=m2-30';
-import * as FO from './foe.js?v=m2-30';
-import { twistOf, mods, TWIST } from './twist.js?v=m2-30';
-export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-30';
-import { ROAD, roadOf, spot } from './road.js?v=m2-30';
+import * as F from './fort.js?v=m2-31';
+import * as FO from './foe.js?v=m2-31';
+import { twistOf, mods, TWIST } from './twist.js?v=m2-31';
+export { ACE, FINAL, ULT, ULT_FULL, openUlt, ultOf } from './foe.js?v=m2-31';
+import { ROAD, roadOf, spot } from './road.js?v=m2-31';
 export { twistOf, TWIST, ROAD, roadOf, spot };
 /** 50단계가 끝이다. dw = 새 단계 → 예전 100단계 자(적의 세기·구성은 이 자로 잰 표를 그대로 쓴다), tw = 예전 '열리는 단계' → 새 단계 */
 export const LAST = 50, TOP = 999;
