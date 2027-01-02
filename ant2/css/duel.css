@@ -13,7 +13,7 @@
 @media(orientation:landscape) and (max-height:520px){#app[data-dv=fort] :is(#fview,#fcmd){bottom:100px}#fsend{bottom:6px}}
 #app:not([data-deck='0'])[data-dv=fort] :is(#fsend,#fcmd,#fview){display:none!important}
 .bigtx #fcards button{height:auto;min-height:62px}.bigtx .fslots{grid-template-columns:repeat(3,minmax(0,1fr))}
-/* 넓은 전장(m2-29): 작전·빠르기 단추, 알아서 켜기, 이길 확률 */
+/* 넓은 전장(m2-30): 작전·빠르기 단추, 알아서 켜기, 이길 확률 */
 #fmoney{gap:5px}#ftacb,#fspd{position:relative;height:26px;padding:0 9px;border-radius:13px;background:#2b2118;color:#ffe9bd;font-size:14px;font-weight:800;line-height:26px;white-space:nowrap}#ftacb::before,#fspd::before{content:'';position:absolute;inset:-14px -2px -4px}#ftacb,#fspd{min-width:44px}#fspd{color:#bfe6ff}#fauto{white-space:nowrap}#fauto span{all:unset}
 @media(max-width:374px){#fauto span{display:none}#ftacb,#fspd{padding:0 7px}#fmoney b{min-width:38px;padding:0 6px}}
 .fap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fap button{flex:1 1 160px;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:14px;background:#fff;font-size:15px;font-weight:800;box-shadow:inset 0 0 0 1.5px var(--line);text-align:left}.fap button i{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:#cbbda7}.fap button i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#fff;transition:transform .15s}.fap [aria-checked=true] i{background:#1f7a50}.fap [aria-checked=true] i::after{transform:translateX(16px)}
